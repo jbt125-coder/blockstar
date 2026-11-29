@@ -12,3 +12,7 @@ Every world must get a portal block, so players can reach it from any other worl
 4. Test it: place the block in a Survival game and walk through the doorway.
 
 Also add the world to the New Game menu (the `data-newcity` buttons).
+
+## Demo Mode
+
+Flint the shopkeeper must never appear in a demo scene, except the "Visit Flint's shop" scene (`act:'flint'`). The main update loop hides him during every other demo scene, so new scenes and movies get this automatically: don't set `merchant.g.visible=true` in a scene's setup.
