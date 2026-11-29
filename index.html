@@ -894,8 +894,8 @@ const LOOK0={skin:'#e0b08a',eyes:'#2a4a8a',hair:'short',hairC:'#3b2a1a',top:'tee
 const ARMOR_OPTS=[['none','None'],['leather','Leather'],['iron','Iron'],['gold','Gold'],['diamond','Diamond']];
 const LOOK_OPTS={
   hair:[['short','Short'],['long','Long'],['ponytail','Ponytail'],['bun','Bun'],['braids','Braids'],['spiky','Spiky'],['curly','Big curly'],['mohawk','Mohawk'],['buzz','Buzz cut'],['bald','Bald']],
-  top:[['tee','T-shirt'],['long','Long sleeves'],['tank','Tank top'],['hoodie','Hoodie'],['stripes','Stripes'],['jacket','Jacket'],['flannel','Flannel shirt']],
-  bottom:[['pants','Pants'],['jeans','Jeans'],['shorts','Shorts'],['skirt','Skirt'],['dress','Dress']],
+  top:[['tee','T-shirt'],['long','Long sleeves'],['tank','Tank top'],['hoodie','Hoodie'],['stripes','Stripes'],['jacket','Jacket'],['flannel','Flannel shirt'],['vikingsix','🛡️ Viking 6-pack (shirt off)']],
+  bottom:[['pants','Pants'],['jeans','Jeans'],['shorts','Shorts'],['skirt','Skirt'],['dress','Dress'],['wraps','🧶 Wool trousers + leg wraps'],['lkilt','Leather kilt'],['lshorts','Leather shorts']],
   shoes:[['shoes','Shoes'],['sneakers','Sneakers'],['boots','Boots'],['cowboy','Cowboy boots'],['bare','Barefoot']],
   helm:ARMOR_OPTS, chest:ARMOR_OPTS, legs:ARMOR_OPTS, boots:ARMOR_OPTS,
   cape:[['none','No cape'],['plain','Plain cape'],['symbol','Cape with a symbol']],
@@ -905,7 +905,7 @@ const LOOK_OPTS={
   glasses:[['none','None'],['round','Round'],['shades','Sunglasses'],['goggles','Goggles'],['party','Party glasses']],
   back:[['none','None'],['backpack','Backpack'],['wings','Angel wings'],['dragon','Dragon wings'],['jetpack','Jetpack'],['quiver','Arrow quiver']],
   beard:[['none','None'],['stubble','Stubble'],['short','Short beard'],['full','Full beard'],['long','Long beard']],
-  belt:[['none','None'],['belt','Belt'],['buckle','Big belt buckle']], neck:[['none','None'],['bandana','Bandana']]};
+  belt:[['none','None'],['belt','Belt'],['buckle','Big belt buckle'],['wide','Wide leather belt']], neck:[['none','None'],['bandana','Bandana']]};
 const ARMOR={leather:['#8a5a32','#5e3a1e',0],iron:['#c8ccd2','#8a9098',0],gold:['#f2c230','#b8861a','#3a2800'],diamond:['#6fe6ea','#2aa8b8','#06363a']}; // colour, trim, glow
 function cleanLook(o){ const L=Object.assign({},LOOK0); if(!o||typeof o!=='object')return L;
   for(const k in LOOK0){ const v=o[k]; if(typeof v!=='string')continue;
@@ -952,6 +952,11 @@ function symTex(L){ const c=document.createElement('canvas'); c.width=64; c.heig
     else { x.font='900 46px sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('B',0,2); }
     x.restore(); }
   const t=new THREE.CanvasTexture(c); const m=new THREE.MeshLambertMaterial({map:t}); m.userData.own=true; return m; }
+function sixMats(S){ const key='six'+S; if(sixMats[key])return sixMats[key]; const mk=fn=>{ const c=document.createElement('canvas'); c.width=16; c.height=24; const x=c.getContext('2d'); x.fillStyle=S; x.fillRect(0,0,16,24); fn(x); return ownMat(new THREE.CanvasTexture(c)); }, dk=shadeHex(S,0.66), lt=shadeHex(S,1.12);
+  const front=mk(x=>{ x.fillStyle=dk; x.fillRect(1,7,6,1); x.fillRect(9,7,6,1); x.fillRect(7,2,2,6); x.fillStyle=lt; x.fillRect(2,3,5,3); x.fillRect(9,3,5,3); // the chest
+    x.fillStyle=dk; x.fillRect(7,9,2,13); for(const y of [9,13,17])x.fillRect(3,y,10,1); x.fillStyle=lt; for(const y of [10,14,18]){ x.fillRect(4,y,2,2); x.fillRect(10,y,2,2); } x.fillStyle=shadeHex(S,0.6); x.fillRect(7,21,2,2); }); // six square abs and a belly button
+  const back=mk(x=>{ x.fillStyle=dk; x.fillRect(7,3,2,19); x.fillRect(2,5,4,1); x.fillRect(10,5,4,1); }), sk=cm(S); return sixMats[key]=[sk,sk,sk,sk,back,front]; }
+function wrapTex(hex){ const c=document.createElement('canvas'); c.width=c.height=8; const x=c.getContext('2d'); x.fillStyle=hex; x.fillRect(0,0,8,8); x.fillStyle=shadeHex(hex,0.7); for(let i=0;i<8;i++)x.fillRect(i,(i+Math.floor(i/1))%8>3?(i*2)%8:(i*2+1)%8,1,1); for(const y of [1,4,7]){ x.fillStyle=shadeHex(hex,0.72); x.fillRect(0,y,8,1); } return ownMat(new THREE.CanvasTexture(c)); } // wool leg wraps wound round and round
 function plaidTex(hex){ const c=document.createElement('canvas'); c.width=c.height=8; const x=c.getContext('2d'), dk=shadeHex(hex,0.5), lt=shadeHex(hex,1.4); // flannel
   for(let i=0;i<8;i++)for(let j=0;j<8;j++){ const a=i%4<2, b=j%4<2; x.fillStyle=a&&b?dk:a||b?hex:lt; x.fillRect(i,j,1,1); } return ownMat(new THREE.CanvasTexture(c)); }
 function denimTex(hex){ const c=document.createElement('canvas'); c.width=c.height=8; const x=c.getContext('2d'), r=mulberry32(5); // jeans: a little texture and a seam
@@ -981,7 +986,7 @@ function dressRig(R,L){
   for(const k of ['legL','legR','armL','armR','torso','head'])undress(R[k].userData.d);
   R.cape=null; R.wings=[]; R.jet=null;
   const put=(par,w,h,d,m,x,y,z)=>{ const b=box(w,h,d,m); b.position.set(x||0,y||0,z||0); par.userData&&par.userData.d?par.userData.d.add(b):par.add(b); return b; };
-  const sk=cm(L.skin), dress=L.bottom==='dress', topM=dress?cm(L.bottomC):L.top==='stripes'?stripeTex(L.topC):L.top==='flannel'?plaidTex(L.topC):cm(L.topC), topD=cm(shadeHex(dress?L.bottomC:L.topC,0.72));
+  const sk=cm(L.skin), dress=L.bottom==='dress', topM=dress?cm(L.bottomC):L.top==='vikingsix'?sixMats(L.skin):L.top==='stripes'?stripeTex(L.topC):L.top==='flannel'?plaidTex(L.topC):cm(L.topC), topD=cm(shadeHex(dress?L.bottomC:L.topC,0.72));
   const T=R.torso, Hd=R.head;
   // head and hair
   const hm=new THREE.Mesh(new THREE.BoxGeometry(0.46,0.46,0.46),headMats(L)); hm.position.y=0.23; Hd.userData.d.add(hm);
@@ -1013,6 +1018,8 @@ function dressRig(R,L){
   for(const G of [R.legL,R.legR]){
     if(L.bottom==='pants'||L.bottom==='jeans')put(G,0.24,0.58,0.24,bm2,0,-0.29);
     else if(L.bottom==='shorts'){ put(G,0.25,0.26,0.25,bm2,0,-0.13); put(G,0.24,0.32,0.24,sk,0,-0.42); }
+    else if(L.bottom==='wraps'){ put(G,0.25,0.32,0.25,bm2,0,-0.16); put(G,0.26,0.27,0.26,wrapTex('#a8906a'),0,-0.44); } // baggy wool trousers, wrapped from the knee down
+    else if(L.bottom==='lshorts'){ put(G,0.26,0.22,0.26,bm2,0,-0.11); put(G,0.27,0.04,0.27,cm(shadeHex(L.bottomC,0.6)),0,-0.21); put(G,0.24,0.36,0.24,sk,0,-0.4); }
     else put(G,0.24,0.58,0.24,sk,0,-0.29);
     const sh=cm(L.shoeC);
     if(L.shoes==='shoes')put(G,0.25,0.14,0.27,sh,0,-0.65,-0.01);
@@ -1021,13 +1028,15 @@ function dressRig(R,L){
     else if(L.shoes==='cowboy'){ const dk=cm(shadeHex(L.shoeC,0.65)); put(G,0.27,0.36,0.27,sh,0,-0.53,-0.01); put(G,0.28,0.05,0.28,cm(shadeHex(L.shoeC,1.35)),0,-0.37,-0.01); // tall boots with a pointy toe and a heel
       put(G,0.18,0.09,0.12,sh,0,-0.66,-0.18); put(G,0.2,0.09,0.08,dk,0,-0.68,0.1); }
     else put(G,0.24,0.14,0.25,sk,0,-0.65,-0.01); }
-  if(L.belt!=='none'){ put(T,0.52,0.08,0.28,cm('#3a2414'),0,0.76,0); if(L.belt==='buckle'){ put(T,0.18,0.14,0.03,cm('#f2c230','#3a2800'),0,0.76,-0.15); put(T,0.1,0.06,0.02,cm('#c0c8d0'),0,0.76,-0.165); } else put(T,0.07,0.07,0.02,cm('#c0c8d0'),0,0.76,-0.145); }
+  if(L.belt==='wide'){ put(T,0.54,0.15,0.3,cm('#4a2a14'),0,0.77,0); put(T,0.16,0.13,0.03,cm('#c88a3a','#2a1600'),0,0.77,-0.16); put(T,0.06,0.07,0.02,cm('#5a3a1a'),0,0.77,-0.18); } // a wide leather belt with a bronze buckle
+  else if(L.belt!=='none'){ put(T,0.52,0.08,0.28,cm('#3a2414'),0,0.76,0); if(L.belt==='buckle'){ put(T,0.18,0.14,0.03,cm('#f2c230','#3a2800'),0,0.76,-0.15); put(T,0.1,0.06,0.02,cm('#c0c8d0'),0,0.76,-0.165); } else put(T,0.07,0.07,0.02,cm('#c0c8d0'),0,0.76,-0.145); }
   if(L.neck==='bandana'){ const nk=cm(L.neckC); put(T,0.46,0.08,0.3,nk,0,1.41,0); put(T,0.24,0.1,0.03,nk,0,1.32,-0.145); put(T,0.12,0.08,0.03,nk,0,1.24,-0.145); }
   if(L.beard!=='none'){ const bd=cm(L.hairC), D=-0.238; for(const sx of [-1,1])put(Hd,0.02,0.18,0.12,bd,sx*0.235,0.13,-0.15); // sideburns, then the rest of the beard
     if(L.beard==='stubble')put(Hd,0.46,0.07,0.02,cm(shadeHex(L.hairC,1.15)),0,0.03,D);
     else { put(Hd,0.12,0.04,0.02,bd,0,0.19,D); put(Hd,0.47,0.09,0.03,bd,0,0.03,D); for(const sx of [-1,1])put(Hd,0.08,0.12,0.03,bd,sx*0.19,0.1,D);
       if(L.beard!=='short'){ put(Hd,0.4,0.12,0.06,bd,0,-0.04,D-0.01); } if(L.beard==='long')put(Hd,0.28,0.26,0.06,bd,0,-0.2,D-0.01); } }
   if(L.bottom==='skirt'){ put(T,0.56,0.08,0.3,cm(shadeHex(L.bottomC,0.75)),0,0.74,0); put(T,0.6,0.3,0.34,bm2,0,0.57,0); }
+  if(L.bottom==='lkilt'){ put(T,0.56,0.08,0.3,cm(shadeHex(L.bottomC,0.7)),0,0.74,0); put(T,0.6,0.34,0.34,bm2,0,0.55,0); for(let i=0;i<5;i++){ put(T,0.04,0.32,0.36,cm(shadeHex(L.bottomC,0.6)),-0.24+i*0.12,0.55,0); put(T,0.05,0.05,0.02,cm('#c0c8d0'),-0.24+i*0.12,0.66,-0.176); } } // a studded leather kilt
   if(dress){ put(T,0.54,0.12,0.3,bm2,0,0.74,0); put(T,0.64,0.4,0.38,bm2,0,0.5,0); put(T,0.66,0.05,0.4,cm(shadeHex(L.bottomC,1.5)),0,0.31,0); }
   // armour: looks only
   const arm=k=>{ const a=ARMOR[L[k]]; return a?[cm(a[0],a[2]),cm(a[1],a[2])]:null; };
@@ -2120,7 +2129,7 @@ const SW={
 const CC_ROWS=[
   {tab:'body',k:'skin',l:'Skin',sw:SW.skin},{tab:'body',k:'eyes',l:'Eyes',sw:SW.eyes},
   {tab:'body',k:'hair',l:'Hair style'},{tab:'body',k:'hairC',l:'Hair color',sw:SW.hair,show:L=>L.hair!=='bald'||L.beard!=='none'},{tab:'body',k:'beard',l:'🧔 Beard (hair color)'},
-  {tab:'clothes',k:'top',l:'Shirt',show:L=>L.bottom!=='dress'},{tab:'clothes',k:'topC',l:'Shirt color',sw:SW.cloth,show:L=>L.bottom!=='dress'},
+  {tab:'clothes',k:'top',l:'Shirt',show:L=>L.bottom!=='dress'},{tab:'clothes',k:'topC',l:'Shirt color',sw:SW.cloth,show:L=>L.bottom!=='dress'&&L.top!=='vikingsix'},
   {tab:'clothes',k:'bottom',l:'Pants, shorts, skirt or dress'},{tab:'clothes',k:'bottomC',l:'Color',sw:SW.cloth},
   {tab:'clothes',k:'belt',l:'Belt'},{tab:'clothes',k:'shoes',l:'Shoes'},{tab:'clothes',k:'shoeC',l:'Shoe color',sw:SW.cloth,show:L=>L.shoes!=='bare'},
   {tab:'armor',k:'helm',l:'⛑️ Helmet'},{tab:'armor',k:'chest',l:'🛡️ Chestplate'},{tab:'armor',k:'legs',l:'🦵 Leg armor'},{tab:'armor',k:'boots',l:'🥾 Armor boots'},
@@ -2135,12 +2144,12 @@ const STUDIO=new THREE.Vector3(48,420,48), studio=new THREE.Group(); studio.posi
 const ccLight=new THREE.DirectionalLight(0xffffff,0.45); ccLight.position.set(0.3,0.6,-1); ccLight.visible=false; scene.add(ccLight); // a soft light on the face while you dress up
 const ccModel=new THREE.Group(); studio.add(ccModel); ccModel.scale.setScalar(0.94); const ccRig=makeRig(ccModel);
 const ccEl=document.createElement('div'); ccEl.id='cc';
-ccEl.innerHTML='<div id="ccDrag"></div><div id="ccHint">🎨 Make your character<span>drag to spin them around</span></div>'+
+ccEl.innerHTML='<div id="ccDrag"></div><div id="ccHint"><b id="ccHead" style="font:inherit">🎨 Make your character</b><span>drag to spin them around</span></div>'+
   '<div id="ccPanel"><div id="ccTabs"></div><div id="ccBody"></div><div id="ccFoot"><button class="mbtn gray" id="ccRand">🎲 Surprise me</button><button class="mbtn" id="ccDone">✔ Done</button></div></div>';
 document.body.appendChild(ccEl);
 function saveLook(){ try{ localStorage.setItem(LOOK_KEY,JSON.stringify(look)); }catch(e){} }
 function applyLook(){ dressRig(rig,look); dressRig(ccRig,look); if(titleK)dressRig(titleK.hr,look);
-  const sleeve=look.bottom!=='dress'&&['long','hoodie','jacket'].includes(look.top); fpHandMat.color.set(sleeve?look.topC:look.skin); saveLook(); }
+  const sleeve=look.bottom!=='dress'&&['long','hoodie','jacket'].includes(look.top); fpHandMat.color.set(sleeve?look.topC:look.skin); if(!ccDir)saveLook(); } // a movie costume being dressed isn't saved as your own look
 function readOutfits(){ try{ const a=JSON.parse(localStorage.getItem(OUTFIT_KEY)||'[]'); return Array.isArray(a)?a.filter(o=>o&&typeof o.name==='string').map(o=>({name:o.name.slice(0,30),look:cleanLook(o.look)})):[]; }catch(e){ return []; } }
 function writeOutfits(a){ try{ localStorage.setItem(OUTFIT_KEY,JSON.stringify(a)); return true; }catch(e){ toast('Not enough space on this device to save more outfits.'); return false; } }
 function randomLook(){ const pick=a=>a[Math.floor(Math.random()*a.length)], opt=k=>pick(LOOK_OPTS[k])[0], maybe=(p,k)=>Math.random()<p?opt(k):'none';
@@ -2152,6 +2161,7 @@ function randomLook(){ const pick=a=>a[Math.floor(Math.random()*a.length)], opt=
 function ccOpen(){ if(document.pointerLockElement)document.exitPointerLock(); ccFrom=titleOn?'title':'game'; paused=true; ccOn=true; $('modal').style.display='none';
   dressRig(ccRig,look); studio.visible=true; ccLight.visible=true; titleRoot.visible=false; ccSpin=0; ccIdle=0; document.body.classList.add('cc'); ccRender(); ccFrame(); }
 function ccClose(){ ccOn=false; studio.visible=false; ccLight.visible=false; document.body.classList.remove('cc'); camera.clearViewOffset(); camera.fov=75; camera.updateProjectionMatrix();
+  if(ccDir){ dirClose(); if(ccFrom==='title')titleRoot.visible=true; openDemo(); return; }
   if(ccFrom==='title'){ titleRoot.visible=true; showTitle(); } else { closeMenu(); } }
 function ccFrame(){ // keep the character in the part of the screen the panel doesn't cover
   const w=window.innerWidth, h=window.innerHeight, port=h>w, pr=$('ccPanel').getBoundingClientRect();
@@ -2160,9 +2170,10 @@ window.addEventListener('resize',()=>{ if(ccOn)ccFrame(); });
 function ccRender(){
   $('ccTabs').innerHTML=CC_TABS.map(([k,l])=>'<div class="cctab'+(k===ccTab?' on':'')+'" data-tab="'+k+'">'+l+'</div>').join('');
   $('ccTabs').querySelectorAll('[data-tab]').forEach(t=>onClick(t,()=>{ ccTab=t.dataset.tab; ccRender(); $('ccBody').scrollTop=0; }));
-  let h='';
+  let h=ccDir?dirTopHTML():'';
   if(ccTab==='outfits'){ const list=readOutfits();
     h+='<div class="ccl">Save the outfit you have on</div><div class="ccrow"><input id="ccName" maxlength="30" placeholder="Name it, like Knight or Beach day"><button class="ibtn" id="ccSave">💾 Save</button></div>';
+    h+='<div class="ccl">Ready-made</div><div class="item">'+dirDots(vikingSix())+'<div class="tx"><b>🛡️ Viking 6-pack</b><div class="fx">Shirt off, wool trousers with leg wraps, a wide leather belt</div></div><div class="sbtns"><button class="ibtn eq" id="ccSix">Wear</button></div></div>';
     h+='<div class="ccl">My outfits</div>'+(list.length?'':'<div class="fx" style="opacity:.75">Nothing saved yet. Dress up, give it a name and tap 💾 Save.</div>');
     list.forEach((o,i)=>{ const L=o.look; h+='<div class="item"><div class="ccdots">'+[L.hairC,L.skin,L.bottom==='dress'?L.bottomC:L.topC,L.bottomC].map(c=>'<i style="background:'+c+'"></i>').join('')+'</div><div class="tx"><b>'+esc(o.name)+'</b></div><div class="sbtns"><button class="ibtn eq" data-wear="'+i+'">Wear</button><button class="ibtn gray" data-del="'+i+'">✕</button></div></div>'; });
     h+='<div class="row"><button class="mbtn gray" id="ccReset">↺ Back to the starting look</button></div>';
@@ -2170,7 +2181,7 @@ function ccRender(){
     if(r.sw){ const cur=look[r.k], custom=!r.sw.includes(cur); h+='<div class="sws">'+r.sw.map(c=>'<div class="sw'+(c===cur?' on':'')+'" data-k="'+r.k+'" data-v="'+c+'" style="background:'+c+'"></div>').join('')+
       '<label class="swc'+(custom?' on':'')+'" title="Pick any color"'+(custom?' style="background:'+cur+'"':'')+'><input type="color" data-ck="'+r.k+'" value="'+cur+'"></label></div>'; }
     else h+='<div class="chips">'+LOOK_OPTS[r.k].map(([v,l])=>'<div class="chip'+(look[r.k]===v?' on':'')+'" data-k="'+r.k+'" data-v="'+v+'">'+l+'</div>').join('')+'</div>'; }
-  const B2=$('ccBody'); B2.innerHTML=h;
+  const B2=$('ccBody'); B2.innerHTML=h; if(ccDir)dirTopBind();
   B2.querySelectorAll('[data-v]').forEach(el=>onClick(el,()=>{ look=cleanLook(Object.assign({},look,{[el.dataset.k]:el.dataset.v})); applyLook(); ccRender(); }));
   B2.querySelectorAll('[data-ck]').forEach(el=>{ el.addEventListener('input',()=>{ look=cleanLook(Object.assign({},look,{[el.dataset.ck]:el.value})); applyLook(); el.parentNode.style.background=el.value; });
     el.addEventListener('change',ccRender); });
@@ -2180,6 +2191,7 @@ function ccRender(){
       if(writeOutfits(list)){ toast('💾 Saved "'+n+'"'); ccRender(); } });
     B2.querySelectorAll('[data-wear]').forEach(el=>onClick(el,()=>{ look=cleanLook(list[+el.dataset.wear].look); applyLook(); toast('👕 Wearing "'+list[+el.dataset.wear].name+'"'); }));
     B2.querySelectorAll('[data-del]').forEach(el=>onClick(el,()=>{ const o=list[+el.dataset.del]; if(!confirm('Delete the outfit "'+o.name+'"?'))return; list.splice(+el.dataset.del,1); writeOutfits(list); ccRender(); }));
+    onClick($('ccSix'),()=>{ look=vikingSix(); applyLook(); toast('🛡️ Viking 6-pack! Norse wrestlers (glíma) fought in wool trousers with leg wraps.'); });
     onClick($('ccReset'),()=>{ if(!confirm('Go back to the starting look? Your saved outfits stay saved.'))return; look=cleanLook(LOOK0); applyLook(); ccRender(); }); } }
 onClick($('ccRand'),()=>{ look=randomLook(); applyLook(); ccRender(); sfx('coin'); });
 onClick($('ccDone'),ccClose);
@@ -2489,14 +2501,62 @@ function cleanScene(o){ const s=Object.assign({},DM_SCENE0); if(!o||typeof o!=='
   for(const [k,T] of [['act',DM_ACT],['time',DM_TIME],['wx',DM_WX],['land',DM_LAND],['cam',DM_CAM],['crowd',DM_CROWD],['pyro',DM_PYRO],['mouth',DM_MOUTH],['wonder',DM_WON],['dcity',DM_CITY],['dsrc',DM_DSRC],['giant',DM_GIANT],['wmon',DM_WMON],['fx',DM_FXS],['fstat',DM_FSTAT],['fband',DM_FBAND],['fcrowd',DM_FCROWD],['horse',DM_HORSE],['rstory',DM_RSTORY],['dcar',DM_DCAR],['dend',DM_DEND],['mstory',DM_MSTORY],['mxlook',DM_MXLOOK],['mxshot',DM_MXSHOT]])if(T[o[k]]||(k==='dcity'&&typeof o[k]==='string'&&/^(city|newyork|sanfran|orlando|philly)$/.test(o[k])))s[k]=o[k];
   if(o.singers!==undefined&&isFinite(+o.singers))s.singers=Math.max(0,Math.min(3,Math.round(+o.singers)));
   s.secs=Math.max(3,Math.min(300,Math.round(+o.secs||s.secs))); s.cap=typeof o.cap==='string'?o.cap.slice(0,80):''; return s; }
+// --- the Director's Wardrobe: each movie in the playlist gets a costume card (chosen once, saved with the playlist)
+const MOVIE_KEYS={odyssey:['🏛️','The Odyssey','Odysseus'],matrix:['💊','The Matrix','Neo'],rocky:['🥊','Rocky','Rocky'],blade:['🌃','Blade Runner','Deckard'],elf:['🎄','Elf','Buddy'],beowulf:['🛡️','Beowulf','Beowulf']};
+const DIR_WEAPONS={fists:'👊 Fists (the story\'s own weapons)',sword:'⚔️ Sword',axe:'🪓 Battle axe',spear:'🔱 Spear',bow:'🏹 Bow',hammer:'🔨 War hammer',blaster:'🔫 Blaster'};
+const DIR_GAME_WP={sword:'diamond',axe:'quartz',spear:'quartz',bow:'bow',hammer:'granite',blaster:'blaster'}; // the game weapon used in the hero's hand in other scenes
+function cleanCostumes(o){ const out={}; if(o&&typeof o==='object')for(const k in MOVIE_KEYS){ const v=o[k]; if(v&&typeof v==='object'&&v.look)out[k]={look:cleanLook(v.look),weapon:DIR_WEAPONS[v.weapon]?v.weapon:'fists'}; } return out; }
 function readDemo(){ let c=null; try{ c=JSON.parse(localStorage.getItem(DEMO_KEY)||'null'); }catch(e){} if(!c||!Array.isArray(c.scenes))c=JSON.parse(JSON.stringify(DEMO0));
-  return {scenes:c.scenes.slice(0,30).map(cleanScene),loop:c.loop!==false,fades:c.fades!==false,world:c.world==='mine'?'mine':'demo',seed:Math.abs(+c.seed|0)||2026,fx:DM_FX[c.fx]?c.fx:'normal'}; }
+  return {scenes:c.scenes.slice(0,30).map(cleanScene),loop:c.loop!==false,fades:c.fades!==false,world:c.world==='mine'?'mine':'demo',seed:Math.abs(+c.seed|0)||2026,fx:DM_FX[c.fx]?c.fx:'normal',costumes:cleanCostumes(c.costumes),dirWeapon:DIR_WEAPONS[c.dirWeapon]?c.dirWeapon:'fists'}; }
 let dmCfg=readDemo();
-function saveDemo(){ try{ localStorage.setItem(DEMO_KEY,JSON.stringify(dmCfg)); }catch(e){} }
+function saveDemo(){ dirPrune(); try{ localStorage.setItem(DEMO_KEY,JSON.stringify(dmCfg)); }catch(e){} }
 const dmEl=document.createElement('div'); dmEl.innerHTML='<div id="dmFade" class="ui dm"></div><div id="dmCap" class="ui dm"></div><button id="dmStop" class="ui dm">■ Stop demo</button>';
 while(dmEl.firstChild)document.body.appendChild(dmEl.firstChild);
 let demo=null, demoUp=false, demoDown=false, dmPokeT=null;
 function dmTime(n){ return Math.floor(n/60)+':'+String(n%60).padStart(2,'0'); }
+function movieOf(sc){ if(!sc)return null; return isOdy(sc)?'odyssey':isMx(sc)?'matrix':isRk(sc)?'rocky':isBr(sc)?'blade':isElf(sc)?'elf':isWf(sc)?'beowulf':null; }
+function dirFace(){ return {skin:look.skin,eyes:look.eyes,hair:look.hair,hairC:look.hairC,beard:look.beard}; } // your own face and hair, under a movie costume
+function movieSuggest(k){ const B0=Object.assign({},LOOK0,dirFace()); let L;
+  if(k==='odyssey')L=Object.assign(B0,{top:'tee',topC:'#ece4d0',bottom:'skirt',bottomC:'#ece4d0',shoes:'boots',shoeC:'#8a5a2a',belt:'belt',cape:'plain',capeC:'#2a5ad8'}); // a Greek tunic and a blue cloak
+  else if(k==='matrix')L=Object.assign(B0,{hair:'short',hairC:'#1a1a1a',beard:'none',top:'long',topC:'#141416',bottom:'pants',bottomC:'#141416',shoes:'boots',shoeC:'#0a0a0a',glasses:'shades',cape:'plain',capeC:'#141416'}); // all in black, with dark glasses
+  else if(k==='rocky')L=Object.assign(B0,{top:'hoodie',topC:'#7a7a82',bottom:'pants',bottomC:'#6a6a72',shoes:'sneakers',shoeC:'#2a2a2a',hat:'beanie',hatC:'#1a1a1a'}); // a gray sweatsuit and a black hat
+  else if(k==='blade')L=Object.assign(B0,{top:'jacket',topC:'#7a6a48',bottom:'pants',bottomC:'#3a3a3e',shoes:'shoes',shoeC:'#2a1a10'}); // a long tan coat
+  else if(k==='elf')L=Object.assign({},LOOK0,ELF_SUIT,{skin:'#f6dcc8',hair:'curly',hairC:'#f0d070',eyes:'#3a7ad8',beard:'none'}); // Buddy's elf suit
+  else L=Object.assign({},LOOK0,dirFace(),WF_HERO); // Beowulf's chainmail and blue cape
+  return {look:cleanLook(L),weapon:'fists'}; }
+function costumeFor(k){ return (dmCfg.costumes&&dmCfg.costumes[k])||movieSuggest(k); }
+function dirPrune(){ if(!dmCfg.costumes)dmCfg.costumes={}; const keys=new Set(dmCfg.scenes.map(movieOf).filter(Boolean)); for(const k in dmCfg.costumes)if(!keys.has(k))delete dmCfg.costumes[k]; } // a movie's costume goes when its chapters leave the playlist
+// a ready-made Viking 6-pack: your own face, shirt off, wool trousers with leg wraps and a wide leather belt
+function vikingSix(){ return cleanLook(Object.assign({},LOOK0,dirFace(),{top:'vikingsix',bottom:'wraps',bottomC:'#4a3a2a',belt:'wide',shoes:'boots',shoeC:'#5a3a1e',cape:'none',helm:'none',chest:'none',legs:'none',boots:'none',hat:'none',glasses:'none',back:'none',neck:'none'})); }
+function dirDots(L){ return '<div class="ccdots">'+[L.hairC,L.skin,L.top==='vikingsix'?L.skin:L.bottom==='dress'?L.bottomC:L.topC,L.bottomC].map(c=>'<i style="background:'+c+'"></i>').join('')+'</div>'; }
+function dirCardsHTML(){ dirPrune(); const keys=[...new Set(dmCfg.scenes.map(movieOf).filter(Boolean))], other=dmCfg.scenes.some(s=>!isFilm(s)); if(!keys.length&&!other)return '';
+  let h='<h3>🎬 Costumes</h3><div class="say" style="margin-bottom:6px">You\'re the director: dress each movie\'s hero once and every chapter uses it, until that movie leaves the list. <b>👊 Fists</b> means each scene uses the weapon it needs.</div>';
+  for(const k of keys){ const [ic,mv,hero]=MOVIE_KEYS[k], C=costumeFor(k), mine=!!dmCfg.costumes[k];
+    h+='<div class="item">'+dirDots(C.look)+'<div class="tx"><b>'+ic+' '+mv+': '+hero+'</b><div class="fx">'+(mine?'Your costume':'Suggested costume')+' · '+DIR_WEAPONS[C.weapon]+'</div></div><div class="sbtns"><button class="ibtn eq" data-dress="'+k+'">✏️ Dress</button>'+(mine?'<button class="ibtn gray" data-undress="'+k+'" title="Back to the suggestion">↺</button>':'')+'</div></div>'; }
+  if(other)h+='<div class="item"><div class="ic">🧍</div><div class="tx"><b>Your hero in the other scenes</b><div class="fx">Weapon in hand</div><select data-dirwp="1">'+Object.entries(DIR_WEAPONS).map(([a,b])=>'<option value="'+a+'"'+(a===dmCfg.dirWeapon?' selected':'')+'>'+b+'</option>').join('')+'</select></div></div>';
+  return h; }
+function dirBind(redraw){ const box=$('mbox'); box.querySelectorAll('[data-dress]').forEach(el=>onClick(el,()=>dirOpen(el.dataset.dress)));
+  box.querySelectorAll('[data-undress]').forEach(el=>onClick(el,()=>{ delete dmCfg.costumes[el.dataset.undress]; saveDemo(); redraw(); }));
+  box.querySelectorAll('[data-dirwp]').forEach(el=>el.addEventListener('change',()=>{ dmCfg.dirWeapon=DIR_WEAPONS[el.value]?el.value:'fists'; saveDemo(); })); }
+// the character builder in director mode: it edits the movie's costume, not your own character
+let ccDir=null;
+function dirOpen(k){ const C=costumeFor(k); ccDir={k,was:look,weapon:C.weapon}; look=cleanLook(C.look); $('mbox').classList.remove('wide'); ccOpen(); $('ccDone').textContent='🎬 Use this costume'; $('ccHead').textContent='🎬 Director\'s Wardrobe'; applyLook(); }
+function dirTopHTML(){ const [ic,mv,hero]=MOVIE_KEYS[ccDir.k]; return '<div class="item" style="display:block"><b>🎬 Director: dress '+hero+' for '+ic+' '+mv+'</b><div class="fx">The story still changes the costume where it needs to.</div></div>'+
+  '<div class="ccl">Weapon</div><div class="chips">'+Object.entries(DIR_WEAPONS).map(([v,l])=>'<div class="chip'+(ccDir.weapon===v?' on':'')+'" data-dw="'+v+'">'+l+'</div>').join('')+'</div>'+
+  '<div class="ccl">Quick looks</div><div class="chips"><div class="chip" data-dq="suggest">↺ Back to the suggestion</div><div class="chip" data-dq="six">🛡️ Viking 6-pack</div><div class="chip" data-dq="mine">🙂 My own character</div></div>'; }
+function dirTopBind(){ const B2=$('ccBody'); B2.querySelectorAll('[data-dw]').forEach(el=>onClick(el,()=>{ ccDir.weapon=el.dataset.dw; ccRender(); }));
+  B2.querySelectorAll('[data-dq]').forEach(el=>onClick(el,()=>{ const q=el.dataset.dq; look=q==='six'?vikingSix():q==='mine'?cleanLook(ccDir.was):movieSuggest(ccDir.k).look; applyLook(); ccRender(); })); }
+function dirClose(){ const D=ccDir; dmCfg.costumes[D.k]={look:cleanLook(look),weapon:D.weapon}; look=D.was; ccDir=null; applyLook(); saveDemo(); $('ccDone').textContent='✔ Done'; $('ccHead').textContent='🎨 Make your character'; toast('🎬 '+MOVIE_KEYS[D.k][2]+'\'s costume is saved for this playlist.'); }
+// the director's weapon, carried on the hero's back in a movie (Fists: the story's own weapons only)
+let dirBack=null;
+function dirBackClear(){ if(dirBack){ dirBack.parent&&dirBack.parent.remove(dirBack); dirBack=null; } }
+function dirBackAttach(k){ dirBackClear(); const w=k?costumeFor(k).weapon:'fists'; if(w==='fists')return; const g=new THREE.Group(); g.position.set(0,1.0,0.26); g.rotation.z=0.6; rig.torso.add(g); dirBack=g; const wd=mm(0x6a4424), st=mm(0xd0d4da);
+  if(w==='sword'){ mb(g,0.08,1.0,0.03,st,0,0.25,0); mb(g,0.3,0.06,0.08,mm(0xc8a030),0,-0.27,0); mb(g,0.06,0.24,0.06,wd,0,-0.42,0); }
+  else if(w==='axe'){ mb(g,0.06,1.1,0.06,wd,0,0,0); mb(g,0.34,0.3,0.04,st,0.16,0.42,0); }
+  else if(w==='spear'){ mb(g,0.05,1.7,0.05,wd,0,0.1,0); const t=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.28,4),st); t.position.y=1.08; g.add(t); }
+  else if(w==='bow'){ const b=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.03,4,16,Math.PI),wd); b.rotation.z=-Math.PI/2; g.add(b); mb(g,0.01,1.0,0.01,mm(0xf2f2e8),0,0,0); }
+  else if(w==='hammer'){ mb(g,0.06,1.0,0.06,wd,0,0,0); mb(g,0.24,0.2,0.4,mm(0x8a8a90),0,0.48,0); }
+  else if(w==='blaster'){ mb(g,0.14,0.18,0.5,mm(0x2a2a30),0,0,0); mb(g,0.08,0.2,0.1,mm(0x1a1a1e),0,-0.14,0.12); } }
 function openDemo(){ if(document.pointerLockElement)document.exitPointerLock(); paused=true; mp3Load().then(ok=>{ if(ok&&$('dmMp3'))$('dmMp3').textContent=mp3Name; });
   const sel=(T,k,i,v)=>'<select data-i="'+i+'" data-k="'+k+'">'+Object.entries(T).map(([a,b])=>'<option value="'+a+'"'+(a===v?' selected':'')+'>'+b+'</option>').join('')+'</select>';
   const tot=dmCfg.scenes.reduce((a,s)=>a+s.secs,0);
@@ -2506,7 +2566,7 @@ function openDemo(){ if(document.pointerLockElement)document.exitPointerLock(); 
     '<div class="fx" style="margin-top:8px">Video quality (Smooth records more evenly on phones)</div><div class="chips" style="margin-top:4px">'+Object.entries(SHORT_Q).map(([k,o])=>'<div class="chip'+(shortQ===k?' on':'')+'" data-squal="'+k+'">'+o.n+'</div>').join('')+'</div>'+
     '<div class="fx" style="margin-top:8px">Hero\'s outfit</div><div class="chips" style="margin-top:4px">'+Object.entries(SHORT_OUTFITS).map(([k,l])=>'<div class="chip'+(shortOutfit===k?' on':'')+'" data-sout="'+k+'">'+l+'</div>').join('')+'</div></div></div>'+
     '<div class="row"><button class="mbtn" id="shWatch">▶ Watch it</button><button class="mbtn gold" id="shRec">⏺ Record video</button></div>'+
-    '<div class="row"><button class="mbtn gold" id="dmPlayTop">▶ Quick start: play the demo</button></div><h3>🎞️ Scenes <span class="dmTot">total '+dmTime(tot)+'</span></h3>';
+    '<div class="row"><button class="mbtn gold" id="dmPlayTop">▶ Quick start: play the demo</button></div>'+dirCardsHTML()+'<h3>🎞️ Scenes <span class="dmTot">total '+dmTime(tot)+'</span></h3>';
   dmCfg.scenes.forEach((s,i)=>{ h+='<div class="dmScene"><div class="dmHead"><b>Scene '+(i+1)+'</b><span class="sbtns"><button class="ibtn gray" data-mv="'+i+'" data-d="-1"'+(i?'':' disabled')+'>▲</button><button class="ibtn gray" data-mv="'+i+'" data-d="1"'+(i<dmCfg.scenes.length-1?'':' disabled')+'>▼</button><button class="ibtn gray" data-dup="'+i+'" title="Copy this scene">⧉</button><button class="ibtn gray" data-rm="'+i+'">✕</button></span></div>'+
     '<div class="dmGrid"><label>What happens'+sel(DM_ACT,'act',i,s.act)+'</label>'+(s.act==='stadium'?'<label>Giant band shots'+sel(DM_GIANT,'giant',i,s.giant)+'</label>':'')+(s.act==='fire'?'<label>What burns'+sel(DM_FSTAT,'fstat',i,s.fstat)+'</label><label>Giant band at the edges'+sel(DM_FBAND,'fband',i,s.fband)+'</label><label>Crowd'+sel(DM_FCROWD,'fcrowd',i,s.fcrowd)+'</label><label>Singing'+sel(DM_MOUTH,'mouth',i,s.mouth)+'</label>':s.act==='concert'||s.act==='stadium'?
       '<label>Backup singers'+sel(DM_SING,'singers',i,String(s.singers))+'</label><label>Crowd'+sel(DM_CROWD,'crowd',i,s.crowd)+'</label><label>Pyrotechnics'+sel(DM_PYRO,'pyro',i,s.pyro)+'</label><label>Singing'+sel(DM_MOUTH,'mouth',i,s.mouth)+'</label>':
@@ -2568,7 +2628,7 @@ function openDemo(){ if(document.pointerLockElement)document.exitPointerLock(); 
   onClick($('dmWorld'),()=>{ dmCfg.world=dmCfg.world==='demo'?'mine':'demo'; saveDemo(); redraw(); });
   if($('dmSeed'))$('dmSeed').addEventListener('input',()=>{ dmCfg.seed=Math.abs(+$('dmSeed').value|0)||1; saveDemo(); });
   onClick($('dmLoop'),()=>{ dmCfg.loop=!dmCfg.loop; saveDemo(); redraw(); }); onClick($('dmFades'),()=>{ dmCfg.fades=!dmCfg.fades; saveDemo(); redraw(); });
-  onClick($('dmPlayTop'),()=>$('dmPlay').click()); // the quick start at the top does the same as Play at the bottom
+  dirBind(openDemo); onClick($('dmPlayTop'),()=>$('dmPlay').click()); // the quick start at the top does the same as Play at the bottom
   onClick($('dmPlay'),()=>{ if(!dmCfg.scenes.length){ toast('Add a scene first.'); return; } if(mus.src==='yt'&&!ytParse(mus.yt)){ toast('🎵 Paste a YouTube link first, or pick another song.'); return; } demoStart(); });
   onClick($('dmBack'),()=>{ musicStop(); $('mbox').classList.remove('wide'); $('modal').style.display='none'; if(!titleOn)closeMenu(); }); }
 // --- time of day, weather and land: only the demo changes them, and it puts them back afterwards
@@ -2612,7 +2672,7 @@ function demoStart(){ if(document.pointerLockElement)document.exitPointerLock();
   if(dmCfg.world==='demo'){ placed.clear(); setWorldSize(96,48,96); generate(dmCfg.seed); rebuildAll(); refreshPortals(); }
   applyMode(); paused=false; document.body.classList.add('demo'); $('dmCap').classList.remove('on');
   if(mus.src!=='none')musicPlay(); demoNext(true); }
-function demoStop(){ if(!demo)return; shortEnd(); if(drive)exitVehicle(true,true); mobsOn=demo.was.mobsOn; demo=null; document.body.classList.remove('duser','dconc'); clearFallen(); if(clubK)clubK.micHand.visible=false; if(document.pointerLockElement)document.exitPointerLock(); demoUp=demoDown=false; club.visible=false; arena.visible=false; camp.visible=false; if(campK){ campK.mic.visible=false; campK.gl=null; } canvas.style.transform=''; fxSet('normal'); singKeys.clear(); setMouth(rig,0); model.rotation.z=0; for(const b of brickPool){ b.on=false; b.m.visible=false; } viewF=-1; musicStop(); mxRainOff(); setTime('day'); setLand('normal'); setWeather('clear');
+function demoStop(){ if(!demo)return; dirBackClear(); shortEnd(); if(drive)exitVehicle(true,true); mobsOn=demo.was.mobsOn; demo=null; document.body.classList.remove('duser','dconc'); clearFallen(); if(clubK)clubK.micHand.visible=false; if(document.pointerLockElement)document.exitPointerLock(); demoUp=demoDown=false; club.visible=false; arena.visible=false; camp.visible=false; if(campK){ campK.mic.visible=false; campK.gl=null; } canvas.style.transform=''; fxSet('normal'); singKeys.clear(); setMouth(rig,0); model.rotation.z=0; for(const b of brickPool){ b.on=false; b.m.visible=false; } viewF=-1; musicStop(); mxRainOff(); setTime('day'); setLand('normal'); setWeather('clear');
   document.body.classList.remove('demo'); $('dmFade').style.opacity=0; $('dmCap').classList.remove('on'); $('dmStop').classList.remove('on');
   for(const m of mobs.slice())removeMob(m); hadSave=loadCurrent(); if(!hadSave)startSurvival(); showTitle(); }
 function demoNext(first){ let i=demo.i+1; if(i>=dmCfg.scenes.length){ if(!dmCfg.loop){ demoStop(); return; } i=0; if(dmCfg.world==='demo'){ placed.clear(); clearEntities(); generate(dmCfg.seed); rebuildAll(); demo.odyWorld=demo.mxWorld=demo.brWorld=demo.elWorld=demo.wfWorld=demo.rkWorld=demo.ranchWorld=demo.dragWorld=demo.mansionWorld=demo.petWorld=false; } }
@@ -2624,11 +2684,11 @@ function solidY(x,z){ for(let y=H-1;y>=0;y--){ const b=world[idx(x,y,z)]; if(b&&
 function groundY(x,z){ const s=surfaceAt(Math.floor(x),Math.floor(z)); return s.y+1; }
 function landSpot(cx,cz,r){ for(let k=0;k<40;k++){ const a=Math.random()*Math.PI*2, d=Math.random()*r, x=Math.floor(cx+Math.cos(a)*d), z=Math.floor(cz+Math.sin(a)*d);
   if(x<3||z<3||x>=W-3||z>=D-3)continue; const s=surfaceAt(x,z); if(s.y<0||s.id===ID.water||s.id===ID.lava||s.id===ID.leaves||!B[s.id].solid)continue; return [x+0.5,s.y+1,z+0.5]; } return [CX+0.5,groundY(CX,CZ+2),CZ+2.5]; }
-function demoSetup(sc){ if(isFilm(sc)){ if(musOnNow==='tune'){ tuneStop(); musOnNow=''; demo.tunePaused=true; } } else if(demo.tunePaused){ demo.tunePaused=false; musicPlay(); } // the stories bring their own soundtrack
+function demoSetup(sc){ dirBackClear(); if(isFilm(sc)){ if(musOnNow==='tune'){ tuneStop(); musOnNow=''; demo.tunePaused=true; } } else if(demo.tunePaused){ demo.tunePaused=false; musicPlay(); } // the stories bring their own soundtrack
   if(drive)exitVehicle(true,true); petsClear(); storyReset(); if(riding())dismount(true); if((demo.cityWorld&&sc.act!=='city')||(demo.ranchWorld&&sc.act!=='ride')||(demo.dragWorld&&sc.act!=='drag')||(demo.mansionWorld&&sc.act!=='thanks')||(demo.odyWorld&&!isOdy(sc))||(demo.mxWorld&&!isMx(sc))||(demo.rkWorld&&!isRk(sc))||(demo.brWorld&&!isBr(sc))||(demo.elWorld&&!isElf(sc))||(demo.wfWorld&&!isWf(sc))||(demo.petWorld&&sc.act!=='petshop'))demoBaseWorld(); dressHero(); setTime(sc.time); setLand(sc.land); setWeather(sc.wx);
   for(const m of mobs.slice())removeMob(m); for(const c of drops)scene.remove(c.m); drops.length=0; if(boom){ scene.remove(boom.mesh); boom=null; }
   hp=MAXHP; dead=false; burning=0; clearWeb(false); setFly(false,false); pl.v=[0,0,0]; pl.kb=[0,0,0]; pitch=-0.1;
-  weapon=sc.act==='fight'?'diamond':isConc(sc)||sc.act==='chop'||sc.act==='thanks'||sc.act==='shortmow'||sc.act==='cubemovies'?'fists':demo.was.weapon; refreshWeapon(); camMode=sc.cam==='first'&&sc.act!=='stadium'&&sc.act!=='fire'?1:3;
+  weapon=!isFilm(sc)&&dmCfg.dirWeapon&&dmCfg.dirWeapon!=='fists'&&!isConc(sc)&&!['chop','thanks','shortmow','cubemovies'].includes(sc.act)?DIR_GAME_WP[dmCfg.dirWeapon]:sc.act==='fight'?'diamond':isConc(sc)||sc.act==='chop'||sc.act==='thanks'||sc.act==='shortmow'||sc.act==='cubemovies'?'fists':demo.was.weapon; refreshWeapon(); camMode=sc.cam==='first'&&sc.act!=='stadium'&&sc.act!=='fire'?1:3;
   const P=demo.pil={t:0,d:1e9,up:0,side:0,n:0,wp:null,wpT:0,jT:2+Math.random()*2};
   demo.puppet=false; club.visible=false; merchant.g.visible=true; model.rotation.z=0; setMouth(rig,0); viewF=-1; for(const b of brickPool){ b.on=false; b.m.visible=false; }
   if(sc.act==='fight'||sc.act==='wonder')arrows.explode=999; // bomb arrows for the show (nothing the demo does is saved)
@@ -4734,8 +4794,7 @@ function chairMesh(){ const g=new THREE.Group(), w=lm(0x8a5a2e), dk=lm(0x6b4220)
 function onRanch(){ return curPlace()==='ranch'&&!!ranchK; }
 function riding(){ return !!(ranchK&&ranchK.ride); }
 function heroLook(){ if(shortK&&shortK.look)return shortK.look; if(demo&&demo.sc&&demo.sc.act==='ride')return Object.assign({},look,COWBOY); // the demo always rides as a cowboy
-  if(demo&&demo.sc&&typeof isElf==='function'&&isElf(demo.sc))return Object.assign({},look,{skin:'#f6dcc8',hair:'curly',hairC:'#f0d070',eyes:'#3a7ad8',beard:'none',glasses:'none'}); // Buddy: the same fair skin, blond curls and blue eyes from baby to grown-up
-  if(demo&&demo.sc&&typeof isWf==='function'&&isWf(demo.sc))return wfHeroLook(); // Beowulf: long golden hair, then silver in his old age
+  if(demo&&demo.sc&&typeof movieOf==='function'){ const k=movieOf(demo.sc); if(k){ const L=Object.assign({},costumeFor(k).look); if(k==='beowulf'&&wfAgeOld())Object.assign(L,WF_OLD); return L; } } // a movie's hero: the director's costume, or the suggested one
   if(curPlace()==='ranch'&&ranchK){ const L=Object.assign({},look); for(const [k] of GEAR)if(ranchK.gear[k])L[k]=COWBOY[k]; if(ranchK.gear.neck)L.neckC=COWBOY.neckC;
     if(ranchK.gear.hat)L.hatC=COWBOY.hatC; if(ranchK.gear.top)L.topC=COWBOY.topC; if(ranchK.gear.bottom)L.bottomC=COWBOY.bottomC; if(ranchK.gear.shoes)L.shoeC=COWBOY.shoeC; if(ranchK.gear.beard)L.beard=ranchK.gear.beard; return L; }
   return look; }
@@ -7721,7 +7780,7 @@ function odDefaults(){ const K=odyK; K.ride=null; K.ships.forEach(s=>{ if(s.home
   K.boulder.position.set(79,OD.cave.floor+3.1,57.5); K.horse.hatch.rotation.y=0; K.gate.forEach(g=>g.rotation.y=0); const [ix,iz]=OD.ithaca; K.pen.g.position.set(ix,23,iz+5); K.pen.g.rotation.y=Math.PI; K.tel.g.position.set(ix+3,23,iz+2); K.tel.g.rotation.y=Math.PI; K.pen.g.visible=K.tel.g.visible=true; odRest(K.pen); odRest(K.tel); }
 function odFree(g){ g.traverse(o=>{ if(o.geometry)o.geometry.dispose(); if(!o.material)return; for(const m of [].concat(o.material))if(m.userData.own||o.isSprite){ if(m.map)m.map.dispose(); m.dispose(); } }); } // a chapter's own faces, clothes and bubbles (the shared block textures stay)
 function odBubOff(par,who){ if(!who.bub)return; par.remove(who.bub); if(who.bub.material.map)who.bub.material.map.dispose(); who.bub.material.dispose(); who.bub=null; }
-function odyPilot(dt,P){ const S=P.S; if(!S||!(S.mx?mxK:S.rk?rkK:S.br?brK:S.el?elK:S.wf?wfK:odyK))return; S.t+=dt; S.ch.tick(S,dt); P.hs=S.hs||0; for(const p of S.speak)if(p!==S.hero&&p.bubT>0){ p.bubT-=dt; if(p.bubT<=0)odBubOff(p.g,p); }
+function odyPilot(dt,P){ const S=P.S; if(!S||!(S.mx?mxK:S.rk?rkK:S.br?brK:S.el?elK:S.wf?wfK:odyK))return; if(!S.dirW){ S.dirW=true; dirBackAttach(movieOf(demo.sc)); } S.t+=dt; S.ch.tick(S,dt); P.hs=S.hs||0; for(const p of S.speak)if(p!==S.hero&&p.bubT>0){ p.bubT-=dt; if(p.bubT<=0)odBubOff(p.g,p); }
   if(S.hero.bubT>0){ S.hero.bubT-=dt; if(S.hero.bubT<=0)odBubOff(model,S.hero); } }
 function odyCam(dt){ const P=demo.pil, S=P&&P.S; if(!S||!(S.mx?mxK:S.rk?rkK:S.br?brK:S.el?elK:S.wf?wfK:odyK))return; if(S.ch.pose)S.ch.pose(S); if(S.rk)rkMickeyLook(dt); model.visible=!S.hideHero; const c=S.ch.cam(S), want=new THREE.Vector3(...c[0]), look=new THREE.Vector3(...c[1]);
   if(!demo.cam||demo.cam.k!=='od'||demo.cam.shot!==c[2])demo.cam={k:'od',p:want.clone(),l:look.clone(),shot:c[2]}; else { demo.cam.p.lerp(want,Math.min(1,dt*2.5)); demo.cam.l.lerp(look,Math.min(1,dt*4)); }
@@ -9851,10 +9910,10 @@ function elPerson(par,kind,x,y,z,ry){ if(kind==='papa'){ const a=elElf(par,x,y,z
   if(kind==='kidbuddy'){ elHat(a.R.head,0x1a8a3a); mb(a.R.torso,0.58,0.08,0.32,mm(0xf6f6f6),0,0.72,0); }
   if(kind==='michael')a.g.scale.setScalar(0.8); return a; }
 // Buddy: your hero in a green elf suit with a white fur trim, yellow tights and a pointy hat
-function elBuddy(S,pack){ const put=(par,w,h,d,col,x,y,z)=>{ const b=box(w,h,d,mm(col)); b.position.set(x,y,z); par.add(b); S.bits.push(b); return b; };
+function elBuddy(S,pack){ const suit=!elfSuitOn()&&!(dmCfg.costumes&&dmCfg.costumes.elf), put=(par,w,h,d,col,x,y,z)=>{ if(!suit)return null; const b=box(w,h,d,mm(col)); b.position.set(x,y,z); par.add(b); S.bits.push(b); return b; };
   put(rig.torso,0.58,0.84,0.34,0x1a8a3a,0,1.0,0); put(rig.torso,0.62,0.1,0.36,0xf6f6f6,0,0.6,0); put(rig.torso,0.6,0.08,0.36,0xf6f6f6,0,1.42,0); put(rig.torso,0.6,0.08,0.36,0x111111,0,0.84,0); put(rig.torso,0.14,0.1,0.02,0xf2c230,0,0.84,-0.19);
   for(const a of [armL,armR]){ put(a,0.28,0.68,0.28,0x1a8a3a,0,-0.3,0); put(a,0.3,0.08,0.3,0xf6f6f6,0,-0.6,0); } for(const l of [legL,legR])put(l,0.27,0.72,0.27,0xf0d040,0,-0.34,0);
-  const h=elHat(head,0x1a8a3a,0.47); S.bits.push(h);
+  if(suit){ const h=elHat(head,0x1a8a3a,0.47); S.bits.push(h); }
   if(pack){ const b=grp(rig.torso,0,1.05,0.42); S.bits.push(b); mb(b,0.62,0.9,0.4,mm(0x8a5a2a),0,0,0); for(let i=0;i<5;i++){ const cc=mcyl(b,0.04,0.04,0.7,mm(i%2?0xf6f6f6:0xd81a2a),-0.24+i*0.12,0.6,0,6); cc.rotation.z=(i-2)*0.12; } for(let i=0;i<6;i++)msph(b,0.05,glowM([0xff3a3a,0x3aff6a,0xffd23a][i%3]),-0.3+i*0.12,0.3,0.21); S.pack=b; } }
 // props
 function elTree(par,x,y,z,h,lit){ const g=grp(par,x,y,z), s=h/8; mcyl(g,0.4*s,0.5*s,1.2*s,mm(0x5a3a1a),0,0.6*s,0,8); const orn=[];
