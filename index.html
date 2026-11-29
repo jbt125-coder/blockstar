@@ -2699,7 +2699,7 @@ function demoSetup(sc){ dirBackClear(); if(isFilm(sc)){ if(musOnNow==='tune'){ t
   hp=MAXHP; dead=false; burning=0; clearWeb(false); setFly(false,false); pl.v=[0,0,0]; pl.kb=[0,0,0]; pitch=-0.1;
   weapon=!isFilm(sc)&&dmCfg.dirWeapon&&dmCfg.dirWeapon!=='fists'&&!isConc(sc)&&!['chop','thanks','shortmow','cubemovies'].includes(sc.act)?DIR_GAME_WP[dmCfg.dirWeapon]:sc.act==='fight'?'diamond':isConc(sc)||sc.act==='chop'||sc.act==='thanks'||sc.act==='shortmow'||sc.act==='cubemovies'?'fists':demo.was.weapon; refreshWeapon(); camMode=sc.cam==='first'&&sc.act!=='stadium'&&sc.act!=='fire'?1:3;
   const P=demo.pil={t:0,d:1e9,up:0,side:0,n:0,wp:null,wpT:0,jT:2+Math.random()*2};
-  demo.puppet=false; club.visible=false; merchant.g.visible=sc.act==='flint'; // Flint only appears in his own scene model.rotation.z=0; setMouth(rig,0); viewF=-1; for(const b of brickPool){ b.on=false; b.m.visible=false; }
+  demo.puppet=false; club.visible=false; merchant.g.visible=sc.act==='flint'; /* Flint only appears in his own scene */ model.rotation.z=0; setMouth(rig,0); viewF=-1; for(const b of brickPool){ b.on=false; b.m.visible=false; }
   if(sc.act==='fight'||sc.act==='wonder')arrows.explode=999; // bomb arrows for the show (nothing the demo does is saved)
   clearFallen(); if(clubK)clubK.micHand.visible=false; document.body.classList.toggle('dconc',isConc(sc)); arena.visible=false; camp.visible=false; if(campK)campK.mic.visible=false; canvas.style.transform=''; for(const c of clouds)c.visible=true;
   if(sc.act==='shortmow'){ shortSetup(sc,P); return; }
@@ -5541,7 +5541,7 @@ function update(dt){
   if((cityK||ranchK)&&!drive&&!demo){ const gp=padRead(); if(gp.y&&!padYWas&&act)act.fn(); padYWas=gp.y; }
 
   if(!cityK)for(const v of vehList()){ if(v.V.siren)sirenTick(v,dt); vehSmoke(v,dt); }
-  portalCheck(); if(portalMeshes.length){ drawSwirls(dt); portalLabels(); } if(intK)interiorTick(dt); smokeTick(dt); if(saplings.length)saplingTick(dt); if(cityK)cityTick(dt); if(ranchK)ranchTick(dt); if(dragK)dragTick(dt); if(mansionK)mansionTick(dt); mowerTick(dt); coralTick(dt); if(odyK)odyTick(dt); if(mxK)mxTick(dt); if(brK)brTick(dt); brVkTick(dt); flyVehButtons(); if(elK)elTick(dt); if(wfK)wfTick(dt); if(rjK)rjTick(dt); if(demo&&!(demo.sc&&demo.sc.act==='flint'))merchant.g.visible=false; // Flint stays out of every demo scene but his own elToyTick(dt); if(rkK)rkTick(dt); rkBallTick(dt); petsTick(dt); fishTick(dt); dashTick(dt); if(!demo&&wxPts)updateWeather(dt);
+  portalCheck(); if(portalMeshes.length){ drawSwirls(dt); portalLabels(); } if(intK)interiorTick(dt); smokeTick(dt); if(saplings.length)saplingTick(dt); if(cityK)cityTick(dt); if(ranchK)ranchTick(dt); if(dragK)dragTick(dt); if(mansionK)mansionTick(dt); mowerTick(dt); coralTick(dt); if(odyK)odyTick(dt); if(mxK)mxTick(dt); if(brK)brTick(dt); brVkTick(dt); flyVehButtons(); if(elK)elTick(dt); if(wfK)wfTick(dt); if(rjK)rjTick(dt); if(demo&&!(demo.sc&&demo.sc.act==='flint'))merchant.g.visible=false; /* Flint stays out of every demo scene but his own */ elToyTick(dt); if(rkK)rkTick(dt); rkBallTick(dt); petsTick(dt); fishTick(dt); dashTick(dt); if(!demo&&wxPts)updateWeather(dt);
   updateMobs(dt); updateShots(dt); updateBoomerang(dt); updateDrops(dt); updateTarget();
 
   // world sim
@@ -12803,20 +12803,20 @@ function inWater(x,y,z){ return get(Math.floor(x),Math.floor(y),Math.floor(z))==
 function waterBody(x,y,z){ const start=idx(Math.floor(x),Math.floor(y),Math.floor(z)); if(world[start]!==ID.water)return null; const seen=new Set([start]), q=[start]; let min=start;
   while(q.length){ const i=q.pop(); if(i<min)min=i; if(seen.size>40000)return 'sea'; const X=ix_(i), Y=iy_(i), Z=iz_(i); for(const [a,b,c] of DIR6){ const nx=X+a, ny=Y+b, nz=Z+c; if(!inB(nx,ny,nz))continue; const j=idx(nx,ny,nz); if(!seen.has(j)&&world[j]===ID.water){ seen.add(j); q.push(j); } } }
   return 'b'+min; }
-function addFish(k,x,y,z,b,baby){ if(fishes.length>=160)return null; const m=fishMesh(k); scene.add(m.g); const a=Math.random()*Math.PI*2, f={k,m,p:[x,y,z],d:[Math.cos(a),0,Math.sin(a)],spd:0.6+Math.random()*0.6,t:0,turn:2+Math.random()*3,b,grow:baby?0.35:1};
+function addFish(k,x,y,z,b,baby,home){ if(fishes.length>=160)return null; const m=fishMesh(k); scene.add(m.g); const a=Math.random()*Math.PI*2, f={k,m,p:[x,y,z],d:[Math.cos(a),0,Math.sin(a)],spd:0.6+Math.random()*0.6,t:0,turn:2+Math.random()*3,b,grow:baby?0.35:1,home:home||[x,z]}; /* home: where it was let go; it stays near there, even in a big sea */
   m.g.scale.setScalar(f.grow); fishes.push(f); return f; }
 function removeFish(f){ scene.remove(f.m.g); f.m.g.traverse(o=>{ if(o.geometry)o.geometry.dispose(); }); const i=fishes.indexOf(f); if(i>=0)fishes.splice(i,1); }
 function fishClear(){ for(const f of fishes.slice())removeFish(f); fishReel(false); }
-function fishSaveList(){ return fishes.map(f=>[f.k,+f.p[0].toFixed(1),+f.p[1].toFixed(1),+f.p[2].toFixed(1),f.b]); }
-function fishLoadList(a){ fishClear(); if(!Array.isArray(a))return; for(const q of a.slice(0,160))if(Array.isArray(q)&&FISH[q[0]]&&inWater(q[1],q[2],q[3]))addFish(q[0],q[1],q[2],q[3],String(q[4]||'sea')); }
+function fishSaveList(){ return fishes.map(f=>[f.k,+f.p[0].toFixed(1),+f.p[1].toFixed(1),+f.p[2].toFixed(1),f.b,+f.home[0].toFixed(1),+f.home[1].toFixed(1)]); }
+function fishLoadList(a){ fishClear(); if(!Array.isArray(a))return; for(const q of a.slice(0,160))if(Array.isArray(q)&&FISH[q[0]]&&inWater(q[1],q[2],q[3]))addFish(q[0],q[1],q[2],q[3],String(q[4]||'sea'),false,isFinite(q[5])&&isFinite(q[6])?[+q[5],+q[6]]:null); }
 function fishTick(dt){ for(const f of fishes){ f.t+=dt; if(f.grow<1){ f.grow=Math.min(1,f.grow+dt/40); f.m.g.scale.setScalar(f.grow); }
-    f.turn-=dt; if(f.turn<=0){ f.turn=1.5+Math.random()*4; const a=Math.atan2(f.d[2],f.d[0])+(Math.random()-0.5)*2.2; f.d=[Math.cos(a),(Math.random()-0.5)*0.4,Math.sin(a)]; f.spd=0.4+Math.random()*0.9; }
+    f.turn-=dt; if(f.turn<=0){ f.turn=1.5+Math.random()*4; const hx=f.home[0]-f.p[0], hz=f.home[1]-f.p[2], far=Math.hypot(hx,hz)>12; const a=far?Math.atan2(hz,hx)+(Math.random()-0.5)*0.8:Math.atan2(f.d[2],f.d[0])+(Math.random()-0.5)*2.2; /* strayed too far: head back toward home */ f.d=[Math.cos(a),(Math.random()-0.5)*0.4,Math.sin(a)]; f.spd=0.4+Math.random()*0.9; }
     const nx=f.p[0]+f.d[0]*f.spd*dt, ny=f.p[1]+f.d[1]*f.spd*dt, nz=f.p[2]+f.d[2]*f.spd*dt, ahead=[nx+f.d[0]*0.4,ny,nz+f.d[2]*0.4];
     if(inWater(...ahead)&&inWater(nx,ny,nz)&&inWater(nx,ny+0.25,nz)){ f.p=[nx,ny,nz]; } else { const a=Math.random()*Math.PI*2; f.d=[Math.cos(a),(Math.random()-0.5)*0.6,Math.sin(a)]; f.turn=1+Math.random()*2; }
     if(!inWater(f.p[0],f.p[1]+0.3,f.p[2]))f.d[1]=-0.3; const g=f.m.g; g.position.set(f.p[0],f.p[1],f.p[2]); g.rotation.y=Math.atan2(-f.d[0],-f.d[2]); f.m.tail.rotation.y=Math.sin(f.t*(6+f.spd*6))*0.5; }
   // two of the same kind in the same water: babies, until there are ten
   fishK.breedT-=dt; if(fishK.breedT<=0){ fishK.breedT=20; const groups={}; for(const f of fishes){ const key=f.k+'|'+f.b; (groups[key]||(groups[key]=[])).push(f); }
-    for(const key in groups){ const g=groups[key]; if(g.length<2||g.length>=10||g.filter(f=>f.grow>=1).length<2)continue; const mom=g[Math.floor(Math.random()*g.length)], baby=addFish(mom.k,mom.p[0],mom.p[1],mom.p[2],mom.b,true);
+    for(const key in groups){ const g=groups[key]; if(g.length<2||g.length>=10||g.filter(f=>f.grow>=1).length<2)continue; const mom=g[Math.floor(Math.random()*g.length)], baby=addFish(mom.k,mom.p[0],mom.p[1],mom.p[2],mom.b,true,mom.home.slice());
       if(baby&&!demo&&Math.hypot(pl.p[0]-mom.p[0],pl.p[2]-mom.p[2])<24)toast('🐟 A baby '+FISH[mom.k].n.toLowerCase()+' was born! ('+(g.length+1)+' of 10)'); } if(!demo)queueSave(); }
   fishCastTick(dt); if(psK&&psK.tank){ psK.t+=dt; for(const f of psK.tank){ const a=psK.t*0.6+f.ph; f.m.g.position.set(Math.cos(a)*f.r*2.2,f.y+Math.sin(a*1.7)*0.15,Math.sin(a)*f.r*0.7); f.m.g.rotation.y=-a+Math.PI; f.m.tail.rotation.y=Math.sin(psK.t*8+f.ph)*0.5; } } }
 function waterNear(x,y,z,r){ const X=Math.floor(x), Y=Math.floor(y), Z=Math.floor(z); let best=null, bd=1e9; for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++)for(let dy=-r;dy<=1;dy++){ const a=X+dx, b=Y+dy, c=Z+dz; if(!inB(a,b,c)||world[idx(a,b,c)]!==ID.water)continue; const d=dx*dx+dz*dz+dy*dy; if(d<bd){ bd=d; best=[a,b,c]; } } return best; }
