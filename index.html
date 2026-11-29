@@ -520,9 +520,9 @@ addBlock('portal_matrix','Matrix City Portal','Portal','Place it and a doorway t
 addBlock('portal_drag','Car World Portal','Portal','Place it and a doorway to Car World opens: a quarter-mile drag strip at night, with a garage to build and race your own car. A drag race is a straight sprint, and the fastest dragsters cover a quarter mile in under 4 seconds.',{t:'portal_drag'},{portal:'drag'});
 addBlock('portal_ranch','Mountain Ranch Portal','Portal','Place it and a doorway to the Mountain Ranch opens: tall snowy mountains and a stable full of horses to saddle up and ride. People first tamed horses about 5,500 years ago.',{t:'portal_ranch'},{portal:'ranch'});
 addBlock('portal_philly','Philadelphia Portal','Portal','Place it and a doorway to Philadelphia opens: row houses, the Art Museum\'s famous steps, Independence Hall and the Liberty Bell. The Liberty Bell\'s famous crack showed up in the 1840s, and it hasn\'t been rung since.',{t:'portal_philly'},{portal:'philly'});
-addBlock('coral_pink','Pink Coral','Plants','Coral is an animal! Tiny polyps build a stony skeleton, and millions of them make a reef. Reefs cover less than 1% of the ocean floor but are home to about a quarter of all sea life.',{t:'coral_pink'},{hidden:true});
-addBlock('coral_orange','Orange Coral','Plants','Corals get their bright colors from tiny algae that live inside them and make food from sunlight, so reefs grow in shallow, sunny water.',{t:'coral_orange'},{hidden:true});
-addBlock('coral_purple','Purple Coral','Plants','Corals grow slowly: some only about 1 cm a year. Gardeners now grow coral in nurseries and transplant it to help damaged reefs regrow.',{t:'coral_purple'},{hidden:true});
+addBlock('coral_pink','Pink Coral','Plants','Coral is an animal! Tiny polyps build a stony skeleton, and millions of them make a reef. Reefs cover less than 1% of the ocean floor but are home to about a quarter of all sea life.',{t:'coral_pink'});
+addBlock('coral_orange','Orange Coral','Plants','Corals get their bright colors from tiny algae that live inside them and make food from sunlight, so reefs grow in shallow, sunny water.',{t:'coral_orange'});
+addBlock('coral_purple','Purple Coral','Plants','Corals grow slowly: some only about 1 cm a year. Gardeners now grow coral in nurseries and transplant it to help damaged reefs regrow.',{t:'coral_purple'});
 addBlock('portal_la','Los Angeles 2019 Portal','Portal','Place it and a doorway to Los Angeles 2019 opens: a rainy neon city with flying police spinners, a noodle bar, the Bradbury Building and a giant golden pyramid. The real Bradbury Building in Los Angeles was built in 1893, and it has been in lots of movies.',{t:'portal_la'},{portal:'la'});
 addBlock('portal_elf','North Pole Portal','Portal','Place it and a doorway to the North Pole opens: Santa\'s workshop, an elf village under the northern lights, a magic tunnel, and New York at Christmas. The real North Pole sits on floating sea ice, with no land underneath at all.',{t:'portal_elf'},{portal:'elf'});
 addBlock('portal_viking','Viking Portal','Portal','Place it and a doorway to the Viking lands of Beowulf opens: King Hrothgar\'s golden mead hall, the monster swamp, the cold sea and the smoking Dragon\'s Mountain. Real Viking helmets did not have horns: that idea comes from costumes made for an opera in 1876.',{t:'portal_viking'},{portal:'viking'});
@@ -1599,6 +1599,10 @@ function placeAction(){
   if(B[sel].solid && x+1>pl.p[0]-pl.hw && x<pl.p[0]+pl.hw && z+1>pl.p[2]-pl.hw && z<pl.p[2]+pl.hw && y+1>pl.p[1] && y<pl.p[1]+pl.h) return;
   if(B[sel].portal){ buildGateway(x,y,z,B[sel].portal); return; }
   if(B[sel].seed){ plantSeed(x,y,z,B[sel].seed); return; }
+  if(isCoral(sel)){ // coral only goes on the sea floor of a big ocean, under water
+    if(!coralOK(x,y,z)){ toast('🪸 Coral goes under water: on the sea floor, with water above it (and no deeper than 6 blocks, so it gets sunlight).'); return; }
+    if(!bigOcean(x,y,z)){ toast('🪸 Coral only grows in a big ocean, not a lake or a pool.'); return; }
+    setBlock(x,y,z,sel,0); sfx('place'); if(coralW===world)coralList.push([x,y,z]); burst(x,y,z,new THREE.Color(1,0.5,0.7),8); queueSave(); return; }
   if(cur===ID.fire && sel===ID.water){ setBlock(x,y,z,0); sizzle(x,y,z); }
   setBlock(x,y,z,sel,0); sfx('place');
   queueSave();
@@ -11263,7 +11267,7 @@ function wfFlockTick(K,dt){ const G=WFC.G; for(const A of K.flock){ const p=A.p;
     const gy=standY(p[0]|0,p[2]|0); p[1]+=(gy-p[1])*Math.min(1,dt*8); A.g.position.set(p[0],p[1],p[2]); A.g.rotation.y=A.h;
     A.bleat-=dt; if(A.bleat<=0){ A.bleat=6+Math.random()*10; if(!demo&&Math.hypot(pl.p[0]-p[0],pl.p[2]-p[2])<6){ npcSay(A,A.kind==='sheep'?'Baaa!':'Meeeh!'); A.bubT=1.6; snd(()=>tone('sawtooth',A.kind==='sheep'?420:520,360,0.4,0.03)); } } } }
 function buildWfLife(){ clearWfLife(); if(!demo){ wfRoadRepair(); wfBackDoors((x,y,z,id)=>setBlock(x,y,z,id),(x,y,z)=>inB(x,y,z)?get(x,y,z):-1); } const root=new THREE.Group(); scene.add(root); const G=WFC.G, sv=wfLoad();
-  const K=wfK={root,t:0,speak:[],walkers:[],gold:[],sets:{},glory:Math.max(0,Math.min(100,+sv.glory||0)),done:Object.assign({feast:false,grendel:false,mother:false,sail:false,dragon:false},sv.done||{}),goldGot:Array.isArray(sv.gold)?sv.gold:[]};
+  const K=wfK={root,t:0,speak:[],walkers:[],gold:[],sets:{},trees:[],glory:Math.max(0,Math.min(100,+sv.glory||0)),done:Object.assign({feast:false,grendel:false,mother:false,sail:false,dragon:false},sv.done||{}),goldGot:Array.isArray(sv.gold)?sv.gold:[]};
   K.fl=wfFlames(root); const H0=WFC.hall;
   // Heorot inside: long tables, fire pits, the throne on its dais, shields on the walls, the great doors, and the king's court
   K.tables=[wfTable(root,87,G,30.9,20),wfTable(root,87,G,37.1,20)]; K.pits=[[80,34],[88,34],[96,34]].map(([x,z])=>{ wfFirePit(root,x+0.5,G,z+0.5); return [x+0.5,G+0.3,z+0.5]; });
@@ -11277,13 +11281,13 @@ function buildWfLife(){ clearWfLife(); if(!demo){ wfRoadRepair(); wfBackDoors((x
   K.torches=[[H0.x0-0.6,G+2.6,29.6],[H0.x0-0.6,G+2.6,39.4],[86.2,G+1.8,78],[89.8,G+1.8,78]]; K.torches.forEach(p=>{ mcyl(root,0.06,0.08,p[1]-G,mm(0x4a2a12),p[0],G+(p[1]-G)/2,p[2],6); });
   K.guard=wfP(root,'guard',87.5,G,76.5,0,{helm:true,shield:0x2a5a9a,spear:true}); K.speak.push(K.guard);
   // ships at the docks; one of them you can sail
-  K.ships=[]; const ship=(x,z,h,sa,sb)=>{ const s=wfShip(root,sa,sb); s.g.position.set(x,WFC.SEAY+1,z); s.g.rotation.y=h; K.ships.push(s); return s; };
-  ship(108.4,93,0,'#c81a1a','#f2e8d0'); ship(125.6,92,0,'#2a5a9a','#f2e8d0'); K.boat=Object.assign(ship(...WFC.ship.filter((v,i)=>i!==1),0,'#d8a020','#7a1a1a'),{x:WFC.ship[0],z:WFC.ship[2],h:0,vx:0,vz:0,ride:false}); ship(WFC.gship[0]+3.8,124,Math.PI,'#2a4a8a','#d8d8e0');
+  K.ships=[]; const ship=(x,z,h,sa,sb)=>{ const s=wfShip(root,sa,sb); s.g.position.set(x,WFC.SEAY+1,z); s.g.rotation.y=h; Object.assign(s,{x,z,h,vx:0,vz:0,ride:false,home:[x,z,h]}); K.ships.push(s); return s; };
+  ship(108.4,93,0,'#c81a1a','#f2e8d0'); ship(125.6,92,0,'#2a5a9a','#f2e8d0'); K.boat=K.boat0=ship(WFC.ship[0],WFC.ship[2],0,'#d8a020','#7a1a1a'); ship(WFC.gship[0]+3.8,124,Math.PI,'#2a4a8a','#d8d8e0');
   // villagers walking between the houses, on both shores
   { const r=mulberry32(seed+11); for(let i=0;i<14;i++){ const geat=i>=9, L=wfLane(r,geat?[12,92,136,196]:[56,146,14,76]); if(!L)continue; const a=wfVillager(root,0,G,0,0,i); K.walkers.push({a,p0:L[0],p1:L[1],len:L[2],u:r(),dir:r()<0.5?1:-1,sp:0.9+r()*0.5}); } }
   wfFlock(K,root);
   // the monster swamp: twisted dead trees, monster bones round the mere, eyes in the dark, and the lair below
-  { const r=mulberry32(seed+5); for(let i=0;i<60;i++){ const x=2+r()*52, z=14+r()*62, [mx,mz,mr]=WFC.mere; if(Math.hypot(x-mx,z-mz)<mr+2)continue; if(get(Math.floor(x),G-1,Math.floor(z))===ID.water)continue; wfTwisted(root,x,G,z,0.9+r()*0.8,r()); }
+  { const r=mulberry32(seed+5); for(let i=0;i<60;i++){ const x=2+r()*52, z=14+r()*62, [mx,mz,mr]=WFC.mere; if(Math.hypot(x-mx,z-mz)<mr+2)continue; if(get(Math.floor(x),G-1,Math.floor(z))===ID.water)continue; const sz=0.9+r()*0.8; wfTwisted(root,x,G,z,sz,r()); K.trees.push([x,z,0.3*sz+0.1,G,G+4*sz]); }
     const [mx,mz,mr]=WFC.mere; for(let i=0;i<7;i++){ const a=i/7*Math.PI*2+0.3; wfBones(root,mx+Math.cos(a)*(mr+2.6),G+0.1,mz+Math.sin(a)*(mr+2.6),a); }
     K.eyes=[]; for(const [x,z] of [[10,24],[40,20],[6,72],[48,56],[18,30]]){ const g=grp(root,x,G+2.2+Math.random(),z); for(const s of[-1,1])msph(g,0.08,glowM(0xffe23a),s*0.18,0,0); K.eyes.push(g); }
     const L=WFC.lair, [cx,cy,cz]=L.c; K.mo=Object.assign(wfMother(root),{home:[cx+6,cy-3.2,cz],hp:40,aggro:false,hitT:0}); K.mo.g.scale.setScalar(0.62); K.mo.g.position.set(...K.mo.home); K.mo.g.visible=!K.done.mother;
@@ -11298,6 +11302,7 @@ function buildWfLife(){ clearWfLife(); if(!demo){ wfRoadRepair(); wfBackDoors((x
   WF_GOLD.forEach(([x,z,u],i)=>{ let y=u===5?WFC.lair.c[1]-3.8:(u===1&&x>100?wfFloorY(x,z):standY(x,z))+0.3; const g=grp(root,x+0.5,y,z+0.5); const r=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.08,6,14),glowM(0xffd23a)); r.position.y=0.4; g.add(r); g.visible=!K.goldGot.includes(i); K.gold.push({g,r,p:[x+0.5,y,z+0.5],i}); });
   // pine forests on both shores
   { const pts=[]; const r=mulberry32(seed+7); for(let i=0;i<340;i++){ const x=2+r()*156, z=2+r()*204; if(wfSwamp(x,z)||(z>wfCoastN(x|0)-7&&z<wfCoastS(x|0)+7))continue; if(Math.hypot(x-WFC.mtn[0],(z-WFC.mtn[1])*1.1)<36)continue; const sy=standY(x|0,z|0); if(get(x|0,sy-1,z|0)!==ID.grass&&get(x|0,sy-1,z|0)!==ID.snow)continue; if(get(x|0,sy,z|0))continue; pts.push([x,sy,z,2.2+r()*2.6]); }
+    for(const [x,y,z,h] of pts)K.trees.push([x,z,Math.min(1.1,0.25*h+0.2),y,y+h*2]);
     const geo=new THREE.ConeGeometry(1,1,7), tg=new THREE.CylinderGeometry(0.2,0.25,1,5), M2=new THREE.InstancedMesh(geo,mm(0x1e4a2a),pts.length), T2=new THREE.InstancedMesh(tg,mm(0x4a3018),pts.length), m4=new THREE.Matrix4(), q=new THREE.Quaternion();
     pts.forEach(([x,y,z,h],k)=>{ m4.compose(new THREE.Vector3(x,y+h*1.1,z),q,new THREE.Vector3(h*0.5,h*1.8,h*0.5)); M2.setMatrixAt(k,m4); m4.compose(new THREE.Vector3(x,y+h*0.2,z),q,new THREE.Vector3(1,h*0.4,1)); T2.setMatrixAt(k,m4); }); root.add(M2,T2); }
   K.gr=Object.assign(wfGrendel(root),{p:[0,G,0],hp:40,st:'off',atkT:0,t:0}); K.gr.g.visible=false;
@@ -11308,7 +11313,8 @@ function wfSky(k){ const S={day:[0x9cb8d0,[1,1,1],50,210],dusk:[0x6a5a7a,[0.82,0
   scene.background.setHex(S[0]); scene.fog.color.setHex(S[0]); blockMat.color.setRGB(...S[1]); waterMat.color.setRGB(...S[1]); for(const c of clouds)c.visible=k==='day'||k==='dawn'; scene.fog.near=S[2]; scene.fog.far=S[3]; if(camera.far<340){ camera.far=340; camera.updateProjectionMatrix(); } setWeather('clear'); if(wfK)wfK.sky=k; }
 function wfRegion(){ const p=pl.p, G=WFC.G, L=WFC.lair; if(p[1]<G-2&&p[0]<46&&p[2]>34&&p[2]<74)return 'under'; const C=WFC.cave; if(Math.hypot(p[0]-C.c[0],p[2]-C.c[1])<17&&p[1]<G+9)return 'cave'; if(wfSwamp(p[0],p[2]))return 'swamp'; return 'day'; }
 function wfTick(dt){ const K=wfK; K.t+=dt; const t=K.t, G=WFC.G, play=!demo&&onViking();
-  for(const w of K.walkers){ if(w.film)continue; w.u+=w.dir*w.sp*dt/w.len; if(w.u>1){ w.u=1; w.dir=-1; } if(w.u<0){ w.u=0; w.dir=1; } const p=odL(w.p0,w.p1,w.u); w.a.g.position.set(p[0],G,p[2]); const dx=(w.p1[0]-w.p0[0])*w.dir, dz=(w.p1[2]-w.p0[2])*w.dir; w.a.g.rotation.y=Math.atan2(-dx,-dz); odWalk(w.a,dt,true,7); }
+  for(const w of K.walkers){ if(w.film)continue; const o=w.off||(w.off=[0,0]); if(w.wait>0){ w.wait-=dt; odWalk(w.a,dt,false,7); } else { w.u+=w.dir*w.sp*dt/w.len; if(w.u>1){ w.u=1; w.dir=-1; } if(w.u<0){ w.u=0; w.dir=1; } const dx=(w.p1[0]-w.p0[0])*w.dir, dz=(w.p1[2]-w.p0[2])*w.dir; w.a.g.rotation.y=Math.atan2(-dx,-dz); odWalk(w.a,dt,true,7); }
+    const k=Math.max(0,1-dt*0.5); o[0]*=k; o[1]*=k; const p=odL(w.p0,w.p1,w.u); w.a.g.position.set(p[0]+o[0],G,p[2]+o[1]); }
   wfFlockTick(K,dt);
   K.ships.forEach((s,i)=>{ if(s.film)return; wfShipTick(s,t+i,s.ride,1); }); K.eyes.forEach((e,i)=>e.visible=Math.sin(t*0.7+i*2.3)>-0.2);
   if(!demo){ K.feasters.forEach((a,i)=>{ a.R.armR.rotation.x=1.2+Math.max(0,Math.sin(t*0.8+i))*0.9; animRig(a.R,dt,0); }); K.skald.R.armR.rotation.z=Math.sin(t*6)*0.2; animRig(K.skald.R,dt,0); for(const p of [K.hro,K.queen,K.guard,K.wiglaf]){ if(Math.hypot(pl.p[0]-p.g.position.x,pl.p[2]-p.g.position.z)<7)elFace(p,pl.p); animRig(p.R,dt,0); } }
@@ -11316,13 +11322,43 @@ function wfTick(dt){ const K=wfK; K.t+=dt; const t=K.t, G=WFC.G, play=!demo&&onV
   if(near(WFC.mtn[0],WFC.mtn[1],160)&&Math.random()<dt*2.5)puff(WFC.mtn[0]-0.5+Math.random()*2,WFC.G+33,WFC.mtn[1]-0.5+Math.random()*2,true);
   wfFlamesTick(K.fl,dt); for(const g of K.gold){ if(!g.g.visible)continue; g.r.rotation.y+=dt*2; if(play&&Math.hypot(pl.p[0]-g.p[0],pl.p[2]-g.p[2])<1.4&&Math.abs(pl.p[1]-g.p[1])<2.2)wfGoldGet(g); }
   for(const p of K.speak)if(p.bubT>0){ p.bubT-=dt; if(p.bubT<=0)odBubOff(p.g,p); }
-  if(K.boat.ride){ legL.rotation.x=legR.rotation.x=0; } if(!K.film){ K.boat.g.position.set(K.boat.x,WFC.SEAY+1,K.boat.z); K.boat.g.rotation.y=K.boat.h; }
-  if(play){ const R=wfRegion(); if(R!==K.region&&!K.gr.fight){ K.region=R; wfSky(R); } wfQuests(dt); }
+  if(K.boat.ride){ legL.rotation.x=legR.rotation.x=0; } if(!K.film)for(const s of K.ships){ s.g.position.set(s.x,WFC.SEAY+1,s.z); s.g.rotation.y=s.h; }
+  if(play){ const R=wfRegion(); if(R!==K.region&&!K.gr.fight){ K.region=R; wfSky(R); } wfQuests(dt); if(!K.boat.ride&&!dead)wfBumpTick(K,dt); }
   if(!K.film){ wfMoTick(K.mo,dt,true); wfDrTick(K.dr,dt,K.dr.st==='awake'); if(K.dr.st==='sleep'){ const D0=K.dr; D0.g.position.set(...D0.p); D0.g.rotation.y=D0.h; D0.body.position.y=2.6+Math.sin(t*0.8)*0.06; D0.neck[0].rotation.x=-0.25; D0.head.rotation.x=0.2; D0.eyes.forEach(e=>e.visible=false); D0.wings[0].rotation.z=0.9; } }
   wfHud(play); if(play&&!K.tip&&K.t>3){ K.tip=true; toast('🛡️ Welcome to Hrothgar\'s kingdom! Visit the golden mead hall, Heorot: feast with the warriors and talk to the king. Win Glory to become a legend!'); }
   if(play&&!K.tip2&&wfSwamp(pl.p[0],pl.p[2])){ K.tip2=true; toast(K.done.grendel?'🌫️ The monster swamp... Grendel\'s mother lives in a lair at the bottom of the deep pool. Dive in, if you dare!':'🌫️ The monster swamp. Something lives out here... Ask King Hrothgar about it.'); }
   if(play&&!K.tip3&&pl.p[2]>wfCoastS(pl.p[0]|0)){ K.tip3=true; toast('🏔️ Geatland, Beowulf\'s homeland! Wiglaf waits by the hall. Smoke rises from the Dragon\'s Mountain...'); }
   if((demo&&demo.sc&&isWf(demo.sc))||play)wfMusicTick(dt); }
+// --- bumping: walk into people and animals and they step out of your way; trees and the longships are solid
+function wfBumpTick(K,dt){ const me=pl.p, R0=pl.hw, G=WFC.G, now=K.t;
+  const ov=(x,y,z,r,dy)=>{ if(Math.abs(me[1]-y)>(dy||1.6))return null; let dx=x-me[0], dz=z-me[2]; const d=Math.hypot(dx,dz); if(d>=r+R0)return null; if(d<1e-3)return {n:[-Math.sin(yaw),-Math.cos(yaw)],o:r+R0}; return {n:[dx/d,dz/d],o:r+R0-d}; };
+  const free=(x,y,z)=>!solidAt(Math.floor(x),Math.floor(y+0.1),Math.floor(z))&&!solidAt(Math.floor(x),Math.floor(y+1.2),Math.floor(z));
+  const footing=(x,y,z)=>free(x,y,z)&&solidAt(Math.floor(x),Math.floor(y-0.5),Math.floor(z))&&get(Math.floor(x),Math.floor(y-0.5),Math.floor(z))!==ID.water; // somewhere a person or animal can stand
+  const pushMe=(n,o)=>{ const nx=me[0]-n[0]*o, nz=me[2]-n[1]*o; if(free(nx,me[1],me[2]))me[0]=nx; if(free(me[0],me[1],nz))me[2]=nz; };
+  const say=(a,lines)=>{ if(now-(a.bumpT||-99)<5)return; a.bumpT=now; odSay({speak:K.speak},a,lines[Math.floor(Math.random()*lines.length)]); };
+  // villagers stop, step aside and look at you
+  for(const w of K.walkers){ if(w.film||!w.a.g.visible)continue; const p=w.a.g.position, h=ov(p.x,G,p.z,0.35); if(!h)continue; w.off=w.off||[0,0];
+    if(footing(p.x+h.n[0]*h.o,G,p.z+h.n[1]*h.o)){ w.off[0]+=h.n[0]*h.o; w.off[1]+=h.n[1]*h.o; p.x+=h.n[0]*h.o; p.z+=h.n[1]*h.o; } else pushMe(h.n,h.o);
+    w.wait=1.4; elFace(w.a,me); say(w.a,['Oh! Pardon me.','Watch your step, friend!','After you!','Make way, make way!']); }
+  // sheep and goats trot off, bleating
+  for(const A of K.flock){ const h=ov(A.p[0],A.p[1],A.p[2],A.kind==='sheep'?0.5:0.42); if(!h)continue; const nx=A.p[0]+h.n[0]*h.o, nz=A.p[2]+h.n[1]*h.o;
+    if(footing(nx,A.p[1],nz)){ A.p[0]=nx; A.p[2]=nz; A.g.position.x=nx; A.g.position.z=nz; } else pushMe(h.n,h.o);
+    A.tgt=[A.p[0]+h.n[0]*3,A.p[2]+h.n[1]*3]; A.wait=0; if(now-(A.bumpT||-99)>3){ A.bumpT=now; npcSay(A,A.kind==='sheep'?'Baaa!':'Meeeh!'); A.bubT=1.4; snd(()=>tone('sawtooth',A.kind==='sheep'?420:520,360,0.4,0.03)); } }
+  // the king, the queen, the skald, the guard and Wiglaf step aside, then go back to their places
+  for(const a of [K.hro,K.queen,K.skald,K.guard,K.wiglaf]){ if(!a.g.visible)continue; const p=a.g.position; if(!a.home||!a.lastP||Math.hypot(p.x-a.lastP[0],p.z-a.lastP[1])>2)a.home=[p.x,p.y,p.z]; // moved by the story: that is home now
+    const h=ov(p.x,p.y,p.z,0.35); if(h){ if(footing(p.x+h.n[0]*h.o,p.y,p.z+h.n[1]*h.o)){ p.x+=h.n[0]*h.o; p.z+=h.n[1]*h.o; } else pushMe(h.n,h.o); elFace(a,me);
+      say(a,a===K.hro?['Careful, friend! You stand before the king.']:a===K.queen?['Mind the mead, warrior!']:a===K.guard?['Easy there! I am on watch.']:['Steady, friend!']); }
+    else if(Math.hypot(me[0]-p.x,me[2]-p.z)>2.4){ const k=Math.min(1,dt*1.2); p.x+=(a.home[0]-p.x)*k; p.z+=(a.home[2]-p.z)*k; } a.lastP=[p.x,p.z]; }
+  // warriors seated at the feast don't get up: you go round them
+  for(const a of K.feasters){ if(!a.g.visible)continue; const p=a.g.position, h=ov(p.x,G,p.z,0.32); if(h)pushMe(h.n,h.o); }
+  // trees: walk round them, not through them
+  for(const [x,z,r,y0,y1] of K.trees){ if(Math.abs(x-me[0])>2.5||Math.abs(z-me[2])>2.5||me[1]+1.8<y0||me[1]>y1)continue; const h=ov(x,me[1],z,r); if(h)pushMe(h.n,h.o); }
+  // longships: solid hulls, and a deck you can stand on
+  const SY=WFC.SEAY, deck=SY+1.07; for(const s of K.ships){ const dx=me[0]-s.x, dz=me[2]-s.z; if(Math.abs(dx)>7||Math.abs(dz)>7)continue; const c=Math.cos(s.h), sn=Math.sin(s.h), lx=dx*c-dz*sn, lz=dx*sn+dz*c, hw=1.25+R0, hl=4.6+R0;
+    if(Math.abs(lx)>=hw||Math.abs(lz)>=hl||me[1]+1.8<SY-0.6||me[1]>deck+2)continue;
+    if(me[1]>=deck-0.45){ if(Math.abs(lx)<1.15&&Math.abs(lz)<4.3&&me[1]<=deck+0.25&&pl.v[1]<=0.01){ me[1]=deck; pl.v[1]=0; pl.onGround=true; } continue; } // landing on (or walking along) the deck
+    const px=hw-Math.abs(lx), pz=hl-Math.abs(lz); let wx, wz; if(px<pz){ const sg=Math.sign(lx)||1; wx=c*sg*px; wz=-sn*sg*px; } else { const sg=Math.sign(lz)||1; wx=sn*sg*pz; wz=c*sg*pz; }
+    if(free(me[0]+wx,me[1],me[2]))me[0]+=wx; if(free(me[0],me[1],me[2]+wz))me[2]+=wz; } }
 // --- Glory, gold rings, and the HUD
 let wfHudEl=null;
 function wfHud(show){ if(!wfHudEl){ if(!show)return; wfHudEl=document.createElement('div'); wfHudEl.className='ui'; wfHudEl.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(98px + env(safe-area-inset-top));z-index:6;font:800 12px sans-serif;color:#fff;background:rgba(40,30,20,.85);border:2px solid #d8a84a;border-radius:12px;padding:5px 10px;display:none;pointer-events:none;white-space:nowrap'; document.body.appendChild(wfHudEl); }
@@ -11383,14 +11419,16 @@ function wfBoatUpdate(dt){ const S=wfK.boat; let ix=joy.x, iz=joy.y; if(keys.Key
   const sp=Math.hypot(S.vx,S.vz); if(sp>0.4){ let dh=Math.atan2(-S.vx,-S.vz)-S.h; while(dh>Math.PI)dh-=2*Math.PI; while(dh<-Math.PI)dh+=2*Math.PI; S.h+=dh*Math.min(1,dt*1.6); }
   const wet=(x,z)=>{ for(const k of [-4,0,4]){ const X=Math.floor(x-Math.sin(S.h)*k), Z=Math.floor(z-Math.cos(S.h)*k); if(get(X,WFC.SEAY,Z)!==ID.water||get(X,WFC.SEAY+1,Z))return false; } return true; };
   const nx=Math.max(4,Math.min(W-4,S.x+S.vx*dt)), nz=Math.max(4,Math.min(D-4,S.z+S.vz*dt)); if(wet(nx,nz)){ S.x=nx; S.z=nz; } else { S.vx*=-0.2; S.vz*=-0.2; }
-  pl.p=[S.x+Math.sin(S.h)*1.2,WFC.SEAY+1.05,S.z+Math.cos(S.h)*1.2]; pl.v=[0,0,0]; $('tint').style.opacity=0;
+  pl.p=[S.x+Math.sin(S.h)*1.2,WFC.SEAY+1.05,S.z+Math.cos(S.h)*1.2]; pl.v=[0,0,0]; $('tint').style.opacity=0; if(keys.Space||upHeld||P.a){ wfAshore(true); return {hs:0}; } // jump: go ashore if there's land, or dive into the sea
   if(!wfK.done.sail&&S.z>118){ wfK.done.sail=true; wfGlory(10); wfSave(); toast('⛵ You crossed the whale-road! (Old English poets called the sea the "whale-road".) +10 Glory. Sail up to the dock and press E to go ashore in Geatland.'); }
   return {hs:0}; }
-function wfBoard(){ const S=wfK.boat; S.ride=true; S.vx=S.vz=0; yaw=S.h; if(camMode===1)camMode=3; toast('⛵ All aboard! Move to sail where you look. E to go ashore at a dock or beach. A Viking longship could sail in water just one meter deep.'); }
-function wfAshore(){ const S=wfK.boat; let best=null; for(let a=0;a<16;a++){ for(const r of [2.6,3.6,4.6]){ const x=S.x+Math.cos(a/16*Math.PI*2)*r, z=S.z+Math.sin(a/16*Math.PI*2)*r, y=standY(x|0,z|0); if(y>WFC.SEAY+4||y<WFC.SEAY+1)continue; if(get(x|0,y-1,z|0)===ID.water||get(x|0,y,z|0)||get(x|0,y+1,z|0))continue; if(!best||r<best.r)best={x,y,z,r}; } } if(!best){ toast('⛵ Sail up beside a dock or a beach first.'); return; }
+// the nearest longship you could step aboard (any of them: at a dock, on the beach or out at sea)
+function wfShipNear(){ const K=wfK, me=pl.p; let best=null, bd=2.3; for(const s of K.ships){ if(Math.abs(me[1]-(WFC.SEAY+1))>2.6)continue; const dx=me[0]-s.x, dz=me[2]-s.z, c=Math.cos(s.h), sn=Math.sin(s.h), lx=dx*c-dz*sn, lz=dx*sn+dz*c, d=Math.hypot(Math.max(0,Math.abs(lx)-1.2),Math.max(0,Math.abs(lz)-4.4)); if(d<bd){ bd=d; best=s; } } return best; }
+function wfBoard(s){ const S=s||wfK.boat; wfK.boat=S; S.ride=true; S.vx=S.vz=0; yaw=S.h; if(camMode===1)camMode=3; toast('⛵ All aboard! Move to sail where you look. E to go ashore at a dock or beach, or jump to dive in. A Viking longship could sail in water just one meter deep.'); }
+function wfAshore(swim){ const S=wfK.boat; let best=null; for(let a=0;a<16;a++){ for(const r of [2.6,3.6,4.6]){ const x=S.x+Math.cos(a/16*Math.PI*2)*r, z=S.z+Math.sin(a/16*Math.PI*2)*r, y=standY(x|0,z|0); if(y>WFC.SEAY+4||y<WFC.SEAY+1)continue; if(get(x|0,y-1,z|0)===ID.water||get(x|0,y,z|0)||get(x|0,y+1,z|0))continue; if(!best||r<best.r)best={x,y,z,r}; } } if(!best){ if(!swim){ toast('⛵ Sail up beside a dock or a beach first (or jump to dive into the sea).'); return; } const c=Math.cos(S.h), sn=Math.sin(S.h); S.ride=false; S.vx=S.vz=0; pl.p=[S.x+c*2.4,WFC.SEAY+0.3,S.z-sn*2.4]; pl.v=[0,3,0]; wfSfx('splash'); return; }
   S.ride=false; S.vx=S.vz=0; pl.p=[best.x,best.y+0.1,best.z]; pl.v=[0,0,0]; unstick(pl); }
 function wfAction(){ const K=wfK; if(!K||!onViking()||demo)return null; const S=K.boat, me=pl.p, G=WFC.G, nr=(p,r,dy)=>Math.hypot(me[0]-p[0],me[2]-p[2])<r&&Math.abs(me[1]-p[1])<(dy||2);
-  if(S.ride)return {label:'⛵ Go ashore',fn:wfAshore}; if(nr([S.x,WFC.SEAY+1,S.z],4.2,2.6))return {label:'⛵ Sail the longship',fn:wfBoard};
+  if(S.ride)return {label:'⛵ Go ashore',fn:()=>wfAshore()}; { const s=wfShipNear(); if(s)return {label:'⛵ Sail the longship',fn:()=>wfBoard(s)}; }
   const H=K.hro.g.position; if(nr([H.x,H.y,H.z],3.2)){ if(!K.done.grendel&&!K.gr.fight&&!(K.grWait>0))return {label:'⚔️ Promise to fight Grendel',fn:()=>{ odSay({speak:K.speak},K.hro,'Then tonight, you will face the monster that has defeated us all.'); K.grWait=2.6; }};
     return {label:'👑 Talk to King Hrothgar',fn:()=>{ const L=['A great warrior can win a battle. A great king must protect his people.','You have saved my kingdom! Heorot is yours to feast in, always.',K.done.mother?'Your glory will be sung from shore to shore.':'Grendel\'s mother still lurks in the mere. Beware her lair.']; odSay({speak:K.speak},K.hro,L[Math.floor(Math.random()*L.length)]); }}; }
   if(!K.feasted&&me[0]>76&&me[0]<98&&(Math.abs(me[2]-30.9)<2||Math.abs(me[2]-37.1)<2)&&Math.abs(me[1]-G)<1.5)return {label:'🍖 Join the feast',fn:wfFeast};
@@ -11467,7 +11505,7 @@ function wfDefaults(){ const K=wfK, G=WFC.G; K.film=!!demo; K.pitsOff=false; K.p
   K.tables.forEach((t,i)=>{ t.visible=true; t.position.set(87,G,i?37.1:30.9); t.rotation.set(0,0,0); }); const film=!!demo;
   for(const a of [K.hro,K.queen,K.skald,K.guard,K.wiglaf,...K.feasters])a.g.visible=!film; K.hro.g.position.set(100.8,G+1,34.5); K.hro.g.rotation.set(0,Math.PI/2,0); K.queen.g.position.set(100.6,G+1,32.6); K.queen.g.rotation.set(0,Math.PI/2,0); K.skald.g.position.set(96,G,33.2);
   K.mo.g.visible=!film&&!K.done.moDead; K.dr.g.visible=!film; K.gr.g.visible=false; K.cup.visible=!film; K.gold.forEach(g=>g.g.visible=!film&&!K.goldGot.includes(g.i)); K.walkers.forEach(w=>{ w.film=false; w.a.g.visible=true; }); K.ships.forEach(s=>{ s.film=false; s.g.visible=true; }); K.eyes.forEach(e=>e.visible=true);
-  K.boat.x=WFC.ship[0]; K.boat.z=WFC.ship[2]; K.boat.h=0; K.boat.ride=false; if(K.llid)K.llid.rotation.x=0; if(K.lgs)K.lgs.visible=true; }
+  K.ships.forEach(s=>{ s.x=s.home[0]; s.z=s.home[1]; s.h=s.home[2]; s.vx=s.vz=0; s.ride=false; }); K.boat=K.boat0; if(K.llid)K.llid.rotation.x=0; if(K.lgs)K.lgs.visible=true; }
 // the king's court in the hall: Hrothgar, the queen, the skald with his lyre and the warriors at the tables
 function wfCourt(on,feast){ const K=wfK; for(const a of [K.hro,K.queen,K.skald])a.g.visible=on; K.feasters.forEach(a=>{ a.g.visible=on&&feast!==false; }); }
 function wfCourtTick(S,dt,feast){ const K=wfK, t=S.t; if(feast!==false)K.feasters.forEach((a,i)=>{ a.R.armR.rotation.x=1.2+Math.max(0,Math.sin(t*1.1+i))*1.0; a.R.armL.rotation.x=0.6; animRig(a.R,dt,0); }); K.skald.R.armR.rotation.z=Math.sin(t*7)*0.25; animRig(K.skald.R,dt,0); animRig(K.hro.R,dt,0); animRig(K.queen.R,dt,0); }
