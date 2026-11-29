@@ -11085,6 +11085,9 @@ function wfNoise(x,z){ const xi=Math.floor(x), zi=Math.floor(z), xf=x-xi, zf=z-z
 function wfFloorY(x,z){ x=Math.floor(x); z=Math.floor(z); for(let y=WFC.G-1;y<H-1;y++)if(!get(x,y,z))return y; return standY(x,z); } // the floor inside the dragon's cave (standY would find the mountain's top)
 // the earth roads: from the swamp to the hall, from the hall down to the harbor, and in Geatland from the dock to Beowulf's hall and on east
 const WF_ROADS=[[50,33,71,35],[86,43,88,77],[36,132,40,149],[41,145,104,147]];
+// two back doors in Heorot's east wall, one on each side of the throne, at the height of the king's dais, with a step outside
+const WF_BACKDOORS=[[30,31],[37,38]];
+function wfBackDoors(P,Q){ const G=WFC.G, X=WFC.hall.x1; for(const [z0,z1] of WF_BACKDOORS)for(let z=z0;z<=z1;z++){ for(let y=G+1;y<=G+3;y++)if(Q(X,y,z)===ID.log)P(X,y,z,0); P(X,G,z,ID.planks); if(!Q(X+1,G,z))P(X+1,G,z,ID.planks); } }
 function wfRoads(P){ const G=WFC.G; for(const [x0,z0,x1,z1] of WF_ROADS)for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)P(x,G-1,z,ID.dirt); }
 // worlds saved before the roads were fixed have holes where the roads should be: fill just those holes
 function wfRoadRepair(){ const G=WFC.G; let n=0; for(const [x0,z0,x1,z1] of WF_ROADS)for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)if(inB(x,G-1,z)&&!get(x,G-1,z)&&get(x,G-2,z)){ setBlock(x,G-1,z,ID.dirt); n++; } return n; }
@@ -11116,7 +11119,7 @@ function generateViking(s){ seed=s; world=new Uint8Array(N); meta=new Uint8Array
   { const H0=WFC.hall; F(H0.x0,G-1,H0.z0,H0.x1,G-1,H0.z1,ID.planks); shell(H0.x0,H0.z0,H0.x1,H0.z1,G,G+5,ID.log);
     for(let k=0;k<=9;k++){ const y=G+6+k, z0=H0.z0-1+k, z1=H0.z1+1-k; if(z0>z1)break; for(let x=H0.x0-1;x<=H0.x1+1;x++){ P(x,y,z0,ID.gold); P(x,y,z1,ID.gold); } for(let z=z0+1;z<z1;z++){ P(H0.x0,y,z,ID.planks); P(H0.x1,y,z,ID.planks); } }
     F(H0.x0,G,31,H0.x0,G+3,37,0); for(let x=H0.x0+4;x<H0.x1-2;x+=5){ P(x,G+3,H0.z0,ID.window); P(x,G+3,H0.z1,ID.window); }
-    for(let x=78;x<=96;x+=6)for(const z of [29,39])F(x,G,z,x,G+5,z,ID.log); F(99,G,30,103,G,38,ID.planks);
+    for(let x=78;x<=96;x+=6)for(const z of [29,39])F(x,G,z,x,G+5,z,ID.log); F(99,G,30,103,G,38,ID.planks); wfBackDoors(P,Q);
     wfRoads(P); }
   // the village: thatched houses, watchtowers, and the harbor
   const house=(x0,z0,wall)=>{ shell(x0,z0,x0+7,z0+5,G,G+2,wall); F(x0+1,G-1,z0+1,x0+6,G-1,z0+4,ID.planks); for(let k=0;k<3;k++)F(x0-1+k,G+3+k,z0-1,x0+8-k,G+3+k,z0+6,ID.hay); F(x0+3,G,z0+5,x0+4,G+1,z0+5,0); P(x0,G+1,z0+2,ID.window); P(x0+7,G+1,z0+2,ID.window); };
@@ -11259,7 +11262,7 @@ function wfFlockTick(K,dt){ const G=WFC.G; for(const A of K.flock){ const p=A.p;
         if(Math.abs(ny-hereY)>1.05||get(nx|0,ny-1,nz|0)===ID.water||(ny===hereY&&solidAt(nx|0,ny,nz|0))){ A.tgt=null; A.wait=0.5; } else { p[0]=nx; p[2]=nz; A.h=Math.atan2(-dx,-dz); A.ph+=dt*9; A.legs.forEach((l,i)=>l.rotation.x=Math.sin(A.ph+(i%3?0:Math.PI))*0.5); A.hd.rotation.x=0; } } }
     const gy=standY(p[0]|0,p[2]|0); p[1]+=(gy-p[1])*Math.min(1,dt*8); A.g.position.set(p[0],p[1],p[2]); A.g.rotation.y=A.h;
     A.bleat-=dt; if(A.bleat<=0){ A.bleat=6+Math.random()*10; if(!demo&&Math.hypot(pl.p[0]-p[0],pl.p[2]-p[2])<6){ npcSay(A,A.kind==='sheep'?'Baaa!':'Meeeh!'); A.bubT=1.6; snd(()=>tone('sawtooth',A.kind==='sheep'?420:520,360,0.4,0.03)); } } } }
-function buildWfLife(){ clearWfLife(); if(!demo)wfRoadRepair(); const root=new THREE.Group(); scene.add(root); const G=WFC.G, sv=wfLoad();
+function buildWfLife(){ clearWfLife(); if(!demo){ wfRoadRepair(); wfBackDoors((x,y,z,id)=>setBlock(x,y,z,id),(x,y,z)=>inB(x,y,z)?get(x,y,z):-1); } const root=new THREE.Group(); scene.add(root); const G=WFC.G, sv=wfLoad();
   const K=wfK={root,t:0,speak:[],walkers:[],gold:[],sets:{},glory:Math.max(0,Math.min(100,+sv.glory||0)),done:Object.assign({feast:false,grendel:false,mother:false,sail:false,dragon:false},sv.done||{}),goldGot:Array.isArray(sv.gold)?sv.gold:[]};
   K.fl=wfFlames(root); const H0=WFC.hall;
   // Heorot inside: long tables, fire pits, the throne on its dais, shields on the walls, the great doors, and the king's court
