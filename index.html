@@ -11015,6 +11015,7 @@ const WF_TOWERS=[[60,20],[60,72],[146,72],[86,8]];
 function wfCoastN(x){ return 82+Math.round(Math.sin(x*0.08)*2); } function wfCoastS(x){ return 128+Math.round(Math.sin(x*0.06+1)*2); }
 function wfHash(x,z){ const s=Math.sin(x*127.1+z*311.7)*43758.5453; return s-Math.floor(s); }
 function wfNoise(x,z){ const xi=Math.floor(x), zi=Math.floor(z), xf=x-xi, zf=z-zi, u=xf*xf*(3-2*xf), v=zf*zf*(3-2*zf), a=wfHash(xi,zi), b=wfHash(xi+1,zi), c=wfHash(xi,zi+1), d=wfHash(xi+1,zi+1); return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v; }
+function wfFloorY(x,z){ x=Math.floor(x); z=Math.floor(z); for(let y=WFC.G-1;y<H-1;y++)if(!get(x,y,z))return y; return standY(x,z); } // the floor inside the dragon's cave (standY would find the mountain's top)
 function wfSwamp(x,z){ return x<56&&z>12&&z<78; }
 function generateViking(s){ seed=s; world=new Uint8Array(N); meta=new Uint8Array(N); activeW.clear(); activeL.clear(); lavaSet.clear(); fires.clear(); lavaArr=null;
   const P=(x,y,z,id)=>{ if(inB(x,y,z))world[idx(x,y,z)]=id; }, F=(x0,y0,z0,x1,y1,z1,id)=>{ for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)P(x,y,z,id); };
@@ -11198,9 +11199,9 @@ function buildWfLife(){ clearWfLife(); const root=new THREE.Group(); scene.add(r
   // Geatland: Wiglaf at Beowulf's hall, and the Dragon's Mountain (smoke, a sleeping dragon and the stolen... no, the waiting golden cup)
   K.wiglaf=wfP(root,'wiglaf',38.5,G,146.6,Math.PI,{shield:0xd8a020,stripe:0x2a6a3a,sword:true}); K.speak.push(K.wiglaf);
   { const C=WFC.cave; K.dr=Object.assign(wfDragon(root),{ph:0,st:'sleep',hp:80,p:[C.c[0],G+1.6,C.c[1]+4],h:Math.PI*0.8,fireT:3,biteT:0,a:0}); K.dr.g.scale.setScalar(0.62);
-    K.cup=grp(root,120.5,standY(120,180),180.5); mcyl(K.cup,0.12,0.08,0.3,glowM(0xffd23a),0,0.32,0,10); mcyl(K.cup,0.03,0.03,0.2,mm(0xc8a030),0,0.12,0,6); mcyl(K.cup,0.12,0.12,0.03,mm(0xc8a030),0,0.02,0,10); }
+    K.cup=grp(root,120.5,wfFloorY(120,180),180.5); mcyl(K.cup,0.12,0.08,0.3,glowM(0xffd23a),0,0.32,0,10); mcyl(K.cup,0.03,0.03,0.2,mm(0xc8a030),0,0.12,0,6); mcyl(K.cup,0.12,0.12,0.03,mm(0xc8a030),0,0.02,0,10); }
   // gold rings to find
-  WF_GOLD.forEach(([x,z,u],i)=>{ let y=u===5?WFC.lair.c[1]-3.8:standY(x,z)+0.3; const g=grp(root,x+0.5,y,z+0.5); const r=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.08,6,14),glowM(0xffd23a)); r.position.y=0.4; g.add(r); g.visible=!K.goldGot.includes(i); K.gold.push({g,r,p:[x+0.5,y,z+0.5],i}); });
+  WF_GOLD.forEach(([x,z,u],i)=>{ let y=u===5?WFC.lair.c[1]-3.8:(u===1&&x>100?wfFloorY(x,z):standY(x,z))+0.3; const g=grp(root,x+0.5,y,z+0.5); const r=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.08,6,14),glowM(0xffd23a)); r.position.y=0.4; g.add(r); g.visible=!K.goldGot.includes(i); K.gold.push({g,r,p:[x+0.5,y,z+0.5],i}); });
   // pine forests on both shores
   { const pts=[]; const r=mulberry32(seed+7); for(let i=0;i<340;i++){ const x=2+r()*156, z=2+r()*204; if(wfSwamp(x,z)||(z>wfCoastN(x|0)-7&&z<wfCoastS(x|0)+7))continue; if(Math.hypot(x-WFC.mtn[0],(z-WFC.mtn[1])*1.1)<36)continue; const sy=standY(x|0,z|0); if(get(x|0,sy-1,z|0)!==ID.grass&&get(x|0,sy-1,z|0)!==ID.snow)continue; if(get(x|0,sy,z|0))continue; pts.push([x,sy,z,2.2+r()*2.6]); }
     const geo=new THREE.ConeGeometry(1,1,7), tg=new THREE.CylinderGeometry(0.2,0.25,1,5), M2=new THREE.InstancedMesh(geo,mm(0x1e4a2a),pts.length), T2=new THREE.InstancedMesh(tg,mm(0x4a3018),pts.length), m4=new THREE.Matrix4(), q=new THREE.Quaternion();
@@ -11638,7 +11639,7 @@ OD_CH.wf8={secs:50,sky:'day',mood:'feast',init(S){ const K=wfK, G=WFC.G; wfHeroK
     if(t<22.6)return [...brFC(wfK.hro,2,0,0.5),5]; if(t<25.6)return [[88.6,G+1.4,35.4],[89.6,G+1.6,32.8],6]; if(t<28)return [...elHeroCam(1.8,0.5),7]; if(t<32)return [[106,G+3,104],[p[0],p[1]+1.4,p[2]],8]; if(t<36){ const sp=S.ship.g.position; return [[sp.x+14,G+10,sp.z-6],[sp.x,G,sp.z+4],9]; }
     if(t<40.4)return [[52,G+6,130],[38,G+4,152],10]; if(t<46.4)return [[38,G+3.2,152.4],[38,G+1.3,160.4],11]; return [[39.4,G+2.6,144.6],[128,G+22,180],12]; } };
 // ---------- 9. THE DRAGON AWAKENS ----------
-OD_CH.wf9={secs:52,sky:'day',mood:'hero',init(S){ const K=wfK, G=WFC.G; wfHeroKit(S,{old:true}); S.th=wfP(S.grp,'thief',92,G,150,0); S.cup=grp(S.grp,120.5,standY(120,180),180.5); mcyl(S.cup,0.12,0.08,0.3,glowM(0xffd23a),0,0.32,0,10); mcyl(S.cup,0.12,0.12,0.03,mm(0xc8a030),0,0.02,0,10);
+OD_CH.wf9={secs:52,sky:'day',mood:'hero',init(S){ const K=wfK, G=WFC.G; wfHeroKit(S,{old:true}); S.th=wfP(S.grp,'thief',92,G,150,0); S.cup=grp(S.grp,120.5,wfFloorY(120,180),180.5); mcyl(S.cup,0.12,0.08,0.3,glowM(0xffd23a),0,0.32,0,10); mcyl(S.cup,0.12,0.12,0.03,mm(0xc8a030),0,0.02,0,10);
     S.dr=wfDragon(S.grp); S.dr.g.scale.setScalar(0.75); S.drV={g:S.dr.g}; S.men=wfMen(S,6); S.wig=wfP(S.grp,'wiglaf',0,G,0,0,{shield:0xd8a020,stripe:0x2a6a3a,sword:true}); S.wig.g.visible=false;
     S.vil=[]; for(let i=0;i<8;i++){ const v=wfVillager(S.grp,46+i*2.2,G,144.6+(i%2)*3,0,i); S.vil.push(v); } S.burn=WF_GHOUSES.map(([x,z])=>({p:[x+3.5,G+5.6,z+2.5],on:false})); S.greet=wfVillager(S.grp,52,G,147.6,0,3); },
   tick(S,dt){ const K=wfK, t=S.t, G=WFC.G, D0=S.dr, C=WFC.cave; wfFlamesTick(S.fl,dt); wfDrTick(D0,dt,t>=19.6&&t<32,1.2);
@@ -11647,7 +11648,7 @@ OD_CH.wf9={secs:52,sky:'day',mood:'hero',init(S){ const K=wfK, G=WFC.G; wfHeroKi
     odAt(S,1,'v1',()=>odSay(S,S.greet,'Good morning, King Beowulf!')); odAt(S,3.4,'b1',()=>odSay(S,S.hero,'A fine, peaceful day in Geatland.'));
     // that night a thief creeps into the ancient mound inside the mountain, and steals a golden cup
     odAt(S,6,'nt',()=>{ wfSky('night'); wfMood='dread'; S.vil.forEach(v=>v.g.visible=false); S.greet.g.visible=false; S.hideHero=true; D0.g.position.set(128,G+2.2,187); D0.g.rotation.y=Math.PI*0.8; D0.eyes.forEach(e=>e.visible=false); D0.neck[0].rotation.x=-0.25; D0.head.rotation.x=0.2; });
-    if(t>=6&&t<16){ const Th=S.th; let p; if(t<9)p=odL([90,G,150],[98,G,156],odSeg(S,6,9)); else if(t<11.6)p=odL([116,G,173],[119.4,standY(119,179),179.2],odSeg(S,9,11.4)); else if(t<12.6)p=[119.4,standY(119,179),179.2]; else p=odL([119.4,G,179.2],[110,G,166],odSeg(S,12.6,16));
+    if(t>=6&&t<16){ const Th=S.th; let p; if(t<9)p=odL([90,G,150],[98,G,156],odSeg(S,6,9)); else if(t<11.6)p=odL([116,G,173],[119.4,wfFloorY(119,179),179.2],odSeg(S,9,11.4)); else if(t<12.6)p=[119.4,wfFloorY(119,179),179.2]; else p=odL([119.4,G,179.2],[110,G,166],odSeg(S,12.6,16));
       Th.g.position.set(...p); const back=t>=12.6; Th.g.rotation.y=back?Math.atan2(9.4,13.2):t<9?Math.atan2(-8,-6):Math.atan2(-3.4,-6.2); odWalk(Th,dt,t<11.4||t>=12.6,back?12:5); Th.g.rotation.x=t<11.4?0.25:0; if(t>=11.8){ S.cup.position.set(...odLW(Th.R.armR,[0,-0.75,-0.1])); } }
     odAt(S,10,'t1',()=>odSay(S,S.th,'So much gold... just ONE little cup...')); odAt(S,12.4,'t2',()=>{ odBubOff(S.th.g,S.th); odSay(S,S.th,'Hee hee!'); }); odAt(S,14.4,'ey',()=>{ D0.eyes.forEach(e=>e.visible=true); });
     // the dragon's eye opens; it rises from the gold, and bursts out of the mountain's peak
