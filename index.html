@@ -11083,6 +11083,11 @@ function wfCoastN(x){ return 82+Math.round(Math.sin(x*0.08)*2); } function wfCoa
 function wfHash(x,z){ const s=Math.sin(x*127.1+z*311.7)*43758.5453; return s-Math.floor(s); }
 function wfNoise(x,z){ const xi=Math.floor(x), zi=Math.floor(z), xf=x-xi, zf=z-zi, u=xf*xf*(3-2*xf), v=zf*zf*(3-2*zf), a=wfHash(xi,zi), b=wfHash(xi+1,zi), c=wfHash(xi,zi+1), d=wfHash(xi+1,zi+1); return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v; }
 function wfFloorY(x,z){ x=Math.floor(x); z=Math.floor(z); for(let y=WFC.G-1;y<H-1;y++)if(!get(x,y,z))return y; return standY(x,z); } // the floor inside the dragon's cave (standY would find the mountain's top)
+// the earth roads: from the swamp to the hall, from the hall down to the harbor, and in Geatland from the dock to Beowulf's hall and on east
+const WF_ROADS=[[50,33,71,35],[86,43,88,77],[36,132,40,149],[41,145,104,147]];
+function wfRoads(P){ const G=WFC.G; for(const [x0,z0,x1,z1] of WF_ROADS)for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)P(x,G-1,z,ID.dirt); }
+// worlds saved before the roads were fixed have holes where the roads should be: fill just those holes
+function wfRoadRepair(){ const G=WFC.G; let n=0; for(const [x0,z0,x1,z1] of WF_ROADS)for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)if(inB(x,G-1,z)&&!get(x,G-1,z)&&get(x,G-2,z)){ setBlock(x,G-1,z,ID.dirt); n++; } return n; }
 function wfSwamp(x,z){ return x<56&&z>12&&z<78; }
 function generateViking(s){ seed=s; world=new Uint8Array(N); meta=new Uint8Array(N); activeW.clear(); activeL.clear(); lavaSet.clear(); fires.clear(); lavaArr=null;
   const P=(x,y,z,id)=>{ if(inB(x,y,z))world[idx(x,y,z)]=id; }, F=(x0,y0,z0,x1,y1,z1,id)=>{ for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)P(x,y,z,id); };
@@ -11112,7 +11117,7 @@ function generateViking(s){ seed=s; world=new Uint8Array(N); meta=new Uint8Array
     for(let k=0;k<=9;k++){ const y=G+6+k, z0=H0.z0-1+k, z1=H0.z1+1-k; if(z0>z1)break; for(let x=H0.x0-1;x<=H0.x1+1;x++){ P(x,y,z0,ID.gold); P(x,y,z1,ID.gold); } for(let z=z0+1;z<z1;z++){ P(H0.x0,y,z,ID.planks); P(H0.x1,y,z,ID.planks); } }
     F(H0.x0,G,31,H0.x0,G+3,37,0); for(let x=H0.x0+4;x<H0.x1-2;x+=5){ P(x,G+3,H0.z0,ID.window); P(x,G+3,H0.z1,ID.window); }
     for(let x=78;x<=96;x+=6)for(const z of [29,39])F(x,G,z,x,G+5,z,ID.log); F(99,G,30,103,G,38,ID.planks);
-    F(50,G-1,33,71,G-1,35,ID.gravel); F(86,G-1,43,88,G-1,77,ID.gravel); }
+    wfRoads(P); }
   // the village: thatched houses, watchtowers, and the harbor
   const house=(x0,z0,wall)=>{ shell(x0,z0,x0+7,z0+5,G,G+2,wall); F(x0+1,G-1,z0+1,x0+6,G-1,z0+4,ID.planks); for(let k=0;k<3;k++)F(x0-1+k,G+3+k,z0-1,x0+8-k,G+3+k,z0+6,ID.hay); F(x0+3,G,z0+5,x0+4,G+1,z0+5,0); P(x0,G+1,z0+2,ID.window); P(x0+7,G+1,z0+2,ID.window); };
   WF_HOUSES.forEach(([x,z],i)=>house(x,z,i%2?ID.planks:ID.log)); WF_GHOUSES.forEach(([x,z],i)=>house(x,z,i%2?ID.log:ID.planks));
@@ -11121,7 +11126,7 @@ function generateViking(s){ seed=s; world=new Uint8Array(N); meta=new Uint8Array
   for(const [x,z0,z1] of WFC.dock)dock(x,z0,z1); dock(WFC.gdock[0],WFC.gdock[1],WFC.gdock[2]);
   // Geatland: Beowulf's own hall with a silver-gray roof
   { const H1=WFC.ghall; F(H1.x0,G-1,H1.z0,H1.x1,G-1,H1.z1,ID.planks); shell(H1.x0,H1.z0,H1.x1,H1.z1,G,G+4,ID.log); for(let k=0;k<=7;k++){ const y=G+5+k, x0=H1.x0-1+k, x1=H1.x1+1-k; if(k>6)break; for(let z=H1.z0-1;z<=H1.z1+1;z++){ P(x0,y,z,ID.slate); P(x1,y,z,ID.slate); } F(x0+1,y,H1.z0-1,x1-1,y,H1.z1+1,ID.slate); }
-    F(36,G,H1.z0,40,G+3,H1.z0,0); F(36,G-1,132,40,G-1,149,ID.gravel); F(41,G-1,145,104,G-1,147,ID.gravel); }
+    F(36,G,H1.z0,40,G+3,H1.z0,0); }
   // the burial mound on the headland, ringed by standing stones
   { const [bx,bz]=WFC.barrow, y0=G+3; for(let x=bx-6;x<=bx+6;x++)for(let z=bz-6;z<=bz+6;z++){ const d=Math.hypot(x-bx,z-bz); if(d<5.5){ const h=Math.round(Math.sqrt(Math.max(0,30-d*d))*0.75); for(let y=y0;y<y0+h;y++)P(x,y,z,y===y0+h-1?ID.grass:ID.dirt); } }
     for(let k=0;k<10;k++){ const a=k/10*Math.PI*2, x=Math.round(bx+Math.cos(a)*8.5), z=Math.round(bz+Math.sin(a)*8.5); F(x,y0,z,x,y0+2+(k%2),z,ID.granite); } }
@@ -11254,7 +11259,7 @@ function wfFlockTick(K,dt){ const G=WFC.G; for(const A of K.flock){ const p=A.p;
         if(Math.abs(ny-hereY)>1.05||get(nx|0,ny-1,nz|0)===ID.water||(ny===hereY&&solidAt(nx|0,ny,nz|0))){ A.tgt=null; A.wait=0.5; } else { p[0]=nx; p[2]=nz; A.h=Math.atan2(-dx,-dz); A.ph+=dt*9; A.legs.forEach((l,i)=>l.rotation.x=Math.sin(A.ph+(i%3?0:Math.PI))*0.5); A.hd.rotation.x=0; } } }
     const gy=standY(p[0]|0,p[2]|0); p[1]+=(gy-p[1])*Math.min(1,dt*8); A.g.position.set(p[0],p[1],p[2]); A.g.rotation.y=A.h;
     A.bleat-=dt; if(A.bleat<=0){ A.bleat=6+Math.random()*10; if(!demo&&Math.hypot(pl.p[0]-p[0],pl.p[2]-p[2])<6){ npcSay(A,A.kind==='sheep'?'Baaa!':'Meeeh!'); A.bubT=1.6; snd(()=>tone('sawtooth',A.kind==='sheep'?420:520,360,0.4,0.03)); } } } }
-function buildWfLife(){ clearWfLife(); const root=new THREE.Group(); scene.add(root); const G=WFC.G, sv=wfLoad();
+function buildWfLife(){ clearWfLife(); if(!demo)wfRoadRepair(); const root=new THREE.Group(); scene.add(root); const G=WFC.G, sv=wfLoad();
   const K=wfK={root,t:0,speak:[],walkers:[],gold:[],sets:{},glory:Math.max(0,Math.min(100,+sv.glory||0)),done:Object.assign({feast:false,grendel:false,mother:false,sail:false,dragon:false},sv.done||{}),goldGot:Array.isArray(sv.gold)?sv.gold:[]};
   K.fl=wfFlames(root); const H0=WFC.hall;
   // Heorot inside: long tables, fire pits, the throne on its dais, shields on the walls, the great doors, and the king's court
