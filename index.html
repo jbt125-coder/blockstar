@@ -1553,7 +1553,7 @@ function updateShots2(dt){
       else for(const m of mobs){ if(boxHit(m,x,y,z,0.12)){ hit=true; damageMob(m,s.dmg,s.v[0],s.v[2],4); if(s.sp)specialImpact(s,m,x,y,z,px0,py0,pz0); break; } }
       if(!hit&&!s.fromMob&&odyK&&onOdyssey()&&!demo){ const c=odyAt(x,y,z); if(c){ hit=true; odyHurt(c,s.dmg,s.v[0],s.v[2],true); } } // a sea creature, a sheep, the Cyclops...
       if(!hit&&!s.fromMob&&s.kind==='snow'&&elK){ const k=elKidAt(x,y,z); if(k){ hit=true; elKidHit(k); } } // a kid in the snowball fight
-      if(!hit&&!s.fromMob&&wfK&&onViking()&&!demo){ const c=wfAt(x,y,z); if(c){ hit=true; wfHurt(c,s.dmg); } } // Grendel, his mother or the dragon
+      if(!hit&&!s.fromMob&&wfK&&onViking()&&!demo){ const c=wfAt(x,y,z); if(c){ hit=true; wfHurt(c,s.dmg,s.kind); } } // Grendel, his mother or the dragon
       if(!hit&&!s.fromMob&&elK){ const r=elRacAt(x,y,z); if(r){ hit=true; elRacScare(r); } } // the raccoon runs off from a snowball or an arrow
       if(!hit&&!s.fromMob&&ranchK)for(const a of ranchK.animals){ if(a.game&&boxHit(a,x,y,z,0.15)){ hit=true; huntHit(a); break; } } // a deer or bunny on the ranch
     }
@@ -8085,7 +8085,7 @@ function odSeaTick(dt){ const K=odyK, S=K&&K.sea; if(!S)return; S.t+=dt; const t
   for(const s of K.ships){ if(s.x===undefined)continue; s.ph+=dt; if(K.ride!==s&&s.home&&!demo){ s.vx*=Math.max(0,1-dt); s.vz*=Math.max(0,1-dt); } s.g.position.set(s.x,SEA+0.6+Math.sin(s.ph*1.4)*0.08,s.z); s.g.rotation.set(Math.sin(s.ph*1.1)*0.02,s.h,Math.sin(s.ph*0.9)*0.03,'YXZ'); } }
 // --- sailing a ship, like riding a pool float: walk up to it and press E, steer where you look, jump to hop off
 function odyAction(){ const K=odyK; if(!K||!onOdyssey()||demo)return null; if(K.ride)return {label:'⛵ Hop off the ship',fn:odHopOff};
-  let best=null, bd=4.6; for(const s of K.ships){ if(s.x===undefined)continue; const d=Math.hypot(pl.p[0]-s.x,pl.p[2]-s.z); if(d<bd&&pl.p[1]<OD.SEA+4){ bd=d; best=s; } } return best?{label:'⛵ Sail the ship',fn:()=>odBoard(best)}:null; }
+  let best=null, bd=4.6; for(const s of K.ships){ if(s.x===undefined)continue; const d=Math.hypot(pl.p[0]-s.x,pl.p[2]-s.z); if(d<bd&&pl.p[1]<OD.SEA+4){ bd=d; best=s; } } return best&&!fishAction()?{label:'⛵ Sail the ship',fn:()=>odBoard(best)}:null; } // with a fish to let go by the water, that comes first
 function odBoard(s){ const K=odyK; K.ride=s; s.vx=s.vz=0; pl.v=[0,0,0]; yaw=s.h; odSfx('creak'); toast('⛵ You board the ship! Move to sail where you look. Jump or E to hop off.'); }
 function odHopOff(){ const K=odyK, s=K&&K.ride; if(!s)return; K.ride=null; const c=Math.cos(s.h), sn=Math.sin(s.h); pl.p=[s.x+c*2.4,OD.SEA+0.3,s.z-sn*2.4]; pl.v=[0,4,0]; odSfx('splash'); }
 function odShipFits(x,z,h){ for(const k of [-3.6,0,3.6])if(!seaOpen(x+Math.sin(h)*k,z+Math.cos(h)*k,1.2))return false; return true; }
@@ -11317,13 +11317,13 @@ function wfTick(dt){ const K=wfK; K.t+=dt; const t=K.t, G=WFC.G, play=!demo&&onV
     const k=Math.max(0,1-dt*0.5); o[0]*=k; o[1]*=k; const p=odL(w.p0,w.p1,w.u); w.a.g.position.set(p[0]+o[0],G,p[2]+o[1]); }
   wfFlockTick(K,dt);
   K.ships.forEach((s,i)=>{ if(s.film)return; wfShipTick(s,t+i,s.ride,1); }); K.eyes.forEach((e,i)=>e.visible=Math.sin(t*0.7+i*2.3)>-0.2);
-  if(!demo){ K.feasters.forEach((a,i)=>{ a.R.armR.rotation.x=1.2+Math.max(0,Math.sin(t*0.8+i))*0.9; animRig(a.R,dt,0); }); K.skald.R.armR.rotation.z=Math.sin(t*6)*0.2; animRig(K.skald.R,dt,0); for(const p of [K.hro,K.queen,K.guard,K.wiglaf]){ if(Math.hypot(pl.p[0]-p.g.position.x,pl.p[2]-p.g.position.z)<7)elFace(p,pl.p); animRig(p.R,dt,0); } }
+  if(!demo){ K.feasters.forEach((a,i)=>{ if(a.up)return; a.R.armR.rotation.x=1.2+Math.max(0,Math.sin(t*0.8+i))*0.9; animRig(a.R,dt,0); }); K.skald.R.armR.rotation.z=Math.sin(t*6)*0.2; animRig(K.skald.R,dt,0); for(const p of [K.hro,K.queen,K.guard,K.wiglaf]){ if(Math.hypot(pl.p[0]-p.g.position.x,pl.p[2]-p.g.position.z)<7)elFace(p,pl.p); animRig(p.R,dt,0); } }
   const near=(x,z,r)=>Math.hypot(camera.position.x-x,camera.position.z-z)<r; if(!K.pitsOff){ K.pits.forEach(p=>{ if(near(p[0],p[2],40))wfBurn(K.fl,p[0],p[1],p[2],0.9,dt,16,0.7); }); K.torches.forEach(p=>{ if(near(p[0],p[2],40))wfBurn(K.fl,p[0],p[1]+0.2,p[2],0.15,dt,7,0.35); }); }
   if(near(WFC.mtn[0],WFC.mtn[1],160)&&Math.random()<dt*2.5)puff(WFC.mtn[0]-0.5+Math.random()*2,WFC.G+33,WFC.mtn[1]-0.5+Math.random()*2,true);
   wfFlamesTick(K.fl,dt); for(const g of K.gold){ if(!g.g.visible)continue; g.r.rotation.y+=dt*2; if(play&&Math.hypot(pl.p[0]-g.p[0],pl.p[2]-g.p[2])<1.4&&Math.abs(pl.p[1]-g.p[1])<2.2)wfGoldGet(g); }
   for(const p of K.speak)if(p.bubT>0){ p.bubT-=dt; if(p.bubT<=0)odBubOff(p.g,p); }
   if(K.boat.ride){ legL.rotation.x=legR.rotation.x=0; } if(!K.film)for(const s of K.ships){ s.g.position.set(s.x,WFC.SEAY+1,s.z); s.g.rotation.y=s.h; }
-  if(play){ const R=wfRegion(); if(R!==K.region&&!K.gr.fight){ K.region=R; wfSky(R); } wfQuests(dt); if(!K.boat.ride&&!dead)wfBumpTick(K,dt); }
+  if(play){ const R=wfRegion(); if(R!==K.region&&!K.gr.fight){ K.region=R; wfSky(R); } wfQuests(dt); if(!K.boat.ride&&!dead)wfBumpTick(K,dt); wfNpcTick(K,dt); }
   if(!K.film){ wfMoTick(K.mo,dt,true); wfDrTick(K.dr,dt,K.dr.st==='awake'); if(K.dr.st==='sleep'){ const D0=K.dr; D0.g.position.set(...D0.p); D0.g.rotation.y=D0.h; D0.body.position.y=2.6+Math.sin(t*0.8)*0.06; D0.neck[0].rotation.x=-0.25; D0.head.rotation.x=0.2; D0.eyes.forEach(e=>e.visible=false); D0.wings[0].rotation.z=0.9; } }
   wfHud(play); if(play&&!K.tip&&K.t>3){ K.tip=true; toast('🛡️ Welcome to Hrothgar\'s kingdom! Visit the golden mead hall, Heorot: feast with the warriors and talk to the king. Win Glory to become a legend!'); }
   if(play&&!K.tip2&&wfSwamp(pl.p[0],pl.p[2])){ K.tip2=true; toast(K.done.grendel?'🌫️ The monster swamp... Grendel\'s mother lives in a lair at the bottom of the deep pool. Dive in, if you dare!':'🌫️ The monster swamp. Something lives out here... Ask King Hrothgar about it.'); }
@@ -11348,7 +11348,7 @@ function wfBumpTick(K,dt){ const me=pl.p, R0=pl.hw, G=WFC.G, now=K.t;
   for(const a of [K.hro,K.queen,K.skald,K.guard,K.wiglaf]){ if(!a.g.visible)continue; const p=a.g.position; if(!a.home||!a.lastP||Math.hypot(p.x-a.lastP[0],p.z-a.lastP[1])>2)a.home=[p.x,p.y,p.z]; // moved by the story: that is home now
     const h=ov(p.x,p.y,p.z,0.35); if(h){ if(footing(p.x+h.n[0]*h.o,p.y,p.z+h.n[1]*h.o)){ p.x+=h.n[0]*h.o; p.z+=h.n[1]*h.o; } else pushMe(h.n,h.o); elFace(a,me);
       say(a,a===K.hro?['Careful, friend! You stand before the king.']:a===K.queen?['Mind the mead, warrior!']:a===K.guard?['Easy there! I am on watch.']:['Steady, friend!']); }
-    else if(Math.hypot(me[0]-p.x,me[2]-p.z)>2.4){ const k=Math.min(1,dt*1.2); p.x+=(a.home[0]-p.x)*k; p.z+=(a.home[2]-p.z)*k; } a.lastP=[p.x,p.z]; }
+    else if(!(a.owe>0)&&Math.hypot(me[0]-p.x,me[2]-p.z)>2.4){ const k=Math.min(1,dt*1.2); p.x+=(a.home[0]-p.x)*k; p.z+=(a.home[2]-p.z)*k; } a.lastP=[p.x,p.z]; }
   // warriors seated at the feast don't get up: you go round them
   for(const a of K.feasters){ if(!a.g.visible)continue; const p=a.g.position, h=ov(p.x,G,p.z,0.32); if(h)pushMe(h.n,h.o); }
   // trees: walk round them, not through them
@@ -11359,6 +11359,47 @@ function wfBumpTick(K,dt){ const me=pl.p, R0=pl.hw, G=WFC.G, now=K.t;
     if(me[1]>=deck-0.45){ if(Math.abs(lx)<1.15&&Math.abs(lz)<4.3&&me[1]<=deck+0.25&&pl.v[1]<=0.01){ me[1]=deck; pl.v[1]=0; pl.onGround=true; } continue; } // landing on (or walking along) the deck
     const px=hw-Math.abs(lx), pz=hl-Math.abs(lz); let wx, wz; if(px<pz){ const sg=Math.sign(lx)||1; wx=c*sg*px; wz=-sn*sg*px; } else { const sg=Math.sign(lz)||1; wx=sn*sg*pz; wz=c*sg*pz; }
     if(free(me[0]+wx,me[1],me[2]))me[0]+=wx; if(free(me[0],me[1],me[2]+wz))me[2]+=wz; } }
+// --- people and animals strike back: hit one and it pays you back the same harm (at least one heart, even for a snowball), then calms down
+function wfNpcs(K){ const L=[]; const P=(o,name,o2)=>L.push(Object.assign({o,name,kind:'person'},o2||{}));
+  for(const w of K.walkers)if(!w.film&&w.a.g.visible)P(w.a,'A villager',{w});
+  for(const A of K.flock)L.push({o:A,name:A.kind==='sheep'?'An angry sheep':'An angry goat',kind:A.kind});
+  P(K.hro,'King Hrothgar'); P(K.queen,'The queen'); P(K.skald,'The skald'); P(K.guard,'The guard',{spear:true}); P(K.wiglaf,'Wiglaf');
+  for(const a of K.feasters)P(a,'A warrior',{seat:true}); return L.filter(n=>n.o.g.visible); }
+function wfNpcPos(n){ return n.kind==='person'?n.o.g.position:{x:n.o.p[0],y:n.o.p[1],z:n.o.p[2]}; }
+function wfNpcHit(n,dmg,snow){ const K=wfK, o=n.o, p=wfNpcPos(n), was=o.owe||0; o.owe=was+Math.max(1,snow?1:Math.round(dmg)); o.giveUp=0; o.atkT=Math.max(o.atkT||0,0.5);
+  burst(p.x-0.5,p.y+(n.kind==='person'?1.4:0.7),p.z-0.5,snow?new THREE.Color(0xffffff):new THREE.Color(1,0.85,0.6),snow?10:6); sfx(snow?'thunk':'hit');
+  if(n.seat&&!o.up){ o.up=true; o.seatHome=[p.x,p.y,p.z,o.g.rotation.y]; odRest(o); o.g.position.y=WFC.G; if(o.horn)o.horn.visible=false; } // a warrior at the feast jumps up
+  if(n.kind==='person')wfNpcSayRandom(K,o,snow?['Hey! A snowball?!','Brr! You\'ll pay for that!']:o===K.hro?['You dare strike the king?!']:['Ow! Why, you...!','Hey! That hurt!','You want a fight? You got one!']);
+  else { npcSay(o,n.kind==='sheep'?'BAAA!':'MEEEH!'); o.bubT=1.4; snd(()=>tone('sawtooth',n.kind==='sheep'?500:600,300,0.5,0.05)); } }
+function wfNpcSayRandom(K,o,lines){ odSay({speak:K.speak},o,lines[Math.floor(Math.random()*lines.length)]); }
+// a spear thrown at you: it flies straight, and only counts if it hits
+function wfSpear(K,from,to,dmg,src,n){ const g=grp(K.root,from[0],from[1],from[2]); mb(g,0.05,0.05,1.6,mm(0x7a5a32),0,0,0); const tip=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.3,4),mm(0xc8ccd2)); tip.rotation.x=-Math.PI/2; tip.position.z=-0.95; g.add(tip);
+  const d=[to[0]-from[0],to[1]-from[1],to[2]-from[2]], L=Math.hypot(...d)||1, v=d.map(c=>c/L*16); g.lookAt(from[0]+v[0],from[1]+v[1],from[2]+v[2]); (K.spears=K.spears||[]).push({g,v,t:0,dmg,src,n}); wfSfx('whoosh'); }
+function wfSpearTick(K,dt){ for(const s of (K.spears||[]).slice()){ s.t+=dt; const p=s.g.position; p.x+=s.v[0]*dt; p.y+=s.v[1]*dt; p.z+=s.v[2]*dt; let done=s.t>1.6||solidAt(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z));
+    if(!done&&!dead&&Math.hypot(p.x-pl.p[0],p.y-(pl.p[1]+1),p.z-pl.p[2])<0.8){ done=true; const h0=hp; const l=Math.hypot(s.v[0],s.v[2])||1; hurtPlayer(s.dmg,s.v[0]/l*0.6,s.v[2]/l*0.6,s.src); if(hp<h0)s.n.o.owe=Math.max(0,(s.n.o.owe||0)-(h0-hp)); }
+    if(done){ K.root.remove(s.g); K.spears.splice(K.spears.indexOf(s),1); } } }
+function wfNpcTick(K,dt){ const me=pl.p, G=WFC.G; wfSpearTick(K,dt); if(dead){ for(const n of wfNpcs(K))n.o.owe=0; }
+  const footY=(x,y,z)=>{ for(const yy of [y,y-1,y+1]){ const X=Math.floor(x), Z=Math.floor(z); if(!solidAt(X,Math.floor(yy+0.1),Z)&&!solidAt(X,Math.floor(yy+1.2),Z)&&solidAt(X,Math.floor(yy-0.5),Z)&&get(X,Math.floor(yy-0.5),Z)!==ID.water)return yy; } return null; };
+  for(const n of wfNpcs(K)){ const o=n.o; if(!(o.owe>0)){ if(o.up&&!o.backHome)wfNpcHome(n,dt); continue; } const p=wfNpcPos(n), dx=me[0]-p.x, dz=me[2]-p.z, d=Math.hypot(dx,dz)||1;
+    o.atkT=(o.atkT||0)-dt; if(d>30){ o.giveUp=(o.giveUp||0)+dt; if(o.giveUp>8){ o.owe=0; continue; } }
+    const animal=n.kind!=='person', reach=animal?1.5:1.8, sp=animal?3.4:3.0;
+    // come closer (a spear carrier throws from where it stands, if you're in range)
+    const throwing=n.spear&&d>3&&d<14;
+    if(d>reach-0.3&&!throwing){ const st=Math.min(d-(reach-0.4),sp*dt), nx=p.x+dx/d*st, nz=p.z+dz/d*st, ny=footY(nx,p.y,nz);
+      if(ny!==null){ if(n.w){ n.w.off[0]+=nx-p.x; n.w.off[1]+=nz-p.z; n.w.wait=0.5; } else if(animal){ o.p[0]=nx; o.p[2]=nz; o.p[1]=ny; o.wait=0.5; } else { p.x=nx; p.z=nz; p.y=ny; } }
+      if(animal){ o.ph=(o.ph||0)+dt*12; o.legs.forEach((l,i)=>l.rotation.x=Math.sin(o.ph+(i%3?0:Math.PI))*0.6); o.h=Math.atan2(-dx,-dz); o.g.rotation.y=o.h; } else { elFace(o,me); odWalk(o,dt,true,11); } }
+    else { if(animal){ o.h=Math.atan2(-dx,-dz); o.g.rotation.y=o.h; if(n.w)n.w.wait=0.5; o.wait=0.5; } else { elFace(o,me); if(n.w)n.w.wait=0.5; } }
+    // strike: a punch, a headbutt, or a thrown spear; each blow is at most a heart (two for a spear), and only what lands counts
+    if(o.atkT<=0&&(d<reach||throwing)){ o.atkT=throwing?2.2:1.1; const dmg=Math.min(o.owe,throwing?2:1);
+      if(throwing){ const hand=odLW(o.R.armR,[0,-0.6,0]); o.R.armR.rotation.x=2.8; wfSpear(K,hand,[me[0],me[1]+1.1,me[2]],dmg,n.name+'\'s spear',n); }
+      else { const h0=hp; hurtPlayer(dmg,dx/d*0.5,dz/d*0.5,n.name); if(hp<h0)o.owe=Math.max(0,o.owe-(h0-hp)); if(animal){ o.hd.rotation.x=0.8; o.butt=0.3; } else { o.R.armR.rotation.x=2.6; o.swing=0.3; } } }
+    if(o.swing>0){ o.swing-=dt; if(o.swing<=0)o.R.armR.rotation.x=0; } if(o.butt>0){ o.butt-=dt; if(o.butt<=0)o.hd.rotation.x=0; }
+    // paid back in full: calm down
+    if(o.owe<=0){ o.owe=0; if(!animal)wfNpcSayRandom(K,o,o===K.hro?['There. Now we understand each other.']:['Now we\'re even!','That\'ll teach you!','We\'re square. No hard feelings.']); else { npcSay(o,n.kind==='sheep'?'Baa.':'Meh.'); o.bubT=1.4; } o.backHome=false; } } }
+// a warrior who jumped up from the feast goes back to his seat
+function wfNpcHome(n,dt){ const o=n.o, h=o.seatHome; if(!h){ o.up=false; return; } const p=o.g.position, dx=h[0]-p.x, dz=h[2]-p.z, d=Math.hypot(dx,dz);
+  if(d<0.15){ p.set(h[0],h[1],h[2]); o.g.rotation.y=h[3]; odSit(o); if(o.horn)o.horn.visible=true; o.R.armR.rotation.x=1.2; o.up=false; o.seatHome=null; return; }
+  const st=Math.min(d,2*dt); p.x+=dx/d*st; p.z+=dz/d*st; p.y=WFC.G; elFace(o,[h[0],0,h[2]]); odWalk(o,dt,true,9); }
 // --- Glory, gold rings, and the HUD
 let wfHudEl=null;
 function wfHud(show){ if(!wfHudEl){ if(!show)return; wfHudEl=document.createElement('div'); wfHudEl.className='ui'; wfHudEl.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(98px + env(safe-area-inset-top));z-index:6;font:800 12px sans-serif;color:#fff;background:rgba(40,30,20,.85);border:2px solid #d8a84a;border-radius:12px;padding:5px 10px;display:none;pointer-events:none;white-space:nowrap'; document.body.appendChild(wfHudEl); }
@@ -11367,14 +11408,14 @@ function wfHud(show){ if(!wfHudEl){ if(!show)return; wfHudEl=document.createElem
 function wfGlory(n,why){ const K=wfK, was=K.glory; K.glory=Math.min(100,K.glory+n); wfSave(); if(was<100&&K.glory>=100)setTimeout(()=>toast('🏆 Glory 100%! The skalds will sing of you forever. You are a LEGEND!'),2400); }
 function wfGoldGet(g){ g.g.visible=false; const K=wfK; if(!K.goldGot.includes(g.i))K.goldGot.push(g.i); coins+=3; updateHUD(); sfx('coin'); burst(g.p[0]-0.5,g.p[1]+0.4,g.p[2]-0.5,new THREE.Color(0xffd23a),12); wfGlory(2); toast('💍 A gold ring! +3 coins, +2 Glory ('+K.goldGot.length+' of '+WF_GOLD.length+'). Viking kings were called "ring-givers" because they rewarded warriors with gold rings.'); queueSave(); }
 // --- the quests: Grendel in the hall, his mother in the lair, the dragon in the mountain
-function wfTargets(){ const K=wfK, T=[]; if(!K||demo)return T; const G=WFC.G; if(K.gr.fight&&K.gr.st==='fight'){ const p=K.gr.p; T.push({p:[p[0],p[1]+2.4,p[2]],r:1.6,k:'gr'}); }
+function wfTargets(){ const K=wfK, T=[]; if(!K||demo)return T; if(onViking())for(const n of wfNpcs(K)){ const p=wfNpcPos(n); T.push({p:[p.x,p.y+(n.kind==='person'?1.0:0.6),p.z],r:n.kind==='person'?0.55:0.5,k:'npc',n}); } const G=WFC.G; if(K.gr.fight&&K.gr.st==='fight'){ const p=K.gr.p; T.push({p:[p[0],p[1]+2.4,p[2]],r:1.6,k:'gr'}); }
   const M=K.mo; if(M.g.visible&&!K.done.moDead){ const p=M.g.position; T.push({p:[p.x,p.y+1.6,p.z],r:1.8,k:'mo'}); }
   const D0=K.dr; if(D0.st==='awake'){ const p=D0.g.position; T.push({p:[p.x,p.y+1.7,p.z],r:2.2,k:'dr'}); const h=new THREE.Vector3(); D0.head.getWorldPosition(h); T.push({p:[h.x,h.y,h.z],r:1.0,k:'dr'}); } return T; }
 function wfAt(x,y,z){ for(const c of wfTargets())if(Math.hypot(x-c.p[0],y-c.p[1],z-c.p[2])<c.r+0.2)return c; return null; }
 function wfHit(){ if(!onViking()||demo||WP[weapon].ranged||wfK.boat.ride)return false; const o=camera.position, d=lookDir(), reach=3.6+(camMode===1?0:camDist); let best=null, bt=1e9;
   for(const c of wfTargets()){ const vx=c.p[0]-o.x, vy=c.p[1]-o.y, vz=c.p[2]-o.z, tc=vx*d.x+vy*d.y+vz*d.z; if(tc<0)continue; const d2=vx*vx+vy*vy+vz*vz-tc*tc; if(d2>c.r*c.r)continue; const th=tc-Math.sqrt(c.r*c.r-d2); if(th<reach&&th<bt){ bt=th; best=c; } }
-  if(!best||(target&&target.t<bt))return false; if(atkCd>0)return true; const w=WP[weapon]; atkCd=w.cd; wfHurt(best,weapon==='fists'?3:w.dmg); return true; }
-function wfHurt(c,dmg){ const K=wfK, G=WFC.G; burst(c.p[0]-0.5,c.p[1],c.p[2]-0.5,new THREE.Color(1,0.85,0.5),6); sfx('hit');
+  if(!best||(target&&target.t<bt))return false; if(atkCd>0)return true; const w=WP[weapon]; atkCd=w.cd; if(best.k==='npc')wfNpcHit(best.n,w.dmg,false); else wfHurt(best,weapon==='fists'?3:w.dmg); return true; }
+function wfHurt(c,dmg,kind){ if(c.k==='npc'){ wfNpcHit(c.n,dmg,kind==='snow'); return; } const K=wfK, G=WFC.G; burst(c.p[0]-0.5,c.p[1],c.p[2]-0.5,new THREE.Color(1,0.85,0.5),6); sfx('hit');
   if(c.k==='gr'){ K.gr.hp-=dmg; K.gr.flinch=0.25; wfSfx('roar'); if(K.gr.hp<=0)wfGrDefeat(); }
   if(c.k==='mo'){ const M=K.mo; M.aggro=true; if(!K.gs){ M.hitT=M.hitT||0; if(t0()-(K.clangT||0)>2.5){ K.clangT=t0(); toast('🛡️ CLANG! Your weapon bounces off her scales. Look for something stronger in the lair...'); } wfSfx('clang'); return; } M.hp-=dmg+6; wfSfx('clang'); if(M.hp<=0)wfMoDefeat(); }
   if(c.k==='dr'){ K.dr.hp-=dmg; K.dr.flinch=0.3; if(K.dr.hp<=0)wfDrDefeat(); } }
@@ -11428,7 +11469,7 @@ function wfBoard(s){ const S=s||wfK.boat; wfK.boat=S; S.ride=true; S.vx=S.vz=0; 
 function wfAshore(swim){ const S=wfK.boat; let best=null; for(let a=0;a<16;a++){ for(const r of [2.6,3.6,4.6]){ const x=S.x+Math.cos(a/16*Math.PI*2)*r, z=S.z+Math.sin(a/16*Math.PI*2)*r, y=standY(x|0,z|0); if(y>WFC.SEAY+4||y<WFC.SEAY+1)continue; if(get(x|0,y-1,z|0)===ID.water||get(x|0,y,z|0)||get(x|0,y+1,z|0))continue; if(!best||r<best.r)best={x,y,z,r}; } } if(!best){ if(!swim){ toast('⛵ Sail up beside a dock or a beach first (or jump to dive into the sea).'); return; } const c=Math.cos(S.h), sn=Math.sin(S.h); S.ride=false; S.vx=S.vz=0; pl.p=[S.x+c*2.4,WFC.SEAY+0.3,S.z-sn*2.4]; pl.v=[0,3,0]; wfSfx('splash'); return; }
   S.ride=false; S.vx=S.vz=0; pl.p=[best.x,best.y+0.1,best.z]; pl.v=[0,0,0]; unstick(pl); }
 function wfAction(){ const K=wfK; if(!K||!onViking()||demo)return null; const S=K.boat, me=pl.p, G=WFC.G, nr=(p,r,dy)=>Math.hypot(me[0]-p[0],me[2]-p[2])<r&&Math.abs(me[1]-p[1])<(dy||2);
-  if(S.ride)return {label:'⛵ Go ashore',fn:()=>wfAshore()}; { const s=wfShipNear(); if(s)return {label:'⛵ Sail the longship',fn:()=>wfBoard(s)}; }
+  if(S.ride)return {label:'⛵ Go ashore',fn:()=>wfAshore()}; { const s=wfShipNear(); if(s&&!fishAction())return {label:'⛵ Sail the longship',fn:()=>wfBoard(s)}; } /* with a fish to let go by the water, that comes first */
   const H=K.hro.g.position; if(nr([H.x,H.y,H.z],3.2)){ if(!K.done.grendel&&!K.gr.fight&&!(K.grWait>0))return {label:'⚔️ Promise to fight Grendel',fn:()=>{ odSay({speak:K.speak},K.hro,'Then tonight, you will face the monster that has defeated us all.'); K.grWait=2.6; }};
     return {label:'👑 Talk to King Hrothgar',fn:()=>{ const L=['A great warrior can win a battle. A great king must protect his people.','You have saved my kingdom! Heorot is yours to feast in, always.',K.done.mother?'Your glory will be sung from shore to shore.':'Grendel\'s mother still lurks in the mere. Beware her lair.']; odSay({speak:K.speak},K.hro,L[Math.floor(Math.random()*L.length)]); }}; }
   if(!K.feasted&&me[0]>76&&me[0]<98&&(Math.abs(me[2]-30.9)<2||Math.abs(me[2]-37.1)<2)&&Math.abs(me[1]-G)<1.5)return {label:'🍖 Join the feast',fn:wfFeast};
@@ -12875,7 +12916,7 @@ petsLoad(); fishBagLoad(); hadSave=loadCurrent(); if(!hadSave) startSurvival();
 $('bCam').textContent=camMode===1?'👁 1st':'👁 3rd'; $('bCam').classList.toggle('on',camMode===3);
 $('bFly').classList.toggle('on',fly); document.body.classList.toggle('fly',fly);
 showTitle();
-window.__bs={get freeVehicles(){return freeVehicles;},enterVehicle:v=>enterVehicle(v),exitVehicle:()=>exitVehicle(),get owned(){return owned;},odyHurt:(c,d,x,z,sh)=>odyHurt(c,d,x,z,sh),odyTargets:()=>odyTargets(),nearAction:()=>nearAction(),get cityK(){return cityK;},get dragK(){return dragK;},get mansionK(){return mansionK;},get odyK(){return odyK;},get rkK(){return rkK;},get mxK(){return mxK;},get brK(){return brK;},get elK(){return elK;},get wfK(){return wfK;},get wfStage(){return wfStage;},get rjK(){return rjK;},get merchant(){return merchant;},get rjStage(){return rjStage;},OD,get pets(){return pets;},get fishes(){return fishes;},get fishBag(){return fishBag;},fishingHit,get fishK(){return fishK;},get petEnts(){return petEnts;},petTap,openPetShop,MN,DR,dash,makeVehicle,get drive(){return drive;},get target(){return target;},get cam(){return camera;},get outfit(){return look;},rig,get paused(){return paused;},pl,mobs,spawnMob,MOBT,setBlock,get,ID,get coins(){return coins;},set coins(v){coins=v;updateHUD();},get hp(){return hp;},set hp(v){hp=v;updateHUD();},fires,lavaSet,surfaceAt,
+window.__bs={get freeVehicles(){return freeVehicles;},enterVehicle:v=>enterVehicle(v),exitVehicle:()=>exitVehicle(),get owned(){return owned;},odyHurt:(c,d,x,z,sh)=>odyHurt(c,d,x,z,sh),odyTargets:()=>odyTargets(),nearAction:()=>nearAction(),get cityK(){return cityK;},get dragK(){return dragK;},get mansionK(){return mansionK;},get odyK(){return odyK;},get rkK(){return rkK;},get mxK(){return mxK;},get brK(){return brK;},get elK(){return elK;},get wfK(){return wfK;},get wfStage(){return wfStage;},get rjK(){return rjK;},get merchant(){return merchant;},get weapon(){return weapon;},set weapon(v){ weapon=v; refreshWeapon(); },get rjStage(){return rjStage;},OD,get pets(){return pets;},get fishes(){return fishes;},get fishBag(){return fishBag;},fishingHit,get fishK(){return fishK;},get petEnts(){return petEnts;},petTap,openPetShop,MN,DR,dash,makeVehicle,get drive(){return drive;},get target(){return target;},get cam(){return camera;},get outfit(){return look;},rig,get paused(){return paused;},pl,mobs,spawnMob,MOBT,setBlock,get,ID,get coins(){return coins;},set coins(v){coins=v;updateHUD();},get hp(){return hp;},set hp(v){hp=v;updateHUD();},fires,lavaSet,surfaceAt,
   look(y,p){yaw=y;pitch=p;}, get yaw(){return yaw;}, tick:(dt)=>update(dt), get arrows(){return arrows;}, get arrowSel(){return arrowSel;}, openArrows, appleTrees, get aimFruit(){return aimFruit;}, get shots(){return shots;}, get mode(){return mode;}, hit:hitAction, place:placeAction, select, openShop, startSurvival, damageMob, get titleOn(){return titleOn;}, get demo(){return demo;}, get campK(){return campK;}, get ranchK(){return ranchK;}, goCity, mount, dismount, ranchHit, giveApple, openWardrobe, nearAction:()=>nearAction(), set camMode(v){camMode=v;}, get dmCfg(){return dmCfg;}, set ccSpin(v){ ccSpin=v; ccIdle=-99; }, demoStart, demoStop, ccOpen, ccClose, setLook(L){ look=cleanLook(L); applyLook(); }, randomLook, get dead(){return dead;}}; // a handle for testing in the browser console
 requestAnimationFrame(frame);
 })();
