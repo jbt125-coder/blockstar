@@ -66,6 +66,7 @@
   .slot.sel{border-color:#fff;background:rgba(255,255,255,.22)}
   .slot canvas{width:38px;height:38px;image-rendering:pixelated}
   .slot .dot{position:absolute;bottom:2px;right:2px;width:8px;height:8px;border-radius:50%;border:1px solid #000}
+.slot .cnt{position:absolute;top:1px;right:3px;font:900 11px sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000;pointer-events:none}
 
   #act{right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:190px;height:190px}
   .abtn{position:absolute;width:70px;height:70px;border-radius:50%;border:3px solid rgba(255,255,255,.45);
@@ -426,6 +427,7 @@ makeTile('portal_viking',144,(x,y,r)=>{ if(x<1||y<1||x>14||y>14)return [90,60,30
 makeTile('portal_verona',145,(x,y,r)=>{ if(x<1||y<1||x>14||y>14)return nz([226,220,206],r,.05); const H=['..##.##..','.#######.','.#######.','..#####..','...###...','....#....']; if(y>=3&&y<=8&&x>=3&&x<=11&&H[y-3][x-3]==='#')return nz([220,40,70],r,.08); if(y>=11&&y<=12)return (x%3===0)?[200,170,90]:nz([230,200,120],r,.06); if(y===13)return nz([180,150,80],r,.06); return (x*7+y*13)%23===0?[255,250,220]:nz([22,30,70],r,.12); });
 for(const [k,c,c2,sd] of [['coral_pink',[255,110,160],[255,190,210],151],['coral_orange',[255,140,50],[255,210,120],152],['coral_purple',[160,80,230],[215,160,255],153]])makeTile(k,sd,(x,y,r)=>{ // coral: bright, with light polyps and dark crevices
   const dot=((x*5+y*3)%7===0)||((x*3+y*7+2)%9===0), crev=((x+y*2)%6===0)||((x*2+y+3)%7===0); if(dot)return nz(c2,r,.12); if(crev)return nz(mul(c,0.55),r,.15); return nz(c,r,.22); });
+makeTile('seaweed_sand',154,(x,y,r)=>{ const blade=((x*3+y*5)%7<3)&&((x+y)%4!==0), dark=(x*5+y*3)%11===0; if(dark)return nz([40,110,50],r,.2); if(blade)return nz([70,170,70],r,.25); return nz([219,205,160],r,.12); }); // seaweed sand: green blades on sand
 { const furrow=(base,dk,r,x,y)=>{ let c=y%4<2?nz(base,r,.1):nz(dk,r,.1); if(r()<.05)c=mul(c,0.8); return c; };
   makeTile('farm_dry',111,(x,y,r)=>furrow([128,90,58],[100,68,44],r,x,y)); makeTile('farm_wet',112,(x,y,r)=>furrow([84,56,36],[64,42,28],r,x,y));
   makeTile('farm_rich',113,(x,y,r)=>{ const c=furrow([92,66,44],[70,50,34],r,x,y); return r()<.12?[40,30,22]:c; }); makeTile('farm_rich_wet',114,(x,y,r)=>{ const c=furrow([62,44,30],[46,32,22],r,x,y); return r()<.12?[28,20,14]:c; }); }
@@ -528,6 +530,7 @@ addBlock('portal_la','Los Angeles 2019 Portal','Portal','Place it and a doorway 
 addBlock('portal_elf','North Pole Portal','Portal','Place it and a doorway to the North Pole opens: Santa\'s workshop, an elf village under the northern lights, a magic tunnel, and New York at Christmas. The real North Pole sits on floating sea ice, with no land underneath at all.',{t:'portal_elf'},{portal:'elf'});
 addBlock('portal_viking','Viking Portal','Portal','Place it and a doorway to the Viking lands of Beowulf opens: King Hrothgar\'s golden mead hall, the monster swamp, the cold sea and the smoking Dragon\'s Mountain. Real Viking helmets did not have horns: that idea comes from costumes made for an opera in 1876.',{t:'portal_viking'},{portal:'viking'});
 addBlock('portal_verona','Verona Portal','Portal','Place it and a doorway to fair Verona opens: the piazza and its fountain, the Montague and Capulet palaces, Juliet\'s balcony and garden, Friar Laurence\'s chapel, the Capulet tomb and little Mantua over the river. Thousands of people visit "Juliet\'s balcony" in Verona every year, but it was only added to the house in the 1930s!',{t:'portal_verona'},{portal:'verona'});
+addBlock('seaweed_sand','Seaweed Sand','Plants','Sand with seaweed growing on it. Place it under water in a river, a big lake or the sea and the seaweed grows and spreads. You get one for every piece of seaweed you gather in the Odyssey. Seaweed is algae, not a plant, and some kelp grows half a meter in a single day!',{top:'seaweed_sand',side:'sand',bottom:'sand'});
 const isFlam=id=>id&&B[id].flammable;
 
 B.forEach(b=>{ if(!b)return; const id=b.side; const d=actx.getImageData((id%COLS)*T,Math.floor(id/COLS)*T,T,T).data;
@@ -1586,20 +1589,30 @@ function doBreak(){
   if(!target)return;
   if(target.y===0){ toast('The bottom layer is bedrock basalt. It can\'t be broken!'); return; }
   if(target.b===ID.pframe){ removeGateway(target.x,target.y,target.z); burst(target.x,target.y,target.z,B[ID.pframe].avg); return; }
+  weedSync(); for(const w of weeds.slice())if(w.y===target.y+1&&Math.floor(w.x)===target.x&&Math.floor(w.z)===target.z){ weeds.splice(weeds.indexOf(w),1); weedDirty=true; } // seaweed growing on top goes with it
+  if(target.b===ID.seaweed_sand){ weedHeld=Math.min(99,weedHeld+1); weedHeldSave(); toast('🌿 You got your seaweed back ('+weedHeld+').'); }
   const b=B[target.b]; setBlock(target.x,target.y,target.z,0);
   burst(target.x,target.y,target.z,b.avg); sfx('break');
   queueSave();
+}
+// Seaweed Sand: one piece of seaweed each. Aimed into water it lands on the bottom, even from the bank (beyond your usual reach)
+function placeWeedSand(x,y,z){ const sel=ID.seaweed_sand; if(weedHeld<=0){ toast('🌿 You have no seaweed. Gather some by hitting a seaweed tuft in the Odyssey Sea: each piece gives you one Seaweed Sand block.'); return; }
+    setBlock(x,y,z,sel,0); weedHeld--; weedHeldSave(); sfx('place'); queueSave(); const wet=inB(x,y+1,z)&&get(x,y+1,z)===ID.water;
+    if(wet&&weedWater(x,y+1,z)){ const t=weedAdd(x+0.5,y+1,z+0.5); if(t){ weedSeeded=true; burst(x,y+1,z,new THREE.Color(0x7ab83a),8); const patch=weeds.filter(o=>o.pt===t.pt).length; toast('🌿 Seaweed planted! '+(patch<2?'Place another one close by and they will spread.':'Now there are '+patch+' here: watch them spread, up to 10.')+' ('+weedHeld+' left)'); } }
+    else toast(wet?'🌿 This water is too small for seaweed to grow (a river, a big lake or the sea is best). ('+weedHeld+' left)':'🌿 Seaweed only grows under water. Place it on a river bed or the sea floor! ('+weedHeld+' left)');
 }
 function placeAction(){
   if(drive||riding())return;
   if(aimFruit){ pickFruit(aimFruit); return; }
   if(aimNPC){ openShop(); return; }
+  if(sel===ID.seaweed_sand){ const c=bedAim(); if(c){ placeWeedSand(c[0],c[1],c[2]); return; } }
   if(!target)return;
   const x=target.x+target.face[0], y=target.y+target.face[1], z=target.z+target.face[2];
   if(!inB(x,y,z))return; const cur=get(x,y,z); if(cur&&B[cur].solid)return;
   if(B[sel].solid && x+1>pl.p[0]-pl.hw && x<pl.p[0]+pl.hw && z+1>pl.p[2]-pl.hw && z<pl.p[2]+pl.hw && y+1>pl.p[1] && y<pl.p[1]+pl.h) return;
   if(B[sel].portal){ buildGateway(x,y,z,B[sel].portal); return; }
   if(B[sel].seed){ plantSeed(x,y,z,B[sel].seed); return; }
+  if(sel===ID.seaweed_sand){ placeWeedSand(x,y,z); return; }
   if(isCoral(sel)){ // coral only goes on the sea floor of a big ocean, under water
     if(!coralOK(x,y,z)){ toast('🪸 Coral goes under water: on the sea floor, with water above it (and no deeper than 6 blocks, so it gets sunlight).'); return; }
     if(!bigOcean(x,y,z)){ toast('🪸 Coral only grows in a big ocean, not a lake or a pool.'); return; }
@@ -1755,6 +1768,7 @@ order().forEach(id=>{ const b=B[id]; const s=document.createElement('div'); s.cl
   s.addEventListener('touchmove',e=>{ if(Math.abs(e.touches[0].clientX-sx)>8)moved=true; },{passive:true});
   s.addEventListener('touchend',e=>{ if(!moved){ e.preventDefault(); select(id,true); } });
   s.addEventListener('click',()=>select(id,true));
+  if(id===ID.seaweed_sand){ const c=document.createElement('span'); c.className='cnt'; s.appendChild(c); s.cnt=c; } // how many seaweed pieces you have
   hb.appendChild(s); slots[id]=s; });
 function select(id,showFact){
   if(slots[sel])slots[sel].classList.remove('sel'); sel=id; slots[sel].classList.add('sel');
@@ -7080,8 +7094,11 @@ function coralAction(){ if(!coralHeld||demo||riding())return null; const c=bedAi
 // slowly spread (like fish having babies) until the patch has 10. Each world keeps its own seaweed in its save. They are drawn as two instanced meshes (lower and upper half of every blade).
 let weeds=[], weedW=null, weedSeeded=false, weedHeld=0, weedMesh=null, weedCap=0, weedDirty=true;
 const WEED_MAX=500, WEED_COLS=[0x3aa04a,0x52b840,0x2e8a3a,0x7ab83a,0x6a8a2a,0x48a868];
-try{ weedHeld=Math.max(0,Math.min(20,+localStorage.getItem('blockstar_seaweed')||0)); }catch(e){}
-function weedHeldSave(){ try{ localStorage.setItem('blockstar_seaweed',String(weedHeld)); }catch(e){} }
+try{ weedHeld=Math.max(0,Math.min(99,+localStorage.getItem('blockstar_seaweed')||0)); }catch(e){}
+function weedHeldSave(){ try{ localStorage.setItem('blockstar_seaweed',String(weedHeld)); }catch(e){} weedBadge(); }
+// the Seaweed Sand block in the hotbar shows how many pieces you have, and is dimmed when you have none
+function weedBadge(){ const s=slots[ID.seaweed_sand]; if(!s||!s.cnt)return; s.cnt.textContent='×'+weedHeld; s.style.opacity=weedHeld>0?'':'0.45'; }
+weedBadge();
 function weedMake(x,y,z,g,pt){ const h=n=>{ const s=Math.sin(x*12.9898+z*78.233+n*37.719)*43758.5453; return s-Math.floor(s); }, n=4+Math.floor(h(1)*3), bl=[];
   for(let i=0;i<n;i++)bl.push({az:i/n*Math.PI*2+h(i+2)*0.8, lean:0.12+h(i+9)*0.35, len:0.5+h(i+17)*0.65, col:WEED_COLS[Math.floor(h(i+23)*WEED_COLS.length)], ph:h(i+31)*6});
   return {x,y,z,bl,g:g===undefined?1:Math.max(0.3,Math.min(1,g)),pt}; }
@@ -7114,8 +7131,8 @@ function weedTick(dt){ weedSync(); weedSpread(dt); for(const w of weeds)if(w.g<1
 // hitting a tuft gathers it: 5 pieces to plant somewhere else
 function weedHit(){ weedSync(); if(!weeds.length||demo||WP[weapon].ranged||riding())return false; const o=camera.position, d=lookDir(), reach=4+(camMode===1?0:camDist); let best=null, bt=1e9;
   for(const w of weeds){ if(Math.abs(w.x-o.x)>reach+1||Math.abs(w.z-o.z)>reach+1)continue; for(let s=0;s<=reach;s+=0.15){ const x=o.x+d.x*s, y=o.y+d.y*s, z=o.z+d.z*s; if(Math.hypot(x-w.x,z-w.z)<0.4&&y>w.y-0.1&&y<w.y+1.1){ if(s<bt){ bt=s; best=w; } break; } } }
-  if(!best||(target&&target.t<bt))return false; weeds.splice(weeds.indexOf(best),1); weedDirty=true; weedHeld=Math.min(20,weedHeld+5); weedHeldSave(); burst(best.x-0.5,best.y+0.4,best.z-0.5,new THREE.Color(0x52b840),12); sfx('break'); swingT=0.25; queueSave();
-  toast('🌿 You gathered some seaweed! You have '+weedHeld+' pieces. Aim at the bottom of a river, a big lake or the sea (from the bank, a bridge or under water) and '+(IS_TOUCH?'tap 🌿 Plant seaweed.':'press E to plant one.')+' Seaweed is algae, not a plant: it has no roots, just a "holdfast" that grips the rocks.'); return true; }
+  if(!best||(target&&target.t<bt))return false; weeds.splice(weeds.indexOf(best),1); weedDirty=true; weedHeld=Math.min(99,weedHeld+5); weedHeldSave(); burst(best.x-0.5,best.y+0.4,best.z-0.5,new THREE.Color(0x52b840),12); sfx('break'); swingT=0.25; queueSave();
+  toast('🌿 You gathered some seaweed! You have '+weedHeld+' pieces (Seaweed Sand blocks in your hotbar). Aim at the bottom of a river, a big lake or the sea (from the bank, a bridge or under water) and '+(IS_TOUCH?'tap 🌿 Plant seaweed.':'press E to plant one.')+' Seaweed is algae, not a plant: it has no roots, just a "holdfast" that grips the rocks.'); return true; }
 function weedAction(){ if(!weedHeld||demo||riding())return null; const c=bedAim(); if(!c)return null; const [x,y,z]=c;
   if(!weedWater(x,y,z))return {label:'🌿 Too small for seaweed',fn:()=>toast('🌿 Seaweed needs a river, a big lake or the sea, not a pool or a fountain.')};
   weedSync(); if(weeds.some(w=>Math.abs(w.x-(x+0.5))<0.6&&Math.abs(w.z-(z+0.5))<0.6&&w.y===y))return null;
