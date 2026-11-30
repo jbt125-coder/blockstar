@@ -12086,7 +12086,7 @@ function rjLane(r,box){ const G=RJC.G; for(let k=0;k<60;k++){ const x=box[0]+r()
     for(let u=0;u<=1.0001&&ok;u+=0.4/L){ const px=x+(x2-x)*u, pz=z+(z2-z)*u; for(const [ox,oz] of [[0,0],[0.4,0],[-0.4,0],[0,0.4],[0,-0.4]]){ const X=Math.floor(px+ox), Z=Math.floor(pz+oz), b=get(X,G-1,Z); if(!b||b===ID.water||!B[b].solid||get(X,G,Z)||get(X,G+1,Z)||Math.hypot(X-RJC.fount[0],Z-RJC.fount[1])<5.5){ ok=false; break; } } }
     if(ok)return [[x,G,z],[x2,G,z2],L]; } return null; }
 function buildRjLife(){ clearRjLife(); const root=new THREE.Group(); scene.add(root); const G=RJC.G, sv=rjLoad(), C=RJC.cap;
-  const K=rjK={root,t:0,speak:[],walkers:[],herbs:[],sets:{},candles:[],hearts:Math.max(0,Math.min(100,+sv.hearts||0)),done:Object.assign({mask:false,ball:false,dance:false,balcony:false,letter:false,brew:false,duel:false},sv.done||{}),herbGot:Array.isArray(sv.herbs)?sv.herbs:[]};
+  const K=rjK={root,t:0,speak:[],walkers:[],herbs:[],sets:{},candles:[],trees:[],hearts:Math.max(0,Math.min(100,+sv.hearts||0)),done:Object.assign({mask:false,ball:false,dance:false,balcony:false,letter:false,brew:false,duel:false},sv.done||{}),herbGot:Array.isArray(sv.herbs)?sv.herbs:[]};
   // banners on the palaces: blue and white for the Montagues, red and gold for the Capulets
   for(let x=C.x0+3;x<C.x1-1;x+=6)rjBanner(root,x+0.5,G+5.6,C.z0-0.12,0,'#b82a2a','#f2c230'); for(let x=RJC.mon.x0+3;x<RJC.mon.x1-1;x+=6)rjBanner(root,x+0.5,G+5.6,RJC.mon.z0-0.12,0,'#2a4ab0','#f2f2f2');
   // the ballroom: chandeliers, banners, the musicians' corner, Lord Capulet and Juliet
@@ -12126,6 +12126,7 @@ function buildRjLife(){ clearRjLife(); const root=new THREE.Group(); scene.add(r
   { const pts=[], r=mulberry32(seed+7), ok=(x,z)=>{ const sy=standY(x|0,z|0); return get(x|0,sy-1,z|0)===ID.grass&&!get(x|0,sy,z|0)&&!get(x|0,sy+1,z|0)?sy:-1; };
     for(let i=0;i<420&&pts.length<170;i++){ const x=2+r()*156, z=2+r()*156; if(rjIn(x,z,RJC.wall,1)&&!(x>111&&x<147&&z>106&&z<123))continue; if(rjIn(x,z,RJC.tomb,3)||rjIn(x,z,RJC.chapel,3)||rjIn(x,z,RJC.herbs,2))continue; const y=ok(x,z); if(y<0)continue; pts.push([x,y,z,3.4+r()*2.6]); }
     for(let x=86;x<=122;x+=4)for(const z of [24.5,33.5]){ const y=ok(x,z); if(y>0)pts.push([x,y,z,4.6]); }
+    for(const [x,y,z,h] of pts)K.trees.push([x,z,Math.min(0.9,h*0.15),y,y+h*1.15]);
     const geo=new THREE.ConeGeometry(1,1,8), tg=new THREE.CylinderGeometry(0.15,0.2,1,5), M2=new THREE.InstancedMesh(geo,mm(0x24402a),pts.length), T2=new THREE.InstancedMesh(tg,mm(0x4a3018),pts.length), m4=new THREE.Matrix4(), q=new THREE.Quaternion();
     pts.forEach(([x,y,z,h],k)=>{ m4.compose(new THREE.Vector3(x,y+h*0.62,z),q,new THREE.Vector3(h*0.17,h*1.1,h*0.17)); M2.setMatrixAt(k,m4); m4.compose(new THREE.Vector3(x,y+0.4,z),q,new THREE.Vector3(1,0.8,1)); T2.setMatrixAt(k,m4); }); root.add(M2,T2); }
   // herbs to gather
@@ -12140,7 +12141,8 @@ function rjSky(k){ const S={dawn:[0xf0b88a,[1,0.9,0.82],50,200],day:[0x9ccce8,[1
 function rjRegion(){ const p=pl.p; if(p[1]<RJC.G-1&&rjIn(p[0],p[2],RJC.crypt,1))return 'tomb'; return 'day'; }
 function rjInBall(p){ const C=RJC.cap; return p[0]>C.x0&&p[0]<C.x1&&p[2]>C.z0&&p[2]<C.z1&&p[1]<RJC.G+5; }
 function rjTick(dt){ const K=rjK; K.t+=dt; const t=K.t, G=RJC.G, play=!demo&&onVerona();
-  if(!K.noWalk)for(const w of K.walkers){ if(w.film)continue; w.u+=w.dir*w.sp*dt/w.len; if(w.u>1){ w.u=1; w.dir=-1; } if(w.u<0){ w.u=0; w.dir=1; } const p=odL(w.p0,w.p1,w.u); w.a.g.position.set(p[0],G,p[2]); const dx=(w.p1[0]-w.p0[0])*w.dir, dz=(w.p1[2]-w.p0[2])*w.dir; w.a.g.rotation.y=Math.atan2(-dx,-dz); odWalk(w.a,dt,true,7); }
+  if(!K.noWalk)for(const w of K.walkers){ if(w.film)continue; const o=w.off||(w.off=[0,0]); if(w.wait>0){ w.wait-=dt; odWalk(w.a,dt,false,7); } else { w.u+=w.dir*w.sp*dt/w.len; if(w.u>1){ w.u=1; w.dir=-1; } if(w.u<0){ w.u=0; w.dir=1; } const dx=(w.p1[0]-w.p0[0])*w.dir, dz=(w.p1[2]-w.p0[2])*w.dir; w.a.g.rotation.y=Math.atan2(-dx,-dz); odWalk(w.a,dt,true,7); }
+    const k=Math.max(0,1-dt*0.5); o[0]*=k; o[1]*=k; const p=odL(w.p0,w.p1,w.u); w.a.g.position.set(p[0]+o[0],G,p[2]+o[1]); }
   rjCandlesTick(K.candles,t); K.chand.forEach((c,i)=>c.rotation.y=Math.sin(t*0.3+i)*0.05);
   for(const P0 of K.pigeons){ if(P0.fly>0){ P0.fly-=dt; P0.g.position.y+=dt*3; P0.g.position.x+=Math.sin(P0.h)*dt*4; P0.g.position.z+=Math.cos(P0.h)*dt*4; if(P0.fly<=0)P0.g.position.set(72+Math.random()*16,G,88+Math.random()*8); }
     else { P0.ph+=dt; P0.g.children[1].position.y=0.32-Math.max(0,Math.sin(P0.ph*3))*0.1; if(play&&Math.hypot(pl.p[0]-P0.g.position.x,pl.p[2]-P0.g.position.z)<2.2){ P0.fly=2.5; P0.h=Math.random()*6; } } }
@@ -12150,11 +12152,32 @@ function rjTick(dt){ const K=rjK; K.t+=dt; const t=K.t, G=RJC.G, play=!demo&&onV
     K.sellers.forEach(a=>anim(a)); }
   for(const g of K.herbs){ if(!g.g.visible)continue; g.g.rotation.y+=dt*1.5; g.s.position.y=0.5+Math.sin(t*3+g.i)*0.08; if(play&&Math.hypot(pl.p[0]-g.p[0],pl.p[2]-g.p[2])<1.4&&Math.abs(pl.p[1]-g.p[1])<2.2)rjHerbGet(g); }
   for(const p of K.speak)if(p.bubT>0){ p.bubT-=dt; if(p.bubT<=0)odBubOff(p.g,p); }
-  if(play){ const R=rjRegion(); if(R!==K.region){ K.region=R; rjSky(R==='tomb'?'tomb':'day'); } rjQuests(dt); }
+  if(play){ const R=rjRegion(); if(R!==K.region){ K.region=R; rjSky(R==='tomb'?'tomb':'day'); } rjQuests(dt); if(!dead&&!(K.danceT>0))rjBumpTick(K,dt); }
   rjHud(play); if(play&&!K.tip&&K.t>3){ K.tip=true; toast('🌹 Welcome to fair Verona! The Montagues (blue) and the Capulets (red) are old enemies. Find Mercutio by the fountain: he has a plan for tonight\'s masked ball. Earn Love Hearts!'); }
   if(play&&!K.tip2&&pl.p[2]<RJC.wall.z0-2){ K.tip2=true; toast('⛪ Friar Laurence\'s chapel and herb garden are to the west. The cypress graveyard and the Capulet tomb are to the east.'); }
   if(play&&!K.tip3&&pl.p[2]>RJC.river[1]+2){ K.tip3=true; toast('🏘️ Mantua, the little town where Romeo hides when he is banished.'); }
   if((demo&&demo.sc&&isRj(demo.sc))||play)rjMusicTick(dt); }
+// --- bumping in Verona: walk into people and they step out of your way; the cypress trees are solid
+function rjBumpTick(K,dt){ const me=pl.p, R0=pl.hw, G=RJC.G, now=K.t;
+  const ov=(x,y,z,r)=>{ if(Math.abs(me[1]-y)>1.6)return null; const dx=x-me[0], dz=z-me[2], d=Math.hypot(dx,dz); if(d>=r+R0)return null; if(d<1e-3)return {n:[-Math.sin(yaw),-Math.cos(yaw)],o:r+R0}; return {n:[dx/d,dz/d],o:r+R0-d}; };
+  const free=(x,y,z)=>!solidAt(Math.floor(x),Math.floor(y+0.1),Math.floor(z))&&!solidAt(Math.floor(x),Math.floor(y+1.2),Math.floor(z));
+  const footing=(x,y,z)=>free(x,y,z)&&solidAt(Math.floor(x),Math.floor(y-0.5),Math.floor(z))&&get(Math.floor(x),Math.floor(y-0.5),Math.floor(z))!==ID.water;
+  const pushMe=(n,o)=>{ const nx=me[0]-n[0]*o, nz=me[2]-n[1]*o; if(free(nx,me[1],me[2]))me[0]=nx; if(free(me[0],me[1],nz))me[2]=nz; };
+  const say=(a,lines)=>{ if(now-(a.bumpT||-99)<5)return; a.bumpT=now; odSay({speak:K.speak},a,lines[Math.floor(Math.random()*lines.length)]); };
+  // people walking the streets stop, step aside and look at you
+  for(const w of K.walkers){ if(w.film||!w.a.g.visible)continue; const p=w.a.g.position, h=ov(p.x,G,p.z,0.35); if(!h)continue; w.off=w.off||[0,0];
+    if(footing(p.x+h.n[0]*h.o,G,p.z+h.n[1]*h.o)){ w.off[0]+=h.n[0]*h.o; w.off[1]+=h.n[1]*h.o; p.x+=h.n[0]*h.o; p.z+=h.n[1]*h.o; } else pushMe(h.n,h.o);
+    w.wait=1.4; elFace(w.a,me); say(w.a,['Scusi! Pardon me.','Mind your step, signore!','After you!','Make way, make way!']); }
+  // the people of the story step aside, then go back to their places
+  for(const a of [K.jul,K.lord,K.nurse,K.merc,K.ben,K.prince,...K.pg,K.friar,K.capGuard,K.apo,K.lutist]){ if(!a.g.visible)continue; const p=a.g.position;
+    if(!a.home||!a.lastP||Math.hypot(p.x-a.lastP[0],p.z-a.lastP[1])>2)a.home=[p.x,p.y,p.z]; // moved by the story: that is home now
+    const h=ov(p.x,p.y,p.z,0.35); if(h){ if(footing(p.x+h.n[0]*h.o,p.y,p.z+h.n[1]*h.o)){ p.x+=h.n[0]*h.o; p.z+=h.n[1]*h.o; } else pushMe(h.n,h.o); elFace(a,me);
+      say(a,a===K.jul?['Oh! You startled me, stranger.']:a===K.nurse?['Ah! Watch where you walk, young sir!']:a===K.prince?['Careful! You stand before the Prince of Verona.']:a===K.merc?['Ha! Dance with me, then!']:a===K.friar?['Gently, my son. They stumble that run fast.']:['Steady, friend!']); }
+    else if(Math.hypot(me[0]-p.x,me[2]-p.z)>2.4){ const k=Math.min(1,dt*1.2); p.x+=(a.home[0]-p.x)*k; p.z+=(a.home[2]-p.z)*k; } a.lastP=[p.x,p.z]; }
+  // busy people stay where they are (Tybalt waiting for his duel, the dancers, the band, the sellers at their stalls): you go round them
+  for(const a of [K.tyb,...K.dancers.map(d=>d.a),...K.band,...K.sellers]){ if(!a.g.visible)continue; const p=a.g.position, h=ov(p.x,p.y,p.z,0.34); if(h)pushMe(h.n,h.o); }
+  // trees: walk round them, not through them
+  for(const [x,z,r,y0,y1] of K.trees){ if(Math.abs(x-me[0])>2||Math.abs(z-me[2])>2||me[1]+1.8<y0||me[1]>y1)continue; const h=ov(x,me[1],z,r); if(h)pushMe(h.n,h.o); } }
 // --- Love Hearts, herbs and the HUD
 let rjHudEl=null;
 function rjNextGoal(){ const D=rjK.done; return !D.mask?'Talk to Mercutio by the fountain':!D.ball?'Sneak into the Capulet ball (east)':!D.dance?'Dance with Juliet in the ballroom':!D.balcony?'Find Juliet\'s balcony in the garden':!D.letter?'Carry the Nurse\'s letter to Friar Laurence':!D.brew?'Gather '+RJ_HERBS.length+' herbs for the Friar ('+rjK.herbGot.length+'/'+RJ_HERBS.length+')':!D.duel?'Accept Tybalt\'s challenge (east road)':'Verona is at peace. A love that defeated hate!'; }
@@ -12244,7 +12267,7 @@ function rjStageClear(){ const S=rjStage; if(!S)return; odBubOff(model,S.hero); 
   model.rotation.order='XYZ'; model.rotation.x=model.rotation.y=model.rotation.z=0; model.scale.setScalar(1); model.visible=true; head.rotation.x=head.rotation.y=0; $('dmFade').style.background=''; $('dmFade').style.opacity=0; rkTitle('',false); wfNarr(''); canvas.style.transform=''; if(rjK)rjDefaults(); }
 function rjDefaults(){ const K=rjK, G=RJC.G, film=!!demo; K.film=film; K.noWalk=false;
   for(const a of [K.jul,K.lord,K.nurse,K.merc,K.ben,K.tyb,K.prince,...K.pg,K.friar,K.capGuard,K.apo])a.g.visible=!film; if(K.mask)K.mask.visible=!film;
-  K.walkers.forEach(w=>{ w.film=false; w.run=null; w.a.g.visible=true; }); K.band.forEach(a=>a.g.visible=true); K.dancers.forEach(d=>d.a.g.visible=true); K.sellers.forEach(a=>a.g.visible=true); K.lutist.g.visible=true; K.stalls.forEach(s=>{ s.visible=true; s.aw.rotation.x=0.2; });
+  K.walkers.forEach(w=>{ w.film=false; w.run=null; w.off=[0,0]; w.wait=0; w.a.g.visible=true; }); K.band.forEach(a=>a.g.visible=true); K.dancers.forEach(d=>d.a.g.visible=true); K.sellers.forEach(a=>a.g.visible=true); K.lutist.g.visible=true; K.stalls.forEach(s=>{ s.visible=true; s.aw.rotation.x=0.2; });
   K.herbs.forEach(h=>h.g.visible=!film&&!K.herbGot.includes(h.i)); K.candles.forEach(c=>c.fl.visible=true); K.tyb.fight=false; K.danceT=0; rjJulietTo(); }
 function rjAmbient(S,dt,o){ const K=rjK, t=S.t; o=o||{}; const sl=o.slow||1; K.band.forEach((a,i)=>{ a.R.armR.rotation.x=1.1+Math.sin(t*8*sl+i)*0.25; animRig(a.R,dt,0); });
   K.dancers.forEach((d,i)=>{ d.u=(d.u||0)+dt*1.2*sl; const a=d.u+d.ph; d.a.g.position.set(d.c[0]+Math.cos(a)*1.1,RJC.G,d.c[1]+Math.sin(a)*1.1); d.a.g.rotation.y=-a; d.a.R.armR.rotation.z=1.6; animRig(d.a.R,dt,0); }); }
