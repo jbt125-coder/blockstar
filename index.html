@@ -7043,9 +7043,11 @@ function coralTick(dt){ if(demo||!world||traveling)return; if(coralW!==world)cor
   for(let k=0;k<4;k++){ const i=Math.floor(Math.random()*coralList.length), [x,y,z]=coralList[i], id=get(x,y,z); if(!isCoral(id)){ coralList.splice(i,1); continue; }
     const nx=x+Math.floor(Math.random()*3)-1, ny=y+Math.floor(Math.random()*3)-1, nz2=z+Math.floor(Math.random()*3)-1; if(coralOK(nx,ny,nz2)){ setBlock(nx,ny,nz2,Math.random()<0.75?id:coralPick()); coralList.push([nx,ny,nz2]); queueSave(); break; } } }
 // is this a big ocean? (a lake or a pool is too small: coral only takes in a sea)
-function bigOcean(x,y,z){ if(onOdyssey())return true; while(inB(x,y+1,z)&&get(x,y+1,z)===ID.water)y++; /* measure at the surface: down on a bumpy sea floor the water is split into small pockets */ const key=x+','+y+','+z; if(coralBig.has(key))return coralBig.get(key);
+function waterArea(x,y,z){ while(inB(x,y+1,z)&&get(x,y+1,z)===ID.water)y++; /* measure at the surface: down on a bumpy sea floor the water is split into small pockets */ const key=x+','+y+','+z; if(coralBig.has(key))return coralBig.get(key); // how much water surface is connected here (counted up to 1800)
   const seen=new Set([x+','+z]), q=[[x,z]]; let n=0; while(q.length&&n<1800){ const [a,b]=q.pop(); n++; for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){ const u=a+dx, v=b+dz, k2=u+','+v; if(seen.has(k2)||!inB(u,y,v)||get(u,y,v)!==ID.water)continue; seen.add(k2); q.push([u,v]); } }
-  const big=n>=1800; coralBig.set(key,big); return big; }
+  coralBig.set(key,n); return n; }
+function bigOcean(x,y,z){ return onOdyssey()||waterArea(x,y,z)>=1800; }
+function weedWater(x,y,z){ return onOdyssey()||waterArea(x,y,z)>=400; } // a river, a big lake or the sea (not a pool or a fountain)
 function coralAsk(t){ if(document.pointerLockElement)document.exitPointerLock(); paused=true; const name=B[t.b].name;
   $('mbox').innerHTML='<h2>🪸 '+name+'</h2><div class="say">'+B[t.b].fact+'</div><div class="say" style="margin-top:8px">Take some coral to transplant? You get 5 pieces to plant in any big ocean in the game (you have '+coralHeld+').</div><div class="row"><button class="mbtn" id="crTake">🪸 Take some</button><button class="mbtn gray" id="crLeave">Leave it</button></div>';
   $('modal').style.display='flex'; tap($('crLeave'),closeMenu);
@@ -7060,43 +7062,52 @@ function coralAction(){ if(!coralHeld||demo||!target||riding())return null; cons
 
 // ================= SEAWEED =================
 // Tufts of seaweed on the sea floor: a few ribbon-like blades each, swaying in the water. The Odyssey's sea starts with lots of
-// them. Hit a tuft to gather it (5 pieces), then plant the pieces on the sea floor of any big ocean in the game. Each world
-// keeps its own seaweed in its save. They are drawn as two instanced meshes (lower and upper half of every blade).
+// them. Hit a tuft to gather it (5 pieces), then plant the pieces in any river, big lake or sea. Two or more close together
+// slowly spread (like fish having babies) until the patch has 10. Each world keeps its own seaweed in its save. They are drawn as two instanced meshes (lower and upper half of every blade).
 let weeds=[], weedW=null, weedSeeded=false, weedHeld=0, weedMesh=null, weedCap=0, weedDirty=true;
 const WEED_MAX=500, WEED_COLS=[0x3aa04a,0x52b840,0x2e8a3a,0x7ab83a,0x6a8a2a,0x48a868];
 try{ weedHeld=Math.max(0,Math.min(20,+localStorage.getItem('blockstar_seaweed')||0)); }catch(e){}
 function weedHeldSave(){ try{ localStorage.setItem('blockstar_seaweed',String(weedHeld)); }catch(e){} }
-function weedMake(x,y,z){ const h=n=>{ const s=Math.sin(x*12.9898+z*78.233+n*37.719)*43758.5453; return s-Math.floor(s); }, n=4+Math.floor(h(1)*3), bl=[];
+function weedMake(x,y,z,g,pt){ const h=n=>{ const s=Math.sin(x*12.9898+z*78.233+n*37.719)*43758.5453; return s-Math.floor(s); }, n=4+Math.floor(h(1)*3), bl=[];
   for(let i=0;i<n;i++)bl.push({az:i/n*Math.PI*2+h(i+2)*0.8, lean:0.12+h(i+9)*0.35, len:0.5+h(i+17)*0.65, col:WEED_COLS[Math.floor(h(i+23)*WEED_COLS.length)], ph:h(i+31)*6});
-  return {x,y,z,bl}; }
+  return {x,y,z,bl,g:g===undefined?1:Math.max(0.3,Math.min(1,g)),pt}; }
+// which patch a tuft belongs to: the patch of the nearest tuft within 6 blocks, or a new patch (a patch grows to 10, like fish)
+function weedPatchFor(x,z){ let best=null, bd=6; for(const o of weeds){ const d=Math.hypot(o.x-x,o.z-z); if(d<bd&&o.pt!==undefined){ bd=d; best=o.pt; } } return best!==null?best:weeds.reduce((m,o)=>Math.max(m,o.pt===undefined?-1:o.pt),-1)+1; }
 function weedSync(){ if(weedW!==world){ weeds=[]; weedW=world; weedSeeded=false; weedDirty=true; } } // a different world: its seaweed comes from its own save
-function weedLoad(a){ weeds=[]; weedW=world; weedSeeded=Array.isArray(a); weedDirty=true; if(!Array.isArray(a))return; for(const q of a.slice(0,WEED_MAX))if(Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])&&isFinite(q[2]))weeds.push(weedMake(+q[0],+q[1],+q[2])); }
-function weedSaveList(){ return weedW===world&&(weedSeeded||weeds.length)?weeds.map(t=>[+t.x.toFixed(2),t.y,+t.z.toFixed(2)]):undefined; }
-function weedAdd(x,y,z){ weedSync(); if(weeds.length>=WEED_MAX)return null; const t=weedMake(x,y,z); weeds.push(t); weedDirty=true; return t; }
+function weedLoad(a){ weeds=[]; weedW=world; weedSeeded=Array.isArray(a); weedDirty=true; if(!Array.isArray(a))return; for(const q of a.slice(0,WEED_MAX))if(Array.isArray(q)&&isFinite(q[0])&&isFinite(q[1])&&isFinite(q[2])){ const t=weedMake(+q[0],+q[1],+q[2],isFinite(q[3])?+q[3]:1,isFinite(q[4])?+q[4]:undefined); if(t.pt===undefined)t.pt=weedPatchFor(t.x,t.z); weeds.push(t); } }
+function weedSaveList(){ return weedW===world&&(weedSeeded||weeds.length)?weeds.map(t=>[+t.x.toFixed(2),t.y,+t.z.toFixed(2),+t.g.toFixed(2),t.pt]):undefined; }
+function weedAdd(x,y,z,g,pt){ weedSync(); if(weeds.length>=WEED_MAX)return null; const t=weedMake(x,y,z,g,pt===undefined?weedPatchFor(x,z):pt); weeds.push(t); weedDirty=true; return t; }
 // the Odyssey seeds its sea floor once, the first time the world is made
 function weedSeedOdyssey(){ weedSync(); if(weedSeeded)return; weedSeeded=true; for(let k=0;k<160;k++){ const p=seaSpot(1.5); if(p)weedAdd(p[0],p[1],p[2]); } }
 const _wd=new THREE.Object3D(), _wq=new THREE.Vector3(); _wd.rotation.order='YXZ'; // turn round the stalk first, then lean
-function weedTick(dt){ weedSync(); const n=weeds.reduce((a,t)=>a+t.bl.length,0);
+let weedGrowT=20;
+// two or more tufts close together spread: now and then a small new tuft sprouts nearby, until the patch has 10
+function weedSpread(dt){ if(demo||traveling||!weeds.length)return; weedGrowT-=dt; if(weedGrowT>0)return; weedGrowT=20;
+  for(let k=0;k<3;k++){ const w=weeds[Math.floor(Math.random()*weeds.length)]; if(w.g<1)continue; const patch=weeds.filter(o=>o.pt===w.pt).length; if(patch<2||patch>=10)continue;
+    for(let tries=0;tries<10;tries++){ const a=Math.random()*Math.PI*2, r=1+Math.random()*2.2, x=w.x+Math.cos(a)*r, z=w.z+Math.sin(a)*r, X=Math.floor(x), Z=Math.floor(z); let y=null;
+      for(const yy of [w.y,w.y-1,w.y+1]){ const below=inB(X,yy-1,Z)?get(X,yy-1,Z):0; if(inB(X,yy,Z)&&get(X,yy,Z)===ID.water&&below&&B[below].solid&&inB(X,yy+1,Z)&&get(X,yy+1,Z)===ID.water){ y=yy; break; } } if(y===null||weeds.some(o=>Math.hypot(o.x-x,o.z-z)<0.8))continue;
+      if(weedAdd(x,y,z,0.3,w.pt)){ weedSeeded=true; queueSave(); if(!onOdyssey()&&Math.hypot(pl.p[0]-x,pl.p[2]-z)<24)toast('🌿 Your seaweed is spreading! ('+(patch+1)+' of 10 in this patch)'); } break; } break; } }
+function weedTick(dt){ weedSync(); weedSpread(dt); for(const w of weeds)if(w.g<1)w.g=Math.min(1,w.g+dt/40); /* new tufts grow to full size in about 40 seconds */ const n=weeds.reduce((a,t)=>a+t.bl.length,0);
   if(!weedMesh||n>weedCap){ if(weedMesh){ for(const m of weedMesh){ scene.remove(m); m.geometry.dispose(); m.material.dispose(); } } weedCap=Math.max(256,Math.ceil(n*1.3)); const geo=()=>{ const g=new THREE.BoxGeometry(0.075,1,0.016); g.translate(0,0.5,0); return g; };
     weedMesh=[0,1].map(()=>{ const m=new THREE.InstancedMesh(geo(),new THREE.MeshLambertMaterial({color:0xffffff}),weedCap); m.frustumCulled=false; scene.add(m); return m; }); weedDirty=true; }
   const [A,Bm]=weedMesh; A.count=Bm.count=n; A.visible=Bm.visible=n>0; if(!n)return; const t=performance.now()/1000, cx=camera.position.x, cz=camera.position.z, col=new THREE.Color(); let i=0;
-  for(const w of weeds){ const near=Math.abs(w.x-cx)<48&&Math.abs(w.z-cz)<48; if(!near&&!weedDirty){ i+=w.bl.length; continue; }
+  for(const w of weeds){ const near=(Math.abs(w.x-cx)<48&&Math.abs(w.z-cz)<48)||w.g<1; if(!near&&!weedDirty){ i+=w.bl.length; continue; }
     for(const b of w.bl){ const sw=near?Math.sin(t*1.3+b.ph+w.x*0.3)*0.18:0, sw2=near?Math.sin(t*1.7+b.ph*1.3)*0.12:0;
-      _wd.position.set(w.x,w.y,w.z); _wd.rotation.set(b.lean+sw,b.az,sw2*0.5); const h1=b.len*0.55; _wd.scale.set(1,h1,1); _wd.updateMatrix(); A.setMatrixAt(i,_wd.matrix);
-      _wq.set(0,h1,0).applyQuaternion(_wd.quaternion); _wd.position.set(w.x+_wq.x,w.y+_wq.y,w.z+_wq.z); _wd.rotation.set(b.lean*1.8+sw*1.8,b.az,sw2); _wd.scale.set(0.8,b.len*0.5,1); _wd.updateMatrix(); Bm.setMatrixAt(i,_wd.matrix);
+      _wd.position.set(w.x,w.y,w.z); _wd.rotation.set(b.lean+sw,b.az,sw2*0.5); const h1=b.len*0.55*w.g; _wd.scale.set(1,h1,1); _wd.updateMatrix(); A.setMatrixAt(i,_wd.matrix);
+      _wq.set(0,h1,0).applyQuaternion(_wd.quaternion); _wd.position.set(w.x+_wq.x,w.y+_wq.y,w.z+_wq.z); _wd.rotation.set(b.lean*1.8+sw*1.8,b.az,sw2); _wd.scale.set(0.8,b.len*0.5*w.g,1); _wd.updateMatrix(); Bm.setMatrixAt(i,_wd.matrix);
       if(weedDirty){ A.setColorAt(i,col.setHex(b.col)); Bm.setColorAt(i,col.setHex(b.col).multiplyScalar(1.15)); } i++; } }
   A.instanceMatrix.needsUpdate=Bm.instanceMatrix.needsUpdate=true; if(weedDirty&&A.instanceColor){ A.instanceColor.needsUpdate=Bm.instanceColor.needsUpdate=true; } weedDirty=false; }
 // hitting a tuft gathers it: 5 pieces to plant somewhere else
 function weedHit(){ weedSync(); if(!weeds.length||demo||WP[weapon].ranged||riding())return false; const o=camera.position, d=lookDir(), reach=4+(camMode===1?0:camDist); let best=null, bt=1e9;
   for(const w of weeds){ if(Math.abs(w.x-o.x)>reach+1||Math.abs(w.z-o.z)>reach+1)continue; for(let s=0;s<=reach;s+=0.15){ const x=o.x+d.x*s, y=o.y+d.y*s, z=o.z+d.z*s; if(Math.hypot(x-w.x,z-w.z)<0.4&&y>w.y-0.1&&y<w.y+1.1){ if(s<bt){ bt=s; best=w; } break; } } }
   if(!best||(target&&target.t<bt))return false; weeds.splice(weeds.indexOf(best),1); weedDirty=true; weedHeld=Math.min(20,weedHeld+5); weedHeldSave(); burst(best.x-0.5,best.y+0.4,best.z-0.5,new THREE.Color(0x52b840),12); sfx('break'); swingT=0.25; queueSave();
-  toast('🌿 You gathered some seaweed! You have '+weedHeld+' pieces. Swim down in any big ocean, aim at the sea floor and '+(IS_TOUCH?'tap 🌿 Plant seaweed.':'press E to plant one.')+' Seaweed is algae, not a plant: it has no roots, just a "holdfast" that grips the rocks.'); return true; }
+  toast('🌿 You gathered some seaweed! You have '+weedHeld+' pieces. Swim down in a river, a big lake or the sea, aim at the bottom and '+(IS_TOUCH?'tap 🌿 Plant seaweed.':'press E to plant one.')+' Seaweed is algae, not a plant: it has no roots, just a "holdfast" that grips the rocks.'); return true; }
 function weedAction(){ if(!weedHeld||demo||!target||riding())return null; const x=target.x+target.face[0], y=target.y+target.face[1], z=target.z+target.face[2];
   if(!inB(x,y,z)||get(x,y,z)!==ID.water||target.face[1]!==1)return null; if(Math.hypot(x+0.5-pl.p[0],z+0.5-pl.p[2])>6)return null;
-  if(!bigOcean(x,y,z))return {label:'🌿 Too small for seaweed',fn:()=>toast('🌿 Seaweed only grows in a big ocean, not a lake or a pool. Try the Odyssey Sea, the Viking sea or a city\'s bay!')};
+  if(!weedWater(x,y,z))return {label:'🌿 Too small for seaweed',fn:()=>toast('🌿 Seaweed needs a river, a big lake or the sea, not a pool or a fountain.')};
   weedSync(); if(weeds.some(w=>Math.abs(w.x-(x+0.5))<0.6&&Math.abs(w.z-(z+0.5))<0.6&&w.y===y))return null;
   return {label:'🌿 Plant seaweed ('+weedHeld+')',fn:()=>{ if(!weedAdd(x+0.5,y,z+0.5)){ toast('🌿 This sea has all the seaweed it can hold!'); return; } weedSeeded=true; weedHeld--; weedHeldSave(); burst(x,y,z,new THREE.Color(0x7ab83a),8); sfx('place'); queueSave();
-    toast(weedHeld?'🌿 Planted! '+weedHeld+' pieces left.':'🌿 Planted your last piece!'); }}; }
+    const nw=weeds[weeds.length-1], patch=weeds.filter(o=>o.pt===nw.pt).length; toast('🌿 Planted! '+(patch<2?'Plant another one close by and they will spread.':'Now there are '+patch+' here: watch them spread, up to 10.')+(weedHeld?' ('+weedHeld+' pieces left)':'')); }}; }
 // ================= THE SHORTS RECORDER =================
 // Records the game as a tall 1080×1920 video with its sound, for YouTube Shorts. The 3D view is drawn into a video canvas every
 // frame, with the captions, fades and flashes (which are page elements, not part of the 3D view) painted on top of it.
