@@ -43,6 +43,7 @@
   #hud{top:calc(8px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));pointer-events:none}
   #hearts{font-size:17px;letter-spacing:1px;text-shadow:0 1px 2px #000;line-height:1}
   #hearts .h{color:#ff3b4a}#hearts .e{color:rgba(0,0,0,.45)}
+#air{display:none;margin-top:3px;font-size:13px;letter-spacing:2px;line-height:1;text-shadow:0 1px 2px #000} #air .a{color:#9ae0ff} #air .e{color:rgba(0,0,0,.35)}
   #coins{display:inline-block;margin-top:5px;background:rgba(20,24,32,.6);padding:3px 10px;border-radius:10px;font-weight:800;font-size:15px;color:#ffd84a}
   #looking{top:calc(64px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));
     background:rgba(20,24,32,.55);padding:5px 10px;border-radius:10px;font-size:13px;pointer-events:none;display:none}
@@ -239,7 +240,7 @@
 <div id="fxBox"><canvas id="fxGlitch"></canvas><canvas id="fxGrain" width="320" height="180"></canvas><div id="fxVig"></div><div id="fxStamp"><b>▶ PLAY</b><i></i></div></div>
 <div id="touch"></div>
 <div id="cross" class="ui"></div>
-<div id="hud" class="ui"><div id="hearts"></div><div id="coins">🪙 0</div><div id="webCount"></div></div>
+<div id="hud" class="ui"><div id="hearts"></div><div id="air"></div><div id="coins">🪙 0</div><div id="webCount"></div></div>
 <div id="looking" class="ui"></div>
 <div id="top" class="ui">
   <div class="tbtn" id="bArrow" style="display:none">🏹</div>
@@ -1794,6 +1795,15 @@ function updateViewRange(dt){ // fog thins out as you fly away so the whole land
   const big=curPlace()==='ranch'?2:1; scene.fog.near=40*big+f*130; scene.fog.far=90*big+f*260; camera.far=big>1?600:200+f*220; camera.updateProjectionMatrix(); }
 function cycleWeapon(){ if(ranchK&&onRanch()&&(!demo||demo.user)){ cycleTool(); return; } if(demo){ demoSwap(); return; } const i=owned.indexOf(weapon); weapon=owned[(i+1)%owned.length]; refreshWeapon(); toast(WP[weapon].icon+' '+WP[weapon].name+' equipped'); queueSave(); }
 let lastHP=-1, lastCoins=-1;
+// --- breath: with your head under water your air runs out (about 20 seconds); come up for air, or you lose a heart every 1.5 seconds
+const AIR_MAX=20; let air=AIR_MAX, airHurtT=0, airWarned=false, airLairTip=false, airShown=-1;
+function airTick(dt){ const X=Math.floor(pl.p[0]), Z=Math.floor(pl.p[2]), under=!demo&&!drive&&!dead&&get(X,Math.floor(pl.p[1]+EYE-0.1),Z)===ID.water;
+  if(under){ const lair=wfK&&onViking()&&wfRegion()==='under', rate=lair?0.25:1; air=Math.max(0,air-dt*rate);
+    if(lair&&!airLairTip){ airLairTip=true; toast('🫧 Like Beowulf in the poem, you can hold your breath much longer down here in the lair.'); }
+    if(air<6&&!airWarned){ airWarned=true; toast('🫧 Running out of air! Swim up to breathe!'); }
+    if(air<=0){ airHurtT-=dt; if(airHurtT<=0){ airHurtT=1.5; hurtPlayer(1,undefined,undefined,'The water'); } } else airHurtT=0.6; }
+  else { air=Math.min(AIR_MAX,air+dt*8); if(air>=AIR_MAX)airWarned=false; }
+  const n=air>=AIR_MAX||demo?-1:Math.ceil(air/AIR_MAX*10); if(n!==airShown){ airShown=n; const el=$('air'); if(n<0)el.style.display='none'; else { let s=''; for(let i=0;i<10;i++)s+='<span class="'+(i<n?'a':'e')+'">●</span>'; el.innerHTML=s; el.style.display='block'; } } }
 function updateHUD(){
   if(hp!==lastHP){ let s=''; for(let i=0;i<MAXHP;i++)s+='<span class="'+(i<hp?'h':'e')+'">♥</span>'; $('hearts').innerHTML=s; lastHP=hp; }
   if(coins!==lastCoins){ $('coins').textContent='🪙 '+coins; lastCoins=coins; }
@@ -5351,6 +5361,7 @@ function updatePlayer(dt){
   // regen
   invuln-=dt; sinceHurt+=dt;
   if(sinceHurt>6 && hp<MAXHP ){ regenT+=dt; if(regenT>3){ regenT=0; hp++; updateHUD(); } }
+  airTick(dt);
   // tint
   const ce=get(Math.floor(camera.position.x),Math.floor(camera.position.y),Math.floor(camera.position.z));
   const tn=$('tint'); if(ce===ID.water){tn.style.background='rgba(30,80,200,.45)';tn.style.opacity=1;} else if(ce===ID.lava){tn.style.background='rgba(255,90,0,.7)';tn.style.opacity=1;} else tn.style.opacity=0;
@@ -12967,7 +12978,7 @@ petsLoad(); fishBagLoad(); hadSave=loadCurrent(); if(!hadSave) startSurvival();
 $('bCam').textContent=camMode===1?'👁 1st':'👁 3rd'; $('bCam').classList.toggle('on',camMode===3);
 $('bFly').classList.toggle('on',fly); document.body.classList.toggle('fly',fly);
 showTitle();
-window.__bs={get freeVehicles(){return freeVehicles;},enterVehicle:v=>enterVehicle(v),exitVehicle:()=>exitVehicle(),get owned(){return owned;},odyHurt:(c,d,x,z,sh)=>odyHurt(c,d,x,z,sh),odyTargets:()=>odyTargets(),nearAction:()=>nearAction(),get cityK(){return cityK;},get dragK(){return dragK;},get mansionK(){return mansionK;},get odyK(){return odyK;},get rkK(){return rkK;},get mxK(){return mxK;},get brK(){return brK;},get elK(){return elK;},get wfK(){return wfK;},get wfStage(){return wfStage;},get rjK(){return rjK;},get merchant(){return merchant;},get weeds(){return weeds;},get weedHeld(){return weedHeld;},get weapon(){return weapon;},set weapon(v){ weapon=v; refreshWeapon(); },get rjStage(){return rjStage;},OD,get pets(){return pets;},get fishes(){return fishes;},get fishBag(){return fishBag;},fishingHit,get fishK(){return fishK;},get petEnts(){return petEnts;},petTap,openPetShop,MN,DR,dash,makeVehicle,get drive(){return drive;},get target(){return target;},get cam(){return camera;},get outfit(){return look;},rig,get paused(){return paused;},pl,mobs,spawnMob,MOBT,setBlock,get,ID,get coins(){return coins;},set coins(v){coins=v;updateHUD();},get hp(){return hp;},set hp(v){hp=v;updateHUD();},fires,lavaSet,surfaceAt,
+window.__bs={get freeVehicles(){return freeVehicles;},enterVehicle:v=>enterVehicle(v),exitVehicle:()=>exitVehicle(),get owned(){return owned;},odyHurt:(c,d,x,z,sh)=>odyHurt(c,d,x,z,sh),odyTargets:()=>odyTargets(),nearAction:()=>nearAction(),get cityK(){return cityK;},get dragK(){return dragK;},get mansionK(){return mansionK;},get odyK(){return odyK;},get rkK(){return rkK;},get mxK(){return mxK;},get brK(){return brK;},get elK(){return elK;},get wfK(){return wfK;},get wfStage(){return wfStage;},get rjK(){return rjK;},get merchant(){return merchant;},get air(){return air;},get weeds(){return weeds;},get weedHeld(){return weedHeld;},get weapon(){return weapon;},set weapon(v){ weapon=v; refreshWeapon(); },get rjStage(){return rjStage;},OD,get pets(){return pets;},get fishes(){return fishes;},get fishBag(){return fishBag;},fishingHit,get fishK(){return fishK;},get petEnts(){return petEnts;},petTap,openPetShop,MN,DR,dash,makeVehicle,get drive(){return drive;},get target(){return target;},get cam(){return camera;},get outfit(){return look;},rig,get paused(){return paused;},pl,mobs,spawnMob,MOBT,setBlock,get,ID,get coins(){return coins;},set coins(v){coins=v;updateHUD();},get hp(){return hp;},set hp(v){hp=v;updateHUD();},fires,lavaSet,surfaceAt,
   look(y,p){yaw=y;pitch=p;}, get yaw(){return yaw;}, tick:(dt)=>update(dt), get arrows(){return arrows;}, get arrowSel(){return arrowSel;}, openArrows, appleTrees, get aimFruit(){return aimFruit;}, get shots(){return shots;}, get mode(){return mode;}, hit:hitAction, place:placeAction, select, openShop, startSurvival, damageMob, get titleOn(){return titleOn;}, get demo(){return demo;}, get campK(){return campK;}, get ranchK(){return ranchK;}, goCity, mount, dismount, ranchHit, giveApple, openWardrobe, nearAction:()=>nearAction(), set camMode(v){camMode=v;}, get dmCfg(){return dmCfg;}, set ccSpin(v){ ccSpin=v; ccIdle=-99; }, demoStart, demoStop, ccOpen, ccClose, setLook(L){ look=cleanLook(L); applyLook(); }, randomLook, get dead(){return dead;}}; // a handle for testing in the browser console
 requestAnimationFrame(frame);
 })();
