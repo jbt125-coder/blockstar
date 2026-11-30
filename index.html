@@ -11373,7 +11373,7 @@ function wfNpcHit(n,dmg,snow){ const K=wfK, o=n.o, p=wfNpcPos(n), was=o.owe||0; 
   else { npcSay(o,n.kind==='sheep'?'BAAA!':'MEEEH!'); o.bubT=1.4; snd(()=>tone('sawtooth',n.kind==='sheep'?500:600,300,0.5,0.05)); } }
 function wfNpcSayRandom(K,o,lines){ odSay({speak:K.speak},o,lines[Math.floor(Math.random()*lines.length)]); }
 // a spear thrown at you: it flies straight, and only counts if it hits
-function wfSpear(K,from,to,dmg,src,n){ const g=grp(K.root,from[0],from[1],from[2]); mb(g,0.05,0.05,1.6,mm(0x7a5a32),0,0,0); const tip=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.3,4),mm(0xc8ccd2)); tip.rotation.x=-Math.PI/2; tip.position.z=-0.95; g.add(tip);
+function wfSpear(K,from,to,dmg,src,n){ const g=grp(K.root,from[0],from[1],from[2]); mb(g,0.05,0.05,1.6,mm(0x7a5a32),0,0,0); const tip=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.3,4),mm(0xc8ccd2)); tip.rotation.x=Math.PI/2; tip.position.z=0.95; g.add(tip); /* lookAt turns +z toward the target, so the tip goes on that end */
   const d=[to[0]-from[0],to[1]-from[1],to[2]-from[2]], L=Math.hypot(...d)||1, v=d.map(c=>c/L*16); g.lookAt(from[0]+v[0],from[1]+v[1],from[2]+v[2]); (K.spears=K.spears||[]).push({g,v,t:0,dmg,src,n}); wfSfx('whoosh'); }
 function wfSpearTick(K,dt){ for(const s of (K.spears||[]).slice()){ s.t+=dt; const p=s.g.position; p.x+=s.v[0]*dt; p.y+=s.v[1]*dt; p.z+=s.v[2]*dt; let done=s.t>1.6||solidAt(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z));
     if(!done&&!dead&&Math.hypot(p.x-pl.p[0],p.y-(pl.p[1]+1),p.z-pl.p[2])<0.8){ done=true; const h0=hp; const l=Math.hypot(s.v[0],s.v[2])||1; hurtPlayer(s.dmg,s.v[0]/l*0.6,s.v[2]/l*0.6,s.src); if(hp<h0)s.n.o.owe=Math.max(0,(s.n.o.owe||0)-(h0-hp)); }
