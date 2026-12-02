@@ -428,6 +428,8 @@ makeTile('portal_verona',145,(x,y,r)=>{ if(x<1||y<1||x>14||y>14)return nz([226,2
 for(const [k,c,c2,sd] of [['coral_pink',[255,110,160],[255,190,210],151],['coral_orange',[255,140,50],[255,210,120],152],['coral_purple',[160,80,230],[215,160,255],153]])makeTile(k,sd,(x,y,r)=>{ // coral: bright, with light polyps and dark crevices
   const dot=((x*5+y*3)%7===0)||((x*3+y*7+2)%9===0), crev=((x+y*2)%6===0)||((x*2+y+3)%7===0); if(dot)return nz(c2,r,.12); if(crev)return nz(mul(c,0.55),r,.15); return nz(c,r,.22); });
 makeTile('seaweed_sand',154,(x,y,r)=>{ const blade=((x*3+y*5)%7<3)&&((x+y)%4!==0), dark=(x*5+y*3)%11===0; if(dark)return nz([40,110,50],r,.2); if(blade)return nz([70,170,70],r,.25); return nz([219,205,160],r,.12); }); // seaweed sand: green blades on sand
+makeTile('stucco',155,(x,y,r)=>{ const g=((x*7+y*11)%13===0)?0.93:1; return nz(mul([240,168,150],g),r,.05); }); // coral-pink plaster, like the old hotels of Waikiki
+makeTile('portal_hawaii',156,(x,y,r)=>{ if(x<1||y<1||x>14||y>14)return nz([200,20,30],r,.06); if(y>=12)return (x+y)%3===0?[240,250,255]:nz([40,170,200],r,.1); if(y>=10)return nz([240,210,140],r,.06); const tx=Math.round(5+(10-y)*0.3); if(y>=3&&(x===tx||x===tx+1))return nz([130,90,50],r,.1); if(y<=4&&Math.abs(x-tx-0.5)<=4.5-Math.abs(y-3)*1.5)return nz([50,150,60],r,.12); if(Math.hypot(x-12,y-4)<2)return [255,220,80]; return nz([255,150,90],r,.08); }); // a palm tree at sunset
 { const furrow=(base,dk,r,x,y)=>{ let c=y%4<2?nz(base,r,.1):nz(dk,r,.1); if(r()<.05)c=mul(c,0.8); return c; };
   makeTile('farm_dry',111,(x,y,r)=>furrow([128,90,58],[100,68,44],r,x,y)); makeTile('farm_wet',112,(x,y,r)=>furrow([84,56,36],[64,42,28],r,x,y));
   makeTile('farm_rich',113,(x,y,r)=>{ const c=furrow([92,66,44],[70,50,34],r,x,y); return r()<.12?[40,30,22]:c; }); makeTile('farm_rich_wet',114,(x,y,r)=>{ const c=furrow([62,44,30],[46,32,22],r,x,y); return r()<.12?[28,20,14]:c; }); }
@@ -531,6 +533,8 @@ addBlock('portal_elf','North Pole Portal','Portal','Place it and a doorway to th
 addBlock('portal_viking','Viking Portal','Portal','Place it and a doorway to the Viking lands of Beowulf opens: King Hrothgar\'s golden mead hall, the monster swamp, the cold sea and the smoking Dragon\'s Mountain. Real Viking helmets did not have horns: that idea comes from costumes made for an opera in 1876.',{t:'portal_viking'},{portal:'viking'});
 addBlock('portal_verona','Verona Portal','Portal','Place it and a doorway to fair Verona opens: the piazza and its fountain, the Montague and Capulet palaces, Juliet\'s balcony and garden, Friar Laurence\'s chapel, the Capulet tomb and little Mantua over the river. Thousands of people visit "Juliet\'s balcony" in Verona every year, but it was only added to the house in the 1930s!',{t:'portal_verona'},{portal:'verona'});
 addBlock('seaweed_sand','Seaweed Sand','Plants','Sand with seaweed growing on it. Place it under water in a river, a big lake or the sea and the seaweed grows and spreads. You get one for every piece of seaweed you gather in the Odyssey. Seaweed is algae, not a plant, and some kelp grows half a meter in a single day!',{top:'seaweed_sand',side:'sand',bottom:'sand'});
+addBlock('stucco','Coral Stucco','Building','Pink plaster for tropical walls. Stucco is made of sand, lime and water, and it hardens like stone. Hawaii\'s famous pink hotel on Waikiki Beach opened in 1927.',{t:'stucco'});
+addBlock('portal_hawaii','Hawaii Portal','Portal','Place it and a doorway to Magnus PI\'s Hawaiian island opens: the Palm Royale Resort and its chess championship, surfing waves, a marina, a jungle waterfall and a smoking volcano. The Hawaiian islands are the tops of huge volcanoes rising from the bottom of the Pacific Ocean.',{t:'portal_hawaii'},{portal:'hawaii'});
 const isFlam=id=>id&&B[id].flammable;
 
 B.forEach(b=>{ if(!b)return; const id=b.side; const d=actx.getImageData((id%COLS)*T,Math.floor(id/COLS)*T,T,T).data;
@@ -651,7 +655,7 @@ function markDirty(x,z){
   const zs=[cz]; if(lz===0)zs.push(cz-1); if(lz===CH-1)zs.push(cz+1);
   for(const a of xs)for(const b of zs) if(a>=0&&b>=0&&a<NCX&&b<NCZ) dirty.add(a+b*NCX);
 }
-const FLINT_AT={matrix:()=>MXC.spawn,la:()=>BRC.spawn,elf:()=>ELC.spawn,viking:()=>WFC.spawn,verona:()=>RJC.spawn,odyssey:()=>[64.5,15,176.5],ranch:()=>[RANCH.spawn[0],FY,RANCH.spawn[1]],mansion:()=>MN.spawn,petshop:()=>PS.spawn,drag:()=>[DR.spawn[0],DR.GY,DR.spawn[1]],philly:()=>null};
+const FLINT_AT={matrix:()=>MXC.spawn,la:()=>BRC.spawn,elf:()=>ELC.spawn,viking:()=>WFC.spawn,verona:()=>RJC.spawn,hawaii:()=>[104.5,HWC.G,146.5],odyssey:()=>[64.5,15,176.5],ranch:()=>[RANCH.spawn[0],FY,RANCH.spawn[1]],mansion:()=>MN.spawn,petshop:()=>PS.spawn,drag:()=>[DR.spawn[0],DR.GY,DR.spawn[1]],philly:()=>null};
 // Flint sets up his stand a few steps from where you arrive in a themed world (on open ground, near your level)
 // while you fly the helicopter, the police spinner or Santa's sleigh, the screen shows ⬆ Up and ⬇ Down buttons
 function flyVehButtons(){ const on=!demo&&!!((mxK&&mxK.heli&&mxK.heli.ride)||(brK&&brK.spin&&brK.spin.ride)||(elK&&elK.sleigh&&elK.sleigh.ride)); if(document.body.classList.contains('flyveh')===on)return;
@@ -874,7 +878,7 @@ function applySnapshot(s){
   if(Array.isArray(s.apples)) for(const a of s.apples){ if(!Array.isArray(a.c))continue; const tr={x:a.x,ty:a.ty,z:a.z,cand:a.c,grow:+a.g||30,slots:[]}; appleTrees.push(tr);
     for(const [c,st,t] of (a.s||[])) if(tr.cand[c]) addFruit(tr,c,st,t); }
   setFly(!!s.fly,false);
-  applyMode(); edgeOpen=mode==='survival'; unstick(pl); edgeOpen=false; rebuildAll(); refreshPortals(); buildCityLife(); buildInteriorLife(); if(place==='ranch'){ buildRanchLife(s.ranch); dressHero(); } if(place==='drag')buildDragLife(s.drag); if(place==='mansion')buildMansionLife(s.mansion); if(place==='odyssey')buildOdyLife(); if(place==='matrix')buildMxLife(); if(place==='la')buildBrLife(); if(place==='elf')buildElfLife(); if(place==='viking')buildWfLife(); if(place==='verona')buildRjLife(); if(place==='philly')buildRkLife(); if(place==='petshop')buildPetShopLife(); petsWorldEnter(); fishLoadList(s.fish);
+  applyMode(); edgeOpen=mode==='survival'; unstick(pl); edgeOpen=false; rebuildAll(); refreshPortals(); buildCityLife(); buildInteriorLife(); if(place==='ranch'){ buildRanchLife(s.ranch); dressHero(); } if(place==='drag')buildDragLife(s.drag); if(place==='mansion')buildMansionLife(s.mansion); if(place==='odyssey')buildOdyLife(); if(place==='matrix')buildMxLife(); if(place==='la')buildBrLife(); if(place==='elf')buildElfLife(); if(place==='viking')buildWfLife(); if(place==='verona')buildRjLife(); if(place==='hawaii')buildHwLife(); if(place==='philly')buildRkLife(); if(place==='petshop')buildPetShopLife(); petsWorldEnter(); fishLoadList(s.fish);
   select(sel,false); refreshWeapon(); updateHUD(); updateWebHUD();
   $('bCam').textContent=camMode===1?'👁 1st':'👁 3rd'; $('bCam').classList.toggle('on',camMode===3);
 }
@@ -900,7 +904,7 @@ const LOOK0={skin:'#e0b08a',eyes:'#2a4a8a',hair:'short',hairC:'#3b2a1a',top:'tee
 const ARMOR_OPTS=[['none','None'],['leather','Leather'],['iron','Iron'],['gold','Gold'],['diamond','Diamond']];
 const LOOK_OPTS={
   hair:[['short','Short'],['long','Long'],['ponytail','Ponytail'],['bun','Bun'],['braids','Braids'],['spiky','Spiky'],['curly','Big curly'],['mohawk','Mohawk'],['buzz','Buzz cut'],['bald','Bald']],
-  top:[['tee','T-shirt'],['long','Long sleeves'],['tank','Tank top'],['hoodie','Hoodie'],['stripes','Stripes'],['jacket','Jacket'],['flannel','Flannel shirt'],['vikingsix','🛡️ Viking 6-pack (shirt off)']],
+  top:[['tee','T-shirt'],['long','Long sleeves'],['tank','Tank top'],['hoodie','Hoodie'],['stripes','Stripes'],['jacket','Jacket'],['flannel','Flannel shirt'],['aloha','🌺 Hawaiian shirt'],['vikingsix','🛡️ Viking 6-pack (shirt off)']],
   bottom:[['pants','Pants'],['jeans','Jeans'],['shorts','Shorts'],['skirt','Skirt'],['dress','Dress'],['wraps','🧶 Wool trousers + leg wraps'],['lkilt','Leather kilt'],['lshorts','Leather shorts']],
   shoes:[['shoes','Shoes'],['sneakers','Sneakers'],['boots','Boots'],['cowboy','Cowboy boots'],['bare','Barefoot']],
   helm:ARMOR_OPTS, chest:ARMOR_OPTS, legs:ARMOR_OPTS, boots:ARMOR_OPTS,
@@ -910,7 +914,7 @@ const LOOK_OPTS={
   hat:[['none','None'],['cap','Cap'],['pirate','Pirate hat'],['beanie','Beanie'],['tophat','Top hat'],['crown','Crown'],['wizard','Wizard hat'],['cowboy','Cowboy hat'],['headband','Headband']],
   glasses:[['none','None'],['round','Round'],['shades','Sunglasses'],['goggles','Goggles'],['party','Party glasses']],
   back:[['none','None'],['backpack','Backpack'],['wings','Angel wings'],['dragon','Dragon wings'],['jetpack','Jetpack'],['quiver','Arrow quiver']],
-  beard:[['none','None'],['stubble','Stubble'],['short','Short beard'],['full','Full beard'],['long','Long beard']],
+  beard:[['none','None'],['mustache','Mustache'],['stubble','Stubble'],['short','Short beard'],['full','Full beard'],['long','Long beard']],
   belt:[['none','None'],['belt','Belt'],['buckle','Big belt buckle'],['wide','Wide leather belt']], neck:[['none','None'],['bandana','Bandana']]};
 const ARMOR={leather:['#8a5a32','#5e3a1e',0],iron:['#c8ccd2','#8a9098',0],gold:['#f2c230','#b8861a','#3a2800'],diamond:['#6fe6ea','#2aa8b8','#06363a']}; // colour, trim, glow
 function cleanLook(o){ const L=Object.assign({},LOOK0); if(!o||typeof o!=='object')return L;
@@ -967,6 +971,8 @@ function plaidTex(hex){ const c=document.createElement('canvas'); c.width=c.heig
   for(let i=0;i<8;i++)for(let j=0;j<8;j++){ const a=i%4<2, b=j%4<2; x.fillStyle=a&&b?dk:a||b?hex:lt; x.fillRect(i,j,1,1); } return ownMat(new THREE.CanvasTexture(c)); }
 function denimTex(hex){ const c=document.createElement('canvas'); c.width=c.height=8; const x=c.getContext('2d'), r=mulberry32(5); // jeans: a little texture and a seam
   for(let i=0;i<8;i++)for(let j=0;j<8;j++){ x.fillStyle=shadeHex(hex,0.88+r()*0.22); x.fillRect(i,j,1,1); } x.fillStyle=shadeHex(hex,1.45); x.fillRect(6,0,1,8); return ownMat(new THREE.CanvasTexture(c)); }
+function alohaTex(hex){ const c=document.createElement('canvas'); c.width=c.height=16; const x=c.getContext('2d'); x.fillStyle=hex; x.fillRect(0,0,16,16); // a Hawaiian shirt: white hibiscus flowers with yellow middles
+  const fl=(cx,cy)=>{ x.fillStyle='#f6f2ea'; for(const [a,b] of [[0,-1],[-1,0],[1,0],[0,1],[-1,-1],[1,1]])x.fillRect(cx+a,cy+b,1,1); x.fillStyle='#f2c230'; x.fillRect(cx,cy,1,1); }; fl(3,3); fl(11,6); fl(5,11); fl(13,13); x.fillStyle=shadeHex(hex,0.6); x.fillRect(8,1,1,1); x.fillRect(1,8,1,1); x.fillRect(10,10,1,1); return ownMat(new THREE.CanvasTexture(c)); }
 function stripeTex(hex){ const c=document.createElement('canvas'); c.width=c.height=8; const x=c.getContext('2d'); for(let y=0;y<8;y++){ x.fillStyle=(y>>1)%2?shadeHex(hex,1.75):hex; x.fillRect(0,y,8,1); } return ownMat(new THREE.CanvasTexture(c)); }
 function undress(g){ g.traverse(o=>{ if(o.geometry)o.geometry.dispose(); if(o.material){ for(const m of [].concat(o.material)) if(m.userData.own){ if(m.map)m.map.dispose(); m.dispose(); } } }); g.clear(); }
 // the pirate hat (a tricorn): the front is a picture (its curved outline and the symbol), the rest is blocks
@@ -992,7 +998,7 @@ function dressRig(R,L){
   for(const k of ['legL','legR','armL','armR','torso','head'])undress(R[k].userData.d);
   R.cape=null; R.wings=[]; R.jet=null;
   const put=(par,w,h,d,m,x,y,z)=>{ const b=box(w,h,d,m); b.position.set(x||0,y||0,z||0); par.userData&&par.userData.d?par.userData.d.add(b):par.add(b); return b; };
-  const sk=cm(L.skin), dress=L.bottom==='dress', topM=dress?cm(L.bottomC):L.top==='vikingsix'?sixMats(L.skin):L.top==='stripes'?stripeTex(L.topC):L.top==='flannel'?plaidTex(L.topC):cm(L.topC), topD=cm(shadeHex(dress?L.bottomC:L.topC,0.72));
+  const sk=cm(L.skin), dress=L.bottom==='dress', topM=dress?cm(L.bottomC):L.top==='vikingsix'?sixMats(L.skin):L.top==='stripes'?stripeTex(L.topC):L.top==='flannel'?plaidTex(L.topC):L.top==='aloha'?alohaTex(L.topC):cm(L.topC), topD=cm(shadeHex(dress?L.bottomC:L.topC,0.72));
   const T=R.torso, Hd=R.head;
   // head and hair
   const hm=new THREE.Mesh(new THREE.BoxGeometry(0.46,0.46,0.46),headMats(L)); hm.position.y=0.23; Hd.userData.d.add(hm);
@@ -1008,7 +1014,7 @@ function dressRig(R,L){
   if(hs('mohawk'))put(Hd,0.1,0.16,0.44,hc,0,0.54,0.02);
   const hatY=0.46+(hs('curly')?0.08:hs('bun')||hs('mohawk')?0.03:0);
   // top
-  const sleeve=!dress&&(L.top==='long'||L.top==='hoodie'||L.top==='jacket'||L.top==='flannel'), tee=!dress&&(L.top==='tee'||L.top==='stripes');
+  const sleeve=!dress&&(L.top==='long'||L.top==='hoodie'||L.top==='jacket'||L.top==='flannel'), tee=!dress&&(L.top==='tee'||L.top==='stripes'||L.top==='aloha');
   put(T,0.5,0.72,0.26,topM,0,1.08,0);
   for(const A of [R.armL,R.armR]){
     if(sleeve){ put(A,0.22,0.56,0.22,topM,0,-0.28); put(A,0.22,0.14,0.22,sk,0,-0.63); }
@@ -1017,6 +1023,7 @@ function dressRig(R,L){
     else put(A,0.22,0.7,0.22,sk,0,-0.35); }
   if(!dress&&L.top==='tank')put(T,0.2,0.08,0.02,sk,0,1.4,-0.131);
   if(!dress&&L.top==='hoodie'){ put(T,0.42,0.2,0.12,topD,0,1.47,0.17); put(T,0.3,0.14,0.02,topD,0,0.86,-0.135); for(const sx of [-1,1])put(T,0.03,0.14,0.02,cm('#f4f0e6'),sx*0.07,1.3,-0.135); }
+  if(!dress&&L.top==='aloha'){ put(T,0.46,0.06,0.28,topD,0,1.41,0); for(const sx of [-1,1]){ const c=put(T,0.12,0.14,0.02,topD,sx*0.08,1.33,-0.142); c.rotation.z=sx*0.5; } } // an open collar
   if(!dress&&L.top==='flannel'){ put(T,0.46,0.06,0.28,topD,0,1.41,0); for(const y of [1.28,1.12,0.96])put(T,0.04,0.04,0.02,cm('#e8e0d0'),0,y,-0.132); } // collar and buttons
   if(!dress&&L.top==='jacket'){ put(T,0.16,0.68,0.02,cm('#f4f0e6'),0,1.08,-0.131); for(const sx of [-1,1])put(T,0.08,0.1,0.03,topD,sx*0.1,1.4,-0.135); }
   // legs and shoes
@@ -1037,7 +1044,8 @@ function dressRig(R,L){
   if(L.belt==='wide'){ put(T,0.54,0.15,0.3,cm('#4a2a14'),0,0.77,0); put(T,0.16,0.13,0.03,cm('#c88a3a','#2a1600'),0,0.77,-0.16); put(T,0.06,0.07,0.02,cm('#5a3a1a'),0,0.77,-0.18); } // a wide leather belt with a bronze buckle
   else if(L.belt!=='none'){ put(T,0.52,0.08,0.28,cm('#3a2414'),0,0.76,0); if(L.belt==='buckle'){ put(T,0.18,0.14,0.03,cm('#f2c230','#3a2800'),0,0.76,-0.15); put(T,0.1,0.06,0.02,cm('#c0c8d0'),0,0.76,-0.165); } else put(T,0.07,0.07,0.02,cm('#c0c8d0'),0,0.76,-0.145); }
   if(L.neck==='bandana'){ const nk=cm(L.neckC); put(T,0.46,0.08,0.3,nk,0,1.41,0); put(T,0.24,0.1,0.03,nk,0,1.32,-0.145); put(T,0.12,0.08,0.03,nk,0,1.24,-0.145); }
-  if(L.beard!=='none'){ const bd=cm(L.hairC), D=-0.238; for(const sx of [-1,1])put(Hd,0.02,0.18,0.12,bd,sx*0.235,0.13,-0.15); // sideburns, then the rest of the beard
+  if(L.beard==='mustache'){ const bd=cm(L.hairC), D=-0.238; put(Hd,0.26,0.07,0.03,bd,0,0.19,D); for(const sx of [-1,1])put(Hd,0.06,0.1,0.03,bd,sx*0.12,0.15,D); }
+  else if(L.beard!=='none'){ const bd=cm(L.hairC), D=-0.238; for(const sx of [-1,1])put(Hd,0.02,0.18,0.12,bd,sx*0.235,0.13,-0.15); // sideburns, then the rest of the beard
     if(L.beard==='stubble')put(Hd,0.46,0.07,0.02,cm(shadeHex(L.hairC,1.15)),0,0.03,D);
     else { put(Hd,0.12,0.04,0.02,bd,0,0.19,D); put(Hd,0.47,0.09,0.03,bd,0,0.03,D); for(const sx of [-1,1])put(Hd,0.08,0.12,0.03,bd,sx*0.19,0.1,D);
       if(L.beard!=='short'){ put(Hd,0.4,0.12,0.06,bd,0,-0.04,D-0.01); } if(L.beard==='long')put(Hd,0.28,0.26,0.06,bd,0,-0.2,D-0.01); } }
@@ -1807,7 +1815,7 @@ const OUT_MAX=70;
 function outsideDist(){ const ox=Math.max(0,-pl.p[0],pl.p[0]-W), oz=Math.max(0,-pl.p[2],pl.p[2]-D); return Math.hypot(ox,oz); }
 let viewF=-1;
 function updateViewRange(dt){ // fog thins out as you fly away so the whole landscape stays visible
-  if(curPlace()==='drag'||curPlace()==='mansion'||curPlace()==='odyssey'||curPlace()==='matrix'||curPlace()==='la'||curPlace()==='elf'||curPlace()==='viking'||curPlace()==='verona'||curPlace()==='petshop'){ viewF=0; return; }
+  if(curPlace()==='drag'||curPlace()==='mansion'||curPlace()==='odyssey'||curPlace()==='matrix'||curPlace()==='la'||curPlace()==='elf'||curPlace()==='viking'||curPlace()==='verona'||curPlace()==='hawaii'||curPlace()==='petshop'){ viewF=0; return; }
   const want=Math.min(1,outsideDist()/12); const f=viewF<0?want:viewF+(want-viewF)*Math.min(1,dt*2);
   if(Math.abs(f-viewF)<0.001)return; viewF=f;
   const big=curPlace()==='ranch'?2:1; scene.fog.near=40*big+f*130; scene.fog.far=90*big+f*260; camera.far=big>1?600:200+f*220; camera.updateProjectionMatrix(); }
@@ -1958,6 +1966,7 @@ function openNewGame(fromTitle){
     '<div class="item"><div class="ic">🎄</div><div class="tx"><b>North Pole & Christmas NYC</b><div class="fx">'+PLACES.elf.blurb+' Your Survival world stays safe.</div></div><button class="ibtn" data-newcity="elf">Start</button></div>'+
     '<div class="item"><div class="ic">🛡️</div><div class="tx"><b>Viking Lands of Beowulf</b><div class="fx">'+PLACES.viking.blurb+' Your Survival world stays safe.</div></div><button class="ibtn" data-newcity="viking">Start</button></div>'+
     '<div class="item"><div class="ic">🌹</div><div class="tx"><b>Fair Verona</b><div class="fx">'+PLACES.verona.blurb+' Your Survival world stays safe.</div></div><button class="ibtn" data-newcity="verona">Start</button></div>'+
+    '<div class="item"><div class="ic">🌺</div><div class="tx"><b>Magnus PI: Hawaii</b><div class="fx">'+PLACES.hawaii.blurb+' Your Survival world stays safe.</div></div><button class="ibtn" data-newcity="hawaii">Start</button></div>'+
     '<div class="item"><div class="ic">🦃</div><div class="tx"><b>Thanksgiving Mansion</b><div class="fx">'+PLACES.mansion.blurb+' Your Survival world stays safe.</div></div><button class="ibtn" data-newcity="mansion">Start</button></div>'+
     '<div class="item"><div class="ic">🏁</div><div class="tx"><b>Car World</b><div class="fx">'+PLACES.drag.blurb+' Your Survival world stays safe.</div></div><button class="ibtn" data-newcity="drag">Start</button></div>'+
     '<div class="row"><button class="mbtn gold" id="nSave">💾 Save current game first</button><button class="mbtn gray" id="nBack">Back</button></div>';
@@ -1972,7 +1981,7 @@ function openNewGame(fromTitle){
 }
 
 // ================= GAME MODES =================
-function clearEntities(){ if(titleOn)hideTitle(); clearRanchLife(); clearDragLife(); clearMansionLife(); clearOdyLife(); odStage=null; clearMxLife(); clearBrLife(); clearElfLife(); clearWfLife(); clearRjLife(); clearRkLife(); clearPetShopLife(); petsClear(); fishClear(); if(drive&&freeVehicles.includes(drive))exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); clearApples(); for(const m of mobs.slice())removeMob(m); for(const c of drops)scene.remove(c.m); drops.length=0;
+function clearEntities(){ if(titleOn)hideTitle(); clearRanchLife(); clearDragLife(); clearMansionLife(); clearOdyLife(); odStage=null; clearMxLife(); clearBrLife(); clearElfLife(); clearWfLife(); clearRjLife(); clearHwLife(); clearRkLife(); clearPetShopLife(); petsClear(); fishClear(); if(drive&&freeVehicles.includes(drive))exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); clearApples(); for(const m of mobs.slice())removeMob(m); for(const c of drops)scene.remove(c.m); drops.length=0;
   for(const sh of shots.slice())freeShot(sh); if(boom){ scene.remove(boom.mesh); boom=null; refreshHeld(); } }
 function applyMode(){ merchant.g.visible=place==='survival'; flintPlace(); $('coins').style.display=''; scene.background.setHex(SKY); scene.fog.color.setHex(SKY); for(const c of clouds)c.visible=true;
   lastOffer=Math.floor(coins/5); lastCoins=-1; updateHUD(); refreshArrowBtn();
@@ -3773,7 +3782,8 @@ const VEH={
   fire:{name:'Fire Truck',icon:'🚒',len:8,wid:2.4,hgt:2.8,spd:15,acc:5,col:0xd8202a,kind:'fire',siren:'fire'},
   icecream:{name:'Ice Cream Truck',icon:'🍦',len:5.2,wid:2.1,hgt:2.6,spd:13,acc:6,col:0xfafafa,kind:'van',siren:'icecream'},
   monster:{name:'Monster Truck',icon:'🛻',len:5,wid:2.8,hgt:2.9,spd:19,acc:9,col:0x8a3ac8,kind:'monster'},
-  taxi:{name:'Taxi',icon:'🚕',len:4.6,wid:1.9,hgt:1.55,spd:18,acc:8,col:0xffc81a,kind:'car',taxi:true}};
+  taxi:{name:'Taxi',icon:'🚕',len:4.6,wid:1.9,hgt:1.55,spd:18,acc:8,col:0xffc81a,kind:'car',taxi:true},
+  magnus:{name:'Red Italian Convertible',icon:'🏎️',len:4.3,wid:1.95,hgt:1.0,spd:30,acc:14,col:0xd0101a,kind:'convert'}};
 const GARAGE_TYPES=['sports','family','pickup','moto','bus','police','fire','icecream','monster'];
 function vehicleMesh(type){ if(VEH[type].custom)return customVehMesh(type); if(VEH[type].kind==='mower')return mowerMesh(mowerLookHere(null)); const V=VEH[type], g=new THREE.Group(), M=c=>lm(c), L=V.len, Wd=V.wid, K=V.kind, big=K==='monster';
   const add=(w,h,d,m,x,y,z)=>{ const b=box(w,h,d,m); b.position.set(x,y,z); g.add(b); return b; };
@@ -3794,6 +3804,12 @@ function vehicleMesh(type){ if(VEH[type].custom)return customVehMesh(type); if(V
       const sc=new THREE.Mesh(new THREE.SphereGeometry(0.42,10,8),M(0xffb0d8)); sc.position.set(0,V.hgt+1.05,0.6); g.add(sc); }
     else if(K==='pickup'){ add(Wd,0.7,L,body,0,y0+0.35,0); add(Wd*0.94,0.75,L*0.38,body,0,y0+1.05,-L*0.16); add(Wd*0.96,0.5,L*0.36,glass,0,y0+1.05,-L*0.16);
       for(const sx of[-1,1])add(0.1,0.4,L*0.45,body,sx*(Wd/2-0.05),y0+0.9,L*0.26); add(Wd,0.4,0.1,body,0,y0+0.9,L/2-0.05); }
+    else if(K==='convert'){ // a low red '80s sports convertible: long hood, open top, tan seats, black side vents and a louvered rear deck
+      add(Wd,0.5,L,body,0,y0+0.25,0); add(Wd*0.96,0.1,L*0.36,body,0,y0+0.53,-L*0.31); add(Wd*0.96,0.16,L*0.3,body,0,y0+0.56,L*0.34); add(Wd*0.9,0.04,L*0.34,dark,0,y0+0.51,L*0.02);
+      for(let k=0;k<4;k++){ for(const sx of [-1,1])add(0.02,0.04,0.8,dark,sx*(Wd/2+0.01),y0+0.14+k*0.08,L*0.14); add(Wd*0.8,0.02,0.06,dark,0,y0+0.65,L*0.24+k*0.14); }
+      const ws=add(Wd*0.88,0.42,0.05,glass,0,y0+0.78,-L*0.15); ws.rotation.x=-0.55; add(Wd*0.9,0.05,0.07,dark,0,y0+0.98,-L*0.08);
+      for(const sx of [-1,1]){ add(0.6,0.16,0.6,M(0xd8b880),sx*Wd*0.22,y0+0.6,L*0.03); const bk=add(0.6,0.6,0.14,M(0xd8b880),sx*Wd*0.22,y0+0.86,L*0.12); bk.rotation.x=-0.2; add(0.4,0.05,0.04,dark,sx*(Wd/2-0.35),y0+0.42,-L/2-0.01); }
+      add(0.36,0.36,0.04,dark,-Wd*0.22,y0+0.86,-L*0.06); add(Wd+0.02,0.06,L+0.02,M(0x1a1a1a),0,y0+0.02,0); }
     else { const lowH=K==='sports'?0.45:0.6, lo=add(Wd,lowH,L,body,0,y0+lowH/2,0), cabL=K==='sports'?L*0.36:L*0.52, cabH=V.hgt-y0-lowH;
       const cab=add(Wd*0.9,cabH,cabL,V.siren==='police'?M(0xffffff):body,0,y0+lowH+cabH/2,K==='sports'?0.25:0.15); add(Wd*0.92,cabH*0.7,cabL*0.92,glass,0,y0+lowH+cabH*0.48,cab.position.z);
       if(K==='sports')add(Wd*0.9,0.08,0.4,dark,0,y0+lowH+0.35,L/2-0.25);
@@ -3993,7 +4009,7 @@ function dodgeTick(K,p,dt){ if(p.gone)return; const px=p.g.position.x, pz=p.g.po
   else if(p.off){ p.off[0]*=Math.max(0,1-dt*1.2); p.off[1]*=Math.max(0,1-dt*1.2); if(Math.hypot(p.off[0],p.off[1])<0.02)p.off=null; } // drift back onto the sidewalk
   if(p.heyT>0){ p.heyT-=dt; if(p.heyT<=0&&p.hey)p.hey.visible=false; } }
 // what's near you to do? (the E key, the yellow button on touch screens, or Y on a controller)
-function nearAction(){ if(drive&&odyK){ const r=odLassoAction(); if(r)return r; } if(drive)return {label:'🚪 Get out',fn:()=>exitVehicle()}; if(!demo&&merchant.g.visible&&(merchant.here||place==='survival')&&Math.hypot(pl.p[0]-merchant.p[0],pl.p[2]-merchant.p[2])<2.6&&Math.abs(pl.p[1]-merchant.p[1])<2)return {label:'🛍️ Flint\'s Shop',fn:openShop}; { const c=coralAction(); if(c)return c; } { const c=weedAction(); if(c)return c; } if(ranchK){ const r=ranchAction(); if(r)return r; } if(mansionK){ const r=mansionAction(); if(r)return r; } if(odyK){ const r=odyAction(); if(r)return r; } if(mxK){ const r=mxAction(); if(r)return r; } if(brK){ const r=brAction(); if(r)return r; } if(elK){ const r=elAction(); if(r)return r; } if(wfK){ const r=wfAction(); if(r)return r; } if(rjK){ const r=rjAction(); if(r)return r; }
+function nearAction(){ if(drive&&odyK){ const r=odLassoAction(); if(r)return r; } if(drive)return {label:'🚪 Get out',fn:()=>exitVehicle()}; if(!demo&&merchant.g.visible&&(merchant.here||place==='survival')&&Math.hypot(pl.p[0]-merchant.p[0],pl.p[2]-merchant.p[2])<2.6&&Math.abs(pl.p[1]-merchant.p[1])<2)return {label:'🛍️ Flint\'s Shop',fn:openShop}; { const c=coralAction(); if(c)return c; } { const c=weedAction(); if(c)return c; } if(ranchK){ const r=ranchAction(); if(r)return r; } if(mansionK){ const r=mansionAction(); if(r)return r; } if(odyK){ const r=odyAction(); if(r)return r; } if(mxK){ const r=mxAction(); if(r)return r; } if(brK){ const r=brAction(); if(r)return r; } if(elK){ const r=elAction(); if(r)return r; } if(wfK){ const r=wfAction(); if(r)return r; } if(rjK){ const r=rjAction(); if(r)return r; } if(hwK){ const r=hwAction(); if(r)return r; }
   if(nearMerchant())return {label:'💬 Talk',fn:openShop};
   let best=null, bd=1e9;
   for(const v of vehList()){ if(v.npc||v.driver||v.wrecked||v.towed)continue; const d=Math.hypot(pl.p[0]-v.p[0],pl.p[2]-v.p[2])-v.V.len/2; if(d<1.8&&d<bd&&Math.abs(pl.p[1]-v.p[1])<2.5){ bd=d; best=v; } }
@@ -4333,9 +4349,10 @@ const PLACES={survival:{name:'Survival world',icon:'🌳',key:'blockstar_v2',dim
   elf:{name:'North Pole & Christmas NYC',icon:'🎄',key:'blockstar_elf_world',dims:[160,56,160],col:[220,40,60],elf:true,blurb:'Santa\'s workshop and the elf village under the northern lights, a magic tunnel through the mountains, and New York at Christmas: a big department store, a giant tree, and snowball fights in the park.'},
   viking:{name:'Viking Lands of Beowulf',icon:'🛡️',key:'blockstar_viking_world',dims:[160,56,208],col:[216,168,74],viking:true,blurb:'King Hrothgar\'s Denmark, with its harbor and the great golden-roofed mead hall, a misty monster swamp with a lair under its deep pool, and across the cold sea, Beowulf\'s homeland and the smoking Dragon\'s Mountain full of gold.'},
   verona:{name:'Fair Verona',icon:'🌹',key:'blockstar_verona_world',dims:[160,48,160],col:[232,120,154],verona:true,blurb:'Renaissance Verona, the city of Romeo and Juliet: a piazza with a fountain and market, the Montague and Capulet palaces, Juliet\'s balcony and walled garden, Friar Laurence\'s chapel and herb garden, the cypress graveyard with the Capulet tomb, and Mantua over the river.'},
+  hawaii:{name:'Hawaii: Magnus PI',icon:'🌺',key:'blockstar_hawaii_world',dims:[256,64,256],col:[40,190,210],hawaii:true,blurb:'Magnus PI: Player International. A Hawaiian island with the Palm Royale Resort, a chess championship, surfing waves, a marina, a little town, a jungle waterfall and a smoking volcano. Play as Magnus, chess champion and accidental detective.'},
   drag:{name:'Drag Strip',icon:'🏁',key:'blockstar_drag',dims:[96,40,880],col:[255,200,60],drag:true,blurb:'A quarter-mile drag strip at night, high above a big city. Pick any car, truck or motorcycle in the pits and race!'}};
 const CITY_PLACES=['city','newyork','sanfran','orlando','philly'];
-const DESTS=['survival','city','newyork','sanfran','orlando','out','in_house1','in_house2','in_house3','in_house4','in_dealer','in_school','in_chem','in_english','in_math','in_history','in_club','ranch','drag','mansion','odyssey','petshop','matrix','philly','la','elf','viking','verona']; // a portal's meta is (index in this list)*2 + which way it faces. Only ever add to the end
+const DESTS=['survival','city','newyork','sanfran','orlando','out','in_house1','in_house2','in_house3','in_house4','in_dealer','in_school','in_chem','in_english','in_math','in_history','in_club','ranch','drag','mansion','odyssey','petshop','matrix','philly','la','elf','viking','verona','hawaii']; // a portal's meta is (index in this list)*2 + which way it faces. Only ever add to the end
 const PLACE_KEY='blockstar_place';
 function loadPlace(k){ try{ const s=JSON.parse(localStorage.getItem(PLACES[k].key)||'null'); if(!validSave(s)||(s.place||'survival')!==k)return false; if(PLACES[k].city&&s.cityVer!==CITY_VER)return false; if(PLACES[k].interior&&s.intVer!==INT_VER)return false; /* an older city: build it fresh */ applySnapshot(s); return true; }catch(e){ return false; } }
 // --- the cities. Same kit, different style: a grid of roads every 32 blocks, sidewalks, blocks of buildings, parks,
@@ -4511,6 +4528,7 @@ function applyPlaceSky(){ const ck=cityKey(), cp=curPlace(), I=PLACES[cp]&&PLACE
   if(cp==='elf'){ elSky('np'); return; }
   if(cp==='viking'){ wfSky('day'); return; }
   if(cp==='verona'){ rjSky('day'); return; }
+  if(cp==='hawaii'){ hwSky('day'); return; }
   if(cp==='petshop'){ scene.background.setHex(0xfff2e0); scene.fog.color.setHex(0xfff2e0); scene.fog.near=60; scene.fog.far=200; for(const c of clouds)c.visible=false; setWeather('clear'); return; }
   if(cp==='ranch'){ scene.fog.near=80; scene.fog.far=190; if(camera.far<600){ camera.far=600; camera.updateProjectionMatrix(); } setWeather('clear'); return; } // see the mountains from far away
   if(!ck){ setWeather('clear'); return; } const S=CITY_STYLES[ck];
@@ -4569,12 +4587,12 @@ function travel(dest){ if(dest===place)return; traveling=true; sfx('zap'); warpE
     if(PLACES[dest])toast(PLACES[dest].icon+' '+(PLACES[dest].interior?PLACES[dest].name:'Welcome to '+(PLACES[dest].city?'':'the ')+PLACES[dest].name+'!')); },650); }
 // the first visit to a place: make it, and put a portal back where you came from just behind you
 function newPlace(dest,from){ clearEntities(); placed.clear(); setWorldSize(...PLACES[dest].dims); place=dest; const inner=PLACES[dest].interior; let sp=null;
-  if(inner)sp=generateInterior(inner); else if(PLACES[dest].ranch){ generateRanch((Math.random()*1e9)|0); pl.p=[RANCH.spawn[0],FY,RANCH.spawn[1]]; } else if(PLACES[dest].drag){ generateDrag((Math.random()*1e9)|0); pl.p=[DR.spawn[0],DR.GY,DR.spawn[1]]; } else if(PLACES[dest].mansion){ generateMansion((Math.random()*1e9)|0); pl.p=MN.spawn.slice(); } else if(PLACES[dest].odyssey){ generateOdyssey((Math.random()*1e9)|0); pl.p=[64.5,15,176.5]; } else if(PLACES[dest].matrix){ generateMatrix((Math.random()*1e9)|0); pl.p=MXC.spawn.slice(); } else if(PLACES[dest].la){ generateLA((Math.random()*1e9)|0); pl.p=BRC.spawn.slice(); } else if(PLACES[dest].elf){ generateElf((Math.random()*1e9)|0); pl.p=ELC.spawn.slice(); } else if(PLACES[dest].viking){ generateViking((Math.random()*1e9)|0); pl.p=WFC.spawn.slice(); } else if(PLACES[dest].verona){ generateVerona((Math.random()*1e9)|0); pl.p=RJC.spawn.slice(); } else if(PLACES[dest].petshop){ generatePetShop((Math.random()*1e9)|0); pl.p=PS.spawn.slice(); } else if(PLACES[dest].city){ generateCity((Math.random()*1e9)|0); cityExtras(PLACES[dest].city); citySpawn(); } else { generate((Math.random()*1e9)|0); pl.p=[CX+0.5,SPAWN_H,CZ+2.5]; }
-  if(sp)pl.p=sp.p.slice(); const city=!!PLACES[dest].city||!!PLACES[dest].ranch||!!PLACES[dest].drag||!!PLACES[dest].mansion||!!PLACES[dest].odyssey||!!PLACES[dest].matrix||!!PLACES[dest].la||!!PLACES[dest].elf||!!PLACES[dest].viking||!!PLACES[dest].verona||!!PLACES[dest].petshop; pl.v=[0,0,0]; pl.kb=[0,0,0]; yaw=sp?sp.yaw:city?0:Math.PI; pitch=-0.1; setFly(false,false); unstick(pl); // in a city you face up the street towards the garage
+  if(inner)sp=generateInterior(inner); else if(PLACES[dest].ranch){ generateRanch((Math.random()*1e9)|0); pl.p=[RANCH.spawn[0],FY,RANCH.spawn[1]]; } else if(PLACES[dest].drag){ generateDrag((Math.random()*1e9)|0); pl.p=[DR.spawn[0],DR.GY,DR.spawn[1]]; } else if(PLACES[dest].mansion){ generateMansion((Math.random()*1e9)|0); pl.p=MN.spawn.slice(); } else if(PLACES[dest].odyssey){ generateOdyssey((Math.random()*1e9)|0); pl.p=[64.5,15,176.5]; } else if(PLACES[dest].matrix){ generateMatrix((Math.random()*1e9)|0); pl.p=MXC.spawn.slice(); } else if(PLACES[dest].la){ generateLA((Math.random()*1e9)|0); pl.p=BRC.spawn.slice(); } else if(PLACES[dest].elf){ generateElf((Math.random()*1e9)|0); pl.p=ELC.spawn.slice(); } else if(PLACES[dest].viking){ generateViking((Math.random()*1e9)|0); pl.p=WFC.spawn.slice(); } else if(PLACES[dest].verona){ generateVerona((Math.random()*1e9)|0); pl.p=RJC.spawn.slice(); } else if(PLACES[dest].hawaii){ generateHawaii((Math.random()*1e9)|0); pl.p=HWC.spawn.slice(); } else if(PLACES[dest].petshop){ generatePetShop((Math.random()*1e9)|0); pl.p=PS.spawn.slice(); } else if(PLACES[dest].city){ generateCity((Math.random()*1e9)|0); cityExtras(PLACES[dest].city); citySpawn(); } else { generate((Math.random()*1e9)|0); pl.p=[CX+0.5,SPAWN_H,CZ+2.5]; }
+  if(sp)pl.p=sp.p.slice(); const city=!!PLACES[dest].city||!!PLACES[dest].ranch||!!PLACES[dest].drag||!!PLACES[dest].mansion||!!PLACES[dest].odyssey||!!PLACES[dest].matrix||!!PLACES[dest].la||!!PLACES[dest].elf||!!PLACES[dest].viking||!!PLACES[dest].verona||!!PLACES[dest].hawaii||!!PLACES[dest].petshop; pl.v=[0,0,0]; pl.kb=[0,0,0]; yaw=sp?sp.yaw:city?0:Math.PI; pitch=-0.1; setFly(false,false); unstick(pl); // in a city you face up the street towards the garage
   if(!inner&&from&&PLACES[from]){ const gx=Math.floor(pl.p[0])-1, gz=Math.floor(pl.p[2])+(city?(PLACES[dest].ranch?7:3):-4); let gy=Math.floor(pl.p[1]); // the way back, just behind you (turn round to see it)
     for(let i=-1;i<=2;i++)for(let j=0;j<=4;j++){ const X=gx+i, Y=gy+j; if(inB(X,Y,gz)&&get(X,Y,gz))setBlock(X,Y,gz,0); }
     makeGateway(gx,gy,gz,true,from); }
-  applyMode(); rebuildAll(); refreshPortals(); buildCityLife(); buildInteriorLife(); if(place==='ranch'){ buildRanchLife(null); dressHero(); } if(place==='drag')buildDragLife(null); if(place==='mansion')buildMansionLife(null); if(place==='odyssey')buildOdyLife(); if(place==='matrix')buildMxLife(); if(place==='la')buildBrLife(); if(place==='elf')buildElfLife(); if(place==='viking')buildWfLife(); if(place==='verona')buildRjLife(); if(place==='philly')buildRkLife(); if(place==='petshop')buildPetShopLife(); petsWorldEnter(); }
+  applyMode(); rebuildAll(); refreshPortals(); buildCityLife(); buildInteriorLife(); if(place==='ranch'){ buildRanchLife(null); dressHero(); } if(place==='drag')buildDragLife(null); if(place==='mansion')buildMansionLife(null); if(place==='odyssey')buildOdyLife(); if(place==='matrix')buildMxLife(); if(place==='la')buildBrLife(); if(place==='elf')buildElfLife(); if(place==='viking')buildWfLife(); if(place==='verona')buildRjLife(); if(place==='hawaii')buildHwLife(); if(place==='philly')buildRkLife(); if(place==='petshop')buildPetShopLife(); petsWorldEnter(); }
 
 // --- picking a city from the title screen (or the menu)
 function citySaved(k){ try{ const s=JSON.parse(localStorage.getItem(PLACES[k].key)||'null'); return !!s&&s.cityVer===CITY_VER; }catch(e){ return false; } }
@@ -4833,7 +4851,8 @@ function chairMesh(){ const g=new THREE.Group(), w=lm(0x8a5a2e), dk=lm(0x6b4220)
   g.rotation.order='YXZ'; return g; }
 function onRanch(){ return curPlace()==='ranch'&&!!ranchK; }
 function riding(){ return !!(ranchK&&ranchK.ride); }
-function heroLook(){ if(shortK&&shortK.look)return shortK.look; if(demo&&demo.sc&&demo.sc.act==='ride')return Object.assign({},look,COWBOY); // the demo always rides as a cowboy
+function heroLook(){ if(shortK&&shortK.look)return shortK.look; if(!demo&&hwK&&curPlace()==='hawaii')return Object.assign({},look,HW_MAGNUS); // in Hawaii you are Magnus
+  if(demo&&demo.sc&&demo.sc.act==='ride')return Object.assign({},look,COWBOY); // the demo always rides as a cowboy
   if(demo&&demo.sc&&typeof movieOf==='function'){ const k=movieOf(demo.sc); if(k){ const L=Object.assign({},costumeFor(k).look); if(k==='beowulf'&&wfAgeOld())Object.assign(L,WF_OLD); return L; } } // a movie's hero: the director's costume, or the suggested one
   if(curPlace()==='ranch'&&ranchK){ const L=Object.assign({},look); for(const [k] of GEAR)if(ranchK.gear[k])L[k]=COWBOY[k]; if(ranchK.gear.neck)L.neckC=COWBOY.neckC;
     if(ranchK.gear.hat)L.hatC=COWBOY.hatC; if(ranchK.gear.top)L.topC=COWBOY.topC; if(ranchK.gear.bottom)L.bottomC=COWBOY.bottomC; if(ranchK.gear.shoes)L.shoeC=COWBOY.shoeC; if(ranchK.gear.beard)L.beard=ranchK.gear.beard; return L; }
@@ -5570,7 +5589,7 @@ function update(dt){
   if((cityK||ranchK)&&!drive&&!demo){ const gp=padRead(); if(gp.y&&!padYWas&&act)act.fn(); padYWas=gp.y; }
 
   if(!cityK)for(const v of vehList()){ if(v.V.siren)sirenTick(v,dt); vehSmoke(v,dt); }
-  portalCheck(); if(portalMeshes.length){ drawSwirls(dt); portalLabels(); } if(intK)interiorTick(dt); smokeTick(dt); if(saplings.length)saplingTick(dt); if(cityK)cityTick(dt); if(ranchK)ranchTick(dt); if(dragK)dragTick(dt); if(mansionK)mansionTick(dt); mowerTick(dt); coralTick(dt); weedTick(dt); if(odyK)odyTick(dt); if(mxK)mxTick(dt); if(brK)brTick(dt); brVkTick(dt); flyVehButtons(); if(elK)elTick(dt); if(wfK)wfTick(dt); if(rjK)rjTick(dt); if(demo&&!(demo.sc&&demo.sc.act==='flint'))merchant.g.visible=false; /* Flint stays out of every demo scene but his own */ elToyTick(dt); if(rkK)rkTick(dt); rkBallTick(dt); petsTick(dt); fishTick(dt); dashTick(dt); if(!demo&&wxPts)updateWeather(dt);
+  portalCheck(); if(portalMeshes.length){ drawSwirls(dt); portalLabels(); } if(intK)interiorTick(dt); smokeTick(dt); if(saplings.length)saplingTick(dt); if(cityK)cityTick(dt); if(ranchK)ranchTick(dt); if(dragK)dragTick(dt); if(mansionK)mansionTick(dt); mowerTick(dt); coralTick(dt); weedTick(dt); if(odyK)odyTick(dt); if(mxK)mxTick(dt); if(brK)brTick(dt); brVkTick(dt); flyVehButtons(); if(elK)elTick(dt); if(wfK)wfTick(dt); if(rjK)rjTick(dt); if(hwK)hwTick(dt); if(demo&&!(demo.sc&&demo.sc.act==='flint'))merchant.g.visible=false; /* Flint stays out of every demo scene but his own */ elToyTick(dt); if(rkK)rkTick(dt); rkBallTick(dt); petsTick(dt); fishTick(dt); dashTick(dt); if(!demo&&wxPts)updateWeather(dt);
   updateMobs(dt); updateShots(dt); updateBoomerang(dt); updateDrops(dt); updateTarget();
 
   // world sim
@@ -12695,6 +12714,444 @@ OD_CH.rj10={secs:74,sky:'dawn',mood:'lament',init(S){ const K=rjK, G=RJC.G, Y=RJ
     if(t<66){ const k=odE(odSeg(S,58,66)); return [odL([129.5,G+1.7,113.6],[129.5,G+2.6,115.4],k),[129.5,G+2.4,119.6],13]; } const k=odE(odSeg(S,66,74)); return [odL([129.5,G+2.6,115.4],[129.5,G+26,104],k),odL([129.5,G+2.4,119.6],[110,G+4,80],k),14]; } };
 const RJ_NAMES=['The City of Verona','The Masked Ball','The Balcony Scene','The Secret Wedding','The Street Fight','The Night of Separation','The Dangerous Plan','The False Death','The Tomb of the Capulets','The End of the Feud'];
 function loadRomeo(){ dmCfg.scenes=RJ_NAMES.map((n,i)=>cleanScene({act:'rj'+(i+1),time:'day',wx:'clear',land:'normal',cam:'cine',secs:OD_CH['rj'+(i+1)].secs,cap:''})); saveDemo(); }
+// ================= MAGNUS PI: THE HAWAIIAN ISLAND =================
+// One big tropical island. In the south, on the beach: the Palm Royale Resort (the lobby with its fountain and front desk,
+// the championship ballroom in the east wing, the Ocean Terrace restaurant in the west wing, Magnus's suite on the top floor,
+// and the pool deck with a waterfall pool and a tiki bar). West of it: the surfing beach. East: the marina, with a little
+// island out in the bay. Up the middle: the jungle, a waterfall, and Mauna Ahi, the volcano, with an observation area on its
+// side. The coast road runs east-west through the little town (west) and past the golf course (east). On the north-west
+// coast, behind the cliffs, a secluded beach hides a cave. Everything here is made up: no real resort, people or products.
+const HWC={G:12,H:{x0:104,x1:156,z0:156,z1:174},ball:{x0:141,x1:155,z0:157,z1:173},anal:{x0:150,x1:155,z0:157,z1:161},rest:{x0:105,x1:118,z0:157,z1:173},
+  suite:{x0:141,x1:155,z0:157,z1:173},fount:[130,165],elev:[120.6,171],elevUp:[122.5,165.6],park:{x0:108,x1:152,z0:139,z1:154},pad:[161,143],volc:[128,36],volR:50,
+  town:{x0:34,x1:90,z0:114,z1:146},golf:{x0:176,x1:222,z0:90,z1:124},deck:{x0:98,x1:162,z0:175,z1:194},isle:[212,244],fall:[99,85],cave:[95,37],obs:[129,72],spawn:[118.5,12,143.5]};
+const HW_UP=HWC.G+15; // where you stand on the top floor (Magnus's suite)
+function hwIn(x,z,R,m){ m=m||0; return x>=R.x0-m&&x<=R.x1+m&&z>=R.z0-m&&z<=R.z1+m; }
+function hwFlat(x,z){ return (x>=92&&x<=170&&z>=132&&z<=198)||(x>=30&&x<=92&&z>=112&&z<=146)||(x>=164&&x<=238&&z>=88&&z<=187)||Math.abs(z-129.5)<5||(Math.abs(x-129.5)<4&&z>85&&z<132)||(Math.abs(x-53.5)<4&&z>56&&z<132)||(x>=120&&x<=139&&z>=86&&z<=92); }
+function generateHawaii(s){ seed=s; world=new Uint8Array(N); meta=new Uint8Array(N); activeW.clear(); activeL.clear(); lavaSet.clear(); fires.clear(); lavaArr=null;
+  const P=(x,y,z,id)=>{ if(inB(x,y,z))world[idx(x,y,z)]=id; }, F=(x0,y0,z0,x1,y1,z1,id)=>{ for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)P(x,y,z,id); };
+  const shell=(x0,z0,x1,z1,y0,y1,id)=>{ for(let y=y0;y<=y1;y++){ F(x0,y,z0,x1,y,z0,id); F(x0,y,z1,x1,y,z1,id); F(x0,y,z0,x0,y,z1,id); F(x1,y,z0,x1,y,z1,id); } };
+  const G=HWC.G, r=mulberry32(s|0), at=(x,z)=>x+z*W;
+  // the shape of the island: an oval with a wobbly coast, a long straight beach in the south, the marina's bay in the south-east
+  const land=new Uint8Array(W*D);
+  for(let x=0;x<W;x++)for(let z=0;z<D;z++){ const n=wfNoise(x*0.06,z*0.06)-0.5, dx=(x-128)/106, dz=(z-116)/98; let L=Math.hypot(dx,dz)+n*0.12<1;
+    if(z>150&&x>=40&&x<=172&&z<=211+Math.round(n*3))L=true; if(x>172&&z>186+Math.round(n*2))L=false; if(Math.hypot(x-HWC.isle[0],z-HWC.isle[1])<6.5+n*3)L=true;
+    if(x<3||z<3||x>W-4||z>D-4)L=false; land[at(x,z)]=L?1:0; }
+  // how far each spot is from the sea (on land) or from land (at sea), counted in steps
+  const bfs=src=>{ const d=new Uint8Array(W*D).fill(40), q=new Int32Array(W*D); let h=0, t=0; for(let i=0;i<W*D;i++)if(land[i]===src){ d[i]=0; q[t++]=i; }
+    while(h<t){ const i=q[h++], x=i%W, z=(i/W)|0, nd=d[i]+1; if(nd>=40)continue; for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X=x+a, Z=z+b; if(X<0||Z<0||X>=W||Z>=D)continue; const j=at(X,Z); if(d[j]>nd){ d[j]=nd; q[t++]=j; } } } return d; };
+  const dl=bfs(0), dw=bfs(1), fl=new Uint8Array(W*D); for(let x=0;x<W;x++)for(let z=0;z<D;z++)fl[at(x,z)]=hwFlat(x,z)?1:0; 
+  const dfl=new Uint8Array(W*D).fill(40); { const q=new Int32Array(W*D); let h=0,t=0; for(let i=0;i<W*D;i++)if(fl[i]){ dfl[i]=0; q[t++]=i; } while(h<t){ const i=q[h++], x=i%W, z=(i/W)|0, nd=dfl[i]+1; if(nd>=40)continue; for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X=x+a, Z=z+b; if(X<0||Z<0||X>=W||Z>=D)continue; const j=at(X,Z); if(dfl[j]>nd){ dfl[j]=nd; q[t++]=j; } } } }
+  for(let x=0;x<W;x++)for(let z=0;z<D;z++){ const i=at(x,z);
+    if(!land[i]){ const surf=x>=34&&x<=172&&z>200; const fl=G-2-Math.min(surf?4:8,Math.floor(dw[i]*(surf?0.18:0.45))); for(let y=0;y<=fl;y++)P(x,y,z,y===fl?ID.sand:ID.granite); for(let y=fl+1;y<=G-1;y++)P(x,y,z,ID.water); continue; }
+    const L=dl[i]; let h=0; if(z<126)h=Math.max(0,wfNoise(x*0.05+7,z*0.05)-0.4)*14*Math.min(1,Math.max(0,(L-3)/12));
+    const vd=Math.hypot(x-HWC.volc[0],z-HWC.volc[1]); let v=0; if(vd<HWC.volR){ v=41*Math.pow(1-vd/HWC.volR,1.4); if(vd<7)v-=(7-vd)*1.9; h=Math.max(h,v); }
+    if(x>=76&&x<=106&&z>=18&&z<=54&&L>2)h=Math.max(h,Math.min(11,(L-2)*3)); // the cliffs behind the secluded beach
+    if(x>=90&&x<=110&&z>=76&&z<=84)h=Math.max(h,8); // the waterfall's ridge
+    h=Math.min(h,dfl[i]*1.1); if(hwFlat(x,z))h=0; const top=G-1+Math.round(h), lava=v>4&&v>=h-0.5;
+    const mat=(L<=4||(z>=195&&x>=34&&x<=172))&&h<2?ID.sand:lava?(v>28?(wfHash(x,z)<0.3?ID.obsidian:ID.basalt):v>14?(wfHash(x,z)<0.15?ID.pumice:ID.basalt):(wfHash(x,z)<0.5?ID.basalt:ID.grass)):h>7&&L>2&&x>=76&&x<=106&&z<=54?ID.basalt:ID.grass;
+    const rock=h>=6||mat!==ID.grass&&mat!==ID.sand; for(let y=0;y<=top;y++)P(x,y,z,y===top?mat:y>top-3&&!(rock&&mat===ID.grass&&y<top-1)?(mat===ID.sand?ID.sand:mat===ID.grass?ID.dirt:ID.basalt):y>=G-1?(rock?ID.basalt:ID.dirt):ID.granite); }
+  const ground=(x,z)=>{ for(let y=H-1;y>0;y--){ const b=world[idx(x,y,z)]; if(b&&b!==ID.water)return y; } return 0; };
+  const pave=(x0,z0,x1,z1,f)=>{ for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)if(land[at(x,z)]&&ground(x,z)===G-1)P(x,G-1,z,f(x,z)); };
+  // roads: the coast road east-west, the road up to the volcano, the west road to the secluded beach, and the marina's harbor road
+  pave(30,128,232,131,(x,z)=>z===129||z===130?(x%6<3?ID.paint_yellow:ID.asphalt):ID.asphalt); pave(128,86,131,138,(x,z)=>(x===129||x===130)&&z%6<3&&z<127?ID.paint_white:ID.asphalt); pave(52,58,55,127,(x,z)=>ID.asphalt);
+  pave(166,132,169,179,()=>ID.asphalt); pave(166,176,236,179,(x,z)=>(z===177||z===178)&&x%6<3?ID.paint_white:ID.asphalt);
+  // the parking lot in front of the hotel, with white lines, and the drop-off under the porch
+  { const Pk=HWC.park; pave(Pk.x0,Pk.z0,Pk.x1,Pk.z1,(x,z)=>(z===141||z===147)&&(x-Pk.x0)%4===0&&Math.abs(x-130)>5?ID.paint_white:ID.asphalt); pave(120,148,140,155,(x,z)=>(x+z)%2?ID.limestone:ID.sandstone);
+    for(const [x,z] of [[121,149],[139,149],[121,155],[139,155]])F(x,G,z,x,G+5,z,ID.marble); F(120,G+6,148,140,G+6,155,ID.roof); F(121,G+6,149,139,G+6,154,ID.stucco); }
+  // ===== the Palm Royale: a long coral-pink hotel, four floors, with a big glass-fronted lobby =====
+  const Ht=HWC.H; { const {x0,x1,z0,z1}=Ht; F(x0,G-1,z0,x1,G-1,z1,ID.marble); shell(x0,z0,x1,z1,G,G+17,ID.stucco);
+    for(const y of [G+6,G+10,G+14])F(x0+1,y,z0+1,x1-1,y,z1-1,ID.planks); F(x0,G+18,z0,x1,G+18,z1,ID.stucco); for(let x=x0;x<=x1;x+=2){ P(x,G+19,z0,ID.marble); P(x,G+19,z1,ID.marble); }
+    for(let k=0;k<4;k++)F(x0+2+k,G+19+k,z0+2+k,x1-2-k,G+19+k,z1-2-k,ID.roof);
+    for(const y of [G+7,G+8,G+11,G+12,G+15,G+16])for(let x=x0+2;x<x1-1;x+=3){ P(x,y,z0,ID.window); P(x+1,y,z0,ID.window); P(x,y,z1,ID.window); P(x+1,y,z1,ID.window); }
+    for(const y of [G+7,G+8,G+11,G+12,G+15,G+16])for(let z=z0+3;z<z1-2;z+=4){ P(x0,y,z,ID.window); P(x1,y,z,ID.window); }
+    for(const y of [G+6,G+10,G+14]){ F(x0,y,z0,x1,y,z0,ID.marble); F(x0,y,z1,x1,y,z1,ID.marble); } // white bands between the floors
+    // the ground floor: tall glass on both sides of the lobby, the entrance (north) and the doors to the pool deck (south)
+    for(let x=121;x<=139;x++)for(let y=G+1;y<=G+4;y++){ P(x,y,z0,ID.glass); P(x,y,z1,ID.glass); } F(127,G,z0,133,G+3,z0,0); F(126,G,z1,134,G+3,z1,0);
+    for(let x=106;x<=117;x++)for(let y=G+1;y<=G+3;y++)P(x,y,z1,ID.glass); F(110,G,z1,113,G+2,z1,0); for(let x=142;x<=154;x+=3)for(let y=G+1;y<=G+3;y++)P(x,y,z1,ID.glass);
+    // inside walls: the restaurant (west wing) and the ballroom (east wing), each with a wide doorway off the lobby
+    F(119,G,z0+1,119,G+5,z1-1,ID.stucco); F(119,G,163,119,G+3,167,0); F(140,G,z0+1,140,G+5,z1-1,ID.marble); F(140,G,162,140,G+3,168,0);
+    for(let x=120;x<=139;x++)for(let z=z0+1;z<z1;z++)P(x,G-1,z,(x+z)%4===0?ID.quartz:ID.marble); // the lobby's polished floor
+    // the fountain in the middle of the lobby
+    { const [fx,fz]=HWC.fount; for(let x=fx-3;x<=fx+3;x++)for(let z=fz-3;z<=fz+3;z++){ const d=Math.hypot(x-fx,z-fz); if(d<2.4)P(x,G-1,z,ID.water); else if(d<3.4)P(x,G,z,ID.marble); } F(fx,G-1,fz,fx,G+1,fz,ID.marble); }
+    F(122,G,159,123,G,166,ID.marble); F(122,G,159,123,G,159,ID.planks); // the front desk
+    F(136,G,158,136,G,165,ID.planks); F(139,G+1,158,139,G+3,165,ID.bookshelf); // the lobby bar and its shelves
+    // the ballroom: a black-and-white floor, a stage at the east end, and the private analysis suite in its north-east corner
+    { const Bl=HWC.ball; for(let x=Bl.x0;x<=Bl.x1;x++)for(let z=Bl.z0;z<=Bl.z1;z++)P(x,G-1,z,(x+z)%2?ID.quartz:ID.basalt); F(152,G,163,155,G,172,ID.planks);
+      const A=HWC.anal; F(A.x0-1,G,A.z0,A.x0-1,G+5,A.z1+1,ID.marble); F(A.x0-1,G,A.z1+1,A.x1,G+5,A.z1+1,ID.marble); F(A.x0-1,G,159,A.x0-1,G+1,159,0); for(let x=A.x0;x<=A.x1;x++)for(let z=A.z0;z<=A.z1;z++)P(x,G-1,z,ID.planks); }
+    // the restaurant: a terracotta floor
+    for(let x=HWC.rest.x0;x<=HWC.rest.x1;x++)for(let z=HWC.rest.z0;z<=HWC.rest.z1;z++)P(x,G-1,z,(x+z)%2?ID.sandstone:ID.brick);
+    // the top floor: a hallway of guest rooms, and Magnus's ocean-view suite over the ballroom, with a balcony
+    { const y=G+15; F(105,y-1,164,139,y-1,166,ID.sandstone); for(let x=106;x<=138;x+=4){ F(x,y,157,x,y+2,163,ID.stucco); F(x,y,167,x,y+2,173,ID.stucco); }
+      for(let x=105;x<=139;x++){ P(x,y,163,ID.stucco); P(x,y+1,163,ID.stucco); P(x,y+2,163,ID.stucco); P(x,y,167,ID.stucco); P(x,y+1,167,ID.stucco); P(x,y+2,167,ID.stucco); }
+      for(let x=108;x<=136;x+=4){ P(x,y,163,ID.door); P(x,y,167,ID.door); } F(140,y,157,140,y+2,173,ID.stucco); F(140,y,165,140,y+1,165,0);
+      for(let x=141;x<=155;x++)for(let z=157;z<=173;z++)P(x,y-1,z,(x+z)%3===0?ID.planks:ID.sandstone); F(144,y,z1,152,y+2,z1,0); F(142,y-1,z1+1,154,y-1,z1+3,ID.marble); } }
+  // the pool deck: the lagoon pool, the waterfall pool with its rock grotto, a hot tub and the tiki bar
+  { const Dk=HWC.deck; pave(Dk.x0,Dk.z0,Dk.x1,Dk.z1,(x,z)=>(x*3+z)%7===0?ID.sandstone:ID.limestone);
+    for(let x=104;x<=136;x++)for(let z=178;z<=192;z++){ const e=Math.hypot((x-120)/12,(z-185)/5.6)+0.12*Math.sin(x*0.5); if(e<1){ P(x,G-1,z,ID.water); P(x,G-2,z,ID.water); P(x,G-3,z,ID.quartz); } else if(e<1.12)P(x,G-1,z,ID.marble); }
+    for(let x=138;x<=152;x++)for(let z=182;z<=192;z++){ const d=Math.hypot(x-145,z-187); if(d<4.6){ P(x,G-1,z,ID.water); P(x,G-2,z,ID.water); P(x,G-3,z,ID.quartz); } }
+    for(let x=139;x<=151;x++)for(let z=176;z<=181;z++){ const h=Math.round(5-Math.hypot((x-145)/1.6,(z-178)/1.4)+wfHash(x,z)); for(let y=G;y<G+h;y++)P(x,y,z,y>G+2&&wfHash(x+y,z)<0.3?ID.leaves:ID.basalt); }
+    F(144,G,182,145,G+4,182,ID.water); for(let x=131;x<=135;x++)for(let z=188;z<=192;z++)if(Math.hypot(x-133,z-190)<2.3)P(x,G-1,z,ID.water); else if(Math.hypot(x-133,z-190)<3)P(x,G,z,ID.marble);
+    for(const [x,z] of [[153,187],[159,187],[153,193],[159,193]])F(x,G,z,x,G+3,z,ID.log); F(154,G,188,158,G,188,ID.planks); F(152,G+4,186,160,G+4,194,ID.hay); F(154,G+5,188,158,G+5,192,ID.hay); F(156,G+6,190,156,G+6,190,ID.hay); }
+  // the beach huts by the surfing beach: the surf school, the lifeguards' hut
+  const hut=(x0,z0,w,d,col)=>{ const x1=x0+w-1, z1=z0+d-1; F(x0,G-1,z0,x1,G-1,z1,ID.planks); shell(x0,z0,x1,z1,G,G+2,col); F(x0-1,G+3,z0-1,x1+1,G+3,z1+1,ID.hay); F(x0,G+4,z0,x1,G+4,z1,ID.hay); F(x0+(w>>1),G,z1,x0+(w>>1),G+1,z1,0); for(let x=x0+1;x<x1;x+=2)P(x,G+1,z0,ID.window); };
+  hut(58,198,6,5,ID.planks); hut(76,200,5,4,ID.planks); hut(88,199,5,4,ID.paint_blue);
+  // the little town: wooden shops with tin roofs and big front windows, both sides of the coast road
+  const shop=(x0,z0,w,d,wall,face)=>{ const x1=x0+w-1, z1=z0+d-1; F(x0,G-1,z0,x1,G-1,z1,ID.planks); shell(x0,z0,x1,z1,G,G+4,wall); F(x0-1,G+5,z0-1,x1+1,G+5,z1+1,ID.iron); for(let k=1;k<3;k++)F(x0-1+k,G+5+k,z0,x1+1-k,G+5+k,z1,ID.iron);
+    const fz=face<0?z0:z1, dx=x0+(w>>1); for(let x=x0+1;x<x1;x++)for(let y=G+1;y<=G+2;y++)P(x,y,fz,ID.window); F(dx,G,fz,dx,G+2,fz,0); F(x0,G+3,fz+face,x1,G+3,fz+face,ID.planks); };
+  const tw=[ID.paint_white,ID.paint_yellow,ID.paint_green,ID.paint_blue,ID.paint_red,ID.planks,ID.stucco];
+  for(let k=0;k<6;k++){ shop(36+k*9,116,7,8,tw[k%tw.length],1); shop(36+k*9,135,7,8,tw[(k+3)%tw.length],-1); }
+  // the golf course clubhouse, white with a red roof, and sand bunkers and a pond on the fairways
+  { F(178,G-1,112,190,G-1,122,ID.marble); shell(178,112,190,122,G,G+4,ID.marble); for(let x=179;x<190;x+=2)P(x,G+2,122,ID.window); F(183,G,122,185,G+2,122,0); for(let k=0;k<4;k++)F(177+k,G+5+k,111+k,191-k,G+5+k,123-k,ID.roof);
+    for(const [cx,cz,rr] of [[196,100,3],[212,112,2.6],[204,94,2.2]])for(let x=cx-4;x<=cx+4;x++)for(let z=cz-4;z<=cz+4;z++)if(Math.hypot(x-cx,(z-cz)*1.4)<rr)P(x,G-1,z,ID.sand);
+    for(let x=196;x<=212;x++)for(let z=114;z<=124;z++)if(Math.hypot((x-204)/7,(z-119)/4)<1){ P(x,G-1,z,ID.water); P(x,G-2,z,ID.water); } }
+  // the marina: a boardwalk along the shore, long piers out into the bay, the harbor office, the boat shed and a floating restaurant
+  { const plank=(x0,z0,x1,z1)=>{ for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)if(get(x,G-1,z)===ID.water)P(x,G-1,z,ID.planks); };
+    plank(174,186,234,190); for(const x of [182,194,206,218,230])plank(x,191,x+1,222); plank(220,200,234,210);
+    for(const x of [182,194,206,218,230])for(let z=194;z<=222;z+=7){ F(x-1,G-6,z,x-1,G-1,z,ID.log); F(x+2,G-6,z,x+2,G-1,z,ID.log); }
+    F(208,G-1,180,218,G-1,185,ID.planks); shell(208,180,218,185,G,G+3,ID.paint_white); F(208,G+4,180,218,G+4,185,ID.paint_blue); for(let x=209;x<218;x+=2)P(x,G+2,185,ID.window); F(212,G,185,213,G+2,185,0);
+    F(186,G-1,180,198,G-1,186,ID.concrete); shell(186,180,198,185,G,G+4,ID.paint_green); F(186,G+5,180,198,G+5,185,ID.paint_white); F(189,G,185,195,G+3,185,0);
+    F(224,G,203,231,G,203,ID.planks); F(224,G,207,231,G,207,ID.planks); }
+  // the helipad: a concrete circle with a big H
+  { const [hx,hz]=HWC.pad; for(let x=hx-5;x<=hx+5;x++)for(let z=hz-5;z<=hz+5;z++){ const d=Math.hypot(x-hx,z-hz); if(d<5.4)P(x,G-1,z,d>4.6?ID.paint_yellow:ID.concrete); } F(hx-2,G-1,hz-2,hx-2,G-1,hz+2,ID.paint_white); F(hx+2,G-1,hz-2,hx+2,G-1,hz+2,ID.paint_white); F(hx-1,G-1,hz,hx+1,G-1,hz,ID.paint_white); }
+  // the waterfall in the jungle: water pouring off the ridge into a deep pool
+  { const [fx,fz]=HWC.fall; F(fx-1,G,fz-1,fx+1,G+7,fz-1,ID.water); for(let x=fx-5;x<=fx+5;x++)for(let z=fz;z<=fz+6;z++){ const d=Math.hypot(x-fx,(z-fz-2.5)*1.2); if(d<4.6){ for(let y=G-3;y<=G+8;y++)P(x,y,z,y<G?ID.water:0); P(x,G-4,z,ID.sand); } else if(d<5.6&&ground(x,z)<=G)P(x,G-1,z,ID.basalt); } }
+  // the volcano's observation area: a wooden deck and a rail on its side, and a little parking lot at the end of the road
+  { const [ox,oz]=HWC.obs, oy=ground(ox,oz); for(let x=ox-5;x<=ox+5;x++)for(let z=oz-2;z<=oz+3;z++){ for(let y=oy+1;y<=oy+4;y++)P(x,y,z,0); P(x,oy,z,ID.planks); for(let y=ground(x,z)+1;y<oy;y++)P(x,y,z,ID.log); }
+    for(let x=ox-5;x<=ox+5;x++)P(x,oy+1,oz-2,ID.iron); F(ox-5,oy+1,oz-2,ox-5,oy+1,oz+3,ID.iron); F(ox+5,oy+1,oz-2,ox+5,oy+1,oz+3,ID.iron);
+    for(let z=oz+4;z<=91;z++){ const gy=Math.max(G-1,ground(ox,z)); for(let x=ox-1;x<=ox+1;x++){ for(let y=gy+1;y<=gy+3;y++)P(x,y,z,0); } } }
+  // the hidden cave: a lava tube into the cliffs from the secluded beach, opening into a round chamber
+  { const [cx,cz]=HWC.cave; for(let x=70;x<=cx;x++)for(let z=36;z<=38;z++)for(let y=G;y<=G+2;y++)P(x,y,z,0); for(let x=cx-3;x<=cx+3;x++)for(let z=cz-3;z<=cz+3;z++)for(let y=G;y<=G+3;y++)if(Math.hypot(x-cx,z-cz,(y-G-1)*1.2)<3.6)P(x,y,z,0);
+    for(let x=70;x<=cx+3;x++)for(let z=cz-3;z<=cz+3;z++)if(!get(x,G,z)&&get(x,G-1,z))P(x,G-1,z,ID.basalt); }
+  // the little island out in the bay: a sandy beach and a rocky middle
+  { const [ix,iz]=HWC.isle; for(let x=ix-9;x<=ix+9;x++)for(let z=iz-9;z<=iz+9;z++){ if(!land[at(x,z)])continue; const d=Math.hypot(x-ix,z-iz); if(d<3)F(x,G,z,x,G+1,z,ID.basalt); } } }
+// --- textures for signs and posters
+function hwFit(x,txt,cx,y,px,col,wt,maxW){ x.font=(wt||'900')+' '+px+'px sans-serif'; let w=x.measureText(txt).width; if(maxW&&w>maxW){ px=Math.floor(px*maxW/w); x.font=(wt||'900')+' '+px+'px sans-serif'; } x.fillStyle=col; x.textAlign='center'; x.fillText(txt,cx,y); }
+function hwTex(kind){ const C=hwTex.c||(hwTex.c={}); if(C[kind])return C[kind];
+  if(kind==='sun'){ const c=canvasTex(256,384), x=c.x, g=x.createLinearGradient(0,0,0,384); g.addColorStop(0,'#2ab8e8'); g.addColorStop(0.55,'#ffd24a'); g.addColorStop(1,'#ff7a2a'); x.fillStyle=g; x.fillRect(0,0,256,384);
+    x.fillStyle='#fff6b0'; x.beginPath(); x.arc(196,70,40,0,7); x.fill(); x.strokeStyle='#fff6b0'; x.lineWidth=5; for(let i=0;i<12;i++){ const a=i/12*6.283; x.beginPath(); x.moveTo(196+Math.cos(a)*48,70+Math.sin(a)*48); x.lineTo(196+Math.cos(a)*62,70+Math.sin(a)*62); x.stroke(); }
+    hwFit(x,'TONIGHT ONLY!',100,40,24,'#fff','900',170); hwFit(x,'SPECIAL GUEST SPEAKER',100,70,15,'#0a3a5a','900',170); hwFit(x,'SCOTT BACKÚLA',128,140,36,'#c8141e','900',236);
+    hwFit(x,'presents',128,166,16,'#3a2a0a','700'); x.fillStyle='#f2f2f2'; x.fillRect(96,200,64,104); x.fillStyle='#ff8a1a'; x.fillRect(96,228,64,40); x.fillStyle='#2a6ad8'; x.fillRect(114,186,28,16);
+    hwFit(x,'SUN',128,248,18,'#fff','900'); hwFit(x,'BLOCKA',128,264,14,'#fff','900'); hwFit(x,'SUNBLOCKA',128,334,34,'#0a3a5a','900',236); hwFit(x,'The Future of Sun Protection!',128,356,16,'#3a1a0a','800',236);
+    hwFit(x,'SunBlocka is a made-up product. Not a real endorsement.',128,376,10,'#5a2a0a','700',240); c.t.needsUpdate=true; return C[kind]=c.t; }
+  if(kind==='chess'){ const c=canvasTex(256,384), x=c.x; x.fillStyle='#0e1a3a'; x.fillRect(0,0,256,384); x.strokeStyle='#e8c040'; x.lineWidth=6; x.strokeRect(8,8,240,368);
+    for(let i=0;i<8;i++)for(let j=0;j<2;j++){ x.fillStyle=(i+j)%2?'#e8c040':'#0e1a3a'; x.fillRect(32+i*24,300+j*24,24,24); } hwFit(x,'♞',128,190,150,'#e8c040','400');
+    hwFit(x,'INTERNATIONAL MASTERS',128,48,24,'#fff','900',220); hwFit(x,'CHESS CHAMPIONSHIP',128,78,26,'#e8c040','900',220); hwFit(x,'Palm Royale Resort · Grand Ballroom',128,240,15,'#fff','700',220); hwFit(x,'Featuring world champion MAGNUS',128,270,15,'#9ad8ff','800',220); c.t.needsUpdate=true; return C[kind]=c.t; }
+  if(kind==='aloha'){ const c=canvasTex(64,64), x=c.x; x.fillStyle='#c8141e'; x.fillRect(0,0,64,64); const fl=(cx,cy,s)=>{ x.fillStyle='#f6f2ea'; for(let i=0;i<5;i++){ const a=i/5*6.283; x.beginPath(); x.arc(cx+Math.cos(a)*s,cy+Math.sin(a)*s,s*0.75,0,7); x.fill(); } x.fillStyle='#f2c230'; x.beginPath(); x.arc(cx,cy,s*0.45,0,7); x.fill(); };
+    fl(14,14,5); fl(46,30,5); fl(20,48,4); fl(54,58,3.5); c.t.needsUpdate=true; return C[kind]=c.t; }
+  return null; }
+function hwSignTex(lines,bg,fg,w,h){ const c=canvasTex(w||256,h||64), x=c.x, W2=w||256, H2=h||64; x.fillStyle=bg; x.fillRect(0,0,W2,H2); x.strokeStyle=fg; x.lineWidth=4; x.strokeRect(3,3,W2-6,H2-6);
+  const n=lines.length; lines.forEach((t,i)=>hwFit(x,t,W2/2,H2*(i+0.78)/n,Math.floor(H2/n*0.62),fg,'900',W2-16)); c.t.needsUpdate=true; return c.t; }
+function hwPlane(par,tex,x,y,z,ry,w,h,basic){ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),basic?new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}):new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide})); m.material.userData.own=true; m.position.set(x,y,z); m.rotation.y=ry||0; par.add(m); return m; }
+function hwSign(par,x,y,z,ry,lines,bg,fg,w,h){ const tw=256, th=Math.max(32,Math.round(256*h/w)); return hwPlane(par,hwSignTex(lines,bg,fg,tw,th),x,y,z,ry,w,h); }
+// --- the people of the island (all made up)
+const HW_MAGNUS={hair:'short',hairC:'#2a1a10',beard:'mustache',top:'aloha',topC:'#c8141e',bottom:'shorts',bottomC:'#d8c8a0',shoes:'sneakers',shoeC:'#f2eee6',glasses:'shades',hat:'none',helm:'none',chest:'none',legs:'none',boots:'none',cape:'none',back:'none',neck:'none',belt:'belt'};
+const HW_CAST={nina:{skin:'#f0d0b0',eyes:'#2a1a10',hair:'bun',hairC:'#141010',top:'jacket',topC:'#2a8a8a',bottom:'skirt',bottomC:'#1a2a3a',shoes:'shoes',shoeC:'#1a1a1a'},
+  kimo:{skin:'#b8845a',eyes:'#2a1a10',hair:'short',hairC:'#141010',top:'long',topC:'#e8e2d0',bottom:'pants',bottomC:'#2a8a8a',shoes:'shoes',shoeC:'#1a1a1a',hat:'cap',hatC:'#2a8a8a'},
+  vale:{skin:'#e8c8a8',eyes:'#3a4a6a',hair:'short',hairC:'#b8b8b0',beard:'short',top:'jacket',topC:'#2a2e3a',bottom:'pants',bottomC:'#2a2e3a',shoes:'shoes',shoeC:'#1a1010',glasses:'round',neck:'bandana',neckC:'#8a1a2a'},
+  hale:{skin:'#ecc8a8',eyes:'#4a5a3a',hair:'short',hairC:'#8a5a2a',top:'long',topC:'#f2f2ea',bottom:'pants',bottomC:'#4a4a52',shoes:'shoes',shoeC:'#2a2a2a',glasses:'round',belt:'belt'},
+  koa:{skin:'#a8744a',eyes:'#2a1a10',hair:'curly',hairC:'#141010',top:'flannel',topC:'#e8a020',bottom:'shorts',bottomC:'#2a3a5a',shoes:'bare'},
+  kai:{skin:'#b07a4e',eyes:'#2a1a10',hair:'long',hairC:'#c89a4a',top:'tank',topC:'#2ab8c8',bottom:'shorts',bottomC:'#e8642a',shoes:'bare',neck:'bandana',neckC:'#f2c230'},
+  lucky:{skin:'#c89a70',eyes:'#2a1a10',hair:'buzz',hairC:'#3a2a1a',beard:'stubble',top:'jacket',topC:'#5a6a3a',bottom:'pants',bottomC:'#3a3a2a',shoes:'boots',shoeC:'#3a2414',glasses:'shades',hat:'cap',hatC:'#c8141e'},
+  pua:{skin:'#b8845a',eyes:'#2a1a10',hair:'braids',hairC:'#2a1a10',top:'stripes',topC:'#1a3a7a',bottom:'pants',bottomC:'#f2eee0',shoes:'boots',shoeC:'#3a2414',hat:'pirate',hatC:'#1a2a4a',hatSym:'anchor'},
+  malia:{skin:'#c89a70',eyes:'#2a1a10',hair:'ponytail',hairC:'#2a1a10',top:'tank',topC:'#e8202a',bottom:'shorts',bottomC:'#e8202a',shoes:'bare',glasses:'shades'},
+  lei:{skin:'#d8a880',eyes:'#2a1a10',hair:'bun',hairC:'#a8a8a0',top:'tee',topC:'#e8789a',bottom:'dress',bottomC:'#f2c230',shoes:'shoes',shoeC:'#f2eee6',neck:'bandana',neckC:'#ff6a8a'},
+  music:{skin:'#a8744a',eyes:'#2a1a10',hair:'short',hairC:'#141010',top:'flannel',topC:'#3a8a4a',bottom:'pants',bottomC:'#f2eee0',shoes:'bare',neck:'bandana',neckC:'#f2c230'}};
+function hwP(par,kind,x,y,z,ry){ const a=odPerson(par,x,y,z,ry||0,mxLook(Object.assign({},HW_CAST[kind]||{}))); a.kind=kind; a.home=[x,y,z,ry||0]; return a; }
+function hwFolk(par,x,y,z,ry,i,swim){ const pick=a=>a[i%a.length];
+  return odPerson(par,x,y,z,ry,mxLook({skin:pick(['#f0d0b0','#e4bc98','#b8845a','#c89a70','#f4d8c4','#8a5a3a']),hair:pick(['bun','short','long','curly','ponytail','braids','buzz']),hairC:pick(['#3a2a1a','#8a4a1a','#141010','#e0c070','#5a3a1a','#a8a8a0']),
+    top:swim?'tank':pick(['tee','tank','stripes','tee','long']),topC:pick(['#2ab8e8','#f2c230','#e8789a','#3ac86a','#f2f2ea','#e8642a','#8a5ac8']),bottom:pick(['shorts','shorts','skirt','pants','shorts']),bottomC:pick(['#2a3a5a','#e8e2d0','#3a6a3a','#c8141e','#f2c230']),
+    shoes:swim?'bare':pick(['sneakers','bare','shoes']),shoeC:'#f2eee6',hat:i%4===1?'cap':i%7===3?'cowboy':'none',hatC:pick(['#f2eee0','#e8202a','#2a8a8a']),glasses:i%3===0?'shades':'none'})); }
+// --- props
+function hwUmbrella(par,x,y,z,c){ const g=grp(par,x,y,z); mcyl(g,0.04,0.04,2.4,mm(0xf2eee6),0,1.2,0,6); const top=new THREE.Mesh(new THREE.ConeGeometry(1.4,0.6,8),mm(c)); top.position.y=2.5; g.add(top); return g; }
+function hwLounger(par,x,y,z,ry,c){ const g=grp(par,x,y,z,ry); mb(g,0.7,0.12,1.8,mm(c||0xf2eee6),0,0.35,0); const b=mb(g,0.7,0.12,0.7,mm(c||0xf2eee6),0,0.6,-0.95); b.rotation.x=-0.7; for(const [a,b2] of [[-0.3,-0.7],[0.3,-0.7],[-0.3,0.7],[0.3,0.7]])mb(g,0.06,0.3,0.06,mm(0xb8bcc4),a,0.15,b2); return g; }
+function hwBoardTex(){ if(hwBoardTex.t)return hwBoardTex.t; const c=canvasTex(64,64); for(let i=0;i<8;i++)for(let j=0;j<8;j++){ c.x.fillStyle=(i+j)%2?'#6a3a1a':'#f2dcb0'; c.x.fillRect(i*8,j*8,8,8); } c.t.magFilter=THREE.NearestFilter; c.t.needsUpdate=true; return hwBoardTex.t=c.t; }
+function hwChessTable(par,x,y,z,ry){ const g=grp(par,x,y,z,ry); mb(g,1.3,0.08,1.3,mm(0x2a1a10),0,0.76,0); mcyl(g,0.08,0.12,0.74,mm(0x2a1a10),0,0.37,0,8); const b=new THREE.Mesh(new THREE.PlaneGeometry(0.96,0.96),new THREE.MeshLambertMaterial({map:hwBoardTex()})); b.rotation.x=-Math.PI/2; b.position.y=0.81; g.add(b);
+  const r=mulberry32(Math.floor(x*13+z*7)); for(let k=0;k<12;k++){ const i=Math.floor(r()*8), j=Math.floor(r()*8); mcyl(g,0.035,0.045,0.1+r()*0.08,mm(k%2?0x141414:0xf2eee6),-0.42+i*0.12,0.87,-0.42+j*0.12,6); }
+  mb(g,0.3,0.14,0.1,mm(0x3a2a1a),0.5,0.88,0); for(const s of [-1,1])mb(g,0.1,0.08,0.01,glowM(0xf2eee6),0.5+s*0.07,0.9,-0.052); for(const s of [-1,1])mb(g,0.5,0.06,0.5,mm(0x8a1a1a),0,0.45,s*0.95); return g; }
+function hwTrophy(par,x,y,z,s){ const g=grp(par,x,y,z); const gold=mm(0xe8b830,{emissive:0x3a2a00}); mb(g,0.5*s,0.2*s,0.5*s,mm(0x2a1a10),0,0.1*s,0); mcyl(g,0.06*s,0.1*s,0.4*s,gold,0,0.4*s,0,8); mcyl(g,0.3*s,0.12*s,0.5*s,gold,0,0.85*s,0,12); for(const sd of [-1,1]){ const h=new THREE.Mesh(new THREE.TorusGeometry(0.14*s,0.03*s,6,10),gold); h.position.set(sd*0.32*s,0.9*s,0); g.add(h); } return g; }
+function hwTripod(par,x,y,z,ry){ const g=grp(par,x,y,z,ry); for(let i=0;i<3;i++){ const l=mb(g,0.04,1.5,0.04,mm(0x2a2a2a),Math.cos(i*2.1)*0.25,0.7,Math.sin(i*2.1)*0.25); l.rotation.set(Math.sin(i*2.1)*0.3,0,-Math.cos(i*2.1)*0.3); } mb(g,0.3,0.3,0.5,mm(0x1a1a1a),0,1.5,0); mcyl(g,0.1,0.12,0.2,mm(0x3a3a3a),0,1.5,-0.32,8).rotation.x=Math.PI/2; mb(g,0.06,0.06,0.02,glowM(0xff2a2a),0.1,1.62,-0.26); return g; }
+function hwBoat(par,kind,col){ const g=grp(par,0,0,0), w=mm(0xf6f4ee), c=mm(col||0x2a6ad8);
+  if(kind==='yacht'){ mb(g,3.2,1.2,10,w,0,0.4,0); mb(g,2.6,0.6,4,c,0,0.2,-4.6); mb(g,2.6,1.4,4.6,w,0,1.7,0.8); mb(g,2.7,0.5,4.7,mm(0x2a3a4a),0,1.9,0.8); mb(g,2,1,2.4,w,0,2.9,1.4); mb(g,2.9,0.08,8,mm(0x9a6a3a),0,1.02,0.6); mb(g,0.1,2.4,0.1,mm(0xc8c8c8),0,4.4,1.6); }
+  else if(kind==='fish'){ mb(g,2.4,1,6.4,c,0,0.3,0); mb(g,1.8,1.6,1.8,w,0,1.6,-0.6); mb(g,1.9,0.4,1.9,mm(0x2a3a4a),0,2.1,-0.6); mb(g,0.08,3,0.08,mm(0x8a8a8a),0,2.6,1.6); const boom=mb(g,0.06,0.06,3,mm(0x8a8a8a),0,3.4,2.4); boom.rotation.x=0.6; }
+  else if(kind==='speed'){ mb(g,1.8,0.6,5,c,0,0.25,0); mb(g,1.6,0.3,1.4,mm(0xd8202a),0,0.25,-2.6); const ws=mb(g,1.6,0.5,0.06,new THREE.MeshLambertMaterial({color:0x8ac8e8,transparent:true,opacity:0.5}),0,0.85,-0.6); ws.rotation.x=-0.5; mb(g,1.4,0.3,1.2,mm(0xf2eee6),0,0.7,0.6); mb(g,0.4,0.8,0.4,mm(0x2a2a2a),0,0.5,2.6); }
+  else { mb(g,1.6,0.8,4.6,w,0,0.3,0); mb(g,0.08,6,0.08,mm(0xc8c8c8),0,3.6,-0.4); const s=new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0.9,-0.3),new THREE.Vector3(0,6.4,-0.3),new THREE.Vector3(0,0.9,2.0)]),new THREE.MeshLambertMaterial({color:0xf6f4ee,side:THREE.DoubleSide}));
+    s.geometry.computeVertexNormals(); s.material.userData.own=true; g.add(s); const j=new THREE.Mesh(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0.9,-0.6),new THREE.Vector3(0,6.0,-0.5),new THREE.Vector3(0,0.9,-2.4)]),new THREE.MeshLambertMaterial({color:col||0xe8642a,side:THREE.DoubleSide})); j.geometry.computeVertexNormals(); j.material.userData.own=true; g.add(j); }
+  return g; }
+function hwHeli(par,col){ const g=grp(par,0,0,0), c=mm(col||0xf2eee6), d=mm(0x1a1e24), s2=mm(0x2ab8c8), gl=new THREE.MeshLambertMaterial({color:0x8ac8e8,transparent:true,opacity:0.45,depthWrite:false});
+  mb(g,1.7,1.5,3.2,c,0,1.1,0); mb(g,1.72,0.25,3.22,s2,0,0.9,0); mb(g,1.6,1.1,1.3,gl,0,1.3,-1.9); mb(g,0.5,0.5,4.2,c,0,1.45,3.6); mb(g,0.12,1.1,0.7,s2,0,2,5.5); mb(g,1.6,0.12,0.4,c,0,1.5,5.5);
+  for(const sd of[-1,1]){ mb(g,0.1,0.1,3.6,d,sd*0.85,0.08,0); for(const z of [-1,1])mb(g,0.08,0.5,0.08,d,sd*0.85,0.32,z); } mb(g,0.3,0.4,0.3,d,0,2.05,0);
+  const rotor=grp(g,0,2.3,0); for(let i=0;i<2;i++){ const b=mb(rotor,8,0.06,0.3,d,0,0,0); b.rotation.y=i*Math.PI/2; } const tail=grp(g,0.12,2,5.5); for(let i=0;i<2;i++){ const b=mb(tail,0.04,1.4,0.18,d,0,0,0); b.rotation.x=i*Math.PI/2; }
+  mb(g,0.3,0.15,0.02,glowM(0xff2a2a),0,2.6,-0.2); return {g,rotor,tail}; }
+function hwSurfboard(par,col){ const g=grp(par,0,0,0); msph(g,0.5,mm(col||0xf2c230),0,0.06,0,0.55,0.08,2.6); mb(g,0.04,0.02,2.2,mm(0xffffff),0,0.11,0); return g; }
+function hwBird(par,col){ const g=grp(par,0,0,0); msph(g,0.16,mm(col),0,0,0,1,0.8,1.8); msph(g,0.1,mm(col),0,0.06,-0.28); mb(g,0.05,0.04,0.12,mm(0xf2c230),0,0.04,-0.4); const wl=grp(g,-0.1,0.05,0), wr=grp(g,0.1,0.05,0); mb(wl,0.6,0.03,0.24,mm(col),-0.3,0,0); mb(wr,0.6,0.03,0.24,mm(col),0.3,0,0); g.wl=wl; g.wr=wr; return g; }
+function hwPuffTex(){ if(hwPuffTex.t)return hwPuffTex.t; const c=canvasTex(64,64), g=c.x.createRadialGradient(32,32,2,32,32,30); g.addColorStop(0,'rgba(255,255,255,0.9)'); g.addColorStop(1,'rgba(255,255,255,0)'); c.x.fillStyle=g; c.x.fillRect(0,0,64,64); c.t.needsUpdate=true; return hwPuffTex.t=c.t; }
+// --- life on the island
+let hwK=null;
+function onHawaii(){ return curPlace()==='hawaii'&&!!hwK; }
+function hwSave(){ try{ localStorage.setItem('blockstar_hawaii',JSON.stringify({done:hwK.done,secrets:hwK.secGot,shirt:hwK.shirt})); }catch(e){} }
+function hwLoad(){ try{ return JSON.parse(localStorage.getItem('blockstar_hawaii')||'null')||{}; }catch(e){ return {}; } }
+function hwLane(r,box){ const G=HWC.G; for(let k=0;k<60;k++){ const x=box[0]+r()*(box[1]-box[0]), z=box[2]+r()*(box[3]-box[2]), a=r()*Math.PI*2, L=6+r()*14, x2=x+Math.cos(a)*L, z2=z+Math.sin(a)*L; let ok=true;
+    for(let u=0;u<=1.0001&&ok;u+=0.4/L){ const px=x+(x2-x)*u, pz=z+(z2-z)*u; for(const [ox,oz] of [[0,0],[0.4,0],[-0.4,0],[0,0.4],[0,-0.4]]){ const X=Math.floor(px+ox), Z=Math.floor(pz+oz), b=get(X,G-1,Z); if(!b||b===ID.water||!B[b].solid||get(X,G,Z)||get(X,G+1,Z)){ ok=false; break; } } }
+    if(ok)return [[x,G,z],[x2,G,z2],L]; } return null; }
+// the secrets: hidden things to find all over the island, each with a true fact
+const HW_SECRETS=[{n:'🏺 An old sea chest, hidden in the cave',f:'Many of Hawaii\'s caves are lava tubes: tunnels left behind when the outside of a lava flow cooled and hardened while hot lava kept flowing inside.',xz:[95,37],y:0,floor:1},
+  {n:'💎 A sparkling stone at the bottom of the waterfall pool',f:'Hawaii has some of the tallest waterfalls on Earth, pouring down the sea cliffs of Molokai.',xz:[99,88],y:-3},
+  {n:'🌋 A ribbon tied at the volcano\'s rim',f:'Measured from its base on the sea floor, Hawaii\'s Mauna Kea is over 10,000 meters tall: taller than Mount Everest!',xz:[128,45],y:0},
+  {n:'🍾 A message in a bottle on the little island',f:'Ocean currents carry floating things thousands of kilometers. A huge ring of currents called the North Pacific Gyre circles past Hawaii.',xz:[214,242],y:0},
+  {n:'⛳ A lost golf ball by the pond',f:'A golf ball has about 300 to 500 dimples. They help it fly much farther than a smooth ball would.',xz:[198,113],y:0},
+  {n:'🎣 A lucky fishing lure at the end of a pier',f:'Hawaii\'s state fish is the reef triggerfish called the humuhumunukunukuāpuaʻa. Its name means "fish with a snout like a pig".',xz:[230,221],y:0}];
+const HW_POSTERS=[[112,HWC.G+9,155.4,'sun',Math.PI],[149,HWC.G+9,155.4,'chess',Math.PI],[124.5,HWC.G+1.6,160,'sun',Math.PI],[136.5,HWC.G+1.6,160,'chess',Math.PI],[122,HWC.G+1.6,175.6,'sun',0],[77,HWC.G+1.6,124.0,'sun',0],[204,HWC.G+1.6,183,'sun',0],[64.5,HWC.G+1.6,197.4,'sun',Math.PI]];
+function buildHwLife(){ clearHwLife(); const root=new THREE.Group(); scene.add(root); const G=HWC.G, sv=hwLoad();
+  const K=hwK={root,t:0,speak:[],walkers:[],trees:[],posters:[],secrets:[],waves:[],boats:[],birds:[],swim:[],puffs:[],folk:[],frame:0,
+    done:Object.assign({arrive:false,lobby:false,checkin:false,suite:false,ball:false,vale:false,hale:false,poster:false,ch1:false},sv.done||{}),secGot:Array.isArray(sv.secrets)?sv.secrets:[],shirt:+sv.shirt||0};
+  K.me={g:model}; K.speak.push(K.me);
+  // signs
+  hwSign(root,130.5,G+7,147.7,Math.PI,['PALM ROYALE RESORT'],'#0a6a6a','#f2c230',12,1.6);
+  hwSign(root,130.5,G+11.5,155.4,Math.PI,['INTERNATIONAL MASTERS','CHESS CHAMPIONSHIP'],'#0e1a3a','#e8c040',16,3.2);
+  hwSign(root,119.6,G+4,159.8,Math.PI/2,['FRONT DESK · ALOHA!'],'#0a6a6a','#fff',3.6,0.7); hwSign(root,119.6,G+4.6,165,Math.PI/2,['OCEAN TERRACE'],'#8a3a1a','#fff',4,0.7);
+  hwSign(root,139.6,G+4.6,165,-Math.PI/2,['GRAND BALLROOM'],'#0e1a3a','#e8c040',5,0.8); hwSign(root,156,G+4.4,194.7,0,['THE THIRSTY GECKO','TIKI BAR'],'#3a2410','#f2c230',5,1.4);
+  hwSign(root,60.5,G+3.6,197.6,Math.PI,['KAI\'S SURF SCHOOL'],'#2ab8c8','#fff',5,0.9); hwSign(root,90.5,G+3.4,198.6,Math.PI,['LIFEGUARDS'],'#e8202a','#fff',4,0.8);
+  hwSign(root,184.5,G+3.6,122.4,0,['PALM ROYALE GOLF CLUB'],'#1a5a2a','#fff',8,1); hwSign(root,213,G+3.4,185.4,0,['PALM ROYALE MARINA'],'#1a3a7a','#fff',8,1); hwSign(root,192,G+4.6,185.4,0,['BOAT REPAIR'],'#3a3a3a','#f2c230',6,0.9);
+  hwSign(root,227.5,G+2.6,205,0,['THE FLOATING PINEAPPLE'],'#f2c230','#3a2410',6,1); hwSign(root,HWC.pad[0],G+2.4,HWC.pad[1]-6.4,0,['ISLAND HELI TOURS'],'#2ab8c8','#fff',4,0.8); mb(root,0.1,2,0.1,mm(0x5a5a5a),HWC.pad[0],G+1,HWC.pad[1]-6.5);
+  { const [ox,oz]=HWC.obs, oy=standY(ox,oz); hwSign(root,ox,oy+1.6,oz-2.3,Math.PI,['MAUNA AHI','VOLCANO OBSERVATION AREA'],'#3a2014','#ffb060',6,1.4); }
+  [['LANI\'S SHAVE ICE','#e8789a'],['ALOHA SHIRT CO.','#c8141e'],['PONO POKE BOWLS','#2a8a8a'],['UKULELE HUT','#8a5a2a'],['ISLAND PHARMACY','#2a6ad8'],['KONA BEAN COFFEE','#5a3a1a']].forEach(([n,c],k)=>hwSign(root,39.5+k*9,G+3.6,124.3,0,[n],c,'#fff',6.4,0.8));
+  [['SURF & SAND DINER','#e8642a'],['HULA GIFTS','#8a5ac8'],['TIDE POOL BOOKS','#1a5a2a'],['MAKANA FLOWER LEIS','#e8789a'],['SHELL SHACK','#2ab8c8'],['SUNSET ICE CREAM','#f2a020']].forEach(([n,c],k)=>hwSign(root,39.5+k*9,G+3.6,134.6,Math.PI,[n],c,'#fff',6.4,0.8));
+  // posters: the SunBlocka show, and the chess championship
+  for(const [x,y,z,k,ry] of HW_POSTERS){ const big=y>G+5, w=big?6:1.6, h=big?9:2.4; const m=hwPlane(root,hwTex(k),x,y,z,ry,w,h,true); if(!big){ mb(root,0.1,1.2,0.1,mm(0x3a3a3a),x,y-1.6,z+(ry===0?-0.05:0.05)); } K.posters.push({p:[x,G,z],k}); }
+  // the lobby: potted palms, the fountain spray, the elevator, Nina at the front desk, the bar and its bartender, Kimo the bellhop outside
+  { const pot=(x,z)=>{ mcyl(root,0.4,0.3,0.7,mm(0xc87a3a),x,G+0.35,z,10); const t=mcyl(root,0.07,0.1,2.2,mm(0x8a6a3a),x,G+1.8,z,6); for(let i=0;i<7;i++){ const f=mb(root,0.25,0.03,1.3,mm(0x3a8a2a),x,G+2.9,z); f.rotation.set(0.6,i/7*6.28,0,'YXZ'); f.geometry.translate(0,0,0.6); } };
+    for(const [x,z] of [[121,157.6],[139,157.6],[121,172.6],[139,172.6],[126,157.6],[134,157.6]])pot(x,z);
+    const [fx,fz]=HWC.fount; K.spray=mcyl(root,0.05,0.5,1.6,new THREE.MeshLambertMaterial({color:0xbfe8ff,transparent:true,opacity:0.5,depthWrite:false}),fx+0.5,G+2.4,fz+0.5,10); K.spray.material.userData.own=true;
+    const [ex,ez]=HWC.elev; const el=grp(root,119.05,G,ez); mb(el,0.06,2.6,1.6,mm(0xc8a030,{emissive:0x2a2000}),0,1.3,0); mb(el,0.07,2.4,0.04,mm(0x3a2a10),0.01,1.25,0); mb(el,0.08,0.2,0.2,glowM(0x6aff8a),0.02,2.8,0.9);
+    const eu=grp(root,HWC.elevUp[0],HW_UP,166.95); mb(eu,1.6,2.4,0.06,mm(0xc8a030,{emissive:0x2a2000}),0,1.2,0); mb(eu,0.04,2.3,0.07,mm(0x3a2a10),0,1.2,0); }
+  K.nina=hwP(root,'nina',121,G,162.5,-Math.PI/2); K.koa=hwP(root,'koa',138,G,161.5,Math.PI/2); K.kimo=hwP(root,'kimo',126.5,G,152,Math.PI); K.kimo.home=[126.5,G,152,Math.PI];
+  // the ballroom: chess tables in rows, a stage with the trophy, cameras, a scoreboard, flags; Dr. Vale and Victor Hale getting ready
+  { for(const x of [143.5,147])for(let z=163.5;z<=171.5;z+=4)hwChessTable(root,x,G,z,Math.PI/2); hwChessTable(root,144.5,G,158.8,Math.PI/2);
+    K.trophy=hwTrophy(root,154,G+1,167.5,1.4); for(const [x,z,ry] of [[152.3,163.4,-2.4],[152.3,171.6,-0.8],[142,172.4,-2.6]])hwTripod(root,x,G+(x>152?1:0),z,ry);
+    hwSign(root,155.6,G+3.8,167.5,-Math.PI/2,['ROUND 1  ·  TOMORROW 9:00','BOARD 1: MAGNUS  vs  T. OKAFOR','BOARD 2: S. REYES  vs  P. LINDQVIST'],'#0a0a14','#6aff8a',6,2);
+    const fc=[['#c8141e','#f2f2f2','#2a4ab0'],['#1a8a3a','#f2f2f2','#e8642a'],['#f2c230','#1a1a1a','#c8141e'],['#2a6ad8','#f2c230','#2a6ad8'],['#f2f2f2','#c8141e','#f2f2f2'],['#1a8a3a','#f2c230','#2a4ab0']];
+    fc.forEach((cs,i)=>{ const c=canvasTex(48,32); cs.forEach((col,k)=>{ c.x.fillStyle=col; c.x.fillRect(k*16,0,16,32); }); c.t.needsUpdate=true; for(const z of [157.1,172.9]){ const m=hwPlane(root,c.t,142.5+i*1.5,G+4.4,z,0,1.2,0.8); mcyl(root,0.02,0.02,1.2,mm(0xc8c8c8),141.85+i*1.5,G+4.2,z,4); } });
+    for(let x=142;x<=148;x+=1.2)mb(root,0.5,0.5,0.5,mm(0x2a3a7a),x,G+0.25,174.4-1.6); }
+  K.vale=hwP(root,'vale',150,G,167.5,Math.PI/2); K.hale=hwP(root,'hale',145.5,G,160.5,Math.PI); K.hale.R.armL.rotation.x=1.2;
+  // the analysis suite (Dr. Vale's private room): a desk, a chessboard and a lamp
+  { mb(root,1.6,0.8,0.8,mm(0x5a3a1a),153,G+0.4,158.2); hwChessTable(root,152.2,G,160.2,0); mcyl(root,0.05,0.05,0.6,mm(0x2a2a2a),154,G+1.1,158); msph(root,0.16,glowM(0xffe0a0),154,G+1.45,158); }
+  // the restaurant: round tables with white cloths, chairs, diners and a chef
+  { let i=0; for(let x=107;x<=116;x+=4.5)for(let z=159.5;z<=171;z+=4){ mcyl(root,0.7,0.7,0.06,mm(0xf6f4ee),x,G+0.78,z,12); mcyl(root,0.08,0.1,0.76,mm(0x3a2a1a),x,G+0.38,z,6); for(const s of [-1,1])mb(root,0.5,0.5,0.5,mm(0x8a3a1a),x+s*1.1,G+0.25,z);
+      if(i%2===0){ const a=hwFolk(root,x+1.1,G,z,Math.PI/2,i+20); K.folk.push(a); } i++; }
+    K.chef=odPerson(root,117,G,158.5,Math.PI/2,mxLook({skin:'#e8c4a0',hair:'short',hairC:'#3a2a1a',top:'long',topC:'#f6f4ee',bottom:'pants',bottomC:'#2a2a2a',shoes:'shoes',shoeC:'#1a1a1a',hat:'tophat',hatC:'#f6f4ee'})); }
+  // Magnus's suite: a big bed, a sofa, his own chessboard by the window, a cork board on the wall (for later), and lounge chairs on the balcony
+  { const y=HW_UP; mb(root,2.4,0.5,2.8,mm(0x6a4a2a),153.6,y+0.25,159.6); mb(root,2.3,0.2,2.7,mm(0xf6f4ee),153.6,y+0.6,159.6); mb(root,2.3,0.14,1.6,mm(0xc8141e),153.6,y+0.74,160.2); mb(root,2.4,1.2,0.2,mm(0x6a4a2a),153.6,y+0.9,158.1);
+    mb(root,2.6,0.5,0.9,mm(0x2a8a8a),146,y+0.25,160); mb(root,2.6,0.6,0.25,mm(0x2a8a8a),146,y+0.75,159.6); hwChessTable(root,149,y,171,0); mb(root,0.08,1.8,3.6,mm(0xb8875a),141.1,y+1.6,166.5);
+    for(const x of [145,149])hwLounger(root,x,y,175.6,Math.PI,0x2ab8c8); }
+  // the pool deck: umbrellas and loungers, swimmers in the pools, the band at the tiki bar, the bartender
+  { const cols=[0xe8202a,0x2ab8c8,0xf2c230,0x3ac86a,0xe8789a]; let i=0; for(let x=101;x<=160;x+=5){ for(const z of [177,193]){ if(x>137&&x<153&&z===177)continue; if(x>151&&z===193)continue; hwUmbrella(root,x,G,z,cols[i++%cols.length]); hwLounger(root,x+1.4,G,z,z===177?0:Math.PI); } }
+    K.band=[0,1,2].map(i2=>{ const a=hwP(root,'music',148+i2*2,G,193.6,0); a.inst=i2===2?(()=>{ const g=grp(a.R.armR,0,-0.7,-0.2); msph(g,0.25,mm(0xb87a3a),0,0,0,1,1.2,1); return g; })():rjLute(a.R.armL); a.R.armL.rotation.x=1.0; a.R.armR.rotation.x=1.1; return a; });
+    K.bart=hwP(root,'koa',156,G,190,0); }
+  // the beaches: umbrellas, towels, a lifeguard tower, surfboards stuck in the sand, Kai the surf instructor, Malia the lifeguard
+  { const cols=[0xe8202a,0x2ab8c8,0xf2c230,0x3ac86a,0xe8789a,0x8a5ac8]; let i=0; for(let x=40;x<=168;x+=7){ if(x>54&&x<68)continue; const z=200+((i*5)%7); hwUmbrella(root,x,G,z,cols[i%cols.length]); mb(root,1,0.03,1.9,mm(cols[(i+2)%cols.length]),x+1.4,G+0.02,z+0.6); i++; }
+    const lt=grp(root,100,G,203); for(const [a,b] of [[-0.8,-0.8],[0.8,-0.8],[-0.8,0.8],[0.8,0.8]])mb(lt,0.14,2.6,0.14,mm(0xe8e2d0),a,1.3,b); mb(lt,2,0.12,2,mm(0xe8e2d0),0,2.6,0); mb(lt,1.8,1.4,1.8,mm(0xe8202a),0,3.3,0); mb(lt,2.2,0.12,2.2,mm(0xe8e2d0),0,4.1,0);
+    for(let k=0;k<7;k++){ const b=hwSurfboard(root,cols[k%cols.length]); b.position.set(55+k*1.2,G+1.2,196.6); b.rotation.x=-Math.PI/2+0.15; }
+    K.kai=hwP(root,'kai',61,G,195.6,Math.PI); K.malia=hwP(root,'malia',100,G+2.7,203,Math.PI); }
+  // the town: shopkeepers, Auntie Lei at the shave ice window
+  K.lei=hwP(root,'lei',39.5,G,125,Math.PI);
+  // the marina: boats in the slips, Captain Pua the harbor master, and boats out on the water
+  { const slips=[[188,198,'yacht',0x2a6ad8],[188,212,'fish',0xe8202a],[200,200,'speed',0xf2c230],[200,214,'sail',0xe8642a],[212,198,'yacht',0x1a3a7a],[212,212,'speed',0xc8141e],[224,214,'fish',0x3a8a4a],[236,196,'sail',0x2ab8c8]];
+    for(const [x,z,k,c] of slips){ const b=hwBoat(root,k,c); b.position.set(x,G-0.9,z); K.boats.push({g:b,x,z,ph:Math.random()*6,bob:1}); }
+    K.pua=hwP(root,'pua',212.5,G,187.5,Math.PI);
+    const sail=hwBoat(root,'sail',0xf2c230); K.sailer={g:sail,a:0}; const yt=hwBoat(root,'yacht',0xffffff); K.yacht={g:yt,a:Math.PI}; const sp=hwBoat(root,'speed',0xd8202a); K.speeder={g:sp,a:0}; }
+  // the helipad: Lucky the pilot and the tour helicopter; another helicopter flies tours over the island
+  { const [hx,hz]=HWC.pad; K.padHeli=hwHeli(root); K.padHeli.g.position.set(hx,G,hz); K.padHeli.g.rotation.y=-0.4; K.lucky=hwP(root,'lucky',hx-3,G,hz-3.4,Math.PI*0.25); K.flyHeli=hwHeli(root,0x2a6ad8); K.flyA=0; }
+  // golfers on the course, with flags on the greens
+  for(const [x,z] of [[192,96],[214,104],[206,120]]){ mcyl(root,0.04,0.04,2.2,mm(0xf2f2f2),x,G+1.1,z,6); mb(root,0.02,0.4,0.6,mm(0xe8202a),x,G+2,z+0.3); }
+  for(let i=0;i<3;i++){ const a=hwFolk(root,188+i*10,G,100+i*7,i,i+9); a.R.armR.rotation.x=1.3; a.club=mb(a.R.armR,0.04,1.1,0.04,mm(0xc8c8c8),0,-1.1,0); K.folk.push(a); }
+  // people walking around: in the lobby, on the deck and the beach, through town and along the marina
+  { const r=mulberry32(seed+21); const boxes=[[121,139,158,172],[100,160,176,194],[36,170,196,210],[34,90,126,133],[174,234,180,187],[110,150,140,154]];
+    for(let i=0;i<34;i++){ const L=hwLane(r,boxes[i%boxes.length]); if(!L)continue; const a=hwFolk(root,0,G,0,0,i); K.walkers.push({a,p0:L[0],p1:L[1],len:L[2],u:r(),dir:r()<0.5?1:-1,sp:0.8+r()*0.5}); } }
+  // swimmers in the sea and the pool
+  for(const [x,z] of [[112,214],[126,216],[141,213.5],[156,215],[118,185],[124,186.5],[146,187]]){ const a=hwFolk(root,x,G-1.4,z,Math.random()*6,K.swim.length+3,true); a.R.armL.rotation.z=1.2; a.R.armR.rotation.z=-1.2; K.swim.push({a,x,z,ph:Math.random()*6}); }
+  // waves rolling in to the surfing beach (and smaller ones at the resort's beach), with surfers riding them
+  { const wm=new THREE.MeshLambertMaterial({color:0x3ac8d8,transparent:true,opacity:0.75}), fm=new THREE.MeshLambertMaterial({color:0xf6fbff,transparent:true,opacity:0.9}); wm.userData.own=fm.userData.own=true;
+    for(let i=0;i<5;i++){ const big=i<3, g=grp(root,big?65:135,G-1,0), w=big?58:66; const body=new THREE.Mesh(new THREE.CylinderGeometry(0.9,0.9,w,10).rotateZ(Math.PI/2),wm); body.position.y=0.9; g.add(body); const foam=mb(g,w,0.18,0.5,fm,0,0.85,-0.2);
+      const wv={g,body,foam,big,u:big?i/3:(i-3)/2,z0:big?238:226,z1:big?211:211.5}; if(big){ const s=hwFolk(root,0,0,0,0,i+40,true), b=hwSurfboard(g,[0xf2c230,0xe8202a,0x2ab8c8][i]); s.g.parent.remove(s.g); g.add(s.g); s.g.position.set(-12+i*11,0.95,-0.9); b.position.set(-12+i*11,0.85,-0.9); b.rotation.y=Math.PI/2; s.g.rotation.y=-Math.PI/2; s.R.armL.rotation.z=1.2; s.R.armR.rotation.z=-1.2; s.R.legL.rotation.x=0.3; s.R.legR.rotation.x=-0.3; wv.surfer=s; wv.board=b; }
+      K.waves.push(wv); } }
+  // tropical birds over the resort and the jungle
+  for(let i=0;i<9;i++){ const b=hwBird(root,[0xe8202a,0x2ab8e8,0xf2c230,0x3ac86a,0xf6f4ee][i%5]); K.birds.push({g:b,c:i<5?[130,170]:[110,100],r:10+i*2.2,h:G+9+i%3*3,sp:0.3+(i%3)*0.08,a:i*0.9}); }
+  // steam from the volcano's vents, and the glowing lava in its crater
+  { const [vx,vz]=HWC.volc; K.vents=[[vx,vz],[vx+3,vz-2],[vx-14,vz+10],[vx+12,vz+14],[vx+20,vz-6],[vx-8,vz-16]].map(([x,z])=>[x+0.5,standY(x,z),z+0.5]);
+    const lv=new THREE.Mesh(new THREE.CircleGeometry(4.2,20),new THREE.MeshBasicMaterial({color:0xff6a10})); lv.material.userData.own=true; lv.rotation.x=-Math.PI/2; lv.position.set(vx+0.5,standY(vx,vz)+0.15,vz+0.5); root.add(lv); K.lava=lv; }
+  // palm trees, jungle trees, ferns and flowers, all drawn as instances so the island stays fast
+  hwPlants(K);
+  // the secrets
+  HW_SECRETS.forEach((s,i)=>{ const [x,z]=s.xz, y=(s.y||s.floor?HWC.G+s.y:standY(x,z))+0.1, g=grp(root,x+0.5,y,z+0.5); const gem=msph(g,0.22,glowM([0xffd23a,0x6ae8ff,0xff6a3a,0x9aff6a,0xffffff,0xff8ac8][i]),0,0.6,0); const ring=new THREE.Mesh(new THREE.TorusGeometry(0.4,0.04,6,16),glowM(0xffffff)); ring.position.y=0.6; g.add(ring);
+    g.visible=!K.secGot.includes(i); K.secrets.push({g,gem,ring,p:[x+0.5,y,z+0.5],i}); });
+  // Magnus's watch: a gold watch on his left wrist
+  K.watch=grp(rig.armL,0,-0.58,0); mb(K.watch,0.25,0.08,0.25,mm(0xe8b830,{emissive:0x2a2000}),0,0,0); mb(K.watch,0.02,0.1,0.12,mm(0x1a2a4a),-0.13,0,0);
+  // vehicles: Magnus's red Italian convertible, parked right by the hotel, and a few other cars
+  if(!demo){ const v=makeVehicle('magnus',125.5,G,143.5,0); freeVehicles.push(v); K.car=v; for(const [x,z,t] of [[112,140.5,'family'],[116,140.5,'sports'],[146,140.5,'pickup'],[150,152.5,'taxi'],[40,130,'family'],[200,177.5,'pickup']]){ if(!VEH[t])continue; const c=makeVehicle(t,x,G,z,z>140&&z<142?0:Math.PI/2); freeVehicles.push(c); } }
+  K.speak.push(K.nina,K.koa,K.kimo,K.vale,K.hale,K.bart,K.kai,K.malia,K.lei,K.pua,K.lucky,...K.band,...K.walkers.map(w=>w.a),...K.folk);
+  hwSetShirt(); dressHero(); }
+function clearHwLife(){ const K=hwK; if(!K)return; if(K.watch&&K.watch.parent)K.watch.parent.remove(K.watch); scene.remove(K.root); odFree(K.root); hwK=null; hwHud(false); hwCaseClose(); if(typeof rig!=='undefined'&&rig)dressHero(); }
+function hwPlants(K){ const G=HWC.G, r=mulberry32(seed+5), palms=[], jung=[], ferns=[], flowers=[];
+  const ok=(x,z)=>{ const sy=standY(x|0,z|0), b=get(x|0,sy-1,z|0); if(get(x|0,sy,z|0)||get(x|0,sy+1,z|0)||get(x|0,sy+2,z|0))return null; return {y:sy,b}; };
+  const bad=(x,z)=>hwIn(x,z,HWC.H,3)||hwIn(x,z,HWC.park,1)||hwIn(x,z,{x0:98,x1:162,z0:175,z1:194})||Math.abs(z-129.5)<4||(Math.abs(x-129.5)<3&&z>84&&z<140)||(Math.abs(x-53.5)<3&&z>56&&z<132)||Math.hypot(x-HWC.pad[0],z-HWC.pad[1])<8||hwIn(x,z,{x0:120,x1:140,z0:146,z1:156})||(x>172&&z>174&&z<192);
+  for(let i=0;i<9000;i++){ const x=3+r()*(W-6), z=3+r()*(D-6); if(bad(x,z))continue; const o=ok(x,z); if(!o)continue; const jz=z<126&&!hwFlat(x,z);
+    if(o.b===ID.sand){ if(palms.length<330&&r()<0.18)palms.push([x,o.y,z]); continue; }
+    if(o.b!==ID.grass)continue; if(jz){ const rr=r(); if(rr<0.32&&jung.length<420)jung.push([x,o.y,z]); else if(rr<0.42&&palms.length<330)palms.push([x,o.y,z]); else if(rr<0.75&&ferns.length<500)ferns.push([x,o.y,z]); else if(flowers.length<900)flowers.push([x,o.y,z]); }
+    else { const rr=r(); if(rr<0.06&&palms.length<330)palms.push([x,o.y,z]); else if(rr<0.45&&flowers.length<900)flowers.push([x,o.y,z]); } }
+  for(let x=108;x<=152;x+=4)for(const z of [138.2,155.6])if(Math.abs(x-130)>11)palms.push([x+0.5,G,z]);
+  for(let x=99;x<=161;x+=8)palms.push([x,G,195.2]);
+  // palms: a curved trunk in five pieces, a crown of fronds that sway, and coconuts
+  const m4=new THREE.Matrix4(), q=new THREE.Quaternion(), up=new THREE.Vector3(0,1,0), v=new THREE.Vector3(), sc=new THREE.Vector3(), e=new THREE.Euler();
+  const TR=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.17,0.22,1,6),mm(0x8a6a44),palms.length*5), fg=new THREE.BoxGeometry(0.55,0.05,2.6); fg.translate(0,0,1.25);
+  const FR=new THREE.InstancedMesh(fg,new THREE.MeshLambertMaterial({color:0xffffff}),palms.length*8), CO=new THREE.InstancedMesh(new THREE.SphereGeometry(0.17,6,5),mm(0x5a3a1a),palms.length*3); FR.material.userData.own=true;
+  K.palms=palms.map(([x,y,z],k)=>{ const h=5+r()*4, a=r()*6.28, lean=0.8+r()*1.6, pt=f=>[x+Math.cos(a)*lean*f*f,y+f*h,z+Math.sin(a)*lean*f*f];
+    for(let s=0;s<5;s++){ const p0=pt(s/5), p1=pt((s+1)/5); v.set(p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]); const L=v.length(); q.setFromUnitVectors(up,v.normalize()); m4.compose(new THREE.Vector3((p0[0]+p1[0])/2,(p0[1]+p1[1])/2,(p0[2]+p1[2])/2),q,sc.set(1-s*0.08,L*1.05,1-s*0.08)); TR.setMatrixAt(k*5+s,m4); }
+    const c=pt(1); for(let j=0;j<3;j++){ m4.makeTranslation(c[0]+Math.cos(j*2.1)*0.25,c[1]-0.25,c[2]+Math.sin(j*2.1)*0.25); CO.setMatrixAt(k*3+j,m4); }
+    for(let j=0;j<8;j++)FR.setColorAt(k*8+j,new THREE.Color(j%2?0x3a8a2a:0x2a7a24)); K.trees.push([x,z,0.3,y,y+h]); return {c,ph:r()*6,k,a0:r()*6}; });
+  K.FR=FR; K.palmM=[m4,q,sc,e]; root2(K).add(TR,FR,CO); hwPalmSway(K,0);
+  // jungle trees: a tall trunk and big round canopies in deep greens
+  { const T2=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.25,0.35,1,6),mm(0x5a4028),jung.length), C2=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshLambertMaterial({color:0xffffff}),jung.length*2); C2.material.userData.own=true;
+    jung.forEach(([x,y,z],k)=>{ const h=4+r()*5, s=2+r()*1.6; m4.compose(v.set(x,y+h/2,z),q.identity(),sc.set(1,h,1)); T2.setMatrixAt(k,m4); m4.compose(v.set(x,y+h+s*0.4,z),q,sc.set(s,s*0.7,s)); C2.setMatrixAt(k*2,m4); m4.compose(v.set(x+0.8,y+h+s*0.9,z-0.5),q,sc.set(s*0.7,s*0.6,s*0.7)); C2.setMatrixAt(k*2+1,m4);
+      C2.setColorAt(k*2,new THREE.Color([0x1e5a24,0x2a6a2a,0x245a1e][k%3])); C2.setColorAt(k*2+1,new THREE.Color([0x2a7a2a,0x1e6a2a,0x3a7a24][k%3])); K.trees.push([x,z,0.4,y,y+h]); }); K.root.add(T2,C2); }
+  // ferns and flowers: hibiscus in red, pink, yellow, orange and white
+  { const FE=new THREE.InstancedMesh(new THREE.ConeGeometry(0.6,0.8,5),mm(0x3a8a2a),ferns.length); ferns.forEach(([x,y,z],k)=>{ m4.compose(v.set(x,y+0.4,z),q.setFromEuler(e.set(0,r()*6,0)),sc.set(1,1,1)); FE.setMatrixAt(k,m4); });
+    const FL=new THREE.InstancedMesh(new THREE.SphereGeometry(0.16,6,5),new THREE.MeshLambertMaterial({color:0xffffff}),flowers.length), BU=new THREE.InstancedMesh(new THREE.SphereGeometry(0.3,6,5),mm(0x2a6a24),flowers.length); FL.material.userData.own=true;
+    flowers.forEach(([x,y,z],k)=>{ m4.compose(v.set(x,y+0.22,z),q.identity(),sc.set(1,0.7,1)); BU.setMatrixAt(k,m4); m4.compose(v.set(x+0.1,y+0.45,z),q,sc.set(1,1,1)); FL.setMatrixAt(k,m4); FL.setColorAt(k,new THREE.Color([0xe8202a,0xff6a9a,0xf2c230,0xff8a2a,0xf6f4ee][k%5])); });
+    K.root.add(FE,FL,BU); } }
+function root2(K){ return K.root; }
+function hwPalmSway(K,t){ const [m4,q,sc,e]=K.palmM, FR=K.FR, v=new THREE.Vector3(); for(const p of K.palms){ const w=Math.sin(t*1.3+p.ph)*0.07; for(let j=0;j<8;j++){ const a=p.a0+j/8*6.283+Math.sin(t*0.9+p.ph+j)*0.04; q.setFromEuler(e.set(0.35+(j%2)*0.25+w,a,0,'YXZ')); m4.compose(v.set(p.c[0],p.c[1],p.c[2]),q,sc.set(1,1,1)); FR.setMatrixAt(p.k*8+j,m4); } } FR.instanceMatrix.needsUpdate=true; }
+// --- the sky: a bright tropical day, a golden sunset, a warm night, the dark of the cave
+function hwSky(k){ const S={day:[0x7cc8f0,[1,1,0.97],80,280],sunset:[0xf29a6a,[1,0.84,0.72],70,250],night:[0x0c1430,[0.45,0.5,0.75],40,180],cave:[0x0a0806,[0.62,0.52,0.46],8,40],storm:[0x4a5260,[0.62,0.64,0.7],40,160]}[k]||[0x7cc8f0,[1,1,0.97],80,280];
+  scene.background.setHex(S[0]); scene.fog.color.setHex(S[0]); blockMat.color.setRGB(...S[1]); waterMat.color.setRGB(...S[1]); for(const c of clouds)c.visible=k==='day'||k==='sunset'; scene.fog.near=S[2]; scene.fog.far=S[3];
+  if(camera.far<380){ camera.far=380; camera.updateProjectionMatrix(); } setWeather('clear'); if(hwK)hwK.sky=k; }
+function hwRegion(){ const p=pl.p; if(p[0]>70&&p[0]<99&&p[2]>32&&p[2]<42&&p[1]<HWC.G+3&&get(Math.floor(p[0]),HWC.G+4,Math.floor(p[2])))return 'cave'; return 'day'; }
+// the places to discover (each one counts once, with a true fact)
+const HW_PLACES=[['resort','🏨 The Palm Royale Resort','The resort is the center of everything. In Hawaiian, "aloha" means hello, goodbye, and love.'],
+  ['surf','🏄 The surfing beach','Ancient Hawaiians called surfing heʻe nalu: "wave sliding". Chiefs and commoners alike rode the waves.'],
+  ['marina','⚓ The marina','Polynesian voyagers sailed to Hawaii in double-hulled canoes, finding their way by the stars, the swells and the birds.'],
+  ['town','🏘️ The little town','Hawaii\'s official state flower is the yellow hibiscus, the pua aloalo.'],
+  ['golf','⛳ The golf course','Many Hawaiian golf courses are built on old lava flows, with black rock beside the bright green grass.'],
+  ['jungle','🌴 The jungle','Hawaii\'s rainforests are home to birds found nowhere else on Earth, like the bright red ʻiʻiwi.'],
+  ['falls','💦 The waterfall','Rain falls on the mountains, soaks into the rock and pours out again in waterfalls and springs.'],
+  ['volcano','🌋 Mauna Ahi, the volcano','The Hawaiian islands formed one by one as the Pacific Plate slid slowly over a hot spot deep in the Earth.'],
+  ['cove','🏝️ The secluded beach','Some Hawaiian beaches have black sand: lava hits the cold ocean, shatters, and the waves grind it to sand.'],
+  ['isle','🐢 The little island','Green sea turtles, called honu, often rest on quiet Hawaiian beaches.']];
+function hwPlaceAt(p){ const x=p[0], z=p[2], y=p[1], G=HWC.G; if(Math.hypot(x-HWC.isle[0],z-HWC.isle[1])<9)return 'isle'; if(Math.hypot(x-HWC.fall[0],z-HWC.fall[1]-3)<8)return 'falls';
+  if(Math.hypot(x-HWC.volc[0],z-HWC.volc[1])<34&&y>G+5)return 'volcano'; if(x>58&&x<104&&z>16&&z<58)return 'cove'; if(hwIn(x,z,HWC.H,2)||hwIn(x,z,HWC.deck)||hwIn(x,z,HWC.park))return 'resort';
+  if(x>=34&&x<=98&&z>194)return 'surf'; if(x>170&&z>172)return 'marina'; if(hwIn(x,z,HWC.town))return 'town'; if(x>174&&x<224&&z>88&&z<126)return 'golf'; if(z>58&&z<126&&!hwFlat(x,z))return 'jungle'; return null; }
+function hwTick(dt){ const K=hwK; K.t+=dt; K.frame++; const t=K.t, G=HWC.G, play=!demo&&onHawaii(), me=pl.p;
+  for(const w of K.walkers){ if(w.film)continue; if(w.wait>0){ w.wait-=dt; odWalk(w.a,dt,false,7); } else { w.u+=w.dir*w.sp*dt/w.len; if(w.u>1){ w.u=1; w.dir=-1; } if(w.u<0){ w.u=0; w.dir=1; } const dx=(w.p1[0]-w.p0[0])*w.dir, dz=(w.p1[2]-w.p0[2])*w.dir; w.a.g.rotation.y=Math.atan2(-dx,-dz); odWalk(w.a,dt,true,7); }
+    const p=odL(w.p0,w.p1,w.u); w.a.g.position.set(p[0],G,p[2]); if(play&&Math.hypot(me[0]-p[0],me[2]-p[2])<0.9&&Math.abs(me[1]-G)<1.5&&!(w.wait>0)){ w.wait=1.6; elFace(w.a,me); if(t-(w.bumpT||-9)>6){ w.bumpT=t; odSay({speak:K.speak},w.a,['Oh! Excuse me!','Aren\'t you Magnus, the chess champion?','Aloha! Nice shirt!','Did you see the SunBlocka posters?','Mahalo! (That means thank you.)'][Math.floor(Math.random()*5)]); } } }
+  if(K.frame%2===0)hwPalmSway(K,t);
+  // the waves: they build up as they roll in, curl, and break into foam on the sand
+  for(const w of K.waves){ w.u+=dt/(w.big?12:9); if(w.u>1)w.u-=1; const u=w.u, z=w.z0+(w.z1-w.z0)*u; let s=w.big?0.3+0.95*Math.sin(Math.min(u,0.82)/0.82*Math.PI/2):0.3+0.4*Math.sin(Math.min(u,0.82)/0.82*Math.PI/2); if(u>0.82)s*=Math.max(0.15,1-(u-0.82)/0.18);
+    w.g.position.z=z; w.body.scale.set(1,s,s*1.3); w.body.position.y=0.9*s-0.3; const top=1.8*s-0.3; w.foam.position.y=top; w.foam.scale.set(1,1,u>0.7?1+(u-0.7)*14:0.6); w.foam.position.z=u>0.7?(u-0.7)*3:-0.2;
+    if(w.surfer){ w.surfer.g.position.y=top+0.12; w.board.position.y=top; w.surfer.g.position.x=w.board.position.x=-12+K.waves.indexOf(w)*11+Math.sin(t*0.4+u*6)*5; w.surfer.g.rotation.z=Math.sin(t*2+u*8)*0.12; animRig(w.surfer.R,dt,0); } }
+  for(const b of K.boats){ b.g.position.y=G-0.9+Math.sin(t*1.1+b.ph)*0.08; b.g.rotation.z=Math.sin(t*0.9+b.ph)*0.04; }
+  { const mv=(B0,pos,sp)=>{ B0.a+=dt*sp; const p=pos(B0.a), q=pos(B0.a+0.01*Math.sign(sp)); B0.g.position.set(p[0],G-0.9+Math.sin(t*1.4)*0.1,p[1]); B0.g.rotation.y=Math.atan2(-(q[0]-p[0]),-(q[1]-p[1])); B0.g.rotation.z=Math.sin(t*1.1)*0.05; };
+    mv(K.sailer,a=>[140+Math.cos(a)*32,234+Math.sin(a)*6],0.035); mv(K.yacht,a=>[212+Math.cos(a)*13,243+Math.sin(a)*9],0.05);
+    K.speeder.a=0; const ph=t*0.025, sa=Math.PI+(Math.sin(ph)+1)/2*Math.PI, sb=Math.PI+(Math.sin(ph+0.01)+1)/2*Math.PI, P0=[128+Math.cos(sa)*124,116+Math.sin(sa)*112], P1=[128+Math.cos(sb)*124,116+Math.sin(sb)*112];
+    K.speeder.g.position.set(P0[0],G-0.8+Math.abs(Math.sin(t*3))*0.15,P0[1]); K.speeder.g.rotation.y=Math.atan2(-(P1[0]-P0[0]),-(P1[1]-P0[1])); K.speeder.g.rotation.x=-0.08; }
+  { K.flyA+=dt*0.1; const a=K.flyA, H2=K.flyHeli; H2.g.position.set(128+Math.cos(a)*78,G+30+Math.sin(a*2)*3,122+Math.sin(a)*70); H2.g.rotation.set(0,Math.atan2(Math.sin(a)*78,-Math.cos(a)*70),0.25); H2.rotor.rotation.y+=dt*30; H2.tail.rotation.x+=dt*40; }
+  for(const b of K.birds){ b.a+=dt*b.sp; const x=b.c[0]+Math.cos(b.a)*b.r, z=b.c[1]+Math.sin(b.a)*b.r; b.g.position.set(x,b.h+Math.sin(t*0.7+b.r)*1.5,z); b.g.rotation.y=-b.a; const f=Math.sin(t*12+b.r)*0.6; b.g.wl.rotation.z=f; b.g.wr.rotation.z=-f; }
+  for(const s of K.swim){ s.a.g.position.set(s.x+Math.sin(t*0.3+s.ph)*1.2,G-1.45+Math.sin(t*2+s.ph)*0.08,s.z+Math.cos(t*0.25+s.ph)*0.8); s.a.R.armL.rotation.x=Math.sin(t*3+s.ph)*0.6; s.a.R.armR.rotation.x=-Math.sin(t*3+s.ph)*0.6; }
+  if(!demo){ const anim=a=>animRig(a.R,dt,0); K.band.forEach((a,i)=>{ a.R.armR.rotation.x=1.1+Math.sin(t*(i===2?6:9)+i)*0.25; anim(a); });
+    for(const p of [K.nina,K.koa,K.kimo,K.vale,K.hale,K.bart,K.kai,K.malia,K.lei,K.pua,K.lucky,K.chef])if(p.g.visible){ if(Math.hypot(me[0]-p.g.position.x,me[2]-p.g.position.z)<6&&Math.abs(me[1]-p.g.position.y)<3)elFace(p,me); else if(p.home)p.g.rotation.y+=(p.home[3]-p.g.rotation.y)*Math.min(1,dt*2); anim(p); }
+    K.hale.R.armL.rotation.x=Math.sin(t*0.9)>0.6?1.5:0.2; K.folk.forEach(anim); }
+  for(const p of K.speak)if(p.bubT>0){ p.bubT-=dt; if(p.bubT<=0)odBubOff(p.g,p); }
+  for(const s of K.secrets){ if(!s.g.visible)continue; s.ring.rotation.x+=dt*1.5; s.ring.rotation.y+=dt*2; s.gem.position.y=0.6+Math.sin(t*3+s.i)*0.1; if(play&&Math.hypot(me[0]-s.p[0],me[2]-s.p[2])<1.5&&Math.abs(me[1]-s.p[1])<2.4)hwSecretGet(s); }
+  // steam from the volcano, and the lava glowing in the crater
+  { K.puffT=(K.puffT||0)-dt; if(K.puffT<=0&&K.vents.length){ K.puffT=0.35; let P2=K.puffs.find(q=>!q.on); if(!P2&&K.puffs.length<26){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:hwPuffTex(),transparent:true,depthWrite:false,opacity:0.6})); sp.material.userData.own=true; K.root.add(sp); P2={sp}; K.puffs.push(P2); }
+      if(P2){ const v=K.vents[Math.floor(Math.random()*K.vents.length)]; P2.on=true; P2.t=0; P2.sp.position.set(v[0]+(Math.random()-0.5),v[1]+0.3,v[2]+(Math.random()-0.5)); } }
+    for(const q of K.puffs){ if(!q.on)continue; q.t+=dt; q.sp.position.y+=dt*1.6; q.sp.position.x+=dt*0.5; const s=1+q.t*1.6; q.sp.scale.set(s,s,1); q.sp.material.opacity=Math.max(0,0.55-q.t*0.14); q.sp.visible=true; if(q.t>4){ q.on=false; q.sp.visible=false; } }
+    K.lava.material.color.setHSL(0.05+Math.sin(t*1.3)*0.015,1,0.5+Math.sin(t*2.1)*0.06); }
+  K.spray.scale.set(1,1+Math.sin(t*6)*0.08,1); if(K.car)K.car.vm.g.visible=true;
+  if(play){ const R=hwRegion(); if(R!==K.region){ K.region=R; hwSky(R==='cave'?'cave':'day'); } hwQuests(dt); hwBump(dt); }
+  hwHud(play); if(play&&!K.tip&&K.t>2.5){ K.tip=true; toast('🌺 Aloha, Magnus! "Every mystery is just a chess game where somebody forgot to tell you the rules." Walk up to the Palm Royale\'s entrance to check in. Tap 📋 for your case file.'); }
+  if((demo&&demo.sc&&typeof isHw==='function'&&isHw(demo.sc))||play)hwMusicTick(dt); }
+// walk round tree trunks, not through them
+function hwBump(dt){ const K=hwK, me=pl.p, R0=pl.hw; for(const [x,z,r,y0,y1] of K.trees){ if(Math.abs(x-me[0])>1.6||Math.abs(z-me[2])>1.6||me[1]+1.8<y0||me[1]>y1)continue; const dx=me[0]-x, dz=me[2]-z, d=Math.hypot(dx,dz); if(d<r+R0&&d>1e-3){ const o=r+R0-d, nx=me[0]+dx/d*o, nz=me[2]+dz/d*o; if(!solidAt(Math.floor(nx),Math.floor(me[1]+0.1),Math.floor(me[2])))me[0]=nx; if(!solidAt(Math.floor(me[0]),Math.floor(me[1]+0.1),Math.floor(nz)))me[2]=nz; } } }
+function hwSecretGet(s){ const K=hwK, S=HW_SECRETS[s.i]; s.g.visible=false; if(!K.secGot.includes(s.i))K.secGot.push(s.i); coins+=5; updateHUD(); sfx('coin'); burst(s.p[0]-0.5,s.p[1]+0.6,s.p[2]-0.5,new THREE.Color(0xffd23a),18); hwSave(); queueSave();
+  toast(S.n+'! Secret '+K.secGot.length+' of '+HW_SECRETS.length+', +5 coins. '+S.f); if(K.secGot.length===HW_SECRETS.length)setTimeout(()=>{ if(hwK){ coins+=20; updateHUD(); toast('🏆 You found every island secret! +20 coins. Magnus notices everything.'); } },3200); }
+// --- Chapter 1: Arrival at the Palm Royale
+function hwInLobby(p){ return p[0]>119.5&&p[0]<139.5&&p[2]>156.5&&p[2]<173.5&&p[1]<HWC.G+4; }
+function hwInBall(p){ return hwIn(p[0],p[2],HWC.ball)&&p[1]<HWC.G+4; }
+function hwInSuite(p){ return hwIn(p[0],p[2],{x0:141,x1:155,z0:157,z1:177})&&p[1]>HW_UP-1&&p[1]<HW_UP+4; }
+function hwSay(a,s){ odSay({speak:hwK.speak},a,s); }
+function hwQuests(dt){ const K=hwK, D=K.done, me=pl.p, G=HWC.G;
+  if(!D.arrive&&Math.hypot(me[0]-K.kimo.g.position.x,me[2]-K.kimo.g.position.z)<9&&!K.greet){ K.greet=true; hwSay(K.kimo,'Mr. Magnus! Welcome to Hawaii! The entire chess world has been waiting for you!'); setTimeout(()=>{ if(!hwK)return; hwSay(K.me,'Excellent. I hope they have a chessboard and a decent mai tai.'); D.arrive=true; hwSave(); },3300); }
+  if(!D.lobby&&hwInLobby(me)){ D.lobby=true; hwSave(); toast('🏨 The Palm Royale lobby! A fountain, giant plants and an ocean view. Check in with Nina at the front desk, on your right.'); }
+  if(!D.suite&&D.checkin&&hwInSuite(me)){ D.suite=true; coins+=5; updateHUD(); hwSave(); toast('🛏️ Your ocean-view suite! +5 coins. A chessboard by the window, a cork board on the wall, and a balcony over the Pacific. Now find the championship ballroom: east wing, ground floor.'); }
+  if(!D.ball&&hwInBall(me)){ D.ball=true; hwSave(); toast('♞ The Grand Ballroom: chess tables, cameras, flags from every country and the championship trophy on the stage. Meet the organizers!'); }
+  const pl2=hwPlaceAt(me); if(pl2&&!D['v_'+pl2]){ D['v_'+pl2]=true; hwSave(); const P=HW_PLACES.find(q=>q[0]===pl2); if(P&&pl2!=='resort')toast(P[1]+' discovered! '+P[2]); }
+  if(!D.ch1&&D.arrive&&D.lobby&&D.checkin&&D.suite&&D.ball&&D.vale&&D.hale&&D.poster){ D.ch1=true; coins+=25; updateHUD(); hwSave(); queueSave(); burst(me[0]-0.5,me[1]+1.6,me[2]-0.5,new THREE.Color(0xffd23a),30); sfx('buy');
+    setTimeout(()=>toast('🏆 CHAPTER 1 COMPLETE: Arrival at the Palm Royale! +25 coins. The tournament starts tomorrow... Chapter 2 arrives in the next update. Until then, the whole island is yours to explore!'),600); } }
+function hwNextGoal(){ const D=hwK.done; return !D.arrive?'Walk up to Kimo at the hotel entrance':!D.lobby?'Walk into the Palm Royale lobby':!D.checkin?'Check in with Nina at the front desk':!D.suite?'Take the elevator up to your suite':!D.ball?'Find the championship ballroom (east wing)':!(D.vale&&D.hale)?'Meet the organizers: Dr. Vale and Victor Hale':!D.poster?'Find out who the celebrity guest is (look for a poster)':'Chapter 1 complete! Explore the island'; }
+let hwHudEl=null, hwCaseBtn=null, hwCaseEl=null;
+function hwHud(show){ if(!hwHudEl){ if(!show)return; hwHudEl=document.createElement('div'); hwHudEl.className='ui'; hwHudEl.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(98px + env(safe-area-inset-top));z-index:6;font:800 12px sans-serif;color:#fff;background:rgba(10,60,70,.86);border:2px solid #f2c230;border-radius:12px;padding:5px 10px;display:none;pointer-events:none;max-width:min(70vw,330px)'; document.body.appendChild(hwHudEl);
+    hwCaseBtn=document.createElement('button'); hwCaseBtn.className='ui'; hwCaseBtn.textContent='📋 Case file'; hwCaseBtn.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(152px + env(safe-area-inset-top));z-index:6;font:800 13px sans-serif;padding:6px 10px;border-radius:12px;border:2px solid #f2c230;background:rgba(200,20,30,.88);color:#fff;display:none';
+    hwCaseBtn.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); hwCaseOpen(); }); document.body.appendChild(hwCaseBtn); }
+  hwHudEl.style.display=show?'block':'none'; hwCaseBtn.style.display=show?'block':'none'; if(show&&hwK){ const K=hwK, g=hwNextGoal(), key=g+'|'+K.secGot.length+'|'+K.done.checkin;
+    if(hwHudEl.dataset.k!==key){ hwHudEl.dataset.k=key; hwHudEl.innerHTML='<div style="white-space:nowrap">🌺 MAGNUS PI · Ch. 1: Arrival'+(K.done.checkin?' · 🔑':'')+' · ✨ '+K.secGot.length+'/'+HW_SECRETS.length+'</div><div style="font-weight:700;opacity:.92;margin-top:2px">➜ '+g+'</div>'; } } }
+function hwCaseClose(){ if(hwCaseEl){ hwCaseEl.remove(); hwCaseEl=null; } }
+function hwCaseOpen(){ hwCaseClose(); const K=hwK; if(!K)return; const D=K.done, ck=b=>b?'✅':'⬜';
+  const steps=[[D.arrive,'Arrive at the Palm Royale in style'],[D.lobby,'Enter the hotel lobby'],[D.checkin,'Check in with Nina and collect your room key'],[D.suite,'Visit your ocean-view suite'],[D.ball,'Find the championship ballroom'],[D.vale&&D.hale,'Meet the tournament organizers'],[D.poster,'Discover the celebrity guest announcement']];
+  const met=[['Nina Park','front desk',D.checkin],['Kimo','bellhop',D.arrive],['Dr. Adrian Vale','tournament director',D.vale],['Victor Hale','operations manager',D.hale]];
+  hwCaseEl=document.createElement('div'); hwCaseEl.className='ui'; hwCaseEl.style.cssText='position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px';
+  hwCaseEl.innerHTML='<div style="max-width:520px;width:100%;max-height:86vh;overflow:auto;background:#fbf4e2;color:#2a1a10;border:3px solid #c8141e;border-radius:16px;padding:14px 16px;font:600 14px sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)">'+
+    '<div style="font:900 20px sans-serif;color:#c8141e">📋 MAGNUS PI · Case file</div><div style="font-style:italic;margin:2px 0 10px">"Every mystery is just a chess game where somebody forgot to tell you the rules."</div>'+
+    '<div style="font:900 15px sans-serif">Chapter 1: Arrival at the Palm Royale '+(D.ch1?'🏆':'')+'</div>'+steps.map(([b,s])=>'<div>'+ck(b)+' '+s+'</div>').join('')+'<div style="margin-top:6px;color:#0a6a6a"><b>Next:</b> '+hwNextGoal()+'</div>'+
+    '<div style="font:900 15px sans-serif;margin-top:10px">People you\'ve met</div>'+met.map(([n,r,b])=>'<div>'+(b?'🙂 <b>'+n+'</b>, '+r:'❔ ???')+'</div>').join('')+
+    '<div style="font:900 15px sans-serif;margin-top:10px">Places discovered ('+HW_PLACES.filter(p=>D['v_'+p[0]]).length+'/'+HW_PLACES.length+')</div><div>'+HW_PLACES.map(p=>D['v_'+p[0]]?p[1]:'❔ ???').join(' · ')+'</div>'+
+    '<div style="font:900 15px sans-serif;margin-top:10px">Island secrets ('+K.secGot.length+'/'+HW_SECRETS.length+')</div>'+HW_SECRETS.map((s,i)=>'<div>'+(K.secGot.includes(i)?s.n:'❔ Somewhere out there...')+'</div>').join('')+
+    '<div style="margin-top:10px;opacity:.75">Chapters 2 to 10 (the chess championship, the murder, and the investigation) arrive in future updates.</div><button class="mbtn" id="hwCaseX" style="margin-top:12px;width:100%">Close</button></div>';
+  document.body.appendChild(hwCaseEl); const x=hwCaseEl.querySelector('#hwCaseX'); x.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); hwCaseClose(); }); hwCaseEl.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(e.target===hwCaseEl)hwCaseClose(); }); }
+// --- talking, and the things you can do
+const HW_SHIRTS=[['#c8141e','classic red'],['#1a4ab0','ocean blue'],['#1a7a3a','jungle green'],['#e8a020','sunshine yellow'],['#1a1a1a','midnight black']];
+function hwSetShirt(){ HW_MAGNUS.topC=HW_SHIRTS[(hwK&&hwK.shirt)||0][0]; }
+function hwAction(){ const K=hwK; if(!K||!onHawaii()||demo)return null; const me=pl.p, G=HWC.G, D=K.done, nr=(a,r,dy)=>{ const p=a.g?a.g.position:{x:a[0],y:a[1],z:a[2]}; return Math.hypot(me[0]-p.x,me[2]-p.z)<r&&Math.abs(me[1]-p.y)<(dy||2); }, say=hwSay, pick=a=>a[Math.floor(Math.random()*a.length)];
+  if(nr([HWC.elev[0],G,HWC.elev[1]],1.9))return {label:'🛗 Elevator up to your suite',fn:()=>{ if(!D.checkin){ toast('🔑 The elevator needs a room key. Check in with Nina at the front desk first.'); return; } pl.p=[HWC.elevUp[0],HW_UP,HWC.elevUp[1]]; pl.v=[0,0,0]; yaw=-Math.PI/2; sfx('buy'); toast('🛗 Ding! Top floor. Your suite is at the east end of the hall.'); }};
+  if(nr([HWC.elevUp[0],HW_UP,HWC.elevUp[1]],1.9))return {label:'🛗 Elevator down to the lobby',fn:()=>{ pl.p=[HWC.elev[0]+1.2,G,HWC.elev[1]]; pl.v=[0,0,0]; yaw=-Math.PI/2; sfx('buy'); }};
+  if(nr(K.nina,3.4))return !D.checkin?{label:'🛎️ Check in with Nina',fn:()=>{ say(K.nina,'Aloha, Mr. Magnus! I\'m Nina Park. Your ocean-view suite is ready: top floor, east end.'); setTimeout(()=>{ if(!hwK)return; say(K.nina,'Here\'s your room key. The elevator is by the restaurant. And if you need to know anything about this resort... ask me.'); D.checkin=true; hwSave(); sfx('coin'); toast('🔑 You got your room key! Take the elevator (by the Ocean Terrace door, left side of the lobby) up to your suite.'); },3200); }}
+    :{label:'💬 Talk to Nina',fn:()=>say(K.nina,pick(['Between you and me, Dr. Vale was up half the night going through the tournament\'s account books.','Victor Hale checks his watch about every forty seconds. I timed him.','Lord Cross, the sponsor, booked the whole fifth... I mean, the whole top floor last year.','The celebrity speaker arrives Thursday. The posters are EVERYWHERE.','Need anything? I know everything that happens at this resort. Well, almost everything.']))};
+  if(nr(K.kimo,2.6))return {label:'💬 Talk to Kimo',fn:()=>{ say(K.kimo,pick(['Aloha means hello, goodbye, and love. I use it about four hundred times a day.','Nice car, Mr. Magnus! Red is the fastest color. Everybody knows that.','The Palm Royale has over two hundred rooms and one very nervous tournament manager.','Want a tip? The tiki bar band plays the best slack-key guitar on the island.'])); D.arrive=true; hwSave(); }};
+  if(nr(K.vale,2.8))return {label:D.vale?'💬 Talk to Dr. Vale':'🤝 Meet Dr. Adrian Vale',fn:()=>{ if(!D.vale){ say(K.vale,'Ah, Magnus! Dr. Adrian Vale, tournament director and chief arbiter. Welcome to the International Masters.'); D.vale=true; hwSave(); setTimeout(()=>{ if(hwK)hwSay(K.me,'A pleasure, Doctor. Your ballroom has excellent light. Very good for winning.'); },3300); toast('🤝 You met Dr. Adrian Vale, the tournament director. He seems... distracted.'); }
+    else say(K.vale,pick(['Opening round is tomorrow at nine. Please, no mai tais at the board.','I\'m reviewing some... numbers. Nothing for you to worry about. Yet.','Chess is a game of perfect information. People, sadly, are not.','The trophy is solid gold-plated koa wood. The prize money is... well. We\'ll see.'])); }};
+  if(nr(K.hale,2.8))return {label:D.hale?'💬 Talk to Victor Hale':'🤝 Meet Victor Hale',fn:()=>{ if(!D.hale){ say(K.hale,'Victor Hale, tournament operations. Schedules, staff badges, rooms, prize money... if it moves, I\'ve scheduled it.'); D.hale=true; hwSave(); setTimeout(()=>{ if(hwK)hwSay(K.hale,'Is that the time? It\'s always the time. Excuse me.'); },3300); toast('🤝 You met Victor Hale, the operations manager. He checks his watch a lot.'); }
+    else say(K.hale,pick(['Your table is Board 1. Your chair has been tested. Twice.','I have a schedule for the schedules.','Dr. Vale? He\'s... busy. Very busy. Why do you ask?','Don\'t lose your player badge. Badges are my department. Everything is my department.'])); }};
+  for(const b of [K.koa,K.bart])if(nr(b,3.4))return {label:'🍹 Order a virgin mai tai (2 coins)',fn:()=>{ if(coins<2){ say(b,'Sorry, brah, two coins for a mai tai!'); return; } coins-=2; hp=MAXHP; updateHUD(); sfx('coin'); say(b,pick(['Pineapple, orange, lime and a little umbrella. Full health!','Here you go! The little paper umbrella is the most important part.','One virgin mai tai for the champ! Pineapples were the islands\' biggest crop for most of the 1900s.'])); }};
+  if(nr(K.kai,2.6))return {label:'🏄 Talk to Kai',fn:()=>say(K.kai,pick(['Aloha! Surf lessons open soon (Chapter 4). Till then, watch my students ride the waves!','Ancient Hawaiians called surfing heʻe nalu: wave sliding. Even the chiefs surfed.','I saw some weird stuff on this beach at night. Ask me again when you\'re a detective.','Waves are energy moving through the water. The water itself mostly just goes up and down!']))};
+  if(nr(K.malia,3,4))return {label:'🛟 Talk to Malia the lifeguard',fn:()=>say(K.malia,pick(['Never turn your back on the ocean. That\'s an old Hawaiian saying, and it\'s true!','Swim between the flags, champ.','Hawaii\'s water is warm all year: about 24 to 27 degrees Celsius.']))};
+  if(nr(K.lei,2.6))return {label:'🍧 Buy a shave ice (2 coins)',fn:()=>{ if(coins<2){ say(K.lei,'Two coins, sweetheart!'); return; } coins-=2; hp=Math.min(MAXHP,hp+4); updateHUD(); sfx('coin'); say(K.lei,pick(['Rainbow flavor! Shave ice came to Hawaii with Japanese plantation workers, who shaved ice off big blocks.','Lilikoʻi, that\'s passion fruit! Best flavor on the island.','With a scoop of ice cream at the bottom. That\'s how we do it here!'])); }};
+  if(nr([48.5,G,124.2],2))return {label:'👕 Try on another aloha shirt',fn:()=>{ K.shirt=(K.shirt+1)%HW_SHIRTS.length; hwSetShirt(); dressHero(); hwSave(); sfx('buy'); toast('👕 Magnus tries the '+HW_SHIRTS[K.shirt][1]+' one, with white flowers. '+(K.shirt?'Very stylish. (Tap again for more.)':'Back to the classic red. A legend.')); }};
+  if(nr(K.pua,2.6))return {label:'⚓ Talk to Captain Pua',fn:()=>say(K.pua,pick(['Welcome to the marina! Boats are for guests later in your adventure.','That little island out in the bay? Folks say there\'s a message in a bottle out there.','Polynesian navigators found these islands with no compass, just stars, swells and birds.']))};
+  if(nr(K.lucky,2.6))return {label:'🚁 Talk to Lucky the pilot',fn:()=>say(K.lucky,pick(['Island Heli Tours! Flights over the volcano start later in your adventure.','From up there you can see the lava glowing in the crater. Best view in Hawaii.','Every Hawaiian island was made by volcanoes, one after another, over millions of years.']))};
+  if(K.band.some(a=>nr(a,2.6)))return {label:'🎸 Listen to the Moonlight Trio',fn:()=>say(K.band[1],pick(['That\'s slack-key guitar: kī hōʻalu. We loosen the strings so they ring in a happy chord.','Ukulele means "jumping flea", from how fast your fingers jump!','This next one is an original: "Palm Royale Nights". Mahalo for listening!']))};
+  if(nr(K.chef,2.6))return {label:'🍍 Talk to the chef',fn:()=>say(K.chef,pick(['Tonight\'s special: grilled mahi-mahi with pineapple salsa.','Poke means "to slice" in Hawaiian. Cubes of fresh fish, the island way!']))};
+  for(const P2 of K.posters){ const big=P2.p[2]>155&&P2.p[2]<156&&(P2.p[0]<118||P2.p[0]>142); if(nr(P2.p,big?6:2.4,3))return P2.k==='sun'?{label:'📰 Read the SunBlocka poster',fn:()=>{ toast('📰 "TONIGHT ONLY! Special guest speaker SCOTT BACKÚLA presents SUNBLOCKA: The Future of Sun Protection!" (SunBlocka is a made-up product.)'); if(!D.poster){ D.poster=true; hwSave(); setTimeout(()=>{ if(hwK)hwSay(K.me,'Scott Backúla? Sun protection? Fascinating. I\'ll bring a notebook.'); },2400); } }}
+    :{label:'♞ Read the championship poster',fn:()=>toast('♞ "International Masters Chess Championship. Palm Royale Resort, Grand Ballroom. Featuring world champion MAGNUS." Chess began in India about 1,500 years ago.')}; }
+  if(nr([HWC.fount[0]+0.5,G,HWC.fount[1]+0.5],3.8))return {label:'🪙 Toss a coin in the fountain',fn:()=>{ if(coins<1){ toast('🪙 You have no coins to toss.'); return; } coins--; updateHUD(); sfx('coin'); burst(HWC.fount[0],G+0.5,HWC.fount[1]+1,new THREE.Color(0x9adcff),10); toast('🪙 Plop! Magnus wishes for an easy tournament. (Wishes in mystery stories rarely come true.)'); }};
+  return null; }
+// --- "Palm Royale": an original tropical detective theme for this game (our own melody, in G major): a sliding steel guitar
+// lead, a strummed ukulele, bass and a shaker. It changes with where you are: bright at the resort, laid-back on the beach,
+// soft in the lobby, and slow and low in the jungle, on the volcano and in the cave.
+const HW_THEME={mel:[[67,1],[71,1],[74,2],[76,1],[74,1],[71,2], [72,1],[71,1],[69,2],[67,2],[64,2], [67,1],[71,1],[74,2],[79,2],[78,1],[76,1], [74,6],[0,2],
+  [76,1],[78,1],[79,2],[76,2],[72,2], [74,1],[76,1],[74,2],[71,2],[67,2], [69,1],[71,1],[72,2],[69,2],[66,2], [67,6],[0,2]],bass:[43,48,43,50,48,43,50,43],bar:8};
+const HW_ARR={resort:{bpm:120,uke:1,shk:1},beach:{bpm:96,uke:1,soft:1,shk:1},lobby:{bpm:88,soft:1,pad:1},wild:{bpm:72,soft:1,sparse:1,oct:-12},cave:{bpm:60,soft:1,sparse:1,oct:-12,pad:1}};
+let hwMood='resort';
+function hwSlide(f,t,dur,vol){ try{ const o=AC.createOscillator(), g=AC.createGain(); o.type='triangle'; o.frequency.setValueAtTime(f*0.94,t); o.frequency.linearRampToValueAtTime(f,t+0.07); o.frequency.setValueAtTime(f,t+dur*0.6); o.frequency.linearRampToValueAtTime(f*1.008,t+dur);
+  g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(vol,t+0.03); g.gain.exponentialRampToValueAtTime(0.0008,t+dur); o.connect(g); g.connect(elOutNode()); o.start(t); o.stop(t+dur+0.05); }catch(e){} }
+function hwMusicTick(dt){ if(odUserSong()||!AC||!sfxOn||!noiseBuf)return; if(!demo&&musOnNow)return; const K=hwK; let mood=hwMood;
+  if(!demo){ const p=pl.p, pn=hwPlaceAt(p); mood=K.region==='cave'?'cave':hwInLobby(p)||hwInBall(p)||hwInSuite(p)?'lobby':pn==='surf'||pn==='isle'||pn==='cove'?'beach':pn==='jungle'||pn==='volcano'||pn==='falls'?'wild':'resort'; }
+  if(mood==='silent'){ K.mNext=0; return; } const A=HW_ARR[mood]||HW_ARR.resort, T=HW_THEME; if(!T.starts){ const m={}; let p=0; for(const [n,d] of T.mel){ m[p]=[n,d]; p+=d; } T.starts=m; T.len=p; }
+  const sp=60/A.bpm/2; if(!K.mNext||K.mNext<AC.currentTime-0.25){ K.mNext=AC.currentTime+0.05; K.mE=K.mE||0; }
+  try{ while(K.mNext<AC.currentTime+0.2){ const e=K.mE%T.len, t=K.mNext, n=T.starts[e], b=e%T.bar, root=T.bass[Math.floor(e/T.bar)%T.bass.length];
+      if(n&&n[0]>0&&!(A.sparse&&b%4===3))hwSlide(midiF(n[0]+(A.oct||0)),t,sp*n[1]*0.95,A.soft?0.035:0.05);
+      if(A.uke&&[0,2,3,5,6].includes(b)){ [0,4,7,12].forEach((k,i)=>elNote(0.25,midiF(root+24+k),t+i*0.012,sp*0.5,A.soft?0.01:0.014)); }
+      if(b===0)elNote('tri',midiF(root-12+24-12),t,sp*3.5,A.soft?0.07:0.09); if(b===4&&!A.sparse)elNote('tri',midiF(root+7),t,sp*3.5,0.06);
+      if(A.pad&&b===0){ elNote('tri',midiF(root+24+4),t,sp*T.bar*0.95,0.014); elNote('tri',midiF(root+24+7),t,sp*T.bar*0.95,0.012); }
+      if(A.shk&&b%2===1)rjTamb(t,0.03); if(A.shk&&b===4)wfDrum(t,'tom',0.06);
+      K.mE++; K.mNext+=sp; } }catch(e){} }
 // ================= PETS =================
 // Make a cat or a dog at the Pet Shop and it follows you everywhere, through portals too (one at a time). Tap it to say Sit,
 // again for Stay, again to call it back. It guards you from monsters (dogs bite harder than cats) and can get hurt: out of
