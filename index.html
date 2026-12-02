@@ -12888,7 +12888,7 @@ function hwPuffTex(){ if(hwPuffTex.t)return hwPuffTex.t; const c=canvasTex(64,64
 // --- life on the island
 let hwK=null;
 function onHawaii(){ return curPlace()==='hawaii'&&!!hwK; }
-function hwSave(){ try{ localStorage.setItem('blockstar_hawaii',JSON.stringify({done:hwK.done,secrets:hwK.secGot,shirt:hwK.shirt})); }catch(e){} }
+function hwSave(){ try{ localStorage.setItem('blockstar_hawaii',JSON.stringify({done:hwK.done,secrets:hwK.secGot,shirt:hwK.shirt,clues:hwK.clues})); }catch(e){} }
 function hwLoad(){ try{ return JSON.parse(localStorage.getItem('blockstar_hawaii')||'null')||{}; }catch(e){ return {}; } }
 function hwLane(r,box){ const G=HWC.G; for(let k=0;k<60;k++){ const x=box[0]+r()*(box[1]-box[0]), z=box[2]+r()*(box[3]-box[2]), a=r()*Math.PI*2, L=6+r()*14, x2=x+Math.cos(a)*L, z2=z+Math.sin(a)*L; let ok=true;
     for(let u=0;u<=1.0001&&ok;u+=0.4/L){ const px=x+(x2-x)*u, pz=z+(z2-z)*u; for(const [ox,oz] of [[0,0],[0.4,0],[-0.4,0],[0,0.4],[0,-0.4]]){ const X=Math.floor(px+ox), Z=Math.floor(pz+oz), b=get(X,G-1,Z); if(!b||b===ID.water||!B[b].solid||get(X,G,Z)||get(X,G+1,Z)){ ok=false; break; } } }
@@ -12903,7 +12903,7 @@ const HW_SECRETS=[{n:'🏺 An old sea chest, hidden in the cave',f:'Many of Hawa
 const HW_POSTERS=[[112,HWC.G+9,155.4,'sun',Math.PI],[149,HWC.G+9,155.4,'chess',Math.PI],[124.5,HWC.G+1.6,160,'sun',Math.PI],[136.5,HWC.G+1.6,160,'chess',Math.PI],[122,HWC.G+1.6,175.6,'sun',0],[77,HWC.G+1.6,124.0,'sun',0],[204,HWC.G+1.6,183,'sun',0],[64.5,HWC.G+1.6,197.4,'sun',Math.PI]];
 function buildHwLife(){ clearHwLife(); const root=new THREE.Group(); scene.add(root); const G=HWC.G, sv=hwLoad();
   const K=hwK={root,t:0,speak:[],walkers:[],trees:[],posters:[],secrets:[],waves:[],boats:[],birds:[],swim:[],puffs:[],folk:[],frame:0,
-    done:Object.assign({arrive:false,lobby:false,checkin:false,suite:false,ball:false,vale:false,hale:false,poster:false,ch1:false},sv.done||{}),secGot:Array.isArray(sv.secrets)?sv.secrets:[],shirt:+sv.shirt||0};
+    done:Object.assign({arrive:false,lobby:false,checkin:false,suite:false,ball:false,vale:false,hale:false,poster:false,ch1:false},sv.done||{}),secGot:Array.isArray(sv.secrets)?sv.secrets:[],shirt:+sv.shirt||0,clues:Array.isArray(sv.clues)?sv.clues.filter(c=>HW_CLUES[c]):[]};
   K.me={g:model}; K.speak.push(K.me);
   // signs
   hwSign(root,130.5,G+7,147.7,Math.PI,['PALM ROYALE RESORT'],'#0a6a6a','#f2c230',12,1.6);
@@ -12928,7 +12928,6 @@ function buildHwLife(){ clearHwLife(); const root=new THREE.Group(); scene.add(r
   // the ballroom: chess tables in rows, a stage with the trophy, cameras, a scoreboard, flags; Dr. Vale and Victor Hale getting ready
   { for(const x of [143.5,147])for(let z=163.5;z<=171.5;z+=4)hwChessTable(root,x,G,z,Math.PI/2); hwChessTable(root,144.5,G,158.8,Math.PI/2);
     K.trophy=hwTrophy(root,154,G+1,167.5,1.4); for(const [x,z,ry] of [[152.3,163.4,-2.4],[152.3,171.6,-0.8],[142,172.4,-2.6]])hwTripod(root,x,G+(x>152?1:0),z,ry);
-    hwSign(root,155.6,G+3.8,167.5,-Math.PI/2,['ROUND 1  ·  TOMORROW 9:00','BOARD 1: MAGNUS  vs  T. OKAFOR','BOARD 2: S. REYES  vs  P. LINDQVIST'],'#0a0a14','#6aff8a',6,2);
     const fc=[['#c8141e','#f2f2f2','#2a4ab0'],['#1a8a3a','#f2f2f2','#e8642a'],['#f2c230','#1a1a1a','#c8141e'],['#2a6ad8','#f2c230','#2a6ad8'],['#f2f2f2','#c8141e','#f2f2f2'],['#1a8a3a','#f2c230','#2a4ab0']];
     fc.forEach((cs,i)=>{ const c=canvasTex(48,32); cs.forEach((col,k)=>{ c.x.fillStyle=col; c.x.fillRect(k*16,0,16,32); }); c.t.needsUpdate=true; for(const z of [157.1,172.9]){ const m=hwPlane(root,c.t,142.5+i*1.5,G+4.4,z,0,1.2,0.8); mcyl(root,0.02,0.02,1.2,mm(0xc8c8c8),141.85+i*1.5,G+4.2,z,4); } });
     for(let x=142;x<=148;x+=1.2)mb(root,0.5,0.5,0.5,mm(0x2a3a7a),x,G+0.25,174.4-1.6); }
@@ -12989,8 +12988,13 @@ function buildHwLife(){ clearHwLife(); const root=new THREE.Group(); scene.add(r
   // vehicles: Magnus's red Italian convertible, parked right by the hotel, and a few other cars
   if(!demo){ const v=makeVehicle('magnus',125.5,G,143.5,0); freeVehicles.push(v); K.car=v; for(const [x,z,t] of [[112,140.5,'family'],[116,140.5,'sports'],[146,140.5,'pickup'],[150,152.5,'taxi'],[40,130,'family'],[200,177.5,'pickup']]){ if(!VEH[t])continue; const c=makeVehicle(t,x,G,z,z>140&&z<142?0:Math.PI/2); freeVehicles.push(c); } }
   K.speak.push(K.nina,K.koa,K.kimo,K.vale,K.hale,K.bart,K.kai,K.malia,K.lei,K.pua,K.lucky,...K.band,...K.walkers.map(w=>w.a),...K.folk);
-  hwSetShirt(); dressHero(); }
-function clearHwLife(){ const K=hwK; if(!K)return; if(K.watch&&K.watch.parent)K.watch.parent.remove(K.watch); scene.remove(K.root); odFree(K.root); hwK=null; hwHud(false); hwCaseClose(); if(typeof rig!=='undefined'&&rig)dressHero(); }
+  hwCastBuild(K); hwNames(K); hwSetShirt(); dressHero(); }
+function hwNames(K){ const N=(a,nm,role,lines)=>Object.assign(a,{nm,role,lines}); N(K.vale,'Dr. Adrian Vale','tournament director',[]); N(K.hale,'Victor Hale','operations manager',[]);
+  N(K.sofia,'Sofia Reyes','international chess star and your strongest rival',['Board 2 is mine. The trophy will be too.','Vale and I argued last year about a ruling. He was wrong.','Nice mustache. Is it insured?']);
+  N(K.cross,'Lord Reginald Cross','the tournament\'s wealthy sponsor',['A quarter of a million dollars in prize money, old boy. My company\'s money!','Have you tried the canapés? I paid for the canapés.','Hale handles the money. I just sign things. Lots of things.']);
+  N(K.elena,'Elena Marsh','investigative journalist',['Chess tournaments are usually boring. This one isn\'t. Ask yourself why.','Have you noticed how often Victor Hale checks his watch?']);
+  N(K.mercer,'Captain Jack Mercer','head of resort security',['Keep your player badge on you at all times.','The analysis suite is Dr. Vale\'s private room. Keycard only.','I\'ve got cameras on every door in this hotel.']); }
+function clearHwLife(){ const K=hwK; if(!K)return; if(K.watch&&K.watch.parent)K.watch.parent.remove(K.watch); scene.remove(K.root); odFree(K.root); hwK=null; hwHud(false); hwCaseClose(); hwChessClose(); if(hwTalkEl){ hwTalkEl.remove(); hwTalkEl=null; } if(typeof rig!=='undefined'&&rig)dressHero(); }
 function hwPlants(K){ const G=HWC.G, r=mulberry32(seed+5), palms=[], jung=[], ferns=[], flowers=[];
   const ok=(x,z)=>{ const sy=standY(x|0,z|0), b=get(x|0,sy-1,z|0); if(get(x|0,sy,z|0)||get(x|0,sy+1,z|0)||get(x|0,sy+2,z|0))return null; return {y:sy,b}; };
   const bad=(x,z)=>hwIn(x,z,HWC.H,3)||hwIn(x,z,HWC.park,1)||hwIn(x,z,{x0:98,x1:162,z0:175,z1:194})||Math.abs(z-129.5)<4||(Math.abs(x-129.5)<3&&z>84&&z<140)||(Math.abs(x-53.5)<3&&z>56&&z<132)||Math.hypot(x-HWC.pad[0],z-HWC.pad[1])<8||hwIn(x,z,{x0:120,x1:140,z0:146,z1:156})||(x>172&&z>174&&z<192);
@@ -13041,7 +13045,7 @@ function hwPlaceAt(p){ const x=p[0], z=p[2], y=p[1], G=HWC.G; if(Math.hypot(x-HW
   if(x>=34&&x<=98&&z>194)return 'surf'; if(x>170&&z>172)return 'marina'; if(hwIn(x,z,HWC.town))return 'town'; if(x>174&&x<224&&z>88&&z<126)return 'golf'; if(z>58&&z<126&&!hwFlat(x,z))return 'jungle'; return null; }
 function hwTick(dt){ const K=hwK; K.t+=dt; K.frame++; const t=K.t, G=HWC.G, play=!demo&&onHawaii(), me=pl.p;
   for(const w of K.walkers){ if(w.film)continue; if(w.wait>0){ w.wait-=dt; odWalk(w.a,dt,false,7); } else { w.u+=w.dir*w.sp*dt/w.len; if(w.u>1){ w.u=1; w.dir=-1; } if(w.u<0){ w.u=0; w.dir=1; } const dx=(w.p1[0]-w.p0[0])*w.dir, dz=(w.p1[2]-w.p0[2])*w.dir; w.a.g.rotation.y=Math.atan2(-dx,-dz); odWalk(w.a,dt,true,7); }
-    const p=odL(w.p0,w.p1,w.u); w.a.g.position.set(p[0],G,p[2]); if(play&&Math.hypot(me[0]-p[0],me[2]-p[2])<0.9&&Math.abs(me[1]-G)<1.5&&!(w.wait>0)){ w.wait=1.6; elFace(w.a,me); if(t-(w.bumpT||-9)>6){ w.bumpT=t; odSay({speak:K.speak},w.a,['Oh! Excuse me!','Aren\'t you Magnus, the chess champion?','Aloha! Nice shirt!','Did you see the SunBlocka posters?','Mahalo! (That means thank you.)'][Math.floor(Math.random()*5)]); } } }
+    const p=odL(w.p0,w.p1,w.u); w.a.g.position.set(p[0],G,p[2]); if(play&&Math.hypot(me[0]-p[0],me[2]-p[2])<0.9&&Math.abs(me[1]-G)<1.5&&!(w.wait>0)){ w.wait=1.6; elFace(w.a,me); if(t-(w.bumpT||-9)>6){ w.bumpT=t; { const L=hwGossip(); odSay({speak:K.speak},w.a,L[Math.floor(Math.random()*L.length)]); } } } }
   if(K.frame%2===0)hwPalmSway(K,t);
   // the waves: they build up as they roll in, curl, and break into foam on the sand
   for(const w of K.waves){ w.u+=dt/(w.big?12:9); if(w.u>1)w.u-=1; const u=w.u, z=w.z0+(w.z1-w.z0)*u; let s=w.big?0.3+0.95*Math.sin(Math.min(u,0.82)/0.82*Math.PI/2):0.3+0.4*Math.sin(Math.min(u,0.82)/0.82*Math.PI/2); if(u>0.82)s*=Math.max(0.15,1-(u-0.82)/0.18);
@@ -13056,7 +13060,7 @@ function hwTick(dt){ const K=hwK; K.t+=dt; K.frame++; const t=K.t, G=HWC.G, play
   for(const b of K.birds){ b.a+=dt*b.sp; const x=b.c[0]+Math.cos(b.a)*b.r, z=b.c[1]+Math.sin(b.a)*b.r; b.g.position.set(x,b.h+Math.sin(t*0.7+b.r)*1.5,z); b.g.rotation.y=-b.a; const f=Math.sin(t*12+b.r)*0.6; b.g.wl.rotation.z=f; b.g.wr.rotation.z=-f; }
   for(const s of K.swim){ s.a.g.position.set(s.x+Math.sin(t*0.3+s.ph)*1.2,G-1.45+Math.sin(t*2+s.ph)*0.08,s.z+Math.cos(t*0.25+s.ph)*0.8); s.a.R.armL.rotation.x=Math.sin(t*3+s.ph)*0.6; s.a.R.armR.rotation.x=-Math.sin(t*3+s.ph)*0.6; }
   if(!demo){ const anim=a=>animRig(a.R,dt,0); K.band.forEach((a,i)=>{ a.R.armR.rotation.x=1.1+Math.sin(t*(i===2?6:9)+i)*0.25; anim(a); });
-    for(const p of [K.nina,K.koa,K.kimo,K.vale,K.hale,K.bart,K.kai,K.malia,K.lei,K.pua,K.lucky,K.chef])if(p.g.visible){ if(Math.hypot(me[0]-p.g.position.x,me[2]-p.g.position.z)<6&&Math.abs(me[1]-p.g.position.y)<3)elFace(p,me); else if(p.home)p.g.rotation.y+=(p.home[3]-p.g.rotation.y)*Math.min(1,dt*2); anim(p); }
+    for(const p of [K.nina,K.koa,K.kimo,K.vale,K.hale,K.bart,K.kai,K.malia,K.lei,K.pua,K.lucky,K.chef,...K.cast2])if(p.g.visible){ if(!p.noFace&&Math.hypot(me[0]-p.g.position.x,me[2]-p.g.position.z)<6&&Math.abs(me[1]-p.g.position.y)<3)elFace(p,me); else if(p.home)p.g.rotation.y+=(p.home[3]-p.g.rotation.y)*Math.min(1,dt*2); anim(p); }
     K.hale.R.armL.rotation.x=Math.sin(t*0.9)>0.6?1.5:0.2; K.folk.forEach(anim); }
   for(const p of K.speak)if(p.bubT>0){ p.bubT-=dt; if(p.bubT<=0)odBubOff(p.g,p); }
   for(const s of K.secrets){ if(!s.g.visible)continue; s.ring.rotation.x+=dt*1.5; s.ring.rotation.y+=dt*2; s.gem.position.y=0.6+Math.sin(t*3+s.i)*0.1; if(play&&Math.hypot(me[0]-s.p[0],me[2]-s.p[2])<1.5&&Math.abs(me[1]-s.p[1])<2.4)hwSecretGet(s); }
@@ -13066,7 +13070,7 @@ function hwTick(dt){ const K=hwK; K.t+=dt; K.frame++; const t=K.t, G=HWC.G, play
     for(const q of K.puffs){ if(!q.on)continue; q.t+=dt; q.sp.position.y+=dt*1.6; q.sp.position.x+=dt*0.5; const s=1+q.t*1.6; q.sp.scale.set(s,s,1); q.sp.material.opacity=Math.max(0,0.55-q.t*0.14); q.sp.visible=true; if(q.t>4){ q.on=false; q.sp.visible=false; } }
     K.lava.material.color.setHSL(0.05+Math.sin(t*1.3)*0.015,1,0.5+Math.sin(t*2.1)*0.06); }
   K.spray.scale.set(1,1+Math.sin(t*6)*0.08,1); if(K.car)K.car.vm.g.visible=true;
-  if(play){ const R=hwRegion(); if(R!==K.region){ K.region=R; hwSky(R==='cave'?'cave':'day'); } hwQuests(dt); hwBump(dt); }
+  if(play){ const R=hwRegion(); if(R!==K.region){ K.region=R; hwSky(R==='cave'?'cave':(K.baseSky||'day')); } hwQuests(dt); hwQuests2(dt); hwBump(dt); }
   hwHud(play); if(play&&!K.tip&&K.t>2.5){ K.tip=true; toast('🌺 Aloha, Magnus! "Every mystery is just a chess game where somebody forgot to tell you the rules." Walk up to the Palm Royale\'s entrance to check in. Tap 📋 for your case file.'); }
   if((demo&&demo.sc&&typeof isHw==='function'&&isHw(demo.sc))||play)hwMusicTick(dt); }
 // walk round tree trunks, not through them
@@ -13085,31 +13089,20 @@ function hwQuests(dt){ const K=hwK, D=K.done, me=pl.p, G=HWC.G;
   if(!D.ball&&hwInBall(me)){ D.ball=true; hwSave(); toast('♞ The Grand Ballroom: chess tables, cameras, flags from every country and the championship trophy on the stage. Meet the organizers!'); }
   const pl2=hwPlaceAt(me); if(pl2&&!D['v_'+pl2]){ D['v_'+pl2]=true; hwSave(); const P=HW_PLACES.find(q=>q[0]===pl2); if(P&&pl2!=='resort')toast(P[1]+' discovered! '+P[2]); }
   if(!D.ch1&&D.arrive&&D.lobby&&D.checkin&&D.suite&&D.ball&&D.vale&&D.hale&&D.poster){ D.ch1=true; coins+=25; updateHUD(); hwSave(); queueSave(); burst(me[0]-0.5,me[1]+1.6,me[2]-0.5,new THREE.Color(0xffd23a),30); sfx('buy');
-    setTimeout(()=>toast('🏆 CHAPTER 1 COMPLETE: Arrival at the Palm Royale! +25 coins. The tournament starts tomorrow... Chapter 2 arrives in the next update. Until then, the whole island is yours to explore!'),600); } }
-function hwNextGoal(){ const D=hwK.done; return !D.arrive?'Walk up to Kimo at the hotel entrance':!D.lobby?'Walk into the Palm Royale lobby':!D.checkin?'Check in with Nina at the front desk':!D.suite?'Take the elevator up to your suite':!D.ball?'Find the championship ballroom (east wing)':!(D.vale&&D.hale)?'Meet the organizers: Dr. Vale and Victor Hale':!D.poster?'Find out who the celebrity guest is (look for a poster)':'Chapter 1 complete! Explore the island'; }
+    setTimeout(()=>toast('🏆 CHAPTER 1 COMPLETE: Arrival at the Palm Royale! +25 coins. The tournament starts tomorrow... Get ready for the tournament...'),600); setTimeout(()=>hwChapterStart(2),2400); } }
+function hwGoal1(){ const D=hwK.done; return !D.arrive?'Walk up to Kimo at the hotel entrance':!D.lobby?'Walk into the Palm Royale lobby':!D.checkin?'Check in with Nina at the front desk':!D.suite?'Take the elevator up to your suite':!D.ball?'Find the championship ballroom (east wing)':!(D.vale&&D.hale)?'Meet the organizers: Dr. Vale and Victor Hale':!D.poster?'Find out who the celebrity guest is (look for a poster)':'Chapter 1 complete! Explore the island'; }
 let hwHudEl=null, hwCaseBtn=null, hwCaseEl=null;
 function hwHud(show){ if(!hwHudEl){ if(!show)return; hwHudEl=document.createElement('div'); hwHudEl.className='ui'; hwHudEl.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(98px + env(safe-area-inset-top));z-index:6;font:800 12px sans-serif;color:#fff;background:rgba(10,60,70,.86);border:2px solid #f2c230;border-radius:12px;padding:5px 10px;display:none;pointer-events:none;max-width:min(70vw,330px)'; document.body.appendChild(hwHudEl);
     hwCaseBtn=document.createElement('button'); hwCaseBtn.className='ui'; hwCaseBtn.textContent='📋 Case file'; hwCaseBtn.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(152px + env(safe-area-inset-top));z-index:6;font:800 13px sans-serif;padding:6px 10px;border-radius:12px;border:2px solid #f2c230;background:rgba(200,20,30,.88);color:#fff;display:none';
     hwCaseBtn.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); hwCaseOpen(); }); document.body.appendChild(hwCaseBtn); }
-  hwHudEl.style.display=show?'block':'none'; hwCaseBtn.style.display=show?'block':'none'; if(show&&hwK){ const K=hwK, g=hwNextGoal(), key=g+'|'+K.secGot.length+'|'+K.done.checkin;
-    if(hwHudEl.dataset.k!==key){ hwHudEl.dataset.k=key; hwHudEl.innerHTML='<div style="white-space:nowrap">🌺 MAGNUS PI · Ch. 1: Arrival'+(K.done.checkin?' · 🔑':'')+' · ✨ '+K.secGot.length+'/'+HW_SECRETS.length+'</div><div style="font-weight:700;opacity:.92;margin-top:2px">➜ '+g+'</div>'; } } }
+  hwHudEl.style.display=show?'block':'none'; hwCaseBtn.style.display=show?'block':'none'; if(show&&hwK){ const K=hwK, g=hwNextGoal(), key=g+'|'+K.secGot.length+'|'+K.done.checkin+'|'+K.clues.length+'|'+hwChapter();
+    if(hwHudEl.dataset.k!==key){ hwHudEl.dataset.k=key; hwHudEl.innerHTML='<div style="white-space:nowrap">🌺 MAGNUS PI · Ch. '+Math.min(hwChapter(),4)+(K.done.checkin?' · 🔑':'')+(K.clues.length?' · 📓 '+K.clues.length:'')+' · ✨ '+K.secGot.length+'/'+HW_SECRETS.length+'</div><div style="font-weight:700;opacity:.92;margin-top:2px">➜ '+g+'</div>'; } } }
 function hwCaseClose(){ if(hwCaseEl){ hwCaseEl.remove(); hwCaseEl=null; } }
-function hwCaseOpen(){ hwCaseClose(); const K=hwK; if(!K)return; const D=K.done, ck=b=>b?'✅':'⬜';
-  const steps=[[D.arrive,'Arrive at the Palm Royale in style'],[D.lobby,'Enter the hotel lobby'],[D.checkin,'Check in with Nina and collect your room key'],[D.suite,'Visit your ocean-view suite'],[D.ball,'Find the championship ballroom'],[D.vale&&D.hale,'Meet the tournament organizers'],[D.poster,'Discover the celebrity guest announcement']];
-  const met=[['Nina Park','front desk',D.checkin],['Kimo','bellhop',D.arrive],['Dr. Adrian Vale','tournament director',D.vale],['Victor Hale','operations manager',D.hale]];
-  hwCaseEl=document.createElement('div'); hwCaseEl.className='ui'; hwCaseEl.style.cssText='position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px';
-  hwCaseEl.innerHTML='<div style="max-width:520px;width:100%;max-height:86vh;overflow:auto;background:#fbf4e2;color:#2a1a10;border:3px solid #c8141e;border-radius:16px;padding:14px 16px;font:600 14px sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)">'+
-    '<div style="font:900 20px sans-serif;color:#c8141e">📋 MAGNUS PI · Case file</div><div style="font-style:italic;margin:2px 0 10px">"Every mystery is just a chess game where somebody forgot to tell you the rules."</div>'+
-    '<div style="font:900 15px sans-serif">Chapter 1: Arrival at the Palm Royale '+(D.ch1?'🏆':'')+'</div>'+steps.map(([b,s])=>'<div>'+ck(b)+' '+s+'</div>').join('')+'<div style="margin-top:6px;color:#0a6a6a"><b>Next:</b> '+hwNextGoal()+'</div>'+
-    '<div style="font:900 15px sans-serif;margin-top:10px">People you\'ve met</div>'+met.map(([n,r,b])=>'<div>'+(b?'🙂 <b>'+n+'</b>, '+r:'❔ ???')+'</div>').join('')+
-    '<div style="font:900 15px sans-serif;margin-top:10px">Places discovered ('+HW_PLACES.filter(p=>D['v_'+p[0]]).length+'/'+HW_PLACES.length+')</div><div>'+HW_PLACES.map(p=>D['v_'+p[0]]?p[1]:'❔ ???').join(' · ')+'</div>'+
-    '<div style="font:900 15px sans-serif;margin-top:10px">Island secrets ('+K.secGot.length+'/'+HW_SECRETS.length+')</div>'+HW_SECRETS.map((s,i)=>'<div>'+(K.secGot.includes(i)?s.n:'❔ Somewhere out there...')+'</div>').join('')+
-    '<div style="margin-top:10px;opacity:.75">Chapters 2 to 10 (the chess championship, the murder, and the investigation) arrive in future updates.</div><button class="mbtn" id="hwCaseX" style="margin-top:12px;width:100%">Close</button></div>';
-  document.body.appendChild(hwCaseEl); const x=hwCaseEl.querySelector('#hwCaseX'); x.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); hwCaseClose(); }); hwCaseEl.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(e.target===hwCaseEl)hwCaseClose(); }); }
+function hwCaseOpen(){ hwCaseClose(); const K=hwK; if(!K)return; hwCaseEl=hwOverlay(hwCaseHTML()); hwBtn(hwCaseEl,'hwCaseX',hwCaseClose); hwCaseEl.addEventListener('click',e=>{ if(e.target===hwCaseEl)hwCaseClose(); }); }
 // --- talking, and the things you can do
 const HW_SHIRTS=[['#c8141e','classic red'],['#1a4ab0','ocean blue'],['#1a7a3a','jungle green'],['#e8a020','sunshine yellow'],['#1a1a1a','midnight black']];
 function hwSetShirt(){ HW_MAGNUS.topC=HW_SHIRTS[(hwK&&hwK.shirt)||0][0]; }
-function hwAction(){ const K=hwK; if(!K||!onHawaii()||demo)return null; const me=pl.p, G=HWC.G, D=K.done, nr=(a,r,dy)=>{ const p=a.g?a.g.position:{x:a[0],y:a[1],z:a[2]}; return Math.hypot(me[0]-p.x,me[2]-p.z)<r&&Math.abs(me[1]-p.y)<(dy||2); }, say=hwSay, pick=a=>a[Math.floor(Math.random()*a.length)];
+function hwAction(){ const K=hwK; if(!K||!onHawaii()||demo)return null; { const r2=hwAction2(); if(r2)return r2; } const me=pl.p, G=HWC.G, D=K.done, nr=(a,r,dy)=>{ if(a.g&&!a.g.visible)return false; const p=a.g?a.g.position:{x:a[0],y:a[1],z:a[2]}; return Math.hypot(me[0]-p.x,me[2]-p.z)<r&&Math.abs(me[1]-p.y)<(dy||2); }, say=hwSay, pick=a=>a[Math.floor(Math.random()*a.length)];
   if(nr([HWC.elev[0],G,HWC.elev[1]],1.9))return {label:'🛗 Elevator up to your suite',fn:()=>{ if(!D.checkin){ toast('🔑 The elevator needs a room key. Check in with Nina at the front desk first.'); return; } pl.p=[HWC.elevUp[0],HW_UP,HWC.elevUp[1]]; pl.v=[0,0,0]; yaw=-Math.PI/2; sfx('buy'); toast('🛗 Ding! Top floor. Your suite is at the east end of the hall.'); }};
   if(nr([HWC.elevUp[0],HW_UP,HWC.elevUp[1]],1.9))return {label:'🛗 Elevator down to the lobby',fn:()=>{ pl.p=[HWC.elev[0]+1.2,G,HWC.elev[1]]; pl.v=[0,0,0]; yaw=-Math.PI/2; sfx('buy'); }};
   if(nr(K.nina,3.4))return !D.checkin?{label:'🛎️ Check in with Nina',fn:()=>{ say(K.nina,'Aloha, Mr. Magnus! I\'m Nina Park. Your ocean-view suite is ready: top floor, east end.'); setTimeout(()=>{ if(!hwK)return; say(K.nina,'Here\'s your room key. The elevator is by the restaurant. And if you need to know anything about this resort... ask me.'); D.checkin=true; hwSave(); sfx('coin'); toast('🔑 You got your room key! Take the elevator (by the Ocean Terrace door, left side of the lobby) up to your suite.'); },3200); }}
@@ -13152,6 +13145,196 @@ function hwMusicTick(dt){ if(odUserSong()||!AC||!sfxOn||!noiseBuf)return; if(!de
       if(A.pad&&b===0){ elNote('tri',midiF(root+24+4),t,sp*T.bar*0.95,0.014); elNote('tri',midiF(root+24+7),t,sp*T.bar*0.95,0.012); }
       if(A.shk&&b%2===1)rjTamb(t,0.03); if(A.shk&&b===4)wfDrum(t,'tom',0.06);
       K.mE++; K.mNext+=sp; } }catch(e){} }
+// --- the chessboard: a pop-up board you play by tapping a piece, then a square. Every puzzle was checked with a chess
+// engine: each has exactly one winning first move, and the opponent's answers are forced (or the best defence).
+const HW_PUZ={
+  fork:{fen:'r3k2r/ppp2ppp/8/3N4/8/8/PPP2PPP/R3K2R',title:'Dr. Vale\'s warm-up',intro:'White to move and win material. Look for a move that attacks two things at once.',line:[{u:'d5c7',r:'e8d7',say:'Check! And the rook is attacked too...'},{u:'c7a8'}],hint:'A knight can attack the king and the rook in the corner at the same time.',win:'Knight fork! A knight attacking two pieces at once. Chess players call it a "family fork" when it hits the king, queen and rook.'},
+  match:{fen:'r1b2k1r/ppp1bppp/8/1B1Q4/5q2/2P5/PPP2PPP/R3R1K1',title:'Round 1, Board 1: Magnus vs. T. Okafor',intro:'White to move: checkmate in 2. Okafor\'s king is stuck on f8 behind his own pieces.',line:[{u:'d5d8',r:'e7d8',say:'He has to take the queen...'},{u:'e1e8'}],hint:'Give away your queen with check on d8. Then the e-file is open for your rook.',win:'Checkmate! A queen sacrifice, then the rook mates on the back rank, protected by the bishop on b5.'},
+  g1:{fen:'6k1/5ppp/8/8/8/8/5PPP/R5K1',title:'A game with a hotel guest',intro:'White to move: checkmate in 1. The black king is trapped behind its own pawns.',line:[{u:'a1a8'}],hint:'Your rook can reach the back row.',win:'Back-rank mate! The king\'s own pawns block its escape.'},
+  g2:{fen:'6rk/6pp/7N/8/8/8/6PP/6K1',title:'A game with a hotel guest',intro:'White to move: checkmate in 1. The king is surrounded by its own pieces...',line:[{u:'h6f7'}],hint:'Only one piece can jump over everything.',win:'Smothered mate! The king is smothered by its own pieces, and the knight delivers the check.'},
+  g3:{fen:'7k/8/6K1/8/8/8/8/1Q6',title:'A game with a hotel guest',intro:'White to move: checkmate in 1 with the queen.',line:[{u:'b1b8'}],hint:'Your king already guards g7 and h7. Cover the whole back row.',win:'Checkmate! The queen covers the back row and the king guards the rest.'},
+  g4:{fen:'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR',title:'A game with a hotel guest',intro:'White to move: checkmate in 1. Black has played the opening carelessly.',line:[{u:'h5f7'}],hint:'f7 is only guarded by the king, and your bishop is aiming at it too.',win:'Scholar\'s mate! The quickest common trap in chess: the queen and bishop team up on f7.'},
+  crime:{fen:'6k1/4qppp/8/8/8/P7/1QR2PPP/3r2K1',title:'📸 The crime-scene chessboard',view:true,intro:'The position on Dr. Vale\'s board. White\'s king on g1 is in check from the black rook on d1, and it can\'t escape: the pawns block it. This is checkmate. Black won.'}};
+const HW_GLYPH={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+let hwChessEl=null;
+function hwFen(f){ const b=[]; for(const row of f.split(' ')[0].split('/')){ const r=[]; for(const ch of row){ if(/\d/.test(ch))for(let i=0;i<+ch;i++)r.push(''); else r.push(ch); } b.push(r); } return b; }
+function hwSq(u){ return [8-(+u[1]),u.charCodeAt(0)-97]; } // [row, col] with row 0 = rank 8
+function hwMoves(b,r,c){ const p=b[r][c]; if(!p)return []; const wh=p===p.toUpperCase(), out=[], t=p.toLowerCase(), own=(R,C)=>b[R][C]&&(b[R][C]===b[R][C].toUpperCase())===wh, inb=(R,C)=>R>=0&&R<8&&C>=0&&C<8;
+  const ray=(dr,dc,one)=>{ let R=r+dr, C=c+dc; while(inb(R,C)){ if(own(R,C))break; out.push([R,C]); if(b[R][C]||one)break; R+=dr; C+=dc; } };
+  if(t==='n')for(const [a,d] of [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])ray(a,d,true);
+  if(t==='b'||t==='q')for(const [a,d] of [[1,1],[1,-1],[-1,1],[-1,-1]])ray(a,d,t==='k');
+  if(t==='r'||t==='q')for(const [a,d] of [[1,0],[-1,0],[0,1],[0,-1]])ray(a,d,false);
+  if(t==='k')for(const [a,d] of [[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]])ray(a,d,true);
+  if(t==='p'){ const f=wh?-1:1, st=wh?6:1; if(inb(r+f,c)&&!b[r+f][c]){ out.push([r+f,c]); if(r===st&&!b[r+2*f][c])out.push([r+2*f,c]); } for(const d of [-1,1])if(inb(r+f,c+d)&&b[r+f][c+d]&&!own(r+f,c+d))out.push([r+f,c+d]); }
+  return out; }
+function hwChessClose(){ if(hwChessEl){ hwChessEl.remove(); hwChessEl=null; } }
+function hwOverlay(html,border){ if(document.pointerLockElement)document.exitPointerLock(); const el=document.createElement('div'); el.className='ui'; el.style.cssText='position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:12px';
+  el.innerHTML='<div class="hwbox" style="max-width:520px;width:100%;max-height:92vh;overflow:auto;background:#fbf4e2;color:#2a1a10;border:3px solid '+(border||'#c8141e')+';border-radius:16px;padding:12px 14px;font:600 14px sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)">'+html+'</div>';
+  for(const ev of ['pointerdown','mousedown','touchstart','click','wheel'])el.addEventListener(ev,e=>e.stopPropagation(),{passive:ev==='wheel'||ev==='touchstart'}); document.body.appendChild(el); return el; }
+function hwBtn(el,id,fn){ const b=el.querySelector('#'+id); if(b)b.addEventListener('click',e=>{ e.preventDefault(); e.stopPropagation(); fn(); }); }
+// open a puzzle: cb(true) when it is solved; closing early leaves it to try again later
+function hwChessOpen(key,cb){ hwChessClose(); const Z=HW_PUZ[key]; if(!Z)return; const st={b:hwFen(Z.fen),step:0,sel:null,last:null,busy:false,tries:0,done:false};
+  const cs=Math.max(30,Math.min(50,Math.floor((Math.min(innerWidth,540)-70)/8)));
+  hwChessEl=hwOverlay('<div style="font:900 18px sans-serif;color:#c8141e">'+Z.title+'</div><div style="margin:4px 0 8px">'+Z.intro+'</div><div id="hwBd" style="display:grid;grid-template-columns:16px repeat(8,'+cs+'px);grid-auto-rows:'+cs+'px;justify-content:center;user-select:none;-webkit-user-select:none"></div>'+
+    '<div id="hwFb" style="min-height:40px;margin-top:8px;font-weight:800;color:#0a6a6a">'+(Z.view?'':'You play White. Tap a white piece, then tap where it should go.')+'</div><div style="display:flex;gap:8px;margin-top:6px">'+(Z.view?'':'<button class="mbtn gray" id="hwHint" style="flex:1">💡 Hint</button>')+'<button class="mbtn" id="hwX" style="flex:1">'+(Z.view?'Close':'✖ Not now')+'</button></div>','#c8141e');
+  const bd=hwChessEl.querySelector('#hwBd'), fb=hwChessEl.querySelector('#hwFb'), msg=(t,c)=>{ fb.style.color=c||'#0a6a6a'; fb.textContent=t; };
+  const draw=()=>{ const tg=st.sel?hwMoves(st.b,st.sel[0],st.sel[1]).map(([r,c])=>r*8+c):[]; let h='';
+    for(let r=0;r<8;r++){ h+='<div style="display:flex;align-items:center;justify-content:center;font:800 11px sans-serif;color:#8a6a4a">'+(8-r)+'</div>';
+      for(let c=0;c<8;c++){ const p=st.b[r][c], dark=(r+c)%2===1, sel=st.sel&&st.sel[0]===r&&st.sel[1]===c, lt=st.last&&st.last.some(q=>q[0]===r&&q[1]===c), tgt=tg.includes(r*8+c);
+        const bg=sel?'#f2c230':lt?(dark?'#b8a040':'#e8d878'):dark?'#a8784a':'#f2dcb0', wh=p&&p===p.toUpperCase();
+        h+='<div data-r="'+r+'" data-c="'+c+'" style="background:'+bg+';display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;font-size:'+Math.floor(cs*0.78)+'px;line-height:1;color:'+(wh?'#fff':'#111')+';text-shadow:'+(wh?'0 0 2px #000,0 0 2px #000':'0 0 1px #fff')+'">'+(p?HW_GLYPH[p]:'')+(tgt?'<span style="position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(10,106,106,.55)"></span>':'')+'</div>'; } }
+    h+='<div></div>'+'abcdefgh'.split('').map(l=>'<div style="text-align:center;font:800 11px sans-serif;color:#8a6a4a;height:14px">'+l+'</div>').join(''); bd.innerHTML=h; bd.style.gridAutoRows=''; bd.style.gridTemplateRows='repeat(8,'+cs+'px) 14px'; };
+  const mv=(u)=>{ const [r0,c0]=hwSq(u.slice(0,2)), [r1,c1]=hwSq(u.slice(2,4)); st.b[r1][c1]=st.b[r0][c0]; st.b[r0][c0]=''; st.last=[[r0,c0],[r1,c1]]; };
+  const tap=(r,c)=>{ if(Z.view||st.busy||st.done)return; const p=st.b[r][c];
+    if(st.sel){ const ok=hwMoves(st.b,st.sel[0],st.sel[1]).some(q=>q[0]===r&&q[1]===c); if(ok){ const u='abcdefgh'[st.sel[1]]+(8-st.sel[0])+'abcdefgh'[c]+(8-r), want=Z.line[st.step];
+        if(u===want.u){ mv(u); st.sel=null; sfx('buy'); st.step++; draw();
+          if(st.step>=Z.line.length){ st.done=true; msg('✅ '+Z.win,'#1a7a3a'); setTimeout(()=>{ hwChessClose(); cb&&cb(true,st.tries); },2600); return; }
+          if(want.r){ st.busy=true; msg(want.say||'Your opponent replies...'); setTimeout(()=>{ if(!hwChessEl)return; mv(want.r); st.busy=false; draw(); msg('Your move again!'); },900); } return; }
+        st.tries++; st.sel=null; draw(); msg(st.tries>=2?'Not that one. Try the 💡 hint!':'That move is allowed, but it doesn\'t win. Look again!','#c8141e'); bd.animate&&bd.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:240}); return; } }
+    if(p&&p===p.toUpperCase()){ st.sel=[r,c]; draw(); } else { st.sel=null; draw(); } };
+  bd.addEventListener('click',e=>{ const d=e.target.closest('[data-r]'); if(d)tap(+d.dataset.r,+d.dataset.c); });
+  hwBtn(hwChessEl,'hwX',()=>{ hwChessClose(); if(Z.view&&cb)cb(true); }); hwBtn(hwChessEl,'hwHint',()=>msg('💡 '+Z.hint,'#8a5a1a')); draw(); }
+// a conversation with answer buttons: qs=[[question, [[answer, reply], ...]], ...]; cb(choices) at the end
+let hwTalkEl=null;
+function hwTalk(who,qs,cb){ if(hwTalkEl)hwTalkEl.remove(); let i=0; const picks=[];
+  const show=(reply)=>{ if(hwTalkEl)hwTalkEl.remove(); const q=qs[i];
+    hwTalkEl=hwOverlay('<div style="font:900 17px sans-serif;color:#c8141e">'+who+'</div>'+(reply?'<div style="margin:6px 0;padding:6px 8px;background:#efe4c8;border-radius:10px">'+reply+'</div>':'')+
+      (q?'<div style="margin:8px 0;font-weight:800">“'+q[0]+'”</div>'+q[1].map((a,k)=>'<button class="mbtn gray" data-k="'+k+'" style="display:block;width:100%;margin:6px 0;text-align:left;white-space:normal">🗨️ '+a[0]+'</button>').join(''):'<button class="mbtn" id="hwTk" style="width:100%;margin-top:8px">Done</button>'),'#0a6a6a');
+    hwTalkEl.querySelectorAll('[data-k]').forEach(bt=>bt.addEventListener('click',e=>{ e.stopPropagation(); const k=+bt.dataset.k; picks.push(k); sfx('buy'); const rep=q[1][k][1]; i++; show(rep); }));
+    hwBtn(hwTalkEl,'hwTk',()=>{ hwTalkEl.remove(); hwTalkEl=null; cb&&cb(picks); }); };
+  show(null); }
+// --- Chapters 2 and 3: the rest of the cast, the tournament, the announcement, and the murder
+Object.assign(HW_CAST,{sofia:{skin:'#d8a880',eyes:'#2a1a10',hair:'long',hairC:'#1a1010',top:'jacket',topC:'#8a1a3a',bottom:'pants',bottomC:'#1a1a1a',shoes:'shoes',shoeC:'#1a1a1a'},
+  cross:{skin:'#f0d0b8',eyes:'#3a5a7a',hair:'short',hairC:'#e8e8e0',beard:'short',top:'jacket',topC:'#f2eee0',bottom:'pants',bottomC:'#f2eee0',shoes:'shoes',shoeC:'#5a3a1a',hat:'cowboy',hatC:'#e8dcb8',neck:'bandana',neckC:'#8a1a2a'},
+  elena:{skin:'#f0d0b0',eyes:'#3a6a4a',hair:'ponytail',hairC:'#c8682a',top:'long',topC:'#2a6ad8',bottom:'skirt',bottomC:'#3a3a3a',shoes:'shoes',shoeC:'#2a2a2a',glasses:'round'},
+  mercer:{skin:'#c89a70',eyes:'#2a1a10',hair:'buzz',hairC:'#2a2a2a',beard:'stubble',top:'long',topC:'#1a2a4a',bottom:'pants',bottomC:'#1a2a4a',shoes:'boots',shoeC:'#1a1a1a',glasses:'shades',hat:'cap',hatC:'#1a2a4a',belt:'buckle'},
+  okafor:{skin:'#6a4a30',eyes:'#2a1a10',hair:'short',hairC:'#141010',top:'jacket',topC:'#3a6a3a',bottom:'pants',bottomC:'#2a2a2a',shoes:'shoes',shoeC:'#1a1a1a',glasses:'round'},
+  akana:{skin:'#b8845a',eyes:'#2a1a10',hair:'bun',hairC:'#141010',top:'jacket',topC:'#4a4a52',bottom:'pants',bottomC:'#2a2a2a',shoes:'shoes',shoeC:'#1a1a1a'},
+  cop:{skin:'#c89a70',eyes:'#2a1a10',hair:'short',hairC:'#141010',top:'long',topC:'#1a2a5a',bottom:'pants',bottomC:'#1a2a5a',shoes:'boots',shoeC:'#1a1a1a',hat:'cap',hatC:'#1a2a5a',belt:'buckle'},
+  guest:{skin:'#f0d0b8',eyes:'#3a4a6a',hair:'bald',hairC:'#a8a8a0',beard:'long',top:'flannel',topC:'#2a8a8a',bottom:'shorts',bottomC:'#e8e2d0',shoes:'sneakers',shoeC:'#f2eee6',hat:'cowboy',hatC:'#e8dcb8'}});
+// the clues: what you find goes in your case file. Each one has a kind (like a detective's notebook tabs)
+const HW_CLUES={announce:['📢','Dr. Vale\'s announcement','Interviews','At the party, Dr. Vale said he had found "a serious problem in the tournament\'s financial records, and possibly in the results themselves." He planned to reveal everything at 9 AM.'],
+  elena:['📰','Elena\'s story','Interviews','Elena Marsh admitted she is secretly writing a story about where the tournament\'s money goes.'],
+  o_hale:['😰','Victor Hale\'s reaction','Observations','When Dr. Vale made his announcement, Victor Hale went pale and dropped his clipboard.'],
+  o_cross:['🍸','Lord Cross\'s reaction','Observations','Lord Cross laughed too loudly, called it "preposterous", and marched off to the bar.'],
+  o_sofia:['😏','Sofia Reyes\'s reaction','Observations','Sofia Reyes smiled and said "About time." She argued with Dr. Vale over a ruling last year.'],
+  o_elena:['✍️','Elena Marsh\'s reaction','Observations','Elena Marsh was already writing before Dr. Vale finished his sentence. Did she know what he would say?'],
+  o_mercer:['📻','Captain Mercer\'s reaction','Observations','Captain Mercer whispered into his radio and left the ballroom in a hurry.'],
+  board:['♟️','The crime-scene chessboard','Chess positions','On Dr. Vale\'s board: Black has checkmated White with a rook on the back rank. It isn\'t a random mess. It\'s the end of a real game. A message?'],
+  clock:['⏱️','The stopped tournament clock','Timelines','The tournament clock on the table was stopped at 11:47 PM. Someone pressed pause. That\'s probably when it happened.'],
+  desk:['🗂️','Dr. Vale\'s desk','Financial evidence','An empty folder labeled PRIZE FUND AUDIT. Whatever Dr. Vale found is gone, and so is his laptop.'],
+  card:['💳','A staff access card','Access records','A tournament staff card on the floor, the name scratched off. The stripe says OPS-STAFF: the operations department. But lots of people have used these cards.'],
+  paper:['📄','A torn note','Documents','A torn scrap in Dr. Vale\'s handwriting: "...NAL POSITION... BOARD 7... $250,0..."'],
+  drink:['🍹','Two glasses','Observations','Dr. Vale\'s iced tea was spilled. A second glass sat untouched, with a lime wedge. He had a visitor: someone he knew well enough to share a drink with. The ice had all melted.'],
+  cufflink:['🔎','A gold cufflink','Observations','A gold cufflink by the door, engraved with a fancy "C". Lord Cross wears cufflinks like this...'],
+  mercer:['🛡️','Mercer\'s security log','Access records','Captain Mercer says the cameras and door logs "glitched" from 11:30 PM to 12:10 AM. The suite door locks by itself and only opens with a keycard.'],
+  mismatch:['📊','The results don\'t match','Chess positions','The crime-scene position is the end of Board 7: Ferreira (White) vs. Kowalczyk (Black). On the board, Kowalczyk checkmated Ferreira. But the official scoreboard says FERREIRA WON. Somebody changed the result.']};
+const HW_SUSPECTS=[['sofia','Sofia Reyes','Magnus\'s strongest rival',['o_sofia']],['cross','Lord Reginald Cross','the wealthy tournament sponsor',['o_cross','cufflink']],['elena','Elena Marsh','investigative journalist',['elena','o_elena']],['mercer','Captain Jack Mercer','resort security chief',['o_mercer','mercer']],['hale','Victor Hale','tournament operations manager',['o_hale','card']]];
+const HW_SCENE=[['board',152.2,160.2,'📸 Photograph the chessboard'],['clock',152.8,160.9,'⏱️ Examine the tournament clock'],['desk',153.6,158.2,'🗂️ Inspect Dr. Vale\'s desk'],['card',151.2,160.6,'💳 Examine the card on the floor'],['paper',154.6,160.6,'📄 Pick up the torn paper'],['drink',152.4,158.3,'🍹 Examine the spilled drink'],['cufflink',150.3,158.4,'🔎 Something shiny by the door...']];
+const HW_CORE=['board','clock','desk','card','paper','drink'];
+function hwChapter(){ const D=hwK.done; return !D.ch1?1:!D.ch2?2:!D.ch3?3:4; }
+const HW_CH_NAMES=['','Arrival at the Palm Royale','The Chess Championship','The Murder at the Chess Tournament','The Surfing Detective'];
+function hwClue(id,quiet){ const K=hwK; if(!K||K.clues.includes(id))return false; K.clues.push(id); hwSave(); queueSave(); const C=HW_CLUES[id]; if(!quiet){ sfx('coin'); toast('📓 Clue added to your case file: '+C[0]+' '+C[1]+'. '+C[3]); } return true; }
+function hwCastBuild(K){ const G=HWC.G, root=K.root;
+  K.sofia=hwP(root,'sofia',147,G,166.2,Math.PI/2); K.cross=hwP(root,'cross',151,G,170.5,Math.PI/2); K.elena=hwP(root,'elena',142.6,G,170.6,Math.PI*0.75); K.mercer=hwP(root,'mercer',141.6,G,161.2,-Math.PI/2);
+  K.okafor=hwP(root,'okafor',144.45,G-0.2,163.5,Math.PI/2); odSit(K.okafor); K.okafor.noFace=true; K.akana=hwP(root,'akana',148.3,G,158.3,-Math.PI/2); K.cop=hwP(root,'cop',130.5,G,155,Math.PI);
+  K.guest=hwP(root,'guest',126.95,G-0.2,170.5,Math.PI/2); odSit(K.guest); K.guest.noFace=true; hwChessTable(root,126,G,170.5,Math.PI/2);
+  // the crime scene props (shown in Chapter 3): police tape at the suite door, evidence markers, the card, the note, the glasses, the cufflink
+  const S=K.scene=grp(root,0,0,0); { const tape=mm(0xf2d020); for(const y of [0.7,1.3]){ const t=mb(S,0.06,0.1,1.6,tape,149.05,G+y,159.5); t.rotation.x=y>1?0.25:-0.25; } }
+  HW_SCENE.forEach(([id,x,z],i)=>{ const m=grp(S,x+0.25,G,z+0.25); const t=mb(m,0.2,0.22,0.06,mm(0xf2d020),0,0.11,0); t.rotation.x=0.3; mb(m,0.08,0.08,0.01,mm(0x1a1a1a),0,0.13,-0.04); });
+  mb(S,0.34,0.02,0.22,mm(0x2a6ad8),151.2,G+0.02,160.6); mb(S,0.3,0.01,0.22,mm(0xf6f4ee),154.6,G+0.02,160.6); mb(S,0.1,0.02,0.1,mm(0xe8b830,{emissive:0x2a2000}),150.3,G+0.02,158.4);
+  for(const [x,c,tip] of [[152.4,0xc89a40,1],[153.6,0xd8f0e0,0]]){ const g=grp(S,x,G+0.8,158.3); const gl=mcyl(g,0.06,0.05,0.16,new THREE.MeshLambertMaterial({color:c,transparent:true,opacity:0.7}),0,0.08,0,8); gl.material.userData.own=true; if(tip)g.rotation.z=Math.PI/2; else msph(g,0.04,mm(0x6ac83a),0.05,0.17,0); }
+  { const pud=new THREE.Mesh(new THREE.CircleGeometry(0.35,12),new THREE.MeshLambertMaterial({color:0xc89a40,transparent:true,opacity:0.6})); pud.material.userData.own=true; pud.rotation.x=-Math.PI/2; pud.position.set(152.6,G+0.81,158.4); S.add(pud); }
+  K.cast2=[K.sofia,K.cross,K.elena,K.mercer,K.okafor,K.akana,K.cop,K.guest]; K.speak.push(...K.cast2); hwStage(); }
+// where everyone is, and what is shown, for the chapter you are in
+function hwStage(){ const K=hwK; if(!K)return; const D=K.done, ch=hwChapter(), G=HWC.G, put=(a,x,z,ry,y)=>{ a.g.position.set(x,y===undefined?G:y,z); a.g.rotation.y=ry; a.home=[x,y===undefined?G:y,z,ry]; a.g.visible=true; };
+  for(const a of [K.sofia,K.cross,K.elena,K.mercer,K.okafor,K.akana,K.cop])a.g.visible=false; K.vale.g.visible=true; K.scene.visible=false;
+  if(ch===2){ put(K.sofia,147,166.2,Math.PI/2); put(K.cross,151,170.5,Math.PI/2); put(K.elena,142.6,170.6,Math.PI*0.75); put(K.mercer,141.6,161.2,-Math.PI/2); if(!D.match){ put(K.okafor,144.45,163.5,Math.PI/2,G-0.2); }
+    if(D.announce){ put(K.vale,153,159.6,Math.PI/2); } }
+  if(ch>=3){ K.vale.g.visible=false; put(K.akana,148.3,158.3,-Math.PI/2); put(K.mercer,148.2,160.6,-Math.PI/2); put(K.cop,130.5,155,Math.PI); put(K.sofia,127,167.5,Math.PI); put(K.cross,135,163,-Math.PI/2); put(K.elena,133,159,Math.PI*0.8); put(K.hale,150,169,Math.PI/2); K.scene.visible=true; }
+  hwScoreboard(); if(K.baseSky)hwSky(K.baseSky); }
+function hwScoreboard(){ const K=hwK; if(!K)return; if(K.score){ K.score.parent.remove(K.score); K.score.geometry.dispose(); K.score.material.map.dispose(); K.score.material.dispose(); }
+  const D=K.done, lines=D.match?['ROUND 1 RESULTS','B1  MAGNUS 1 – 0 OKAFOR','B2  REYES ½ – ½ LINDQVIST','B7  FERREIRA 1 – 0 KOWALCZYK']:['ROUND 1  ·  TODAY','B1  MAGNUS  vs  T. OKAFOR','B2  S. REYES  vs  P. LINDQVIST','B7  D. FERREIRA  vs  H. KOWALCZYK'];
+  K.score=hwSign(K.root,155.6,HWC.G+3.8,167.5,-Math.PI/2,lines,'#0a0a14','#6aff8a',6,2.4); }
+function hwGossip(){ const ch=hwK?hwChapter():1; return ch>=3?['Did you hear? Somebody died at the chess tournament!','The police closed the whole ballroom...','I heard the door was locked from the inside!','They say Dr. Vale knew a secret.','Is the tournament cancelled? I bet on Sofia!']
+  :ch===2?['The chess tournament started today!','Is that Magnus? The champion?','Dr. Vale looks so serious today.','I hear the prize is a quarter of a million dollars!','Aloha! Good luck in your match!']:['Oh! Excuse me!','Aren\'t you Magnus, the chess champion?','Aloha! Nice shirt!','Did you see the SunBlocka posters?','Mahalo! (That means thank you.)']; }
+function hwGoal2(){ const K=hwK, D=K.done, met=['m_sofia','m_cross','m_elena','m_mercer'].filter(k=>D[k]).length;
+  return met<4?'Meet the players and guests in the ballroom ('+met+'/4)':!D.warm?'Warm up: solve Dr. Vale\'s puzzle (talk to him)':!D.match?'Play your opening match at Board 1':!D.press?'Give Elena Marsh a press interview':!D.announce?'Join the victory party: talk to Dr. Vale':'Watch how people react: who looks nervous? ('+K.clues.filter(c=>c.startsWith('o_')).length+'/3)'; }
+function hwGoal3(){ const K=hwK, D=K.done, n=HW_CORE.filter(c=>K.clues.includes(c)).length;
+  return !D.m_ok?'Talk to Captain Mercer at the analysis suite':n<HW_CORE.length?'Examine the crime scene ('+n+'/'+HW_CORE.length+' clues)':!K.clues.includes('mercer')?'Ask Captain Mercer about the security system':!K.clues.includes('mismatch')?'Compare the crime-scene board with the ballroom scoreboard':'Chapter 3 complete! Review your case file'; }
+function hwNextGoal(){ const ch=hwChapter(); return ch===1?hwGoal1():ch===2?hwGoal2():ch===3?hwGoal3():'Chapter 4 (The Surfing Detective) arrives in the next update. Explore!'; }
+function hwChapterStart(n){ const K=hwK; if(!K)return; hwStage(); if(n===2)setTimeout(()=>{ if(hwK)toast('♞ CHAPTER 2: THE CHESS CHAMPIONSHIP. The International Masters begins! Head to the Grand Ballroom and meet the players.'); },3200);
+  if(n===3){ K.baseSky='day'; hwStage(); toast('🚨 CHAPTER 3: THE MURDER AT THE CHESS TOURNAMENT. The next morning, Dr. Adrian Vale is found dead in his locked analysis suite. The police have closed the ballroom. The tournament is suspended.'); hwSfx('siren'); } }
+function hwSfx(k){ odS(v=>{ if(k==='siren'){ for(let i=0;i<4;i++)tone('sine',700,1000,0.5,0.04*v,i*0.55); } else if(k==='clap'){ for(let i=0;i<14;i++)setTimeout(()=>{ try{ noise(2200,0.06,0.07*v,'bandpass'); }catch(e){} },i*70+Math.random()*60); } else if(k==='gasp')noise(900,0.6,0.1*v,'bandpass'); else if(k==='camera'){ noise(4000,0.08,0.12*v,'highpass'); tone('square',1800,1800,0.04,0.02*v,0.05); } }); }
+// the party: Dr. Vale's announcement, everyone's reactions, and Vale walking off to his suite
+function hwAnnounce(){ const K=hwK, G=HWC.G; if(K.partyT)return; K.partyT=1; const at=(ms,fn)=>setTimeout(()=>{ if(hwK===K)fn(); },ms), say=hwSay;
+  const spots=[[K.vale,153,167.5,Math.PI/2,G+1],[K.hale,151,164.5,Math.PI*0.6],[K.cross,151,170.5,Math.PI*0.4],[K.sofia,148.6,168.5,Math.PI/2],[K.elena,148.6,166,Math.PI/2],[K.mercer,148,171,Math.PI*0.4]];
+  for(const [a,x,z,ry,y] of spots){ a.g.position.set(x,y||G,z); a.g.rotation.y=ry; a.home=[x,y||G,z,ry]; a.g.visible=true; }
+  hwSfx('clap'); say(K.vale,'Ladies and gentlemen! Congratulations to Magnus on a brilliant first win!');
+  at(3600,()=>say(K.vale,'But before we celebrate... I have discovered a serious problem in the tournament\'s financial records.')); at(7600,()=>{ say(K.vale,'And possibly in the results themselves. I will reveal everything tomorrow morning at nine.'); hwSfx('gasp'); hwClue('announce',true); });
+  at(11000,()=>{ say(K.hale,'W-wait, Doctor, surely we can discuss this privately?'); K.hale.R.armL.rotation.x=0; }); at(12400,()=>say(K.cross,'Preposterous! Ha! Ha ha!')); at(13800,()=>say(K.sofia,'About time.')); at(15200,()=>say(K.elena,'Now THAT is a story.')); at(16600,()=>say(K.mercer,'Everyone, please stay calm.'));
+  at(18600,()=>{ say(K.vale,'Good night, everyone. I have work to do.'); }); at(21000,()=>{ K.done.announce=true; K.partyT=0; hwStage(); hwSave(); toast('📢 Dr. Vale walks into his private analysis suite and shuts the door. Did you see the faces in the room? Watch the people who heard the announcement (find 3 who look nervous).'); }); }
+// watching the suspects after the announcement
+function hwWatch(id){ const K=hwK; if(!hwClue('o_'+id))return; const n=K.clues.filter(c=>c.startsWith('o_')).length; if(n>=3&&!K.done.ch2){ K.done.ch2=true; hwSave(); coins+=20; updateHUD();
+    setTimeout(()=>{ if(!hwK)return; toast('🌙 CHAPTER 2 COMPLETE! +20 coins. That night, the party ends. Dr. Vale\'s light stays on late in the analysis suite...'); K.baseSky='night'; hwSky('night'); },2400);
+    setTimeout(()=>{ if(!hwK)return; hwChapterStart(3); },9000); } }
+function hwInSuiteA(p){ return hwIn(p[0],p[2],{x0:149.6,x1:155.5,z0:156.6,z1:161.6})&&p[1]<HWC.G+4; }
+function hwQuests2(dt){ const K=hwK, D=K.done, me=pl.p, ch=hwChapter();
+  // the analysis suite is private (and later, a crime scene): you can't walk in unless you're allowed
+  if(hwInSuiteA(me)&&!(ch===3&&D.m_ok)){ pl.p=[147.6,HWC.G,159.5]; pl.v=[0,0,0]; if(!K.turned||t0()-K.turned>4){ K.turned=t0(); const a=ch>=3?K.mercer:K.hale; if(a.g.visible)hwSay(a,ch>=3?'Whoa! That\'s a crime scene, Magnus. Talk to me first.':'That\'s Dr. Vale\'s private analysis suite. Nobody goes in!'); } }
+  if(ch===3&&HW_CORE.every(c=>K.clues.includes(c))&&K.clues.includes('mercer')&&K.clues.includes('mismatch')&&!D.ch3){ D.ch3=true; hwSave(); coins+=30; updateHUD(); burst(me[0]-0.5,me[1]+1.6,me[2]-0.5,new THREE.Color(0xffd23a),30);
+    setTimeout(()=>toast('🏆 CHAPTER 3 COMPLETE! +30 coins. Somebody changed a result, and Dr. Vale found out. Chapter 4 (The Surfing Detective) arrives in the next update. Open your 📋 case file to review every clue.'),800); } }
+function hwAction2(){ const K=hwK, me=pl.p, G=HWC.G, D=K.done, ch=hwChapter(), say=hwSay, pick=a=>a[Math.floor(Math.random()*a.length)];
+  const nr=(a,r,dy)=>{ if(a.g&&!a.g.visible)return false; const p=a.g?a.g.position:{x:a[0],y:a[1],z:a[2]}; return Math.hypot(me[0]-p.x,me[2]-p.z)<r&&Math.abs(me[1]-p.y)<(dy||2); };
+  // chess with a hotel guest in the lobby, any time
+  if(nr(K.guest,2.4))return {label:'♟️ Play a quick game with a hotel guest',fn:()=>{ const keys=['g1','g2','g3','g4'], k=keys[(K.gi||0)%4]; K.gi=(K.gi||0)+1; say(K.guest,pick(['A game, champ? Go easy on me!','Ha! Let\'s see that famous genius.','My grandson will never believe this!']));
+    hwChessOpen(k,ok=>{ if(!ok||!hwK)return; const first=!K.done['gw_'+k]; K.done['gw_'+k]=true; hwSave(); if(first){ coins+=3; updateHUD(); } say(K.guest,pick(['Checkmate?! Already?','Wow! I need a mai tai after that.','You really are the champion!'])); toast('♟️ You won!'+(first?' +3 coins.':'')+' Chess has more possible games than there are atoms in the observable universe.'); }); }};
+  if(ch===2){
+    const meet=(a,k,line)=>({label:D[k]?'💬 Talk to '+a.nm:'🤝 Meet '+a.nm,fn:()=>{ say(a,D[k]?pick(a.lines):line); if(!D[k]){ D[k]=true; hwSave(); toast('🤝 You met '+a.nm+', '+a.role+'.'); } }});
+    if(D.announce&&!D.ch2){ for(const [a,id] of [[K.hale,'hale'],[K.cross,'cross'],[K.sofia,'sofia'],[K.elena,'elena'],[K.mercer,'mercer']])if(nr(a,5,3)&&!K.clues.includes('o_'+id))return {label:'👀 Watch '+a.nm+'\'s reaction',fn:()=>hwWatch(id)}; }
+    if(nr(K.vale,2.8)){ if(!D.warm)return {label:'♞ Solve Dr. Vale\'s warm-up puzzle',fn:()=>{ say(K.vale,'Before your match, a little warm-up. Find the fork!'); hwChessOpen('fork',ok=>{ if(!ok||!hwK)return; D.warm=true; hwSave(); coins+=5; updateHUD(); say(K.vale,'Elegant! You are ready for Board 1.'); toast('♞ Puzzle solved! +5 coins. Now play your opening match at Board 1 (the first table).'); }); }};
+      if(D.match&&D.press&&!D.announce)return {label:'🥂 Join the victory party',fn:hwAnnounce}; }
+    if(D.warm&&!D.match&&nr([143.5,G,163.5],2.2))return {label:'♟️ Play your opening match vs. T. Okafor',fn:()=>{ say(K.okafor,'Good luck, champion. You will need it.'); hwChessOpen('match',ok=>{ if(!ok||!hwK)return; D.match=true; hwSave(); coins+=15; updateHUD(); hwSfx('clap'); say(K.okafor,'I resign. Brilliant queen sacrifice!'); setTimeout(()=>{ if(hwK){ K.okafor.g.visible=false; hwStage(); } },3000); toast('🏆 Magnus wins his opening match! +15 coins. The reporters are waiting: give Elena Marsh an interview.'); hwScoreboard(); }); }};
+    if(!D.warm&&nr([143.5,G,163.5],2.2))return {label:'♟️ Board 1 (warm up with Dr. Vale first)',fn:()=>toast('♞ Dr. Vale wants you to warm up first. He\'s by the stage.')};
+    if(nr(K.elena,2.6)&&D.match&&!D.press)return {label:'🎤 Give Elena a press interview',fn:hwPress};
+    { const L=[[K.sofia,'m_sofia','Magnus. Sofia Reyes. I hear you play chess... for a man in that shirt.'],[K.cross,'m_cross','Lord Reginald Cross, old boy! I\'m paying for all of this. The trophy, the prize, the canapés. You\'re welcome.'],[K.elena,'m_elena','Elena Marsh, Pacific Herald. I cover chess, crime, and sometimes both.'],[K.mercer,'m_mercer','Captain Jack Mercer, resort security. Nothing happens at the Palm Royale without me knowing.']]
+      .filter(q=>nr(q[0],2.6)).sort((x,y)=>Math.hypot(me[0]-x[0].g.position.x,me[2]-x[0].g.position.z)-Math.hypot(me[0]-y[0].g.position.x,me[2]-y[0].g.position.z)); if(L.length)return meet(...L[0]); } }
+  if(ch>=3){
+    if(nr(K.mercer,2.6)){ if(!D.m_ok)return {label:'🛡️ Talk to Captain Mercer',fn:()=>{ say(K.mercer,'Stay out of this, Magnus. This is a police matter now.'); setTimeout(()=>{ if(!hwK)return; hwSay(K.me,'I\'ve spent my entire life looking for the one move nobody else can see. I think I\'ll manage.'); },3200);
+        setTimeout(()=>{ if(!hwK)return; say(K.akana,'Detective Ruth Akana. Let him look, Captain. Gloves on, Mr. Magnus. Touch nothing... much.'); D.m_ok=true; hwSave(); toast('🧤 You may enter the analysis suite. Look closely at everything: walk up to each yellow evidence marker.'); },6600); }};
+      if(HW_CORE.filter(c=>K.clues.includes(c)).length>=4&&!K.clues.includes('mercer'))return {label:'🛡️ Ask Mercer about the security system',fn:()=>{ say(K.mercer,'The cameras and the door logs... glitched. From eleven thirty to ten past midnight. It happens.'); setTimeout(()=>{ if(!hwK)return; hwSay(K.me,'Forty minutes of nothing, on the one night it mattered. Fascinating.'); hwClue('mercer'); },3200); }};
+      return {label:'🛡️ Talk to Captain Mercer',fn:()=>say(K.mercer,pick(['I run a tight ship. Mostly.','The door locks itself. You need a keycard to get in.','Don\'t make me regret this, Magnus.']))}; }
+    if(nr(K.akana,2.6))return {label:'🕵️ Talk to Detective Akana',fn:()=>say(K.akana,pick(['The doctor was found at 7 this morning by a cleaner. No signs of a fight.','Everyone at that party had a reason to be nervous. I\'m interviewing all of them.','Find me something real, Mr. Magnus, and I\'ll listen.']))};
+    if(D.m_ok&&hwInSuiteA(me)){ const lk=lookDir(), px=me[0]+lk.x*1.1, pz=me[2]+lk.z*1.1; let best=null, bd=1.6; for(const [id,x,z,lb] of HW_SCENE){ if(K.clues.includes(id))continue; const d=Math.hypot(px-x,pz-z); if(d<bd){ bd=d; best=[id,lb]; } }
+      if(best)return {label:best[1],fn:()=>{ const id=best[0]; if(id==='board'){ hwSfx('camera'); hwChessOpen('crime',()=>{ if(hwK){ hwClue('board'); setTimeout(()=>{ if(hwK)hwSay(hwK.me,'Somebody left me a message. Every mystery is just a chess game...'); },2600); } }); return; } if(id==='clock')hwSay(K.me,'11:47. Even the clock stopped to think.'); if(id==='drink')hwSay(K.me,'Two glasses. He wasn\'t alone.'); hwClue(id); }}; }
+    if(K.clues.includes('board')&&!K.clues.includes('mismatch')&&Math.hypot(me[0]-155,me[2]-167.5)<4.2&&me[1]<G+3)return {label:'📊 Compare the scoreboard with your photo',fn:()=>{ hwSay(K.me,'Board 7: Ferreira won? Impossible. On Dr. Vale\'s board, Ferreira was checkmated.'); hwClue('mismatch'); }};
+    if(nr(K.sofia,2.6))return {label:'💬 Talk to Sofia Reyes',fn:()=>say(K.sofia,pick(['Yes, I argued with Vale last year. A disputed ruling. That doesn\'t make me a killer.','I was analyzing my game in my room all night. Alone. Obviously.','If someone was cheating at this tournament, I want to know who.']))};
+    if(nr(K.cross,2.6))return {label:'💬 Talk to Lord Cross',fn:()=>say(K.cross,K.clues.includes('cufflink')?pick(['My cufflink? I... visited Adrian at ten o\'clock to talk about the budget. I left at half past! Ask anyone!','Lost it ages ago, old boy. Ages! Possibly last night.']):pick(['Dreadful business. Simply dreadful. Waiter!','My company\'s accounts are spotless. Spotless!','Adrian and I had our disagreements. Who doesn\'t?']))};
+    if(nr(K.elena,2.6))return {label:'💬 Talk to Elena Marsh',fn:()=>say(K.elena,pick(['Off the record? Vale was going to give me documents today. Now they\'re gone.','I was at the press bar until midnight. Ask the bartender.','Somebody in this hotel is very, very scared, Magnus.']))};
+    if(nr(K.hale,2.8))return {label:'💬 Talk to Victor Hale',fn:()=>say(K.hale,pick(['Terrible. Terrible! The schedule is ruined. I mean... poor Adrian.','I wasn\'t even at the hotel last night. I was on a helicopter tour. Very scenic.','Badges? Every staff member has one. Anybody could have dropped that card.']))};
+    if(nr(K.cop,2.4))return {label:'👮 Talk to the police officer',fn:()=>say(K.cop,pick(['The ballroom is closed, sir. Investigation in progress.','Move along, please. Nothing to see here. Well, plenty to see. But move along.']))}; }
+  return null; }
+function hwPress(){ const K=hwK; hwTalk('🎤 Press interview with Elena Marsh, Pacific Herald',[
+  ['Magnus! How does it feel to win your first game in Hawaii?',[['Like a mai tai: sweet, cold, and over too fast.','Elena laughs. "I\'m printing that."'],['I\'d describe it, but you\'d need a chessboard and three hours.','"Our readers have about three seconds, Magnus."'],['Honestly? I was distracted by the ocean view.','"The ocean view beat Okafor? Noted."']]],
+  ['Sofia Reyes says you\'re "all mustache and no endgame." Your response?',[['The mustache IS the endgame.','"Bold. Very bold."'],['Sofia is brilliant. I\'ll tell her so... after I beat her.','"Gracious AND smug. Impressive."'],['No comment. (Strokes mustache thoughtfully.)','She writes: "Strokes mustache thoughtfully."']]],
+  ['Off the record... have you noticed anything strange about this tournament?',[['The prize money seems awfully big for such a nervous organizer.','Elena lowers her voice. "You noticed that too? Between us, I\'m writing a story about where this tournament\'s money goes."'],['Only that Victor Hale has checked his watch 300 times.','"312. I counted." She lowers her voice: "I\'m writing a story about this tournament\'s money. Keep that quiet."'],['Strange? I\'m wearing a Hawaiian shirt at a chess tournament.','"Fair." Then, quietly: "Off the record, I\'m investigating this tournament\'s money. Something smells fishy."']]]],
+  ()=>{ if(!hwK)return; hwK.done.press=true; hwSave(); coins+=5; updateHUD(); hwClue('elena',true); toast('🎤 Interview done! +5 coins. Elena is investigating the tournament\'s money (added to your case file). Now join the victory party: talk to Dr. Vale.'); }); }
+// the case file
+function hwCaseHTML(){ const K=hwK, D=K.done, ck=b=>b?'✅':'⬜', ch=hwChapter(), h=[], sec=t=>'<div style="font:900 15px sans-serif;margin-top:10px;color:#0e1a3a">'+t+'</div>';
+  h.push('<div style="font:900 20px sans-serif;color:#c8141e">📋 MAGNUS PI · Case file</div><div style="font-style:italic;margin:2px 0 6px">"Every mystery is just a chess game where somebody forgot to tell you the rules."</div>');
+  h.push('<div style="padding:6px 8px;background:#e8f2ee;border-radius:10px"><b>Chapter '+Math.min(ch,4)+': '+HW_CH_NAMES[Math.min(ch,4)]+'</b><br>➜ '+hwNextGoal()+'</div>');
+  const s1=[[D.arrive,'Arrive at the Palm Royale in style'],[D.lobby,'Enter the hotel lobby'],[D.checkin,'Check in and collect your room key'],[D.suite,'Visit your ocean-view suite'],[D.ball,'Find the championship ballroom'],[D.vale&&D.hale,'Meet the tournament organizers'],[D.poster,'Discover the celebrity guest announcement']];
+  const s2=[[['m_sofia','m_cross','m_elena','m_mercer'].every(k=>D[k]),'Meet the players and guests'],[D.warm,'Solve the warm-up puzzle'],[D.match,'Win your opening match'],[D.press,'Give a press interview'],[D.announce,'Hear Dr. Vale\'s announcement'],[K.clues.filter(c=>c.startsWith('o_')).length>=3,'Notice who looks nervous']];
+  const s3=[[D.m_ok,'Get past Captain Mercer'],[HW_CORE.every(c=>K.clues.includes(c)),'Examine the crime scene'],[K.clues.includes('mercer'),'Question security about the cameras'],[K.clues.includes('mismatch'),'Compare the board with the scoreboard']];
+  [[1,s1,D.ch1],[2,s2,D.ch2],[3,s3,D.ch3]].forEach(([n,s,done])=>{ if(n>ch)return; h.push('<details'+(n===ch?' open':'')+'><summary style="font:900 14px sans-serif;margin-top:8px;cursor:pointer">Chapter '+n+': '+HW_CH_NAMES[n]+(done?' 🏆':'')+'</summary>'+s.map(([b,t])=>'<div>'+ck(b)+' '+t+'</div>').join('')+'</details>'); });
+  if(K.clues.length){ h.push(sec('📓 Clues ('+K.clues.length+')')); const cats={}; for(const id of K.clues){ const C=HW_CLUES[id]; (cats[C[2]]=cats[C[2]]||[]).push(C); }
+    for(const c in cats)h.push('<div style="margin-top:4px;font-weight:900;color:#8a5a1a">'+c+'</div>'+cats[c].map(C=>'<div style="margin:2px 0 4px 6px">'+C[0]+' <b>'+C[1]+':</b> <span style="font-weight:500">'+C[3]+'</span></div>').join('')); }
+  if(ch>=2){ h.push(sec('🕵️ Suspects')); for(const [k,n,r,cl] of HW_SUSPECTS){ const met=k==='hale'?D.hale:D['m_'+k]; if(!met)continue; const notes=cl.filter(c=>K.clues.includes(c)).map(c=>HW_CLUES[c][1]); h.push('<div style="margin:3px 0"><b>'+n+'</b>, '+r+(notes.length?'<div style="font-weight:500;margin-left:8px">Notes: '+notes.join(' · ')+'</div>':'')+'</div>'); } h.push('<div style="font-weight:500;opacity:.8;margin-top:4px">Don\'t accuse anyone yet. Connect the evidence first.</div>'); }
+  const met=[['Nina Park','front desk',D.checkin],['Kimo','bellhop',D.arrive],['Dr. Adrian Vale','tournament director',D.vale],['Victor Hale','operations manager',D.hale]];
+  h.push(sec('🙂 People you\'ve met')+'<div>'+met.filter(m=>m[2]).map(m=>'<b>'+m[0]+'</b> ('+m[1]+')').join(' · ')+'</div>');
+  h.push(sec('🗺️ Places discovered ('+HW_PLACES.filter(p=>D['v_'+p[0]]).length+'/'+HW_PLACES.length+')')+'<div>'+HW_PLACES.map(p=>D['v_'+p[0]]?p[1]:'❔ ???').join(' · ')+'</div>');
+  h.push(sec('✨ Island secrets ('+K.secGot.length+'/'+HW_SECRETS.length+')')+HW_SECRETS.map((s,i)=>'<div>'+(K.secGot.includes(i)?s.n:'❔ Somewhere out there...')+'</div>').join(''));
+  h.push('<div style="margin-top:10px;opacity:.75">Chapters 4 to 10 arrive in future updates.</div><button class="mbtn" id="hwCaseX" style="margin-top:12px;width:100%">Close</button>'); return h.join(''); }
 // ================= PETS =================
 // Make a cat or a dog at the Pet Shop and it follows you everywhere, through portals too (one at a time). Tap it to say Sit,
 // again for Stay, again to call it back. It guards you from monsters (dogs bite harder than cats) and can get hurt: out of
