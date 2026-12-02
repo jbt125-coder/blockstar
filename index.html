@@ -12783,13 +12783,13 @@ function generateHawaii(s){ seed=s; world=new Uint8Array(N); meta=new Uint8Array
     F(136,G,158,136,G,165,ID.planks); F(139,G+1,158,139,G+3,165,ID.bookshelf); // the lobby bar and its shelves
     // the ballroom: a black-and-white floor, a stage at the east end, and the private analysis suite in its north-east corner
     { const Bl=HWC.ball; for(let x=Bl.x0;x<=Bl.x1;x++)for(let z=Bl.z0;z<=Bl.z1;z++)P(x,G-1,z,(x+z)%2?ID.quartz:ID.basalt); F(152,G,163,155,G,172,ID.planks);
-      const A=HWC.anal; F(A.x0-1,G,A.z0,A.x0-1,G+5,A.z1+1,ID.marble); F(A.x0-1,G,A.z1+1,A.x1,G+5,A.z1+1,ID.marble); F(A.x0-1,G,159,A.x0-1,G+1,159,0); for(let x=A.x0;x<=A.x1;x++)for(let z=A.z0;z<=A.z1;z++)P(x,G-1,z,ID.planks); }
+      const A=HWC.anal; F(A.x0-1,G,A.z0,A.x0-1,G+5,A.z1+1,ID.marble); F(A.x0-1,G,A.z1+1,A.x1,G+5,A.z1+1,ID.marble); F(A.x0-1,G,159,A.x0-1,G+2,159,0); for(let x=A.x0;x<=A.x1;x++)for(let z=A.z0;z<=A.z1;z++)P(x,G-1,z,ID.planks); }
     // the restaurant: a terracotta floor
     for(let x=HWC.rest.x0;x<=HWC.rest.x1;x++)for(let z=HWC.rest.z0;z<=HWC.rest.z1;z++)P(x,G-1,z,(x+z)%2?ID.sandstone:ID.brick);
     // the top floor: a hallway of guest rooms, and Magnus's ocean-view suite over the ballroom, with a balcony
     { const y=G+15; F(105,y-1,164,139,y-1,166,ID.sandstone); for(let x=106;x<=138;x+=4){ F(x,y,157,x,y+2,163,ID.stucco); F(x,y,167,x,y+2,173,ID.stucco); }
       for(let x=105;x<=139;x++){ P(x,y,163,ID.stucco); P(x,y+1,163,ID.stucco); P(x,y+2,163,ID.stucco); P(x,y,167,ID.stucco); P(x,y+1,167,ID.stucco); P(x,y+2,167,ID.stucco); }
-      for(let x=108;x<=136;x+=4){ P(x,y,163,ID.door); P(x,y,167,ID.door); } F(140,y,157,140,y+2,173,ID.stucco); F(140,y,165,140,y+1,165,0);
+      F(140,y,157,140,y+2,173,ID.stucco); F(140,y,165,140,y+2,165,0); F(128,y,163,128,y+2,163,0);
       for(let x=141;x<=155;x++)for(let z=157;z<=173;z++)P(x,y-1,z,(x+z)%3===0?ID.planks:ID.sandstone); F(144,y,z1,152,y+2,z1,0); F(142,y-1,z1+1,154,y-1,z1+3,ID.marble); } }
   // the pool deck: the lagoon pool, the waterfall pool with its rock grotto, a hot tub and the tiki bar
   { const Dk=HWC.deck; pave(Dk.x0,Dk.z0,Dk.x1,Dk.z1,(x,z)=>(x*3+z)%7===0?ID.sandstone:ID.limestone);
@@ -12947,7 +12947,7 @@ function buildHwLife(){ clearHwLife(); const root=new THREE.Group(); scene.add(r
     K.chef=odPerson(root,117,G,158.5,Math.PI/2,mxLook({skin:'#e8c4a0',hair:'short',hairC:'#3a2a1a',top:'long',topC:'#f6f4ee',bottom:'pants',bottomC:'#2a2a2a',shoes:'shoes',shoeC:'#1a1a1a',hat:'tophat',hatC:'#f6f4ee'})); }
   // Magnus's suite: a big bed, a sofa, his own chessboard by the window, a cork board on the wall (for later), and lounge chairs on the balcony
   { const y=HW_UP; mb(root,2.4,0.5,2.8,mm(0x6a4a2a),153.6,y+0.25,159.6); mb(root,2.3,0.2,2.7,mm(0xf6f4ee),153.6,y+0.6,159.6); mb(root,2.3,0.14,1.6,mm(0xc8141e),153.6,y+0.74,160.2); mb(root,2.4,1.2,0.2,mm(0x6a4a2a),153.6,y+0.9,158.1);
-    mb(root,2.6,0.5,0.9,mm(0x2a8a8a),146,y+0.25,160); mb(root,2.6,0.6,0.25,mm(0x2a8a8a),146,y+0.75,159.6); hwChessTable(root,149,y,171,0); mb(root,0.08,1.8,3.6,mm(0xb8875a),141.1,y+1.6,166.5);
+    mb(root,2.6,0.5,0.9,mm(0x2a8a8a),146,y+0.25,160); mb(root,2.6,0.6,0.25,mm(0x2a8a8a),146,y+0.75,159.6); hwChessTable(root,149,y,171,0); mb(root,0.08,1.8,3.6,mm(0xb8875a),141.1,y+1.6,170.6);
     for(const x of [145,149])hwLounger(root,x,y,175.6,Math.PI,0x2ab8c8); }
   // the pool deck: umbrellas and loungers, swimmers in the pools, the band at the tiki bar, the bartender
   { const cols=[0xe8202a,0x2ab8c8,0xf2c230,0x3ac86a,0xe8789a]; let i=0; for(let x=101;x<=160;x+=5){ for(const z of [177,193]){ if(x>137&&x<153&&z===177)continue; if(x>151&&z===193)continue; hwUmbrella(root,x,G,z,cols[i++%cols.length]); hwLounger(root,x+1.4,G,z,z===177?0:Math.PI); } }
@@ -13032,7 +13032,7 @@ function hwPlants(K){ const G=HWC.G, r=mulberry32(seed+5), palms=[], jung=[], fe
 function root2(K){ return K.root; }
 function hwPalmSway(K,t){ const [m4,q,sc,e]=K.palmM, FR=K.FR, v=new THREE.Vector3(); for(const p of K.palms){ const w=Math.sin(t*1.3+p.ph)*0.07; for(let j=0;j<8;j++){ const a=p.a0+j/8*6.283+Math.sin(t*0.9+p.ph+j)*0.04; q.setFromEuler(e.set(0.35+(j%2)*0.25+w,a,0,'YXZ')); m4.compose(v.set(p.c[0],p.c[1],p.c[2]),q,sc.set(1,1,1)); FR.setMatrixAt(p.k*8+j,m4); } } FR.instanceMatrix.needsUpdate=true; }
 // --- the sky: a bright tropical day, a golden sunset, a warm night, the dark of the cave
-function hwSky(k){ const S={day:[0x7cc8f0,[1,1,0.97],80,280],sunset:[0xf29a6a,[1,0.84,0.72],70,250],night:[0x0c1430,[0.45,0.5,0.75],40,180],cave:[0x0a0806,[0.62,0.52,0.46],8,40],storm:[0x4a5260,[0.62,0.64,0.7],40,160]}[k]||[0x7cc8f0,[1,1,0.97],80,280];
+function hwSky(k){ const S={day:[0x7cc8f0,[1,1,0.97],80,280],sunset:[0xf29a6a,[1,0.84,0.72],70,250],dusk:[0x2a1e4a,[0.72,0.66,0.86],60,230],night:[0x0c1430,[0.45,0.5,0.75],40,180],cave:[0x0a0806,[0.62,0.52,0.46],8,40],storm:[0x4a5260,[0.62,0.64,0.7],40,160]}[k]||[0x7cc8f0,[1,1,0.97],80,280];
   scene.background.setHex(S[0]); scene.fog.color.setHex(S[0]); blockMat.color.setRGB(...S[1]); waterMat.color.setRGB(...S[1]); for(const c of clouds)c.visible=k==='day'||k==='sunset'; scene.fog.near=S[2]; scene.fog.far=S[3];
   if(camera.far<380){ camera.far=380; camera.updateProjectionMatrix(); } setWeather('clear'); if(hwK)hwK.sky=k; }
 function hwRegion(){ const p=pl.p; if(p[0]>70&&p[0]<99&&p[2]>32&&p[2]<42&&p[1]<HWC.G+3&&get(Math.floor(p[0]),HWC.G+4,Math.floor(p[2])))return 'cave'; return 'day'; }
@@ -13077,7 +13077,7 @@ function hwTick(dt){ const K=hwK; K.t+=dt; K.frame++; const t=K.t, G=HWC.G, play
       if(P2){ const v=K.vents[Math.floor(Math.random()*K.vents.length)]; P2.on=true; P2.t=0; P2.sp.position.set(v[0]+(Math.random()-0.5),v[1]+0.3,v[2]+(Math.random()-0.5)); } }
     for(const q of K.puffs){ if(!q.on)continue; q.t+=dt; q.sp.position.y+=dt*1.6; q.sp.position.x+=dt*0.5; const s=1+q.t*1.6; q.sp.scale.set(s,s,1); q.sp.material.opacity=Math.max(0,0.55-q.t*0.14); q.sp.visible=true; if(q.t>4){ q.on=false; q.sp.visible=false; } }
     K.lava.material.color.setHSL(0.05+Math.sin(t*1.3)*0.015,1,0.5+Math.sin(t*2.1)*0.06); }
-  hwHeliTick(dt); hwBoatTick(dt); if(K.surf)hwSurfPose(dt);
+  hwHeliTick(dt); hwBoatTick(dt); hwDoorTick(dt); if(K.surf)hwSurfPose(dt);
   K.spray.scale.set(1,1+Math.sin(t*6)*0.08,1); if(K.car)K.car.vm.g.visible=true;
   if(play){ const R=hwRegion(); if(R!==K.region){ K.region=R; hwSky(R==='cave'?'cave':(K.baseSky||'day')); } hwQuests(dt); hwQuests2(dt); hwQuests3(dt); hwQuests4(dt); hwQuests5(dt); if(!hwK.surf&&!hwK.fly.ride&&!hwK.rent.ride&&!hwK.aboard)hwBump(dt); }
   { const gp=play?hwGoalPos():null, b=K.beacon; b.visible=!!gp&&!(hwCv)&&!(hwChessEl)&&!(hwTalkEl); if(gp){ b.position.set(gp[0],gp[1]+2.6+Math.sin(t*3)*0.18,gp[2]); b.ring.rotation.z+=dt*2; } }
@@ -13112,7 +13112,7 @@ function hwCaseOpen(){ hwCaseClose(); const K=hwK; if(!K)return; hwCaseEl=hwOver
 // --- talking, and the things you can do
 const HW_SHIRTS=[['#c8141e','classic red'],['#1a4ab0','ocean blue'],['#1a7a3a','jungle green'],['#e8a020','sunshine yellow'],['#1a1a1a','midnight black']];
 function hwSetShirt(){ HW_MAGNUS.topC=HW_SHIRTS[(hwK&&hwK.shirt)||0][0]; }
-function hwAction(){ const K=hwK; if(!K||!onHawaii()||demo)return null; if(hwCv)return {label:'▶ Continue',fn:hwCvNext}; { const r5=hwAction5(); if(r5)return r5; } { const r4=hwAction4(); if(r4)return r4; } { const r3=hwAction3(); if(r3)return r3; } { const r2=hwAction2(); if(r2)return r2; } const me=pl.p, G=HWC.G, D=K.done, nr=(a,r,dy)=>{ if(a.g&&!a.g.visible)return false; const p=a.g?a.g.position:{x:a[0],y:a[1],z:a[2]}; return Math.hypot(me[0]-p.x,me[2]-p.z)<r&&Math.abs(me[1]-p.y)<(dy||2); }, say=hwSay, pick=a=>a[Math.floor(Math.random()*a.length)];
+function hwAction(){ const K=hwK; if(!K||!onHawaii()||demo)return null; if(hwCv)return {label:'▶ Continue',fn:hwCvNext}; { const r6=hwAction6(); if(r6)return r6; } { const r5=hwAction5(); if(r5)return r5; } { const r4=hwAction4(); if(r4)return r4; } { const r3=hwAction3(); if(r3)return r3; } { const r2=hwAction2(); if(r2)return r2; } const me=pl.p, G=HWC.G, D=K.done, nr=(a,r,dy)=>{ if(a.g&&!a.g.visible)return false; const p=a.g?a.g.position:{x:a[0],y:a[1],z:a[2]}; return Math.hypot(me[0]-p.x,me[2]-p.z)<r&&Math.abs(me[1]-p.y)<(dy||2); }, say=hwSay, pick=a=>a[Math.floor(Math.random()*a.length)];
   if(nr([HWC.elev[0],G,HWC.elev[1]],1.9))return {label:'🛗 Elevator up to your suite',fn:()=>{ if(!D.checkin){ toast('🔑 The elevator needs a room key. Check in with Nina at the front desk first.'); return; } pl.p=[HWC.elevUp[0],HW_UP,HWC.elevUp[1]]; pl.v=[0,0,0]; yaw=-Math.PI/2; sfx('buy'); toast('🛗 Ding! Top floor. Your suite is at the east end of the hall.'); }};
   if(nr([HWC.elevUp[0],HW_UP,HWC.elevUp[1]],1.9))return {label:'🛗 Elevator down to the lobby',fn:()=>{ pl.p=[HWC.elev[0]+1.2,G,HWC.elev[1]]; pl.v=[0,0,0]; yaw=-Math.PI/2; sfx('buy'); }};
   if(nr(K.nina,3.9))return !D.checkin?{label:'🛎️ Check in with Nina',fn:()=>hwConvo([[K.nina,'Aloha, Mr. Magnus! I\'m Nina Park. Your ocean-view suite is ready: top floor, east end.'],[K.nina,'Here\'s your room key. The elevator is right behind me, in the back corner of the lobby. And if you need to know anything about this resort... ask me.'],[null,'🔑 You got your room key! Follow the gold arrow to the elevator (back left corner of the lobby, by the Ocean Terrace restaurant).',()=>{ D.checkin=true; hwSave(); sfx('coin'); }]])}
@@ -13255,7 +13255,7 @@ function hwCastBuild(K){ const G=HWC.G, root=K.root;
   mb(S,0.34,0.02,0.22,mm(0x2a6ad8),151.2,G+0.02,160.6); mb(S,0.3,0.01,0.22,mm(0xf6f4ee),154.6,G+0.02,160.6); mb(S,0.1,0.02,0.1,mm(0xe8b830,{emissive:0x2a2000}),150.3,G+0.02,158.4);
   for(const [x,c,tip] of [[152.4,0xc89a40,1],[153.6,0xd8f0e0,0]]){ const g=grp(S,x,G+0.8,158.3); const gl=mcyl(g,0.06,0.05,0.16,new THREE.MeshLambertMaterial({color:c,transparent:true,opacity:0.7}),0,0.08,0,8); gl.material.userData.own=true; if(tip)g.rotation.z=Math.PI/2; else msph(g,0.04,mm(0x6ac83a),0.05,0.17,0); }
   { const pud=new THREE.Mesh(new THREE.CircleGeometry(0.35,12),new THREE.MeshLambertMaterial({color:0xc89a40,transparent:true,opacity:0.6})); pud.material.userData.own=true; pud.rotation.x=-Math.PI/2; pud.position.set(152.6,G+0.81,158.4); S.add(pud); }
-  K.cast2=[K.sofia,K.cross,K.elena,K.mercer,K.okafor,K.akana,K.cop,K.guest]; K.speak.push(...K.cast2); hwPhase3Build(K); hwPhase4Build(K); hwPhase5Build(K); K.cast2.push(K.scott,K.sunhat); hwStage(); }
+  K.cast2=[K.sofia,K.cross,K.elena,K.mercer,K.okafor,K.akana,K.cop,K.guest]; K.speak.push(...K.cast2); hwPhase3Build(K); hwPhase4Build(K); hwPhase5Build(K); hwFixHotel(K); K.cast2.push(K.scott,K.sunhat); hwStage(); }
 // where everyone is, and what is shown, for the chapter you are in
 function hwStage(){ const K=hwK; if(!K)return; const D=K.done, ch=hwChapter(), G=HWC.G, put=(a,x,z,ry,y)=>{ a.g.position.set(x,y===undefined?G:y,z); a.g.rotation.y=ry; a.home=[x,y===undefined?G:y,z,ry]; a.g.visible=true; };
   for(const a of [K.sofia,K.cross,K.elena,K.mercer,K.okafor,K.akana,K.cop])a.g.visible=false; K.vale.g.visible=true; K.scene.visible=false;
@@ -13625,7 +13625,7 @@ function hwReplay(){ const K=hwK, st={i:0}; const fen0='3r2k1/5ppp/4q3/8/8/8/PQ3
 function hwPhase4Build(K){ const G=HWC.G, root=K.root; K.rent={g:hwBoat(root,'speed',0xd8202a),x:197.9,z:206,h:Math.PI,spd:0,ride:false}; hwSign(K.rent.g,0,1.2,2.55,0,['RENT ME'],'#d8202a','#fff',1.2,0.35);
   K.cmBoat=hwBoat(root,'yacht',0x1a1a1a); K.cmBoat.position.set(226,G-0.3,236); K.cmBoat.rotation.y=0.4; hwSign(K.cmBoat,1.62,1.1,0,Math.PI/2,['CHECKMATE ♚'],'#1a1a1a','#f2eee6',2.4,0.45); hwSign(K.cmBoat,-1.62,1.1,0,-Math.PI/2,['CHECKMATE ♚'],'#1a1a1a','#f2eee6',2.4,0.45);
   // the evidence board in Magnus's suite: a cork board whose cards and red threads fill in as you connect clues
-  K.corkC=canvasTex(512,256); K.cork=hwPlane(root,K.corkC.t,141.2,HW_UP+1.6,166.5,Math.PI/2,3.5,1.75); hwCorkDraw(); }
+  K.corkC=canvasTex(512,256); K.cork=hwPlane(root,K.corkC.t,141.2,HW_UP+1.6,170.6,Math.PI/2,3.5,1.75); hwCorkDraw(); }
 // --- Chapter 8: interviews. Ask what you like; some questions only appear once you have the clue they're about
 const HW_IV={sofia:[['🕐 Where were you at 11:47 PM?','I was playing a blitz exhibition in the lobby from eleven until after midnight. About forty people watched me win. Every game.','alibi_sofia'],
     ['😏 At the party you said "About time." Why?','Because somebody was cheating at this tournament, and Adrian was finally going to say so. I wanted him to. I didn\'t want him dead.',null,'o_sofia']],
@@ -13697,7 +13697,7 @@ function hwGoal9(){ const K=hwK, D=K.done; return !D.c9_scene?'Go to the Grand B
 function hwGoalPos4(){ const K=hwK, D=K.done, G=HWC.G, ch=hwChapter(), at=a=>a&&a.g.visible?[a.g.position.x,a.g.position.y+1.2,a.g.position.z]:null, hc=c=>K.clues.includes(c);
   if(K.chase)return at(K.hale); if(K.rent.ride){ if(ch===7&&!D.s_panel)return [K.cmBoat.position.x,G+3,K.cmBoat.position.z]; return null; }
   if(ch===7){ if(!hc('pua'))return at(K.pua); if(!D.s_panel)return [K.rent.x,G+1,K.rent.z]; return null; }
-  if(ch===8){ for(const k of ['sofia','cross','elena','mercer','hale'])if(!D['iv_'+k])return at(K[k]); if(!hc('flightlog'))return at(K.lucky); if(!hc('access_log'))return at(K.nina); if(!D.c8_board)return pl.p[1]>HW_UP-1.5?[141.6,HW_UP+1.4,166.5]:[120.6,G+0.6,HWC.elev[1]]; }
+  if(ch===8){ for(const k of ['sofia','cross','elena','mercer','hale'])if(!D['iv_'+k])return at(K[k]); if(!hc('flightlog'))return at(K.lucky); if(!hc('access_log'))return at(K.nina); if(!D.c8_board)return pl.p[1]>HW_UP-1.5?[141.6,HW_UP+1.4,170.6]:[120.6,G+0.6,HWC.elev[1]]; }
   if(ch===9){ if(!D.c9_scene)return [146,G,165]; if(!D.c9_acc)return at(K.akana); }
   return null; }
 function hwStage4(K,ch){ const G=HWC.G, D=K.done, put=(a,x,z,ry,y)=>{ a.g.position.set(x,y===undefined?G:y,z); a.g.rotation.y=ry; a.home=[x,y===undefined?G:y,z,ry]; a.g.visible=true; };
@@ -13721,9 +13721,41 @@ function hwAction4(){ const K=hwK, me=pl.p, G=HWC.G, D=K.done, ch=hwChapter(), h
     if(hc('alibi_hale')&&!hc('flightlog')&&nr(K.lucky,2.8))return {label:'📒 Ask Lucky about the 11 PM tour',fn:()=>hwConvo([[K.lucky,'Eleven o\'clock tour? Brah, there wasn\'t one.'],[K.lucky,'The tournament office cancelled every night flight that day. Nobody flew after nine. Here, it\'s all in my log.']],()=>hwClue('flightlog'))};
     if(hc('card2')&&!hc('access_log')&&nr(K.nina,3.9))return {label:'🗝️ Ask Nina about keycard OPS-04',fn:()=>hwConvo([[K.nina,'OPS-04? Let me check. The front desk keeps a backup of every keycard swipe, cameras or no cameras.'],[K.nina,'OPS-04 belongs to... Victor Hale. And it opened Dr. Vale\'s analysis suite at 11:34 PM.'],[K.me,'Thank you, Nina. You really do know everything that happens at this resort.']],()=>hwClue('access_log'))};
     { const L=['sofia','cross','elena','mercer','hale'].filter(k=>nr(K[k],2.8)).sort((x,y)=>Math.hypot(me[0]-K[x].g.position.x,me[2]-K[x].g.position.z)-Math.hypot(me[0]-K[y].g.position.x,me[2]-K[y].g.position.z)); if(L.length){ const k=L[0]; return {label:'🗣️ Interview '+K[k].nm,fn:()=>hwInterview(k)}; } } }
-  if(ch>=8&&me[1]>HW_UP-1&&Math.hypot(me[0]-141.6,me[2]-166.5)<2.6)return {label:'🧩 Open the evidence board',fn:hwBoard};
+  if(ch>=8&&me[1]>HW_UP-1&&Math.hypot(me[0]-141.6,me[2]-170.6)<2.6)return {label:'🧩 Open the evidence board',fn:hwBoard};
   if(ch===9&&D.c9_scene&&!D.c9_acc&&nr(K.akana,3))return {label:'♚ Name the killer',fn:hwAccuse};
   return null; }
+// --- the hotel's doors: full-height doorways and real doors. Magnus's red Flower Suite door and Dr. Vale's suite door swing
+// open as you walk up (Vale's only when the police let you in); the guest rooms have numbered doors; and Room 413 has a
+// black door... with a coffin inside. Saved worlds get the taller doorways too.
+HW_CAST.dracula={skin:'#e6e2ee',eyes:'#c8141e',hair:'short',hairC:'#0a0a0e',top:'jacket',topC:'#141418',bottom:'pants',bottomC:'#141418',shoes:'shoes',shoeC:'#0a0a0a',cape:'plain',capeC:'#8a0a1a',neck:'bandana',neckC:'#f2eee6'};
+function hwFlowerTex(){ if(hwFlowerTex.t)return hwFlowerTex.t; const c=canvasTex(64,64), x=c.x; x.clearRect(0,0,64,64); x.fillStyle='#f6f2ea'; for(let i=0;i<5;i++){ const a=i/5*6.283-1.57; x.beginPath(); x.ellipse(32+Math.cos(a)*13,32+Math.sin(a)*13,12,9,a,0,7); x.fill(); }
+  x.strokeStyle='#ff8ab0'; x.lineWidth=2; x.beginPath(); x.arc(32,32,9,0,7); x.stroke(); x.fillStyle='#f2c230'; x.beginPath(); x.arc(32,32,5,0,7); x.fill(); x.strokeStyle='#f2c230'; x.lineWidth=2; x.beginPath(); x.moveTo(32,32); x.lineTo(32,14); x.stroke(); c.t.needsUpdate=true; return hwFlowerTex.t=c.t; }
+function hwDoor(par,x,y,z,ry,col,o){ o=o||{}; const p=grp(par,x,y,z,ry), pan=grp(p,0,0,0); mb(pan,0.96,2.72,0.08,mm(col),0.48,1.36,0);
+  for(const s of [-1,1]){ mb(pan,0.8,0.05,0.02,mm(shadeHex('#'+new THREE.Color(col).getHexString(),0.7)),0.48,0.7,s*0.05); mb(pan,0.8,0.05,0.02,mm(shadeHex('#'+new THREE.Color(col).getHexString(),0.7)),0.48,2.2,s*0.05); msph(pan,0.055,mm(0xe8b830,{emissive:0x2a2000}),0.84,1.25,s*0.07); }
+  if(o.flower)for(const s of [-1,1]){ const m=new THREE.Mesh(new THREE.PlaneGeometry(0.68,0.68),new THREE.MeshBasicMaterial({map:hwFlowerTex(),transparent:true,alphaTest:0.4,side:THREE.DoubleSide})); m.material.userData.own=true; m.position.set(0.48,1.72,s*0.05); pan.add(m); }
+  if(o.num)for(const s of [-1,1])hwPlane(pan,hwSignTex([o.num],o.numBg||'#c8a030',o.numFg||'#1a1a1a',128,64),0.48,1.95,s*0.046,s<0?Math.PI:0,0.32,0.16);
+  p.pan=pan; return p; }
+function hwFixHotel(K){ const G=HWC.G, y=HW_UP, A=HWC.anal; // full-height doorways (also fixes worlds saved before this change)
+  for(let k=0;k<3;k++){ setBlock(140,y+k,165,0); setBlock(A.x0-1,G+k,159,0); setBlock(128,y+k,163,0); }
+  for(let x=108;x<=136;x+=4)for(const z of [163,167])if(get(x,y,z)===ID.door)setBlock(x,y,z,ID.stucco);
+  const root=K.root; K.doors=[];
+  K.doors.push({p:hwDoor(root,140.5,y,165,-Math.PI/2,0xc8141e,{flower:true}),x:140.5,z:165.5,y,auto:()=>true,t:0});
+  hwSign(root,139.95,y+1.55,164.5,-Math.PI/2,['🌺 FLOWER','SUITE'],'#c8141e','#fff',0.9,0.6);
+  K.doors.push({p:hwDoor(root,149.5,G,159,-Math.PI/2,0x5a3a1a,{num:'PRIVATE',numBg:'#1a1a1a',numFg:'#f2c230'}),x:149.5,z:159.5,y:G,auto:()=>hwChapter()===3&&K.done.m_ok,t:0});
+  K.doors.push({p:hwDoor(root,128,y,163.5,0,0x0e0e12,{num:'413',numBg:'#3a0a10',numFg:'#e8e2d0'}),x:128.5,z:163.8,y,auto:()=>true,t:0,creak:true});
+  let n=1; for(let x=108;x<=136;x+=4){ if(x!==128)hwDoor(root,x+0.02,y,164.04,0,0x8a5a2a,{num:'4'+String(n).padStart(2,'0')}); n++; hwDoor(root,x+0.98,y,166.96,Math.PI,0x8a5a2a,{num:'4'+String(n).padStart(2,'0')}); n++; }
+  // Room 413: candles, a coffin, and its occupant
+  K.coffin=grp(root,128.5,y,159.6,0); const cw=mm(0x2a1410); mb(K.coffin,1.0,0.6,2.2,cw,0,0.3,0); mb(K.coffin,0.9,0.05,2.1,mm(0x8a0a1a),0,0.58,0); K.lid=grp(K.coffin,0,0.62,0); mb(K.lid,1.04,0.12,2.24,cw,0,0.06,0); mb(K.lid,0.08,0.02,0.9,mm(0xc8a030),0,0.13,-0.3); mb(K.lid,0.5,0.02,0.08,mm(0xc8a030),0,0.13,-0.5);
+  K.drac=hwP(K.coffin,'dracula',0,0.35,0.95,0); K.drac.g.rotation.order='YXZ'; K.drac.g.rotation.x=-Math.PI/2; K.drac.nm='Count Dracula'; K.drac.g.visible=false; K.speak.push(K.drac);
+  for(const [cx,cz] of [[127.2,157.6],[129.8,157.6]]){ mcyl(root,0.06,0.1,1,mm(0x2a2a2a),cx,y+0.5,cz,6); K.candles13=(K.candles13||[]); K.candles13.push(rjCandle(root,cx,y+1,cz,0.3)); } }
+function hwDoorTick(dt){ const K=hwK, me=pl.p; if(!K.doors)return; for(const d of K.doors){ const near=!demo&&d.auto()&&Math.hypot(me[0]-d.x,me[2]-d.z)<2.6&&Math.abs(me[1]-d.y)<2.5, was=d.t; d.t+=((near?1:0)-d.t)*Math.min(1,dt*4); d.p.pan.rotation.y=1.45*d.t;
+    if(near&&was<0.05&&d.creak)odS(v=>{ tone('sawtooth',180,90,0.7,0.025*v); tone('sine',220,140,0.6,0.02*v,0.1); }); }
+  if(K.candles13)rjCandlesTick(K.candles13,K.t); if(K.dracT>0){ K.dracT-=dt; const a=K.drac.g; a.rotation.x+=((K.dracT>0.6?0:-Math.PI/2)-a.rotation.x)*Math.min(1,dt*5); K.lid.position.x+=((K.dracT>0.6?1.1:0)-K.lid.position.x)*Math.min(1,dt*5); if(K.dracT<=0){ K.drac.g.visible=false; } } }
+function hwDracula(){ const K=hwK, first=!K.done.dracula; K.drac.g.visible=true; K.dracT=999; odS(v=>{ tone('sawtooth',90,60,1.2,0.04*v); noise(400,0.8,0.06*v,'lowpass'); }); for(let i=0;i<4;i++)setTimeout(()=>{ if(hwK)burst(128,HW_UP+1.6+Math.random(),159.6,new THREE.Color(0x1a1a1a),10); },i*150);
+  const L=first?[[K.drac,'Who dares disturb my beauty sleep?!'],[K.me,'Room service. Also, a detective.'],[K.drac,'I vant... a late checkout. And NO garlic in the restaurant.'],[K.me,'I\'ll tell the chef. Would you like some SunBlocka?'],[K.drac,'SPF nine thousand? ...Leave a bottle by the door.'],[null,'🦇 You found the Palm Royale\'s spookiest secret! +15 coins. Bram Stoker\'s novel Dracula was published in 1897, and its count could not stand sunlight.',()=>{ coins+=15; updateHUD(); K.done.dracula=true; hwSave(); }]]
+    :[[K.drac,['Again?! Do not make me call the front desk.','The sun is still up! Close the lid!','Checkmate? I prefer... check OUT. At midnight.'][Math.floor(Math.random()*3)]]];
+  hwConvo(L,()=>{ if(hwK)hwK.dracT=0.6; }); }
+function hwAction6(){ const K=hwK, me=pl.p; if(!K.coffin||demo)return null; if(Math.abs(me[1]-HW_UP)<1.5&&Math.hypot(me[0]-128.5,me[2]-159.6)<2.8&&!(K.dracT>0))return {label:'⚰️ Open the coffin',fn:hwDracula}; return null; }
 // ================= MAGNUS PI IN DEMO MODE =================
 // The story as a movie, one chapter per scene. Magnus is played by an actor dressed in the director's costume for him
 // (the red Hawaiian shirt with white flowers, unless you change it), so he can sit at the chessboard and drive his car.
@@ -13944,7 +13976,7 @@ OD_CH.hw7={secs:56,sky:'day',mood:'beach',init(S){ const K=hwK, G=HWC.G; S.pua=h
     if(t<39)return [[m.x+3,m.y+2.4,m.z+3],[m.x,m.y+0.6,m.z],6]; if(t<49){ const p=S.sheet.position; const n=new THREE.Vector3(0,0,1).applyQuaternion(S.sheet.quaternion); return [[p.x+n.x*0.75,p.y+0.05,p.z+n.z*0.75],[p.x,p.y,p.z],7]; }
     const k=odE(odSeg(S,49,56)); return [odL([c.x+6,G+3,c.z+6],[c.x+30,G+20,c.z+20],k),[c.x,G,c.z],8]; } };
 // ---------- 8. EVERYONE HAS A SECRET ----------
-OD_CH.hw8={secs:56,sky:'day',mood:'lobby',init(S){ const K=hwK, G=HWC.G; K.links={}; hwCorkDraw(); S.mag=hwMag(S,142.7,HW_UP,164.9,Math.PI*0.75);
+OD_CH.hw8={secs:56,sky:'day',mood:'lobby',init(S){ const K=hwK, G=HWC.G; K.links={}; hwCorkDraw(); S.mag=hwMag(S,142.7,HW_UP,169,Math.PI*0.75);
     S.who=[['sofia',127,167.5,'Blitz exhibition, eleven till midnight. Forty people watched me win.'],['cross',135,163,'I left Adrian at half past ten! The doorman saw me!'],['elena',133,159,'The press bar, till after midnight. Ask Koa, he made me four coffees.'],['mercer',141.6,161.2,'...Someone from the operations office ordered the cameras off. I did it.'],['hale',126.5,163,'I was on the eleven o\'clock helicopter tour! Lovely views!']]
       .map(([k,x,z,line],i)=>({a:hwP(S.grp,k,x,G,z,Math.PI*0.8),line,t:6+i*4.4}));
     S.lucky=hwP(S.grp,'lucky',HWC.pad[0]-3,G,HWC.pad[1]-3.4,Math.PI*0.25); S.nina=hwP(S.grp,'nina',121,G,162.5,-Math.PI/2);
@@ -13958,9 +13990,9 @@ OD_CH.hw8={secs:56,sky:'day',mood:'lobby',init(S){ const K=hwK, G=HWC.G; K.links
     for(const [c,s,tt] of L)odAt(S,tt,'l'+c,()=>{ K.links[c]=s; hwCorkDraw(); sfx('coin'); }); if(t>=40)S.mag.R.armR.rotation.x=t<48?1.6+Math.sin(t*6)*0.2:0;
     odAt(S,49,'m1',()=>odSay(S,S.mag,'Every thread leads to one name.',1.2)); odAt(S,52,'n3',()=>wfNarr('Tonight, everyone meets in the Grand Ballroom.')); },
   cam(S){ const t=S.t, G=HWC.G;
-    if(t<6)return [[145.4,HW_UP+1.8,168.6],[141.6,HW_UP+1.5,165.8],0]; for(let i=S.who.length-1;i>=0;i--)if(t>=S.who[i].t&&t<28.6)return [...brFC(S.who[i].a,2.2,0.1,0.5),1+i];
+    if(t<6)return [[145.4,HW_UP+1.8,172.7],[141.6,HW_UP+1.5,169.9],0]; for(let i=S.who.length-1;i>=0;i--)if(t>=S.who[i].t&&t<28.6)return [...brFC(S.who[i].a,2.2,0.1,0.5),1+i];
     if(t<32)return [...brFC(S.lucky,2.4,0.1,0.5),10]; if(t<35)return [[S.log.position.x+Math.sin(Math.PI*0.25)*0.85,G+1.55,S.log.position.z+Math.cos(Math.PI*0.25)*0.85],[S.log.position.x,G+1.5,S.log.position.z],11];
-    if(t<40)return [[124.4,G+1.9,164.4],[121,G+1.6,162.5],12]; if(t<49){ const k=odE(odSeg(S,40,49)); return [odL([145.6,HW_UP+1.9,169.6],[143.6,HW_UP+1.7,167.6],k),[141.2,HW_UP+1.6,166.5],13]; }
+    if(t<40)return [[124.4,G+1.9,164.4],[121,G+1.6,162.5],12]; if(t<49){ const k=odE(odSeg(S,40,49)); return [odL([145.6,HW_UP+1.9,173.7],[143.6,HW_UP+1.7,171.7],k),[141.2,HW_UP+1.6,170.6],13]; }
     return [...brFC(S.mag,2,0.15,0.4),14]; } };
 // ---------- 9. THE FINAL DEDUCTION ----------
 OD_CH.hw9={secs:62,sky:'night',mood:'chess',init(S){ const K=hwK, G=HWC.G; S.mag=hwMag(S,142.4,G,163.5,-Math.PI/2);
@@ -13993,19 +14025,34 @@ function hwPhase5Build(K){ const G=HWC.G, root=K.root, P=K.party=grp(root,0,0,0)
   K.torches=[]; for(let x=104;x<=156;x+=6.5)for(const z of [196.4,210.6]){ mcyl(P,0.07,0.09,2.2,mm(0x6a4424),x,G+1.1,z,6); const f=new THREE.Sprite(new THREE.SpriteMaterial({map:wfFireTex(),color:0xffd080,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})); f.material.userData.own=true; f.scale.set(0.45,0.7,1); f.position.set(x,G+2.45,z); P.add(f); K.torches.push(f); }
   for(let i=0;i<40;i++){ const x=104+i*1.32, z=196.4+Math.sin(i*0.5)*0.15; msph(P,0.09,glowM([0xff6a6a,0xffd23a,0x6ae8ff,0x9aff6a][i%4]),x,G+2.2-Math.abs(Math.sin(i/6.5*Math.PI))*0.4,z); }
   K.fw=[]; K.fwT=0; P.visible=false; }
-function hwFireworks(dt){ const K=hwK, G=HWC.G; K.fwT-=dt; if(K.fwT<=0){ K.fwT=0.5+Math.random()*0.7; const x=110+Math.random()*44, h=G+20+Math.random()*10, c=[0xff4a6a,0xffd23a,0x6ae8ff,0x9aff6a,0xff8af2,0xffffff][Math.floor(Math.random()*6)];
-    K.fw.push({rk:true,x,y:G,z:222+Math.random()*10,vy:18,top:h,c,t:0}); }
-  for(const f of K.fw.slice()){ f.t+=dt; if(f.rk){ f.y+=f.vy*dt; if(!f.sp){ f.sp=new THREE.Sprite(new THREE.SpriteMaterial({map:hwPuffTex(),color:0xfff2c0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})); f.sp.material.userData.own=true; f.sp.scale.set(0.6,0.6,1); K.party.add(f.sp); } f.sp.position.set(f.x,f.y,f.z);
-      if(f.y>=f.top){ K.party.remove(f.sp); f.sp.material.dispose(); K.fw.splice(K.fw.indexOf(f),1); odS(v=>{ noise(300,0.9,0.12*v,'lowpass'); });
-        const n=36; for(let i=0;i<n;i++){ const a=i/n*6.283, e=(Math.random()-0.5)*2.2, sp=new THREE.Sprite(new THREE.SpriteMaterial({map:hwPuffTex(),color:f.c,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})); sp.material.userData.own=true; sp.scale.set(0.9,0.9,1); sp.position.set(f.x,f.y,f.z); K.party.add(sp); K.fw.push({sp,vx:Math.cos(a)*9*Math.cos(e*0.6),vy:Math.sin(e*0.6)*9+2,vz:Math.sin(a)*9*Math.cos(e*0.6),t:0}); } } }
-    else { f.sp.position.x+=f.vx*dt; f.sp.position.y+=f.vy*dt; f.sp.position.z+=f.vz*dt; f.vy-=6*dt; f.vx*=1-dt*0.8; f.vz*=1-dt*0.8; f.sp.material.opacity=Math.max(0,1-f.t/1.8); if(f.t>1.8){ K.party.remove(f.sp); f.sp.material.dispose(); K.fw.splice(K.fw.indexOf(f),1); } } } }
+// fireworks: shells of different kinds (rainbow peony, two-color ring, golden willow, twinkling glitter, crossette, heart),
+// fired one at a time or in volleys, each bursting with a bright flash
+const HW_FW_COLS=[0xff2a4a,0xff8a1a,0xffe23a,0x3aff6a,0x2ad8ff,0x3a6aff,0xc84aff,0xff6af2,0xffffff];
+function hwFwSprite(K,c,sc){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:hwPuffTex(),color:c,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})); sp.material.userData.own=true; sp.scale.set(sc,sc,1); K.party.add(sp); return sp; }
+function hwFwBurst(K,f){ const pick=()=>HW_FW_COLS[Math.floor(Math.random()*HW_FW_COLS.length)], kinds=['rainbow','ring','willow','glitter','cross','heart'], kind=kinds[Math.floor(Math.random()*kinds.length)], c1=pick(), c2=pick();
+  odS(v=>{ noise(260,1.2,0.16*v,'lowpass'); noise(3000,0.5,0.05*v,'highpass'); }); const fl=hwFwSprite(K,0xfff6e0,9); fl.position.set(f.x,f.y,f.z); K.fw.push({sp:fl,flash:true,t:0});
+  const n=K.fw.length>480?40:kind==='heart'?60:78; for(let i=0;i<n;i++){ let vx,vy,vz, c=kind==='rainbow'?HW_FW_COLS[i%HW_FW_COLS.length]:kind==='ring'?(i%2?c1:c2):kind==='willow'?0xffc84a:kind==='glitter'?0xffffff:c1;
+    if(kind==='ring'){ const a=i/n*6.283; vx=Math.cos(a)*15; vy=Math.sin(a)*15; vz=(Math.random()-0.5)*1.5; }
+    else if(kind==='heart'){ const a=i/n*6.283, hx=16*Math.pow(Math.sin(a),3), hy=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a); vx=hx*0.9; vy=hy*0.9; vz=0; c=i%3?0xff4a8a:0xff2a4a; }
+    else { const u=Math.random()*2-1, a=Math.random()*6.283, r=Math.sqrt(1-u*u), sp=kind==='willow'?10:kind==='cross'?12:14+Math.random()*3; vx=r*Math.cos(a)*sp; vy=u*sp+2; vz=r*Math.sin(a)*sp; }
+    const s=hwFwSprite(K,c,kind==='glitter'?1.6:2.3); s.position.set(f.x,f.y,f.z); K.fw.push({sp:s,vx,vy,vz,t:0,life:kind==='willow'?3.4:2.6,kind,c2:kind==='cross'?c2:null,split:kind==='cross'&&i%6===0}); } }
+function hwFireworks(dt){ const K=hwK, G=HWC.G; K.fwT-=dt; if(K.fwT<=0){ K.fwT=0.35+Math.random()*0.6; const vol=Math.random()<0.25?3:1;
+    for(let v=0;v<vol;v++){ const x=106+Math.random()*48, h=G+26+Math.random()*14, c=HW_FW_COLS[Math.floor(Math.random()*HW_FW_COLS.length)]; K.fw.push({rk:true,x,y:G,z:224+Math.random()*12,vy:24,top:h,c,t:0}); odS(vv=>tone('sine',500,1400,0.5,0.03*vv)); } }
+  for(const f of K.fw.slice()){ f.t+=dt;
+    if(f.rk){ f.y+=f.vy*dt; if(!f.sp)f.sp=hwFwSprite(K,0xfff2c0,0.8); f.sp.position.set(f.x+Math.sin(f.t*20)*0.08,f.y,f.z); if(Math.random()<dt*30){ const tr=hwFwSprite(K,0xffc070,0.5); tr.position.copy(f.sp.position); K.fw.push({sp:tr,vx:0,vy:-1,vz:0,t:0,life:0.5,kind:'trail'}); }
+      if(f.y>=f.top){ K.party.remove(f.sp); f.sp.material.dispose(); K.fw.splice(K.fw.indexOf(f),1); hwFwBurst(K,f); } continue; }
+    if(f.flash){ const k=f.t/0.35; f.sp.scale.set(9+k*8,9+k*8,1); f.sp.material.opacity=Math.max(0,1-k); if(k>=1){ K.party.remove(f.sp); f.sp.material.dispose(); K.fw.splice(K.fw.indexOf(f),1); } continue; }
+    const drag=f.kind==='willow'?1.6:1.1; f.sp.position.x+=f.vx*dt; f.sp.position.y+=f.vy*dt; f.sp.position.z+=f.vz*dt; f.vy-=(f.kind==='willow'?7:5)*dt; f.vx*=1-dt*drag; f.vz*=1-dt*drag; f.vy*=1-dt*drag*0.4;
+    const k=f.t/f.life; f.sp.material.opacity=f.kind==='glitter'?(Math.random()<0.5?1:0.15)*(1-k):Math.max(0,1-k*k); if(f.kind!=='trail')f.sp.scale.setScalar((f.kind==='glitter'?1.6:2.3)*(1-k*0.5));
+    if(f.c2&&k>0.45&&!f.done2){ f.done2=true; f.sp.material.color.setHex(f.c2); if(f.split)for(let j=0;j<4;j++){ const a=j/4*6.283, s=hwFwSprite(K,f.c2,1.2); s.position.copy(f.sp.position); K.fw.push({sp:s,vx:Math.cos(a)*7,vy:Math.sin(a)*7,vz:0,t:0,life:1.4,kind:'trail'}); } }
+    if(f.t>f.life){ K.party.remove(f.sp); f.sp.material.dispose(); K.fw.splice(K.fw.indexOf(f),1); } } }
 function hwFwClear(){ const K=hwK; if(!K||!K.fw)return; for(const f of K.fw)if(f.sp){ K.party.remove(f.sp); f.sp.material.dispose(); } K.fw.length=0; }
 function hwInParty(p){ return p[0]>100&&p[0]<160&&p[2]>194&&p[2]<214&&p[1]<HWC.G+3; }
 function hwStage5(K,ch){ const G=HWC.G, D=K.done, put=(a,x,z,ry,y)=>{ a.g.position.set(x,y===undefined?G:y,z); a.g.rotation.y=ry; a.home=[x,y===undefined?G:y,z,ry]; a.g.visible=true; };
   K.party.visible=ch>=10&&!!D.c10_trophy; if(!K.party.visible)hwFwClear(); if(ch<10)return;
   if(!D.c10_win){ put(K.sofia,144.45,163.5,Math.PI/2,G-0.2); odSit(K.sofia); K.sofia.noFace=true; put(K.elena,142.6,170.6,Math.PI*0.75); put(K.mercer,141.6,161.2,-Math.PI/2); put(K.cross,151,170.5,Math.PI/2); }
   else { K.sofia.noFace=false; hwStand(K.sofia); }
-  if(D.c10_trophy){ K.baseSky=D.ch10?'day':'sunset'; put(K.sofia,140,199.6,Math.PI); put(K.elena,136,200,Math.PI); put(K.mercer,118,200,Math.PI); put(K.cross,146,199,Math.PI); put(K.akana,121.5,200.4,Math.PI); put(K.kai,128,200.2,Math.PI); put(K.lucky,132.5,200.6,Math.PI); K.crowd.forEach(a=>a.g.visible=true); K.show.visible=true; }
+  if(D.c10_trophy){ K.baseSky=D.ch10?'day':'dusk'; put(K.sofia,140,199.6,Math.PI); put(K.elena,136,200,Math.PI); put(K.mercer,118,200,Math.PI); put(K.cross,146,199,Math.PI); put(K.akana,121.5,200.4,Math.PI); put(K.kai,128,200.2,Math.PI); put(K.lucky,132.5,200.6,Math.PI); K.crowd.forEach(a=>a.g.visible=true); K.show.visible=true; }
   if(ch>=10&&!D.c10_trophy)K.baseSky='day'; }
 function hwGoal10(){ const K=hwK, D=K.done; return !D.c10_win?'Play the final against Sofia Reyes (Board 1)':!D.c10_trophy?'Accept the championship trophy on the stage':!D.c10_party?'Celebrate at the beach party at sunset':!D.c10_poster?'Take one last look at the SunBlocka poster in the lobby':!D.ch10?'Drive your red convertible east along the coast road, past the marina':'THE END. Thanks for playing! The island is yours.'; }
 function hwGoalPos5(){ const K=hwK, D=K.done, G=HWC.G, at=a=>a&&a.g.visible?[a.g.position.x,a.g.position.y+1.2,a.g.position.z]:null;
@@ -14040,7 +14087,7 @@ OD_CH.hw10={secs:76,sky:'day',mood:'chess',init(S){ const K=hwK, G=HWC.G; S.mag=
     odAt(S,21,'tr',()=>{ hwStand(S.mag); S.mag.g.position.set(153.4,G+1,167.5); S.mag.g.rotation.y=-Math.PI/2; S.ak.g.visible=true; S.tro.visible=true; hwSfx('clap'); }); if(t>=21&&t<28){ S.mag.R.armR.rotation.z=2.8; S.mag.R.armL.rotation.z=-2.8; const h=S.mag.g.position; S.tro.position.set(h.x,G+3.4+Math.sin(t*4)*0.05,h.z); if(Math.random()<dt*6)burst(h.x+(Math.random()-0.5)*4,G+4,h.z+(Math.random()-0.5)*4,new THREE.Color([0xffd23a,0xff4a6a,0x6ae8ff][Math.floor(Math.random()*3)]),10); }
     odAt(S,22,'a1',()=>odSay(S,S.ak,'For Dr. Adrian Vale, who kept this tournament honest. And for our champion!',1.05));
     odAt(S,28,'lob',()=>{ S.tro.visible=false; S.mag.R.armR.rotation.z=S.mag.R.armL.rotation.z=0; S.mag.g.position.set(124.6,G,158.4); S.mag.g.rotation.y=Math.PI; }); odAt(S,29.6,'m2',()=>odSay(S,S.mag,'Well, at least somebody made a killing selling sunscreen.',1.1));
-    odAt(S,34,'pty',()=>{ hwSky('sunset'); K.party.visible=true; K.show.visible=true; K.crowd.forEach(a=>a.g.visible=true); S.friends.forEach(a=>a.g.visible=true); S.mag.g.position.set(125.4,G,198.2); S.mag.g.rotation.y=-Math.PI*0.7; hwMood='show'; });
+    odAt(S,34,'pty',()=>{ hwSky('dusk'); K.party.visible=true; K.show.visible=true; K.crowd.forEach(a=>a.g.visible=true); S.friends.forEach(a=>a.g.visible=true); S.mag.g.position.set(125.4,G,198.2); S.mag.g.rotation.y=-Math.PI*0.7; hwMood='show'; });
     if(t>=34&&t<52){ hwFireworks(dt); K.torches.forEach((f,i)=>{ const k=0.85+Math.sin(t*13+i)*0.1; f.scale.set(0.45*k,0.7*k,1); }); K.crowd.forEach((a,i)=>{ a.g.position.y=G+Math.abs(Math.sin(t*5+i))*0.25; a.R.armR.rotation.z=2.6; a.R.armL.rotation.z=-2.6; animRig(a.R,dt,0); }); }
     odAt(S,38,'f1',()=>odSay(S,S.friends[0],'Shoots, champ! Legend!')); odAt(S,40.4,'f2',()=>odSay(S,S.friends[1],'You\'re on page one tomorrow!')); odAt(S,42.8,'f3',()=>odSay(S,S.friends[2],'Rematch next year, Magnus.')); odAt(S,45.2,'m3',()=>odSay(S,S.mag,'I\'ll bring the same shirt.',1.1));
     odAt(S,52,'drv',()=>{ hwFwClear(); S.car.g.visible=true; S.mag.g.visible=false; hwMood='resort'; }); if(t>=52)hwDrive(S.car,S.road,odE(odSeg(S,52,68)),dt,t<67.6?14:0);
