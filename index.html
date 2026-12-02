@@ -3812,7 +3812,7 @@ function vehicleMesh(type){ if(VEH[type].custom)return customVehMesh(type); if(V
       add(Wd,0.5,L,body,0,y0+0.25,0); add(Wd*0.96,0.1,L*0.36,body,0,y0+0.53,-L*0.31); add(Wd*0.96,0.16,L*0.3,body,0,y0+0.56,L*0.34); add(Wd*0.9,0.04,L*0.34,dark,0,y0+0.51,L*0.02);
       for(let k=0;k<4;k++){ for(const sx of [-1,1])add(0.02,0.04,0.8,dark,sx*(Wd/2+0.01),y0+0.14+k*0.08,L*0.14); add(Wd*0.8,0.02,0.06,dark,0,y0+0.65,L*0.24+k*0.14); }
       const ws=add(Wd*0.88,0.42,0.05,glass,0,y0+0.78,-L*0.15); ws.rotation.x=-0.55; add(Wd*0.9,0.05,0.07,dark,0,y0+0.98,-L*0.08);
-      for(const sx of [-1,1]){ add(0.6,0.16,0.6,M(0xd8b880),sx*Wd*0.22,y0+0.6,L*0.03); const bk=add(0.6,0.6,0.14,M(0xd8b880),sx*Wd*0.22,y0+0.86,L*0.12); bk.rotation.x=-0.2; add(0.4,0.05,0.04,dark,sx*(Wd/2-0.35),y0+0.42,-L/2-0.01); }
+      for(const sx of [-1,1]){ add(0.6,0.16,0.6,M(0xd8b880),sx*Wd*0.22,y0+0.6,L*0.03); const bk=add(0.6,0.6,0.14,M(0xd8b880),sx*Wd*0.22,y0+0.84,L*0.15); bk.rotation.x=0.32; add(0.4,0.05,0.04,dark,sx*(Wd/2-0.35),y0+0.42,-L/2-0.01); }
       add(0.36,0.36,0.04,dark,-Wd*0.22,y0+0.86,-L*0.06); add(Wd+0.02,0.06,L+0.02,M(0x1a1a1a),0,y0+0.02,0); }
     else { const lowH=K==='sports'?0.45:0.6, lo=add(Wd,lowH,L,body,0,y0+lowH/2,0), cabL=K==='sports'?L*0.36:L*0.52, cabH=V.hgt-y0-lowH;
       const cab=add(Wd*0.9,cabH,cabL,V.siren==='police'?M(0xffffff):body,0,y0+lowH+cabH/2,K==='sports'?0.25:0.15); add(Wd*0.92,cabH*0.7,cabL*0.92,glass,0,y0+lowH+cabH*0.48,cab.position.z);
@@ -12869,7 +12869,7 @@ function hwFolk(par,x,y,z,ry,i,swim){ const pick=a=>a[i%a.length];
     shoes:swim?'bare':pick(['sneakers','bare','shoes']),shoeC:'#f2eee6',hat:i%4===1?'cap':i%7===3?'cowboy':'none',hatC:pick(['#f2eee0','#e8202a','#2a8a8a']),glasses:i%3===0?'shades':'none'})); }
 // --- props
 function hwUmbrella(par,x,y,z,c){ const g=grp(par,x,y,z); mcyl(g,0.04,0.04,2.4,mm(0xf2eee6),0,1.2,0,6); const top=new THREE.Mesh(new THREE.ConeGeometry(1.4,0.6,8),mm(c)); top.position.y=2.5; g.add(top); return g; }
-function hwLounger(par,x,y,z,ry,c){ const g=grp(par,x,y,z,ry); mb(g,0.7,0.12,1.8,mm(c||0xf2eee6),0,0.35,0); const b=mb(g,0.7,0.12,0.7,mm(c||0xf2eee6),0,0.6,-0.95); b.rotation.x=-0.7; for(const [a,b2] of [[-0.3,-0.7],[0.3,-0.7],[-0.3,0.7],[0.3,0.7]])mb(g,0.06,0.3,0.06,mm(0xb8bcc4),a,0.15,b2); return g; }
+function hwLounger(par,x,y,z,ry,c){ const g=grp(par,x,y,z,ry); mb(g,0.7,0.12,1.8,mm(c||0xf2eee6),0,0.35,0); const b=mb(g,0.7,0.12,0.7,mm(c||0xf2eee6),0,0.62,-1.08); b.rotation.x=0.75; for(const [a,b2] of [[-0.3,-0.7],[0.3,-0.7],[-0.3,0.7],[0.3,0.7]])mb(g,0.06,0.3,0.06,mm(0xb8bcc4),a,0.15,b2); return g; }
 function hwBoardTex(){ if(hwBoardTex.t)return hwBoardTex.t; const c=canvasTex(64,64); for(let i=0;i<8;i++)for(let j=0;j<8;j++){ c.x.fillStyle=(i+j)%2?'#6a3a1a':'#f2dcb0'; c.x.fillRect(i*8,j*8,8,8); } c.t.magFilter=THREE.NearestFilter; c.t.needsUpdate=true; return hwBoardTex.t=c.t; }
 function hwChessTable(par,x,y,z,ry){ const g=grp(par,x,y,z,ry); mb(g,1.3,0.08,1.3,mm(0x2a1a10),0,0.76,0); mcyl(g,0.08,0.12,0.74,mm(0x2a1a10),0,0.37,0,8); const b=new THREE.Mesh(new THREE.PlaneGeometry(0.96,0.96),new THREE.MeshLambertMaterial({map:hwBoardTex()})); b.rotation.x=-Math.PI/2; b.position.y=0.81; g.add(b);
   const r=mulberry32(Math.floor(x*13+z*7)); g.isChess=true; g.pcs=[]; for(let k=0;k<12;k++){ const i=Math.floor(r()*8), j=Math.floor(r()*8); g.pcs.push(mcyl(g,0.035,0.045,0.1+r()*0.08,mm(k%2?0x141414:0xf2eee6),-0.42+i*0.12,0.87,-0.42+j*0.12,6)); }
@@ -13441,7 +13441,7 @@ function hwHeliUpdate(dt){ const K=hwK, H=K.fly; let ix=joy.x, iz=joy.y; if(keys
   const sp=Math.hypot(H.vx,H.vz); if(sp>0.4){ let dh=Math.atan2(-H.vx,-H.vz)-H.h; while(dh>Math.PI)dh-=2*Math.PI; while(dh<-Math.PI)dh+=2*Math.PI; H.h+=dh*Math.min(1,dt*2); } H.tilt=Math.min(0.3,sp/40); H.roll=-ix*0.12;
   const nx=Math.max(3,Math.min(W-3,H.x+H.vx*dt)), nz=Math.max(3,Math.min(D-3,H.z+H.vz*dt)); if(hwHeliGround(nx,nz)<=H.y+0.3){ H.x=nx; H.z=nz; } else { H.vx*=-0.3; H.vz*=-0.3; }
   const gr=hwHeliGround(H.x,H.z); H.y=Math.min(62,H.y+H.vy*dt); if(H.y<gr){ H.y=gr; H.vy=Math.max(0,H.vy); }
-  const f=[-Math.sin(H.h),-Math.cos(H.h)], r=[Math.cos(H.h),-Math.sin(H.h)]; pl.p=[H.x+f[0]*0.9-r[0]*0.4,H.y+0.55,H.z+f[1]*0.9-r[1]*0.4]; pl.v=[0,0,0]; $('tint').style.opacity=0; return {hs:0}; }
+  const f=[-Math.sin(H.h),-Math.cos(H.h)], r=[Math.cos(H.h),-Math.sin(H.h)]; pl.p=[H.x+f[0]*1.75-r[0]*0.42,H.y-0.15,H.z+f[1]*1.75-r[1]*0.42]; pl.v=[0,0,0]; $('tint').style.opacity=0; return {hs:0}; }
 function hwHeliTick(dt){ const K=hwK, H=K.fly, P=K.padHeli; if(!H)return; P.g.position.set(H.x,H.y+(H.ride?Math.sin(K.t*2)*0.05:0),H.z); P.g.rotation.set(H.tilt||0,H.h,H.roll||0,'YXZ');
   const spin=H.ride||H.film?32:(H.spinDown=Math.max(0,(H.spinDown||0)-dt*8)); if(H.ride||H.film)H.spinDown=32; P.rotor.rotation.y+=dt*spin; P.tail.rotation.x+=dt*spin*1.3;
   if(H.ride){ legL.rotation.x=legR.rotation.x=1.45; armL.rotation.x=armR.rotation.x=0.9; model.rotation.y=H.h; if(Math.random()<dt*6)snd(()=>noise(240,0.12,0.05,'lowpass')); animRig(K.luckyIn.R,dt,0); }
@@ -13501,7 +13501,7 @@ function hwPhase3Build(K){ const G=HWC.G, root=K.root, S=K.show=grp(root,0,0,0);
     K.obsItems=HW_OBSI.map(([id,dx,dz])=>{ const g=grp(root,ox+dx,oy+0.02,oz+dz); if(id==='photo')mb(g,0.3,0.02,0.22,mm(0xd8d0c0),0,0,0); else if(id==='note')mb(g,0.22,0.02,0.3,mm(0xf6f2e6),0,0,0); else mb(g,0.34,0.06,0.28,mm(0xf2f2ea),0,0.02,0); const sp=msph(g,0.08,glowM(0xffe23a),0,0.5,0); return {g,id,sp,p:[ox+dx,oy,oz+dz]}; }); }
   K.mounds=HW_BEACH.map(([x,z])=>{ const m=msph(root,0.8,mm(0xe8d4a0),x+0.5,HWC.G,z+0.5,1.2,0.4,1); return m; });
   // the helicopter: Lucky sits inside while you fly; orange rings lead to the volcano; blue science stops around it
-  K.fly={x:HWC.pad[0],y:HWC.G,z:HWC.pad[1],h:-0.4,vx:0,vy:0,vz:0,ride:false}; K.luckyIn=hwP(K.padHeli.g,'lucky',0.42,0.55,-0.95,0); odSit(K.luckyIn); K.luckyIn.g.visible=false; K.luckyIn.nm='Lucky';
+  K.fly={x:HWC.pad[0],y:HWC.G,z:HWC.pad[1],h:-0.4,vx:0,vy:0,vz:0,ride:false}; K.luckyIn=hwP(K.padHeli.g,'lucky',0.42,-0.15,-1.75,0); odSit(K.luckyIn); K.luckyIn.g.visible=false; K.luckyIn.nm='Lucky';
   K.rings=[[112,G+22,214],[58,G+24,150],[96,G+28,84]].map(p=>{ const r=new THREE.Mesh(new THREE.TorusGeometry(3,0.3,8,28),glowM(0xff8a2a)); r.position.set(...p); r.visible=false; root.add(r); return r; });
   const [vx,vz]=HWC.volc; K.sci=[[vx-20,G+30,vz],[vx+20,G+30,vz],[vx,G+33,vz-19],[vx,G+28,vz+21],[vx,G+50,vz]].map((p,i)=>{ const g=grp(root,...p); const orb=msph(g,0.7,glowM(0x3ac8ff),0,0,0); const ring=new THREE.Mesh(new THREE.TorusGeometry(1.4,0.08,6,20),glowM(0xffffff)); ring.rotation.x=Math.PI/2; g.add(ring); return {g,orb,i}; });
   K.speak.push(K.scott,K.sunhat,K.luckyIn,...K.crowd); }
@@ -13871,7 +13871,7 @@ OD_CH.hw4={secs:54,sky:'day',mood:'beach',init(S){ const G=HWC.G; S.mag=hwMag(S,
     const k=odE(odSeg(S,49.6,54)); return [odL([100,G+3,203],[96,G+16,190],k),[104,G,208],11]; } };
 // ---------- 5. THE HELICOPTER AND THE VOLCANO ----------
 OD_CH.hw5={secs:58,sky:'day',mood:'wild',init(S){ const K=hwK, G=HWC.G, [px,pz]=HWC.pad; S.lucky=hwP(S.grp,'lucky',px-3,G,pz-3.4,Math.PI*0.25); S.mag=hwMag(S,px-4.2,G,pz-1.8,Math.PI*0.6);
-    S.magIn=hwMag(S,0,0,0,0); K.padHeli.g.add(S.magIn.g); S.bits.push(S.magIn.g); S.magIn.g.position.set(-0.42,0.55,-0.95); odSit(S.magIn); S.magIn.g.visible=false;
+    S.magIn=hwMag(S,0,0,0,0); K.padHeli.g.add(S.magIn.g); S.bits.push(S.magIn.g); S.magIn.g.position.set(-0.42,-0.15,-1.75); odSit(S.magIn); S.magIn.g.visible=false;
     K.fly.film=true; S.path=[[px,G,pz],[px,G+14,pz],[120,G+22,206],[70,G+24,170],[96,G+26,90],[112,G+40,48],[138,G+44,30],[146,G+38,52],[129.5,G+12,96],[129.5,G,89]];
     K.cart.visible=true; S.items=grp(S.grp,0,0,0); const [ox,oz]=HWC.obs, oy=standY(ox,oz); S.oy=oy; S.photo=hwPlane(S.items,hwTex2(['🖼️ (torn)','DR. VALE  +  ???'],192,128,'#d8d0c0','#3a2a1a'),ox+2,oy+0.03,oz-0.6,0,0.5,0.34); S.photo.rotation.x=-Math.PI/2;
     S.note=hwPlane(S.items,hwTex2(['"FINAL POSITION','proves it."','Board 7?'],192,160,'#f6f2e6','#1a2a6a'),ox+4,oy+0.03,oz+1.2,0,0.4,0.34); S.note.rotation.x=-Math.PI/2; },
