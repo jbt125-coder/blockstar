@@ -12962,7 +12962,7 @@ function buildHwLife(){ clearHwLife(); const root=new THREE.Group(); scene.add(r
   K.lei=hwP(root,'lei',39.5,G,125,Math.PI);
   // the marina: boats in the slips, Captain Pua the harbor master, and boats out on the water
   { const slips=[[188,198,'yacht',0x2a6ad8],[188,212,'fish',0xe8202a],[200,200,'speed',0xf2c230],[200,214,'sail',0xe8642a],[212,198,'yacht',0x1a3a7a],[212,212,'speed',0xc8141e],[224,214,'fish',0x3a8a4a],[236,196,'sail',0x2ab8c8]];
-    for(const [x,z,k,c] of slips){ const b=hwBoat(root,k,c); b.position.set(x,G-0.9,z); K.boats.push({g:b,x,z,ph:Math.random()*6,bob:1}); }
+    for(const [x,z,k,c] of slips){ const b=hwBoat(root,k,c); b.position.set(x,G-0.3,z); K.boats.push({g:b,x,z,ph:Math.random()*6,bob:1}); }
     K.pua=hwP(root,'pua',212.5,G,187.5,Math.PI);
     const sail=hwBoat(root,'sail',0xf2c230); K.sailer={g:sail,a:0}; const yt=hwBoat(root,'yacht',0xffffff); K.yacht={g:yt,a:Math.PI}; const sp=hwBoat(root,'speed',0xd8202a); K.speeder={g:sp,a:0}; }
   // the helipad: Lucky the pilot and the tour helicopter; another helicopter flies tours over the island
@@ -13058,11 +13058,11 @@ function hwTick(dt){ const K=hwK; K.t+=dt; K.frame++; const t=K.t, G=HWC.G, play
   for(const w of K.waves){ w.u+=dt/(w.big?12:9); if(w.u>1)w.u-=1; const u=w.u, z=w.z0+(w.z1-w.z0)*u; let s=w.big?0.3+0.95*Math.sin(Math.min(u,0.82)/0.82*Math.PI/2):0.3+0.4*Math.sin(Math.min(u,0.82)/0.82*Math.PI/2); if(u>0.82)s*=Math.max(0.15,1-(u-0.82)/0.18);
     w.g.position.z=z; w.s=s; w.top=1.8*s-0.3; w.body.scale.set(1,s,s*1.3); w.body.position.y=0.9*s-0.3; const top=1.8*s-0.3; w.foam.position.y=top; w.foam.scale.set(1,1,u>0.7?1+(u-0.7)*14:0.6); w.foam.position.z=u>0.7?(u-0.7)*3:-0.2;
     if(w.surfer){ w.surfer.g.position.y=top+0.12; w.board.position.y=top; w.surfer.g.position.x=w.board.position.x=-12+K.waves.indexOf(w)*11+Math.sin(t*0.4+u*6)*5; w.surfer.g.rotation.z=Math.sin(t*2+u*8)*0.12; animRig(w.surfer.R,dt,0); } }
-  for(const b of K.boats){ b.g.position.y=G-0.9+Math.sin(t*1.1+b.ph)*0.08; b.g.rotation.z=Math.sin(t*0.9+b.ph)*0.04; }
-  { const mv=(B0,pos,sp)=>{ B0.a+=dt*sp; const p=pos(B0.a), q=pos(B0.a+0.01*Math.sign(sp)); B0.g.position.set(p[0],G-0.9+Math.sin(t*1.4)*0.1,p[1]); B0.g.rotation.y=Math.atan2(-(q[0]-p[0]),-(q[1]-p[1])); B0.g.rotation.z=Math.sin(t*1.1)*0.05; };
+  for(const b of K.boats){ b.g.position.y=G-0.3+Math.sin(t*1.1+b.ph)*0.08; b.g.rotation.z=Math.sin(t*0.9+b.ph)*0.04; }
+  { const mv=(B0,pos,sp)=>{ B0.a+=dt*sp; const p=pos(B0.a), q=pos(B0.a+0.01*Math.sign(sp)); B0.g.position.set(p[0],G-0.3+Math.sin(t*1.4)*0.1,p[1]); B0.g.rotation.y=Math.atan2(-(q[0]-p[0]),-(q[1]-p[1])); B0.g.rotation.z=Math.sin(t*1.1)*0.05; };
     mv(K.sailer,a=>[140+Math.cos(a)*32,234+Math.sin(a)*6],0.035); mv(K.yacht,a=>[212+Math.cos(a)*13,243+Math.sin(a)*9],0.05);
     K.speeder.a=0; const ph=t*0.025, sa=Math.PI+(Math.sin(ph)+1)/2*Math.PI, sb=Math.PI+(Math.sin(ph+0.01)+1)/2*Math.PI, P0=[128+Math.cos(sa)*124,116+Math.sin(sa)*112], P1=[128+Math.cos(sb)*124,116+Math.sin(sb)*112];
-    K.speeder.g.position.set(P0[0],G-0.8+Math.abs(Math.sin(t*3))*0.15,P0[1]); K.speeder.g.rotation.y=Math.atan2(-(P1[0]-P0[0]),-(P1[1]-P0[1])); K.speeder.g.rotation.x=-0.08; }
+    K.speeder.g.position.set(P0[0],G-0.25+Math.abs(Math.sin(t*3))*0.15,P0[1]); K.speeder.g.rotation.y=Math.atan2(-(P1[0]-P0[0]),-(P1[1]-P0[1])); K.speeder.g.rotation.x=-0.08; }
   { K.flyA+=dt*0.1; const a=K.flyA, H2=K.flyHeli; H2.g.position.set(128+Math.cos(a)*78,G+30+Math.sin(a*2)*3,122+Math.sin(a)*70); H2.g.rotation.set(0,Math.atan2(Math.sin(a)*78,-Math.cos(a)*70),0.25); H2.rotor.rotation.y+=dt*30; H2.tail.rotation.x+=dt*40; }
   for(const b of K.birds){ b.a+=dt*b.sp; const x=b.c[0]+Math.cos(b.a)*b.r, z=b.c[1]+Math.sin(b.a)*b.r; b.g.position.set(x,b.h+Math.sin(t*0.7+b.r)*1.5,z); b.g.rotation.y=-b.a; const f=Math.sin(t*12+b.r)*0.6; b.g.wl.rotation.z=f; b.g.wr.rotation.z=-f; }
   for(const s of K.swim){ s.a.g.position.set(s.x+Math.sin(t*0.3+s.ph)*1.2,G-1.45+Math.sin(t*2+s.ph)*0.08,s.z+Math.cos(t*0.25+s.ph)*0.8); s.a.R.armL.rotation.x=Math.sin(t*3+s.ph)*0.6; s.a.R.armR.rotation.x=-Math.sin(t*3+s.ph)*0.6; }
@@ -13584,11 +13584,11 @@ function hwBoatUpdate(dt){ const K=hwK, B=K.rent, G=HWC.G; let ix=joy.x, iz=joy.
   const nx=B.x-Math.sin(B.h)*B.spd*dt, nz=B.z-Math.cos(B.h)*B.spd*dt, bow=[nx-Math.sin(B.h)*2*Math.sign(B.spd||1),nz-Math.cos(B.h)*2*Math.sign(B.spd||1)];
   if(wet(nx,nz)&&wet(bow[0],bow[1])){ B.x=nx; B.z=nz; } else { if(Math.abs(B.spd)>4)hwSfx('thud'); B.spd*=-0.3; }
   if(Math.random()<dt*(4+Math.abs(B.spd)))snd(()=>noise(160+Math.abs(B.spd)*14,0.12,0.04,'lowpass')); if(Math.abs(B.spd)>6&&Math.random()<dt*10)burst(B.x-0.5+Math.sin(B.h)*2.4,G,B.z-0.5+Math.cos(B.h)*2.4,new THREE.Color(0xf6fbff),3);
-  const b=[Math.sin(B.h),Math.cos(B.h)]; pl.p=[B.x+b[0]*0.9,G-0.6,B.z+b[1]*0.9]; pl.v=[0,0,0]; $('tint').style.opacity=0; return {hs:0}; }
-function hwBoatTick(dt){ const K=hwK, B=K.rent; if(!B)return; B.g.position.set(B.x,HWC.G-0.9+Math.sin(K.t*2.2)*0.07,B.z); B.g.rotation.set(-Math.min(0.12,Math.max(0,B.spd)*0.008),B.h,Math.sin(K.t*1.7)*0.03,'YXZ');
+  const b=[Math.sin(B.h),Math.cos(B.h)]; pl.p=[B.x+b[0]*0.9,G,B.z+b[1]*0.9]; pl.v=[0,0,0]; $('tint').style.opacity=0; return {hs:0}; }
+function hwBoatTick(dt){ const K=hwK, B=K.rent; if(!B)return; B.g.position.set(B.x,HWC.G-0.3+Math.sin(K.t*2.2)*0.07,B.z); B.g.rotation.set(-Math.min(0.12,Math.max(0,B.spd)*0.008),B.h,Math.sin(K.t*1.7)*0.03,'YXZ');
   if(B.ride){ legL.rotation.x=legR.rotation.x=1.45; armL.rotation.x=armR.rotation.x=0.8; model.rotation.y=B.h; }
   if(hwBinoBtn)hwBinoBtn.style.display=B.ride&&!demo?'block':'none'; if(!B.ride&&K.zoom)hwBino(false);
-  K.cmBoat.position.y=HWC.G-0.9+Math.sin(K.t*1.6+1)*0.06; K.cmBoat.rotation.z=Math.sin(K.t*1.2)*0.03; }
+  K.cmBoat.position.y=HWC.G-0.3+Math.sin(K.t*1.6+1)*0.06; K.cmBoat.rotation.z=Math.sin(K.t*1.2)*0.03; }
 function hwBoatBoard(){ const K=hwK, B=K.rent; if(drive)exitVehicle(); hwBino(); B.ride=true; B.spd=0; yaw=B.h; if(camMode===1)camMode=3; sfx('buy'); hwNote('🛥️ Vroom! W or ↑ for throttle, S to slow down or back up, A and D to steer. Tap 🔭 for binoculars. Slow down next to a dock or a beach to get out.'); }
 function hwBoatLand(){ const K=hwK, B=K.rent, G=HWC.G; if(Math.abs(B.spd)>3){ toast('🛥️ Slow down first (let go of the throttle).'); return; } let best=null, bd=9;
   for(let a=0;a<16;a++)for(const r of [1.6,2.4,3.2]){ const x=B.x+Math.cos(a/16*6.283)*r, z=B.z+Math.sin(a/16*6.283)*r, X=Math.floor(x), Z=Math.floor(z), gy=standY(X,Z); if(gy<G||gy>G+1)continue; if(get(X,gy-1,Z)===ID.water||get(X,gy,Z)||get(X,gy+1,Z))continue; if(r<bd){ bd=r; best=[X+0.5,gy,Z+0.5]; } }
@@ -13608,7 +13608,7 @@ function hwSearchBoat(){ const K=hwK, D=K.done, hc=c=>K.clues.includes(c); const
     hwConvo(L,()=>{ if(k==='chart')hwClue('transactions'); if(k==='bunk')hwClue('notebook'); if(k==='panel'){ hwClue('card2'); hwClue('notation'); } hwConvo([],()=>{ if(hwK&&hwK.aboard)hwSearchBoat(); }); }); }));
   hwBtn(el,'hwOff',()=>{ el.remove(); hwAboardOff(); }); }
 function hwAboardOff(){ const K=hwK; K.aboard=false; const B=K.rent; B.x=K.cmBoat.position.x-4; B.z=K.cmBoat.position.z; B.h=Math.PI/2; hwBoatBoard(); if(K.clues.includes('notation')&&!K.clues.includes('matched'))setTimeout(()=>{ if(hwK)hwNote('📝 You have the scoresheet! Open your 📋 case file and tap "Match the scoresheet" (or ask Pua at the marina) to replay it on a board.'); },400); }
-function hwAboardUpdate(dt){ const K=hwK, c=K.cmBoat.position; pl.p=[c.x,HWC.G+0.35,c.z+1.2]; pl.v=[0,0,0]; $('tint').style.opacity=0; return {hs:0}; }
+function hwAboardUpdate(dt){ const K=hwK, c=K.cmBoat.position; pl.p=[c.x,HWC.G+0.95,c.z+1.2]; pl.v=[0,0,0]; $('tint').style.opacity=0; return {hs:0}; }
 // --- the scoresheet: replay the moves, then say which tournament game it is
 function hwReplay(){ const K=hwK, st={i:0}; const fen0='3r2k1/5ppp/4q3/8/8/8/PQ3PPP/2R3K1', mv=['c1c2','e6e7','a2a3','d8d1'], san=['33. Rc2','... Qe7','34. a3??','... Rd1#'];
   const el=hwOverlay('<div style="font:900 18px sans-serif;color:#c8141e">📝 The scoresheet (board number smudged)</div><div style="margin:4px 0 6px">Step through the moves, then work out which tournament game this is. Your crime-scene photo is in your case file.</div><div id="hwRb" style="display:grid;grid-template-columns:repeat(8,34px);grid-auto-rows:34px;justify-content:center"></div><div id="hwRt" style="text-align:center;font:800 15px monospace;margin:6px 0"></div><div style="display:flex;gap:8px"><button class="mbtn gray" id="hwRp" style="flex:1">◀ Back</button><button class="mbtn" id="hwRn" style="flex:1">Next ▶</button></div><div id="hwRq"></div><button class="mbtn gray" id="hwRx" style="width:100%;margin-top:8px">Close</button>','#c8141e');
@@ -13622,7 +13622,7 @@ function hwReplay(){ const K=hwK, st={i:0}; const fen0='3r2k1/5ppp/4q3/8/8/8/PQ3
   hwBtn(el,'hwRn',()=>{ if(st.i<mv.length){ st.i++; sfx('buy'); draw(); } }); hwBtn(el,'hwRp',()=>{ if(st.i>0){ st.i--; el.querySelector('#hwRq').innerHTML=''; draw(); } }); hwBtn(el,'hwRx',()=>el.remove()); draw(); }
 // --- the marina props for Chapter 7: the rental speedboat and the Checkmate out by the little island
 function hwPhase4Build(K){ const G=HWC.G, root=K.root; K.rent={g:hwBoat(root,'speed',0xd8202a),x:197.9,z:206,h:Math.PI,spd:0,ride:false}; hwSign(K.rent.g,0,1.2,2.55,0,['RENT ME'],'#d8202a','#fff',1.2,0.35);
-  K.cmBoat=hwBoat(root,'yacht',0x1a1a1a); K.cmBoat.position.set(226,G-0.9,236); K.cmBoat.rotation.y=0.4; hwSign(K.cmBoat,1.62,1.1,0,Math.PI/2,['CHECKMATE ♚'],'#1a1a1a','#f2eee6',2.4,0.45); hwSign(K.cmBoat,-1.62,1.1,0,-Math.PI/2,['CHECKMATE ♚'],'#1a1a1a','#f2eee6',2.4,0.45);
+  K.cmBoat=hwBoat(root,'yacht',0x1a1a1a); K.cmBoat.position.set(226,G-0.3,236); K.cmBoat.rotation.y=0.4; hwSign(K.cmBoat,1.62,1.1,0,Math.PI/2,['CHECKMATE ♚'],'#1a1a1a','#f2eee6',2.4,0.45); hwSign(K.cmBoat,-1.62,1.1,0,-Math.PI/2,['CHECKMATE ♚'],'#1a1a1a','#f2eee6',2.4,0.45);
   // the evidence board in Magnus's suite: a cork board whose cards and red threads fill in as you connect clues
   K.corkC=canvasTex(512,256); K.cork=hwPlane(root,K.corkC.t,141.2,HW_UP+1.6,166.5,Math.PI/2,3.5,1.75); hwCorkDraw(); }
 // --- Chapter 8: interviews. Ask what you like; some questions only appear once you have the clue they're about
