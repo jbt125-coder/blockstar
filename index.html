@@ -14488,7 +14488,8 @@ const SJ_ROOMS=[
   ['eng',3,20,75,66,122,'Engineering',5,'deck','amber'],['drive',3,30,65,126,146,'Drive Room',5,'deck','amber'],['crawl',3,16,17,66,136,'Service Crawlway',2,'deck',null],
   ['nook',3,16,23,137,146,'Engine View Nook',3,'deck',null],['hall3',3,46,49,35,63,'Deck 3 Corridor',4,'deck','amber'],
   ['liftA1',1,51,53,57,59,'Lift A',4,'deck','teal'],['liftA2',2,51,53,57,59,'Lift A',4,'deck','violet'],['liftA3',3,51,53,57,59,'Lift A',4,'deck','amber'],
-  ['liftB1',1,51,53,103,105,'Lift B',4,'deck','teal'],['liftB2',2,51,53,103,105,'Lift B',4,'deck','violet'],['liftB3',3,51,53,103,105,'Lift B',4,'deck','amber']
+  ['liftB1',1,51,53,103,105,'Lift B',4,'deck','teal'],['liftB2',2,51,53,103,105,'Lift B',4,'deck','violet'],['liftB3',3,51,53,103,105,'Lift B',4,'deck','amber'],
+  ['mtun',3,77,78,57,64,'Maintenance Tunnel 3-S',2,'deck',null],['vault',3,60,74,58,64,'Void Space 3-N7',4,'deck',null]
 ].map(a=>({k:a[0],d:a[1],x0:a[2],x1:a[3],z0:a[4],z1:a[5],n:a[6],h:a[7],fl:a[8],ac:a[9]}));
 const SJR={}; for(const R of SJ_ROOMS)SJR[R.k]=R;
 // doors: key, deck, x0..x1, z0..z1 (the opening), which way you walk through it ('x' or 'z'), height, and what kind
@@ -14500,7 +14501,8 @@ const SJ_DOORS=[
   ['q5',2,33,33,68,69,'x',3,'crew'],['q6',2,33,33,78,79,'x',3,'crew'],['q7',2,33,33,90,91,'x',3,'crew'],['q8',2,33,33,101,102,'x',3,'sealed'],
   ['lounge',2,50,50,70,71,'x'],['gym',2,50,50,90,91,'x'],['bar',2,47,48,112,112,'z'],['liftA2',2,50,50,57,58,'x'],['liftB2',2,50,50,103,104,'x'],
   ['cargo',3,47,48,34,34,'z'],['shop',3,45,45,48,49,'x'],['store',3,50,50,46,47,'x'],['eng',3,47,48,64,65,'z'],['drive',3,47,48,123,125,'z'],
-  ['liftA3',3,50,50,57,58,'x'],['liftB3',3,50,50,103,104,'x'],['panel',3,18,19,72,72,'x',2,'secret'],['nookjoin',3,16,17,137,137,'z',2,'open']
+  ['liftA3',3,50,50,57,58,'x'],['liftB3',3,50,50,103,104,'x'],['panel',3,18,19,72,72,'x',2,'secret'],['nookjoin',3,16,17,137,137,'z',2,'open'],
+  ['mpanel',3,77,78,56,56,'z',2,'secret'],['mjoin',3,75,76,61,62,'x',2,'open'],['bulk',3,66,67,65,65,'z',3,'secret']
 ].map(a=>({k:a[0],d:a[1],x0:a[2],x1:a[3],z0:a[4],z1:a[5],ax:a[6],h:a[7]||3,kind:a[8]||'auto'}));
 for(const D of SJ_DOORS){ const G=SJC.G[D.d]; D.c=D.ax==='x'?[(D.x0+D.x1+1)/2,(D.z0+D.z1+1)/2]:[(D.x0+D.x1+1)/2,(D.z0+D.z1+1)/2]; D.y=G;
   D.a=D.ax==='x'?[D.x0-1,D.c[1]]:[D.c[0],D.z0-1]; D.b=D.ax==='x'?[D.x1+2,D.c[1]]:[D.c[0],D.z1+2]; } // a point on each side
@@ -14523,7 +14525,7 @@ function generateWayfinder(s){ seed=s; world=new Uint8Array(N); meta=new Uint8Ar
   for(let y=Hh.y0+1;y<Hh.y1;y++)for(let z=Hh.z0+1;z<Hh.z1;z++)for(let x=Hh.x0+1;x<Hh.x1;x++){ const i=idx(x,y,z); if(world[i]!==ID.hull)continue;
     if(!world[idx(x,y+1,z)]){ const d=sjDeckOf(y+1), r=rm(d,x,z), R=r?SJ_ROOMS[r-1]:null; out.push(i,R&&R.fl==='carpet'?ID.sjcarpet:ID.sjdeck); continue; }
     if(!world[idx(x,y-1,z)]){ const d=sjDeckOf(y-1), r=rm(d,x,z), R=r?SJ_ROOMS[r-1]:null; let L=false;
-      if(R){ if(R.k.startsWith('hall'))L=(x===47||x===48)&&z%4===0; else if(R.k==='qhall')L=x===31&&z%4===0; else if(R.k==='crawl'||R.k.startsWith('lift'))L=z%3===0; else L=x%5===2&&z%5===2; }
+      if(R){ if(R.k.startsWith('hall'))L=(x===47||x===48)&&z%4===0; else if(R.k==='qhall')L=x===31&&z%4===0; else if(R.k==='crawl'||R.k==='mtun'||R.k.startsWith('lift'))L=z%3===0; else L=x%5===2&&z%5===2; }
       out.push(i,L?ID.sjlight:ID.sjceil); continue; }
     for(const [dx,,dz] of dirs){ if(world[idx(x+dx,y,z+dz)])continue; const d=sjDeckOf(y), r=rm(d,x+dx,z+dz), R=r?SJ_ROOMS[r-1]:null, G=SJC.G[d];
       out.push(i,R&&R.ac&&y===G?ID['sj'+R.ac]:ID.sjwall); break; } }
@@ -14647,7 +14649,7 @@ const SJ_PLAN={zyrak:['xo','xo','arborz','barz'],nimi:['labn','sci','obsn','labn
 const SJ_POST={zyrak:'tcon',maya:'helm',nimi:'labn',torran:'core',unit7:'hall2a',jax:'jax',graft:'medoff'};
 // --- finding the way: rooms joined by doors, and the lifts between decks
 function sjLinks(){ if(sjLinks.m)return sjLinks.m; const m={}; const add=(a,b,e)=>{ (m[a]=m[a]||[]).push([b,e]); };
-  for(const D of SJ_DOORS)if(D.ra&&D.rb&&D.kind!=='sealed'&&D.kind!=='secret'){ add(D.ra.k,D.rb.k,{door:D,from:'a'}); add(D.rb.k,D.ra.k,{door:D,from:'b'}); }
+  for(const D of SJ_DOORS)if(D.ra&&D.rb&&D.kind!=='sealed'&&(D.kind!=='secret'||(sjK&&sjK.found['door_'+D.k]))){ add(D.ra.k,D.rb.k,{door:D,from:'a'}); add(D.rb.k,D.ra.k,{door:D,from:'b'}); }
   for(const L of ['A','B'])for(const a of [1,2,3])for(const b of [1,2,3])if(a!==b)add('lift'+L+a,'lift'+L+b,{lift:true,d:b});
   return sjLinks.m=m; }
 function sjRoute(fr,fp,tr,tp){ const m=sjLinks(), prev={[fr]:null}, q=[fr]; while(q.length){ const r=q.shift(); if(r===tr)break; for(const [n,e] of m[r]||[])if(!(n in prev)){ prev[n]=[r,e]; q.push(n); } }
@@ -14668,11 +14670,11 @@ function sjInvited(who){ return (sjK.fr[who]||0)>=3; }
 function sjDoorSync(){ const K=sjK; for(const D of K.doors){ const L=sjDoorLocked(D.D); D.lock=L; for(let x=D.D.x0;x<=D.D.x1;x++)for(let z=D.D.z0;z<=D.D.z1;z++)for(let y=D.D.y;y<D.D.y+D.D.h;y++)world[idx(x,y,z)]=L?ID.sjsolid:0;
     if(D.led)D.led.material=L?sjG(0xff3a30):sjG(0x40ff80); } }
 function buildSjLife(){ clearSjLife(); const root=new THREE.Group(); scene.add(root); const sv=demo?{}:sjLoad();
-  const K=sjK={root,t:0,speak:[],crew:{},extra:[],doors:[],acts:[],scr:[],spin:[],bob:[],secrets:[],cruise:6,warp:0,frame:0,
+  sjLinks.m=null; if(!demo)sjC3Patch(); const K=sjK={root,t:0,speak:[],crew:{},extra:[],doors:[],acts:[],scr:[],spin:[],bob:[],secrets:[],cruise:6,warp:0,frame:0,
     cap:sv.cap&&typeof sv.cap==='object'?sv.cap:null,done:Object.assign({},sv.done||{}),met:Object.assign({},sv.met||{}),fr:Object.assign({},sv.fr||{}),found:Object.assign({},sv.found||{}),
     odd:Array.isArray(sv.odd)?sv.odd:[],shelf:Array.isArray(sv.shelf)?sv.shelf:[],logs:Array.isArray(sv.logs)?sv.logs:[],notes:Object.assign({},sv.notes||{}),arc:+sv.arc||0,clock:+sv.clock||0,brew:Array.isArray(sv.brew)?sv.brew:[]};
   K.me={g:model}; K.speak.push(K.me); K.meName='Captain';
-  sjSpace(K); sjDecor(K); sjOddBuild(K); sjCrewBuild(K); if(K.done.c2_nav)K.aur.visible=true; else if(K.done.nav){ K.moon.visible=true; K.moon.position.set(110,45,-380); } // where the ship is parked
+  sjSpace(K); sjDecor(K); sjC3Build(K); sjC3Acts(K); sjOddBuild(K); sjCrewBuild(K); if(K.done.c2_nav)K.aur.visible=true; else if(K.done.nav){ K.moon.visible=true; K.moon.position.set(110,45,-380); } // where the ship is parked
   for(const D of SJ_DOORS)sjDoorBuild(K,D); sjDoorSync();
   if(sjBeamIn&&!demo){ sjBeamIn=false; pl.p=[48,SJC.G[2],20.5]; pl.v=[0,0,0]; yaw=Math.PI; setTimeout(()=>{ if(sjK!==K)return; sjSiteToSite([48,SJC.G[2],20.5],Math.PI,()=>{ if(K.done.c2_art&&!K.done.ch2){ const o=K.crew.ondo; hwConvo([[o.g.visible?o:null,'Welcome home, Captain! All atoms present. And... is that an Old One ARTIFACT? Please don\'t drop it on my pads.'],[null,'🎯 Report to Admiral Voss: sit in the captain\'s chair on the bridge (Deck 1).']]); } }); },80); } // beamed up from Aurelia-9
   if(!demo&&!K.cap)setTimeout(()=>{ if(sjK===K)sjPickCaptain(); },350); else if(!demo&&!K.done.intro)setTimeout(()=>{ if(sjK===K)sjIntro(); },400);
@@ -14687,7 +14689,7 @@ function sjDoorBuild(K,D){ const o={D,open:0,lock:false}; K.doors.push(o); if(D.
 function sjDoorTick(K,dt){ const me=pl.p, md=sjDeckOf(me[1]+0.2);
   for(const o of K.doors){ if(!o.g)continue; const D=o.D; let near=false; if(!o.lock&&md===D.d&&Math.hypot(me[0]-D.c[0],me[2]-D.c[1])<2.6)near=true;
     if(!near&&D.kind!=='secret'&&D.kind!=='sealed')for(const k in K.crew){ const a=K.crew[k]; if(a.d===D.d&&a.g.visible&&Math.hypot(a.g.position.x-D.c[0],a.g.position.z-D.c[1])<2.2){ near=true; break; } }
-    if(D.kind==='secret')near=!o.lock; const want=near?1:0; if(o.open!==want){ o.open+=Math.sign(want-o.open)*Math.min(Math.abs(want-o.open),dt*3.5); const w=(D.ax==='x'?D.z1-D.z0:D.x1-D.x0)+1;
+    if(D.kind==='secret')near=!o.lock; if(o.ghost>0){ o.ghost-=dt; if(!o.lock)near=true; } const want=near?1:0; if(o.open!==want){ o.open+=Math.sign(want-o.open)*Math.min(Math.abs(want-o.open),dt*3.5); const w=(D.ax==='x'?D.z1-D.z0:D.x1-D.x0)+1;
       if(D.kind==='secret'){ o.p[0].position.y=-o.open*(D.h-0.1); } else o.p.forEach((p,i)=>{ p.position.x=(i?1:-1)*o.open*w/2*0.95; }); } } }
 // blocks that are part of the furnishings (saved with the world): the arboretum's garden beds, trees and pond, the quarantine
 // glass in the medical bay, crate stacks in the cargo bay, and the old model room's dead lights
@@ -14804,7 +14806,7 @@ function sjDecor(K){ const R0=K.root, Y=d=>SJC.G[d];
     for(let i=0;i<5;i++){ B(2,1.8,0.06,0.5,0x5a4a3a,56+i*0.0,0.9+i*0.0,37.3); } { const r=mulberry32(4); for(let i=0;i<7;i++)B(2,0.22+r()*0.15,0.18+r()*0.12,0.25,[0x8a8580,0x5a3a2a,0xc8b8a0,0x3a3a44,0xb84a2a][i%5],55.3+i*0.25,1.05,37.35); } B(2,1.8,1.4,0.1,0x5a4a3a,56,0.7,37.1);
     table(2,73,53.8,2.6,0.9,0xe8ecf2); for(let i=0;i<5;i++)Cy(2,0.07,0.1,0.3,[0xff5a8a,0x5aff8a,0x5ab8ff,0xffd040,0xc89aff][i],72+i*0.45,1.0,53.8,8,true);
     for(const [x,z] of [[53.5,53.5],[55.5,53.5]]){ Cy(2,0.3,0.22,0.5,0x3a3a44,x,0.25,z,10); for(let i=0;i<4;i++){ const s=mb(R0,0.05,0.7,0.05,sjM(0x2a6a4a),x,Y(2)+0.8,z); s.rotation.set(0.3,i*1.6,0,'YXZ'); s.geometry.translate(0,0.3,0); } Sp(2,0.1,0x8affd0,x,1.25,z,true); }
-    { B(2,1,1,1,new THREE.MeshLambertMaterial({color:0xbfe8ff,transparent:true,opacity:0.3}),55,1.3,41); Cy(2,0.4,0.5,0.8,0x2a2e35,55,0.4,41,10); sjSolid(2,55,55,41,41); sign(2,55,2.1,41.52,0,['AWAITING FIRST ARTIFACT'],1.4,0.2,'#2a1a44','#d8c0ff'); }
+    { B(2,1,1,1,new THREE.MeshLambertMaterial({color:0xbfe8ff,transparent:true,opacity:0.3}),55,1.3,41); Cy(2,0.4,0.5,0.8,0x2a2e35,55,0.4,41,10); sjSolid(2,55,55,41,41); if(!K.done.c2_art)sign(2,55,2.1,41.52,0,['AWAITING FIRST ARTIFACT'],1.4,0.2,'#2a1a44','#d8c0ff'); }
     act(2,60,41.3,1.3,'🔬 Look in the microscope',()=>sjMicroscope(),1); act(2,66,47.6,1.7,'🧬 Study the holographic specimens',()=>sjSpecimens(),1); act(2,75.4,45,1.5,'🪼 Look at the creature in the tank',()=>sjJelly(),1);
     act(2,56,38.4,1.6,'🪨 Examine the rock samples',()=>sjRocks()); act(2,73,52.6,1.5,'⚗️ Chemical analysis station',()=>sjChem(),1); act(2,54.5,52.4,1.4,'🌱 The glowing plants',()=>sjNote('🌱 Pellari moonbulbs. They glow when they\'re happy, and Dr. Nimi swears they glow brighter when she sings to them. Real bioluminescent plants have been made by giving plants the glow genes of mushrooms.')); }
   // the crew quarters (their owners invite you in once you're friends)
@@ -14853,7 +14855,7 @@ function sjDecor(K){ const R0=K.root, Y=d=>SJC.G[d];
   // the maintenance shop and storage
   { table(3,30,45.8,3,1,0x5a626e); { const g=grp(R0,30,Y(3)+0.84,45.8); mb(g,0.5,0.25,0.5,sjM(0xd8dee6),0,0.12,0); for(const s of [-1,1])mb(g,0.5,0.04,0.08,sjM(0x2a2e35),s*0.4,0.2,0); } B(3,8,2.6,0.1,0x5a626e,30,1.6,37.08);
     for(let i=0;i<10;i++)B(3,0.1,0.4,0.05,[0xd38a1e,0x888888,0xc8401e][i%3],27+i*0.7,2,37.18); table(3,38,56,2,1,0x5a626e);
-    for(const z of [40,44,48,52])for(const x of [56,64,72]){ B(3,3,2.6,0.6,0x4a525e,x,1.3,z); for(let s=0;s<3;s++)B(3,2.6,0.4,0.5,[0xd38a1e,0x5a626e,0x3a6a8a][(s+x+z)%3],x,0.5+s*0.8,z); sjSolid(3,x-1,x+1,z,z,2); }
+    for(const z of [40,44,48,52])for(const x of [56,64,72]){ if(x===72&&z===52){ sjSolid(3,71,73,52,52,2); continue; } B(3,3,2.6,0.6,0x4a525e,x,1.3,z); for(let s=0;s<3;s++)B(3,2.6,0.4,0.5,[0xd38a1e,0x5a626e,0x3a6a8a][(s+x+z)%3],x,0.5+s*0.8,z); sjSolid(3,x-1,x+1,z,z,2); }
     { const g=grp(R0,72,Y(3),52.5); for(let i=0;i<7;i++)mb(g,0.05,2.4,0.05,sjM(0x888888),-1.5+i*0.5,1.2,-1.2); for(let i=0;i<5;i++)mb(g,0.05,2.4,0.05,sjM(0x888888),1.5,1.2,-1.2+i*0.6); } sign(3,72,2.8,51.3,0,['SECURE STORAGE'],1.6,0.3,'#3a0a10','#ff9a9a');
     act(3,30,44.6,1.5,'🔧 Workbench',()=>sjNote('🔧 A half-built maintenance drone with a name tag: "SPROCKET (Unit 8?)". Unit 7 has left a note: "Not a replacement. A colleague." The first robot arm in a factory went to work in 1961.')); }
   // Engineering and the Lattice Core
@@ -14931,7 +14933,7 @@ const SJ_PLANTTALK=['You\'re doing so well today. Look at that new leaf!','Don\'
 function sjTick(dt){ const K=sjK; K.t+=dt; K.frame++; const t=K.t, play=!demo&&onWayfinder();
   if(play&&((K.done.scan&&!K.done.beam)||(K.done.c2_scan&&!K.done.c2_land))&&!hwCv){ const o=K.crew.ondo, me=pl.p; if(o.g.visible&&sjDeckOf(me[1]+0.2)===2&&Math.hypot(me[0]-48,me[2]-29)<6&&t-(K.ondoAsk||-99)>15){ K.ondoAsk=t; odSay(K,o,K.done.beam?'Away team, the pads are ready! Step up to the console, Captain!':'Want to give it a go, Captain? Step right up to the console!'); } } // Ondo invites you to the Beamer
   if(play&&!K.cine&&!K.pick)K.clock=(K.clock||0)+dt;
-  sjSpaceTick(K,dt); sjDoorTick(K,dt); sjCrewTick(K,dt);
+  sjSpaceTick(K,dt); sjDoorTick(K,dt); sjCrewTick(K,dt); sjC3Tick(K,dt);
   if(K.frame%3===0)for(const s of K.scr)sjDrawScreen(s,t+(s.ph||(s.ph=Math.random()*9)));
   for(const s of K.spin)s.g.rotation.y+=dt*s.s; for(const b of K.bob)b.m.position.y=b.y+Math.sin(t*1.3+b.ph)*0.15;
   if(K.ring){ K.ring.rotation.z+=dt*(K.beam>0?6:0.4); } if(K.pads)K.pads.forEach((p,i)=>p.material=sjG(K.beam>0?0xffffff:(Math.floor(t*2+i)%7===0?0xffe8a0:0xffc860)));
@@ -14959,7 +14961,7 @@ function sjVisit(K){ if(K.frame%10)return; const d=sjDeckOf(pl.p[1]+0.2), R=sjRo
   if(!K.done.ch1&&K.done.welcome){ if(R.k==='capq'&&!K.done.t_quarters){ K.done.t_quarters=true; sjTourTick('🛏️ Your quarters: a bed, a desk, a locker and a mirror. Tap the mirror to change your look, and the locker to see what you carry.'); }
     if(R.k==='obs'&&!K.done.t_obs){ K.done.t_obs=true; sjTourTick('🌌 The observation deck. The blue world out the back windows is Lumen. Try the telescope!'); }
     if(R.k==='bridge'&&!K.done.t_bridge){ K.done.t_bridge=true; sjSave(); } }
-  if(R.k==='models'&&!K.found.m_models){ K.found.m_models=1; sjMystery('models'); } if(R.k==='nook'&&!K.found.m_nook){ K.found.m_nook=1; sjMystery('nook'); } }
+  if((R.k==='mtun'||R.k==='vault')&&!demo)sjC3Room(R.k); if(R.k==='models'&&!K.found.m_models){ K.found.m_models=1; sjMystery('models'); } if(R.k==='nook'&&!K.found.m_nook){ K.found.m_nook=1; sjMystery('nook'); } }
 // --- talking: the right thing for where you stand. A story step comes first; then the nearest person or thing.
 function sjAction(){ const K=sjK; if(!K||!onWayfinder()||demo||K.cine||K.pick)return null; if(hwCv)return {label:'▶ Continue',fn:hwCvNext};
   if(K.sit)return {label:'💺 Captain\'s chair: options',fn:()=>sjChairMenu()};
@@ -15017,7 +15019,8 @@ function sjJournal(tab){ const K=sjK||auK; if(!K)return; if(tab)sjJTab=tab; if(!
   if(sjJEl)sjJEl.remove(); const tabs=[['missions','🎯 Missions'],['crew','👥 Crew'],['species','👽 Species'],['planets','🪐 Planets'],['artifacts','🗿 Artifacts'],['mysteries','❓ Mysteries'],['map','🗺️ Map'],['logs','📜 Logs']].filter(t=>sjK||t[0]!=='map');
   let h=SJX+'<div style="font:900 19px sans-serif;color:#0a6a7a">📓 Captain\'s Journal</div><div style="font:700 12px sans-serif;opacity:.8">'+(K.cap?K.cap.rank+' '+K.cap.name+' · '+K.cap.title:'')+'</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin:8px 0">'+tabs.map(([k,l])=>'<button class="ibtn'+(k===sjJTab?'':' gray')+'" data-t="'+k+'" style="padding:4px 8px;font-size:12px">'+l+'</button>').join('')+'</div><div>';
   const row=(ic,t,d,dim)=>'<div style="display:flex;gap:8px;margin:6px 0;padding:6px 8px;background:'+(dim?'#dde6ea':'#fff')+';border-radius:10px;opacity:'+(dim?0.6:1)+'"><div style="font-size:22px">'+ic+'</div><div><b>'+t+'</b><div style="font-weight:600;font-size:13px">'+d+'</div></div></div>';
-  if(sjJTab==='missions'){ if(K.done.ch1){ h+='<div style="font:900 14px sans-serif;margin-top:4px">Chapter 2: First Contact'+(K.done.ch2?' 🏆':'')+'</div>'; for(const s of sjSteps2(K))h+=row(s[0]?'✅':'⬜',s[1],'',s[0]); h+='<details style="margin-top:8px"><summary style="font:900 14px sans-serif;cursor:pointer">Chapter 1: First Command 🏆</summary>'; for(const s of sjSteps(K))h+=row(s[0]?'✅':'⬜',s[1],s[2]||'',s[0]); h+='</details>'; }
+  if(sjJTab==='missions'){ if(K.done.ch2){ h+='<div style="font:900 14px sans-serif;margin-top:4px">Chapter 3: The Ship Has a Secret'+(K.done.ch3?' 🏆':'')+'</div>'; for(const s of sjSteps3(K))h+=row(s[0]?'✅':'⬜',s[1],s[2]||'',s[0]&&!s[2]); }
+    if(K.done.ch1){ const c2='<div style="font:900 14px sans-serif;margin-top:4px">Chapter 2: First Contact'+(K.done.ch2?' 🏆':'')+'</div>'; h+=K.done.ch2?'<details style="margin-top:8px"><summary style="font:900 14px sans-serif;cursor:pointer">Chapter 2: First Contact 🏆</summary>':c2; for(const s of sjSteps2(K))h+=row(s[0]?'✅':'⬜',s[1],'',s[0]); if(K.done.ch2)h+='</details>'; h+='<details style="margin-top:8px"><summary style="font:900 14px sans-serif;cursor:pointer">Chapter 1: First Command 🏆</summary>'; for(const s of sjSteps(K))h+=row(s[0]?'✅':'⬜',s[1],s[2]||'',s[0]); h+='</details>'; }
     else { h+='<div style="font:900 14px sans-serif;margin-top:4px">Chapter 1: First Command</div>'; for(const s of sjSteps(K))h+=row(s[0]?'✅':'⬜',s[1],s[2]||'',s[0]); } h+='<div style="font:900 14px sans-serif;margin-top:10px">Optional assignments</div>';
     for(const s of sjSideSteps(K))h+=row(s[0]?'✅':'🔹',s[1],s[2],s[0]); }
   else if(sjJTab==='crew'){ for(const key in SJ_CREW){ const c=SJ_CREW[key], met=K.met[key]; const f=K.fr[key]||0; h+=row(met?['','🟦','🟧','🟪'][c.div==='cmd'?1:c.div==='ops'?2:c.div==='sci'?3:0]||'⬛':'❔',met?c.n:'Not met yet',met?c.job+' · '+(SJ_SPECIES[c.sp]||['','',''])[1]+' · friendship '+'💙'.repeat(Math.min(5,f))+'🤍'.repeat(Math.max(0,5-f))+(K.notes[key]?'<br>📝 '+K.notes[key]:''):'Somewhere aboard.',!met); }
@@ -15026,7 +15029,8 @@ function sjJournal(tab){ const K=sjK||auK; if(!K)return; if(tab)sjJTab=tab; if(!
   else if(sjJTab==='planets'){ for(const k in SJ_PLANETS){ const p=SJ_PLANETS[k], known=K.found['pl_'+k]; h+=row(known?p[0]:'❔',known?p[1]:'Uncharted',known?p[2]:'Look through the telescope, the astronomy displays or the science console.',!known); } }
   else if(sjJTab==='artifacts'){ for(const o of SJ_ODD){ const got=K.odd.includes(o[0]); h+=row(got?o[2]:'❔',got?o[1][0].toUpperCase()+o[1].slice(1):'Missing oddity',got?o[6]+(K.shelf.includes(o[0])?' (on your shelf)':' (put it on the shelf in your ready room)'):'Hidden somewhere aboard.',!got); }
     h+=row(K.done.signal?'📡':'❔',K.done.signal?'The Orrin signal':'???',K.done.signal?'A mathematical signal from inside Orrin-4. Dr. Nimi says it is thousands of years old.':'Not found yet.',!K.done.signal);
-    if(K.done.ch1)h+=row(K.done.c2_art?'🗿':'❔',K.done.c2_art?'The Star Seed':'???',K.done.c2_art?'An Old One artifact from the Hollow on Aurelia-9, about 12,000 years old. Inside is a star map of a whole network of stars. One red star blinks in the Vesper Shroud.':'Not found yet.',!K.done.c2_art); }
+    if(K.done.ch1)h+=row(K.done.c2_art?'🗿':'❔',K.done.c2_art?'The Star Seed':'???',K.done.c2_art?'An Old One artifact from the Hollow on Aurelia-9, about 12,000 years old. Inside is a star map of a whole network of stars. One red star blinks in the Vesper Shroud.':'Not found yet.',!K.done.c2_art);
+    if(K.done.ch2)h+=row(K.done.c3_device?'🌀':'❔',K.done.c3_device?'The Pathstone':'???',K.done.c3_device?'An Old One device that hid aboard in crate 2-117. A ring with seven points, part of an ancient network of paths between the stars. It says: THE PATHS ARE OPENING. THE SEVEN MUST BE RECONNECTED.':'Not found yet.',!K.done.c3_device); }
   else if(sjJTab==='mysteries'){ const n=SJ_MYST.filter(m=>K.found['m_'+m[0]]).length; h+='<div style="font-weight:800">Found '+n+' of '+SJ_MYST.length+'</div>'; for(const m of SJ_MYST){ const f=K.found['m_'+m[0]]; h+=row(f?m[1]:'❔',f?m[2]:'Undiscovered',f?m[3]:'Keep exploring. Talk to everyone. Look everywhere.',!f); } }
   else if(sjJTab==='map'){ h+='<div style="display:flex;gap:6px;margin-bottom:6px">'+[1,2,3].map(n=>'<button class="ibtn'+(n===(K.mapD||sjDeckOf(pl.p[1]+0.2))?'':' gray')+'" data-md="'+n+'">Deck '+n+'</button>').join('')+'</div><canvas id="sjMap" width="460" height="640" style="width:100%;max-width:360px;display:block;margin:auto;border-radius:10px;background:#061820"></canvas>'; }
   else if(sjJTab==='logs'){ h+=(K.logs.length?K.logs.slice().reverse().map(l=>row('📜','Captain\'s log, stardate '+l.sd,esc(l.t))).join(''):'<div>No logs yet. Sit in the captain\'s chair on the bridge to record one.</div>'); }
@@ -15036,9 +15040,9 @@ function sjJournal(tab){ const K=sjK||auK; if(!K)return; if(tab)sjJTab=tab; if(!
   hwBtn(el,'sjTitleBtn',()=>{ el.close(); sjJEl=null; if(hwCv)hwCvEnd(); if(K.zoom)sjScope(false); sjIntro(true); }); if(sjJTab==='map')sjDrawMap(el.querySelector('#sjMap'),K.mapD||sjDeckOf(pl.p[1]+0.2)); }
 function sjDrawMap(cv,d){ const K=sjK, x=cv.getContext('2d'), s=6.4, ox=-12*s, oz=-8*s, X=v=>ox+v*s+10, Z=v=>oz+v*s; x.fillStyle='#061820'; x.fillRect(0,0,460,640);
   x.strokeStyle='#2a5a6a'; x.lineWidth=2; x.strokeRect(X(14),Z(10),68*s,140*s); const cols={teal:'#13808a',amber:'#d38a1e',violet:'#7044b8'};
-  for(const R of SJ_ROOMS){ if(R.d!==d)continue; const seen=K.found['room_'+R.k]||R.k.startsWith('hall')||R.k.startsWith('lift'); if(R.k==='models'&&!K.found.m_models)continue; if((R.k==='crawl'||R.k==='nook')&&!K.found.door_panel)continue;
+  for(const R of SJ_ROOMS){ if(R.d!==d)continue; const seen=K.found['room_'+R.k]||R.k.startsWith('hall')||R.k.startsWith('lift'); if(R.k==='models'&&!K.found.m_models)continue; if((R.k==='crawl'||R.k==='nook')&&!K.found.door_panel)continue; if((R.k==='mtun'||R.k==='vault')&&!K.found['room_'+R.k])continue;
     x.fillStyle=seen?(cols[R.ac]||'#4a5462'):'#1a2a32'; x.globalAlpha=seen?0.75:0.5; x.fillRect(X(R.x0),Z(R.z0),(R.x1-R.x0+1)*s,(R.z1-R.z0+1)*s); x.globalAlpha=1;
-    if(!R.k.startsWith('hall')&&!R.k.startsWith('lift')&&R.k!=='qcross'&&R.k!=='crawl'){ x.fillStyle='#fff'; x.font='bold 11px sans-serif'; x.textAlign='center'; const n=seen?R.n.replace('Captain\'s ','').replace(' (the Beamer)',''):'?'; const w=(R.x1-R.x0+1)*s; let words=n.split(' '), line='', yy=Z((R.z0+R.z1)/2)-4; const lines=[]; for(const wd of words){ if(x.measureText(line+' '+wd).width>w-4&&line){ lines.push(line); line=wd; } else line=line?line+' '+wd:wd; } lines.push(line); lines.forEach((l,i)=>x.fillText(l,X((R.x0+R.x1+1)/2),yy+i*12-(lines.length-1)*6)); } }
+    if(!R.k.startsWith('hall')&&!R.k.startsWith('lift')&&R.k!=='qcross'&&R.k!=='crawl'&&R.k!=='mtun'){ x.fillStyle='#fff'; x.font='bold 11px sans-serif'; x.textAlign='center'; const n=seen?R.n.replace('Captain\'s ','').replace(' (the Beamer)',''):'?'; const w=(R.x1-R.x0+1)*s; let words=n.split(' '), line='', yy=Z((R.z0+R.z1)/2)-4; const lines=[]; for(const wd of words){ if(x.measureText(line+' '+wd).width>w-4&&line){ lines.push(line); line=wd; } else line=line?line+' '+wd:wd; } lines.push(line); lines.forEach((l,i)=>x.fillText(l,X((R.x0+R.x1+1)/2),yy+i*12-(lines.length-1)*6)); } }
   x.fillStyle='#ffd23a'; x.font='bold 12px sans-serif'; x.textAlign='left'; x.fillText('⬆ BOW',X(16),Z(10)-4<8?14:Z(10)-4); x.fillText('Deck '+d+': '+SJ_DECKN[d],X(16),632);
   if(sjDeckOf(pl.p[1]+0.2)===d){ x.fillStyle='#ff4a4a'; x.beginPath(); x.arc(X(pl.p[0]),Z(pl.p[2]),6,0,7); x.fill(); x.strokeStyle='#fff'; x.stroke(); }
   x.fillStyle='#7ff0ff'; for(const k of ['A','B']){ const R=SJR['lift'+k+d]; x.fillText('🛗',X(R.x0),Z(R.z0)+10); } }
@@ -15063,7 +15067,7 @@ function sjShelf(){ const K=sjK, can=K.odd.filter(k=>!K.shelf.includes(k)); if(c
 // --- Chapter 1: First Command. The tour, then Admiral Voss's orders: fly to Orrin-4, scan it, beam a probe down... and the signal.
 SJ_SPOTS.tgreet={r:'transit',d:2,x:45.6,z:26,ry:0.5,pose:'stand'}; SJ_SPOTS.barchess={r:'bar',d:2,x:24,z:141.9,ry:Math.PI,pose:'sit'}; SJ_PLAN.nimi[2]='barchess'; SJ_SPOTS.sciaside={r:'bridge',d:1,x:34.6,z:25.9,ry:PI2,pose:'stand'}; // Nimi waits beside the science console, not on it
 SJ_SPOTS.tpadZ={r:'transit',d:2,x:46.4,z:19.2,ry:Math.PI,pose:'stand'}; SJ_SPOTS.tpadN={r:'transit',d:2,x:49.6,z:19.2,ry:Math.PI,pose:'stand'}; // the away team waits on the Beamer's pads
-function sjStorySpots(K){ const D=K.done, s={}; if(D.ch1){ if(D.ch2)return s; Object.assign(s,{maya:'helm',taral:'com',vorne:'tac',zyrak:'xo'}); s.nimi=D.c2_nav&&!D.c2_scan?'sciaside':'sci'; if(D.c2_scan&&!D.c2_land){ s.zyrak='tpadZ'; s.nimi='tpadN'; } return s; }
+function sjStorySpots(K){ const D=K.done, s={}; if(D.ch1){ if(D.ch2)return sjC3Spots(K,s); Object.assign(s,{maya:'helm',taral:'com',vorne:'tac',zyrak:'xo'}); s.nimi=D.c2_nav&&!D.c2_scan?'sciaside':'sci'; if(D.c2_scan&&!D.c2_land){ s.zyrak='tpadZ'; s.nimi='tpadN'; } return s; }
   if(!D.tour)s.zyrak='tgreet'; else s.zyrak='xo';
   if(D.voss){ Object.assign(s,{maya:'helm',taral:'com',vorne:'tac'}); s.nimi=D.scan&&!D.beam?'labn':D.scan?'sci':'sciaside'; } return s; }
 const SJ_TOUR=[['met','maya','Meet Lt. Maya Chen, your pilot, on the bridge (Deck 1)'],['met','nimi','Meet Dr. Nimi Qor in the science lab (Deck 2)'],['met','torran','Meet Chief Engineer Torran in Engineering (Deck 3)'],['met','unit7','Find Unit 7 in the Deck 2 corridor'],
@@ -15092,10 +15096,10 @@ function sjGoal(K){ const D=K.done, c=K.crew, G1=SJC.G[1];
   if(!D.c2_land)return {t:'Go to the Beamer (Deck 2, at the bow): your away team is waiting',p:[48,SJC.G[2],28,2,1.6]};
   if(!D.c2_art)return {t:'Beam back down to Aurelia-9 from the Beamer (Deck 2)',p:[48,SJC.G[2],28,2,1.6]};
   if(!D.ch2)return {t:'Report to Admiral Voss from the captain\'s chair on the bridge',p:[48,G1,27.6,1]};
-  return {t:'Chapter 2 complete! Explore the ship, or beam down to Aurelia-9. Chapter 3 is coming.'}; }
+  return sjGoal3(K); }
 function sjTourTick(text){ const K=sjK; sjSave(); const all=SJ_TOUR.every(([t,k])=>t==='met'?K.met[k]:K.done[k]); const n=SJ_TOUR.filter(([t,k])=>t==='met'?K.met[k]:K.done[k]).length;
   const L=[[null,text+' (Tour: '+n+'/'+SJ_TOUR.length+')']]; if(all&&!K.done.tour){ K.done.tour=true; sjSave(); L.push([null,'📡 Ensign Taral, over the comm: "Captain! A priority message from Fleet Admiral Voss. I\'ll put it through to your chair on the bridge."']); } hwConvo(L); }
-function sjStoryAction(K,me,md){ const D=K.done; if(D.ch1&&!D.ch2){ if(D.c2_nav&&!D.c2_scan&&md===1&&Math.hypot(me[0]-32.8,me[2]-24)<1.8)return {label:'🔬 Scan Aurelia-9 (science console)',fn:()=>sjScan2()}; if(D.c2_scan&&!D.c2_art&&md===2&&Math.hypot(me[0]-48,me[2]-29.2)<2.4)return {label:D.c2_land?'🎛️ Beam down to Aurelia-9':'🎛️ Beam the away team down',fn:()=>sjTransitConsole()}; } if(D.nav&&!D.scan&&md===1&&Math.hypot(me[0]-32.8,me[2]-24)<1.8)return {label:'🔬 Scan Orrin-4 (science console)',fn:()=>sjSciOpen()}; if(D.scan&&!D.beam&&md===2&&Math.hypot(me[0]-48,me[2]-29.2)<2.4)return {label:'🎛️ Beam the probe to Orrin-4',fn:()=>sjTransitConsole()}; if(D.beam&&!D.site&&md===2&&Math.hypot(me[0]-48,me[2]-20.5)<1.4)return {label:'✨ Beam to the bridge',fn:()=>sjSiteToSite([48,SJC.G[1],24.5],0,()=>sjSignal())}; return null; }
+function sjStoryAction(K,me,md){ const D=K.done; { const c3=sjC3Action(K,me,md); if(c3)return c3; } if(D.ch1&&!D.ch2){ if(D.c2_nav&&!D.c2_scan&&md===1&&Math.hypot(me[0]-32.8,me[2]-24)<1.8)return {label:'🔬 Scan Aurelia-9 (science console)',fn:()=>sjScan2()}; if(D.c2_scan&&!D.c2_art&&md===2&&Math.hypot(me[0]-48,me[2]-29.2)<2.4)return {label:D.c2_land?'🎛️ Beam down to Aurelia-9':'🎛️ Beam the away team down',fn:()=>sjTransitConsole()}; } if(D.nav&&!D.scan&&md===1&&Math.hypot(me[0]-32.8,me[2]-24)<1.8)return {label:'🔬 Scan Orrin-4 (science console)',fn:()=>sjSciOpen()}; if(D.scan&&!D.beam&&md===2&&Math.hypot(me[0]-48,me[2]-29.2)<2.4)return {label:'🎛️ Beam the probe to Orrin-4',fn:()=>sjTransitConsole()}; if(D.beam&&!D.site&&md===2&&Math.hypot(me[0]-48,me[2]-20.5)<1.4)return {label:'✨ Beam to the bridge',fn:()=>sjSiteToSite([48,SJC.G[1],24.5],0,()=>sjSignal())}; return null; }
 // --- meeting people, and talking to them after that
 const SJ_MEET={
   maya:k=>[[k,'Captain on the bridge! Sorry, I always wanted to say that. Lieutenant Maya Chen, pilot and navigator.'],[k,'I can fly anything with an engine. Once I flew a cargo hauler through an asteroid field backwards. Long story. Involved a bet.'],[sjK.me,'Then I\'m in good hands, Lieutenant.'],[k,'The best! When we get orders, the helm is right here. Just say where.']],
@@ -15120,7 +15124,7 @@ const SJ_TALK={
   rook:['Ensign Rook! I wasn\'t asleep! I was... inspecting my eyelids. For damage.','Night watch is hard, Captain. The core hums like a lullaby.','Torran says I\'m his best tech. He also says I snore like a shuttle.'],
   lio:['I\'m Lio, the botanist. These plants are all from different worlds, and they all argue.','I talk to them. They grow better. Dr. Nimi says it\'s the carbon dioxide. I say it\'s love.','Careful near the fern. It whispers. Nobody knows what about.'],
   zhuun:['I came aboard for one trip, eleven years ago. The music was too good to leave.','This song is about a comet who wanted to stay. I relate to it.','Come to the talent show, Captain! Unit 7 is going to paint live. Very slowly.']};
-function sjTalkTo(key){ const K=sjK, a=K.crew[key], c=SJ_CREW[key]; if(a.spot&&a.spot.pose==='sleep')return sjRookWake();
+function sjTalkTo(key){ const K=sjK, a=K.crew[key], c=SJ_CREW[key]; if(a.spot&&a.spot.pose==='sleep')return sjRookWake(); if(sjC3Talk(key))return;
   if(key==='zyrak'&&!K.done.welcome&&K.cap)return sjWelcome(); // the welcome (and its journal step) also happens if the beam-in greeting was missed
   if(!K.met[key]){ K.met[key]=true; K.fr[key]=Math.max(K.fr[key]||0,K.cap&&K.cap.file==='diplomat'?2:1); sjSave(); const L=(SJ_MEET[key]?SJ_MEET[key](a):[[a,'Captain! '+c.n+', '+c.job.toLowerCase()+'. Honored to meet you.']]);
     hwConvo(L,()=>{ if(!K.done.ch1&&SJ_TOUR.some(q=>q[1]===key))sjTourTick('👋 You met '+c.n+', '+c.job+'.'); else hwNote('👋 You met '+c.n+', '+c.job+'. (Journal: 👥 Crew)'); }); return; }
@@ -15138,7 +15142,7 @@ function sjZyrakTalk(){ const K=sjK, a=K.crew.zyrak; hwTalk('Commander Zyrak',[[
     ["And why do humans shake hands?",[["Long ago it showed you weren't holding a weapon.","Logical! The Veyr touch stalks for the same reason. Although our stalks are rarely armed."],["It's just a friendly way to say hello.","Friendly. I will practice. Please do not be alarmed if I shake your hand for nine minutes."]]]],
     ()=>{ K.done.zyHuman=true; K.fr.zyrak=Math.min(5,(K.fr.zyrak||0)+1); K.notes.zyrak='Studying human traditions. Now knows about birthdays and handshakes.'; sjSave(); hwConvo([[a,'Thank you, Captain. This has been... enjoyable. I believe that is the word.']]); }); }
 // --- the captain's chair
-function sjSitChair(){ const K=sjK; K.sit=true; pl.p=[48,SJC.G[1],27.6]; pl.v=[0,0,0]; yaw=0; pitch=-0.05; sfx('buy'); if(!K.done.voss&&K.done.tour){ sjVoss(); return; } if(K.done.ch1&&!K.done.c2_voss){ sjVoss2(); return; } if(K.done.c2_art&&!K.done.ch2){ sjVoss3(); return; } sjChairMenu(); }
+function sjSitChair(){ const K=sjK; K.sit=true; pl.p=[48,SJC.G[1],27.6]; pl.v=[0,0,0]; yaw=0; pitch=-0.05; sfx('buy'); if(!K.done.voss&&K.done.tour){ sjVoss(); return; } if(K.done.ch1&&!K.done.c2_voss){ sjVoss2(); return; } if(K.done.c2_art&&!K.done.ch2){ sjVoss3(); return; } if(K.done.c3_device&&!K.done.ch3){ sjC3Finale(); return; } sjChairMenu(); }
 function sjStand(){ const K=sjK; if(!K)return; K.sit=false; pl.p=[48,SJC.G[1],26.2]; pl.v=[0,0,0]; }
 function sjChairMenu(){ const K=sjK; const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#0a6a7a">💺 The captain\'s chair</div><div style="margin:4px 0 8px">The arm panels light up under your hands. The bridge is yours.</div>'+
     (K.done.tour&&!K.done.voss||K.done.ch1&&!K.done.c2_voss||K.done.c2_art&&!K.done.ch2?'<button class="mbtn" id="sjV" style="width:100%;margin:4px 0">📡 Answer Admiral Voss</button>':'')+
@@ -15156,6 +15160,9 @@ function sjDrawVS(K){ const c=K.vsTex, x=c.x, t=K.t, m=K.vsMode; x.fillStyle='#0
     px(4,3,8,9,'#e8c4a0'); px(3,1,10,3,'#d8dce2'); px(3,3,1,6,'#d8dce2'); px(12,3,1,6,'#d8dce2'); px(5,6,2,1,'#2a4a6a'); px(9,6,2,1,'#2a4a6a'); px(7,8,2,1,'#c89a80'); px(6,10,4,1,'#9a5a4a'); px(2,12,12,4,'#13808a'); px(2,12,3,4,'#2a2e35'); px(11,12,3,4,'#2a2e35'); for(let i=0;i<5;i++)px(5+i,14,0.6,0.6,'#f2c230');
     x.fillStyle='#7ff0ff'; x.font='bold 22px sans-serif'; x.fillText('FLEET ADMIRAL ELARA VOSS',160,50); x.font='bold 15px sans-serif'; x.fillStyle='#bfe8ff'; x.fillText('UWEC COMMAND · STARBASE KETTLE POINT',160,78); x.fillStyle=Math.floor(t*2)%2?'#ff6a5a':'#ffb0a0'; x.fillText('● PRIORITY CHANNEL',160,108); }
   else if(m==='moon'){ x.fillStyle='#8e8a86'; x.beginPath(); x.arc(90,80,62,0,7); x.fill(); x.strokeStyle='#40ff80'; x.lineWidth=2; x.beginPath(); for(let i=0;i<=6;i++){ const a=i*Math.PI/3; x.lineTo(90+Math.cos(a)*22,80+Math.sin(a)*22); } x.stroke(); x.fillStyle='#40ff80'; x.font='bold 18px monospace'; x.fillText('ORRIN-4 · SUBSURFACE SCAN',170,50); x.fillText('METAL HEXAGON · 2 KM · 400 M DOWN',170,82); x.fillText('ORIGIN: NOT NATURAL',170,114); }
+  else if(m==='ring'){ const cx=256, cy=80; for(let i=0;i<60;i++){ const a=i*2.4+t*0.6, r=10+((i*37+t*40)%200); x.fillStyle='#bfe8ff'; x.fillRect(cx+Math.cos(a)*r*1.6,cy+Math.sin(a)*r*0.5,2,1); }
+    x.strokeStyle='#c89aff'; x.lineWidth=6; x.beginPath(); x.ellipse(cx,cy,60+Math.sin(t*3)*4,60+Math.sin(t*3)*4,0,0,7); x.stroke(); for(let i=0;i<7;i++){ const a=i/7*Math.PI*2+t*0.3; x.fillStyle=i===0?'#ffd27a':'#e8d8ff'; x.beginPath(); x.arc(cx+Math.cos(a)*62,cy+Math.sin(a)*62,6,0,7); x.fill(); }
+    x.fillStyle=Math.floor(t*3)%2?'#ff6a5a':'#ffb0a0'; x.font='bold 14px monospace'; x.fillText('GRAVITATIONAL ANOMALY',12,24); x.fillText('RANGE: CLOSING',12,148); x.fillText('UNCHARTED',400,24); }
   else if(m==='signal'){ x.strokeStyle='#4ae8ff'; x.lineWidth=2; x.beginPath(); for(let i=0;i<500;i++){ const y=80+Math.sin(i*0.09+t*5)*30*Math.sin(i*0.013+t)*Math.sin(i*0.4)*1.2; i?x.lineTo(6+i,y):x.moveTo(6,y); } x.stroke();
     const pr=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47], k=Math.floor(t*3)%pr.length; x.fillStyle='#f2c230'; x.font='bold 18px monospace'; x.fillText('SIGNAL · '+pr.slice(0,k+1).join(' '),16,30); if(K.done.signal){ x.fillStyle='#ff9aff'; x.fillText('M E R I D I A N',180,148); } } c.t.needsUpdate=true; }
 function sjVossWho(K){ if(!K.vossA){ const g=grp(K.root,48,SJC.G[1]+1.6,14.6); K.vossA={g,nm:'Fleet Admiral Voss'}; } return K.vossA; }
@@ -15277,7 +15284,8 @@ function sjSignal(){ const K=sjK, D=K.done; D.site=true; sjSave(); const n=K.cre
     [n,'One more thing. The signal repeats one word. Not in any language... in mathematics. It translates as a name.',()=>{ D.signal=true; }],[n,'"Meridian."'],[sjK.me,'Then let\'s find out who Meridian is. Ensign Taral, send everything to Admiral Voss. Lieutenant Chen... stand by.']],
     ()=>{ D.ch1=true; coins+=50; updateHUD(); sjSave(); sjChapterCard(); }); }
 function sjChapterCard(n){ n=n||1; const C={1:['First Command','You took command of the Wayfinder, met your crew, and found a signal that has been waiting for thousands of years. 🪙 +50 coins.','Keep exploring: make friends, find the six oddities, catch a hamster, beat a chess champion... and uncover the ship\'s mysteries. Chapter 2, First Contact, starts now: Admiral Voss will call you in the captain\'s chair.'],
-    2:['First Contact','You made first contact with the Auralith, helped them hear their far villages again, and found an Old One star map. 🪙 +60 coins.','Beam down to Aurelia-9 any time from the Beamer: climb the Floating Stair, scan the wildlife, visit your new friends. Chapter 3, The Ship Has a Secret, is coming.']}[n];
+    2:['First Contact','You made first contact with the Auralith, helped them hear their far villages again, and found an Old One star map. 🪙 +60 coins.','Beam down to Aurelia-9 any time from the Beamer: climb the Floating Stair, scan the wildlife, visit your new friends. Chapter 3, The Ship Has a Secret, starts now. Keep an eye on the lights...'],
+    3:['The Ship Has a Secret','You found what was hiding aboard: the Pathstone, a piece of an ancient network of paths between the stars. 🪙 +70 coins.','Something out there has hold of the Wayfinder, and it is pulling her in. Chapter 4, The Meridian Gate, is coming.']}[n];
   const el=sjOverlay('<div style="text-align:center"><div style="font:900 14px sans-serif;letter-spacing:4px;color:#13808a">SPACE JOURNEY</div><div style="font:900 30px sans-serif;color:#0a3a4a;margin:6px 0">CHAPTER '+n+' COMPLETE</div><div style="font:800 18px sans-serif;color:#7044b8">'+C[0]+'</div>'+
     '<div style="margin:12px 0">'+C[1]+'</div><div style="font:700 13px sans-serif;opacity:.85">'+C[2]+'</div><button class="mbtn" data-x="1" style="width:100%;margin-top:12px">Continue</button></div>','#f2c230'); sfx('coin'); }
 // --- the title sequence: a looping opening (the ship in four shots, then a jump to warp) with its own theme, until you tap to begin
@@ -15390,6 +15398,7 @@ function sjPose(dt){ const K=sjK; if(!K||demo)return; if(K.cine){ sjCineCam(dt);
   if(K.warp>0){ const u=Math.sin(Math.min(1,K.warp/4.5)*Math.PI); camera.fov=75+u*30; camera.updateProjectionMatrix(); }
   if(K.sit){ model.position.y-=0.12; legL.rotation.x=legR.rotation.x=1.45; armL.rotation.x=armR.rotation.x=0.35; }
   if(K.danceT>0){ armL.rotation.x=armR.rotation.x=2.6+Math.sin(K.t*10)*0.4; armL.rotation.z=Math.sin(K.t*10)*0.3; legL.rotation.x=Math.sin(K.t*10)*0.4; legR.rotation.x=-legL.rotation.x; }
+  if(K.shake>0){ const s=Math.min(1,K.shake/3)*0.06; camera.position.x+=(Math.random()-0.5)*s; camera.position.y+=(Math.random()-0.5)*s; camera.updateMatrixWorld(); }
   if(K.alert>0){ K.alertBeep=(K.alertBeep||0)-dt; if(K.alertBeep<=0){ K.alertBeep=0.8; try{ if(AC&&sfxOn)tone('sawtooth',700,450,0.35,0.05); }catch(e){} } } }
 // --- the little things to do around the ship
 function sjScope(on){ const K=sjK; if(!K)return; K.zoom=on; camera.fov=on?20:75; camera.updateProjectionMatrix(); let v=$('sjVig'); if(!v){ v=document.createElement('div'); v.id='sjVig'; v.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(circle at 50% 50%,transparent 34%,#000 36%);display:none'; document.body.appendChild(v); } v.style.display=on?'block':'none';
@@ -15457,6 +15466,210 @@ function sjHamCatch(){ const K=sjK; K.ham.g.visible=false; K.done.hamGot=true; s
 // Dr. Nimi's chess challenge (the position is the same one as Dr. Vale's warm-up in Magnus PI, checked to have one winning first move)
 HW_PUZ.sj_nimi=Object.assign({},HW_PUZ.fork,{title:'Dr. Nimi Qor\'s chess challenge',intro:'White to move and win material. Dr. Nimi says: "Look for a move that attacks two things at once."'});
 
+// ================= SPACE JOURNEY: CHAPTER 3, THE SHIP HAS A SECRET
+// Lights flicker, doors open by themselves, Taral hears a transmission from inside the ship and Unit 7 finds someone using
+// restricted systems. The clues (K.done.c3_lab, c3_eng, c3_term, c3_rook) lead to Secure Storage (code 2357, the first four
+// primes), crate 2-117, a damaged access panel, Maintenance Tunnel 3-S and the sealed void behind Engineering's Bulkhead 3-N7,
+// where an Old One device (the Pathstone) has been hiding. The rooms 'mtun' and 'vault' are in SJ_ROOMS; sjC3Patch carves them
+// into ships saved before this chapter existed.
+const SJ3={E:[[58,73.5],[62.5,70],[66,67.6]],key:[72,50.4],term:[53,53.6],panel:[78,55.2],drone:[78.4,59.6],dev:[65,60.5],code:'2357'};
+SJ_SPOTS.v_nimi={r:'vault',d:3,x:62.6,z:62.6,ry:-0.79,pose:'work'}; SJ_SPOTS.v_torran={r:'vault',d:3,x:68.2,z:62.6,ry:0.98,pose:'stand'}; SJ_SPOTS.v_unit7={r:'vault',d:3,x:65.6,z:63.6,ry:0.2,pose:'stand'};
+// ships saved before Chapter 3: carve the tunnel and the void, and dress their walls, floors and ceilings like the rest of the hull
+function sjC3Patch(){ const G=SJC.G[3]; if(world[idx(67,G+1,61)]!==ID.hull&&world[idx(67,G+1,61)]!==ID.sjwall)return;
+  const F0=(x0,y0,z0,x1,y1,z1)=>{ for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)world[idx(x,y,z)]=0; };
+  for(const R of SJ_ROOMS)if(R.k==='mtun'||R.k==='vault')F0(R.x0,G,R.z0,R.x1,G+R.h-1,R.z1);
+  for(const D of SJ_DOORS)if(D.k==='mpanel'||D.k==='mjoin'||D.k==='bulk')F0(D.x0,D.y,D.z0,D.x1,D.y+D.h-1,D.z1);
+  const out=[]; for(let y=G-1;y<=G+5;y++)for(let z=55;z<=66;z++)for(let x=58;x<=80;x++){ const i=idx(x,y,z); if(world[i]!==ID.hull)continue;
+    if(!world[idx(x,y+1,z)]){ out.push(i,ID.sjdeck); continue; }
+    if(!world[idx(x,y-1,z)]){ const R=sjRoomAt(3,x,z); out.push(i,R&&(R.k==='mtun'?z%3===0:x%5===2&&z%5===2)?ID.sjlight:ID.sjceil); continue; }
+    for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){ if(world[idx(x+dx,y,z+dz)])continue; const R=sjRoomAt(3,x+dx,z+dz); out.push(i,R&&R.ac&&y===G?ID['sj'+R.ac]:ID.sjwall); break; } }
+  for(let k=0;k<out.length;k+=2)world[out[k]]=out[k+1];
+  for(let x=57;x<=81;x++)for(let z=54;z<=67;z++)markDirty(x,z); }
+// the props: the Star Seed in the lab, three energy readings, a terminal, the keypad, the trail, the panel, a lost drone and the device
+function sjC3Build(K){ const R0=K.root, Y=SJC.G[3], D=K.done, own=c=>new THREE.MeshBasicMaterial({color:c}); K.c3={};
+  const C=K.c3;
+  // the Star Seed sits in the lab's display case once you bring it home
+  if(D.c2_art){ const m=new THREE.Mesh(new THREE.OctahedronGeometry(0.28),own(0xffd27a)); m.material.userData.own=true; m.position.set(55,SJC.G[2]+1.3,41); R0.add(m); C.seed=m;
+    hwPlane(R0,sjTxt(['THE STAR SEED · AURELIA-9'],'#2a1a44','#ffd27a',256,32),55,SJC.G[2]+2.1,41.54,0,1.4,0.2,true); }
+  // energy readings in Engineering: little violet flickers near the north bulkhead
+  C.E=SJ3.E.map(([x,z])=>{ const m=new THREE.Mesh(new THREE.IcosahedronGeometry(0.16,0),own(0xc89aff)); m.material.userData.own=true; m.position.set(x,Y+1.2,z); R0.add(m); return m; });
+  hwPlane(R0,sjTxt(['BULKHEAD 3-N7','STRUCTURAL · DO NOT CUT'],'#3a2408','#ffcf80',256,64),67,Y+3.6,65.96,Math.PI,1.6,0.4,true);
+  { const g=grp(R0,SJ3.term[0],Y,54.6,Math.PI); mb(g,1,0.85,0.55,sjM(0x3a414c),0,0.425,0); mb(g,1.05,0.06,0.72,sjM(0x23272e),0,0.86,0.06); const s=sjScreen('amber'); K.scr.push(s); const p=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.5),new THREE.MeshBasicMaterial({map:s.t})); p.material.userData.own=true; p.position.set(0,1.35,0.25); p.rotation.x=-0.2; g.add(p); sjSolid(3,52,53,54,54,1); }
+  hwPlane(R0,sjTxt(['STORAGE INVENTORY'],'#3a2408','#ffcf80',256,32),SJ3.term[0],Y+2.1,55.0,Math.PI,1.3,0.18,true);
+  // the keypad on the secure storage cage
+  { const g=grp(R0,73.1,Y+1.3,51.24); mb(g,0.34,0.44,0.06,sjM(0x23272e),0,0,0); C.keyLed=mb(g,0.08,0.08,0.07,own(D.c3_crate?0x40ff80:0xff3a30),0,0.15,-0.01); C.keyLed.material.userData.own=true; for(let i=0;i<9;i++)mb(g,0.07,0.05,0.07,sjM(0x8a96a6),-0.09+(i%3)*0.09,0.02-Math.floor(i/3)*0.08,-0.01); }
+  // crate 2-117 inside the cage: shut until you open the cage, then split open and empty
+  { const g=grp(R0,72,Y,52.4); C.crate=g; mb(g,2.2,1.2,1.1,sjM(0xd38a1e),0,0.6,0); for(let i=0;i<4;i++)mb(g,0.06,1.1,1.12,sjM(0xb8761a),-0.9+i*0.6,0.6,0); hwPlane(g,sjTxt(['CRATE 2-117','MISC. SUPPLIES · MEDICAL'],'#d38a1e','#2a1a08',256,64),0,0.65,-0.565,Math.PI,1.6,0.4,true);
+    C.lid=mb(g,2.2,0.08,1.1,sjM(0xb8761a),0,1.24,0); C.foam=mb(g,2.0,0.1,0.9,sjM(0x5a4a6a),0,1.16,0); C.split=mb(g,0.1,0.5,1.14,sjM(0x1a1208),0.25,0.95,0); }
+  // the glowing trail: out of the cage, to the panel, down the tunnel and into the void
+  { const pts=[[73.9,52.6],[75.6,53.6],[77.6,54.8],[77.7,57.2],[77.4,60],[77.6,62],[75.5,62.1],[73,61.8],[69,61.6],[66.4,61]]; C.trail=new THREE.Group(); R0.add(C.trail); const m=sjG(0xb07aff);
+    for(let i=0;i<pts.length-1;i++){ const [a,b]=[pts[i],pts[i+1]], L=Math.hypot(b[0]-a[0],b[1]-a[1]), n=Math.max(1,Math.round(L/0.7)); for(let k=0;k<n;k++){ const u=k/n, d=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.02,0.16),m); d.position.set(a[0]+(b[0]-a[0])*u+(k%2?0.12:-0.12),Y+0.02,a[1]+(b[1]-a[1])*u); d.rotation.y=k*0.7; C.trail.add(d); } } }
+  // the damaged panel: scorched, sparking
+  { C.spark=mb(R0,0.12,0.12,0.04,own(0xfff2a0),78.6,Y+1.6,55.9); C.spark.material.userData.own=true; mb(R0,0.6,0.5,0.02,sjM(0x2a2420),77.6,Y+1.0,55.92); }
+  // a cargo drone stuck in the tunnel, its light blinking in primes
+  { const g=grp(R0,SJ3.drone[0],Y+0.12,SJ3.drone[1]); g.rotation.z=0.35; mb(g,0.5,0.22,0.5,sjM(0xd8dee6),0,0,0); C.dLed=mb(g,0.2,0.06,0.02,own(0xb07aff),0,0,-0.26); C.dLed.material.userData.own=true; for(const s of [-1,1])mb(g,0.6,0.02,0.1,sjM(0x5a626e),0,0.14,0).rotation.y=s*0.8; hwPlane(g,sjTxt(['CD-4'],'#d8dee6','#2a2e35',96,32),0,0.0,0.26,0,0.3,0.1,true); }
+  // the void behind Bulkhead 3-N7: dust, old scaffolding... and the device
+  { const g=grp(R0,SJ3.dev[0],Y,SJ3.dev[1]); C.dev=g; mcyl(g,0.95,1.1,0.3,sjM(0x2a2630),0,0.15,0,7); mcyl(g,0.5,0.7,0.7,sjM(0x3a3442),0,0.65,0,7);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(0.85,0.09,6,28),sjM(0x4a4256)); ring.position.y=1.85; g.add(ring); C.ring=ring;
+    C.core=new THREE.Mesh(new THREE.SphereGeometry(0.32,14,10),own(0x6a40b0)); C.core.material.userData.own=true; C.core.position.y=1.85; g.add(C.core);
+    C.nodes=[]; for(let i=0;i<7;i++){ const a=i/7*Math.PI*2, n=new THREE.Mesh(new THREE.OctahedronGeometry(0.13),own(0x3a2a5a)); n.material.userData.own=true; n.position.set(Math.cos(a)*0.85,1.85+Math.sin(a)*0.85,0); g.add(n); C.nodes.push(n); }
+    for(const s of [-1,1])mb(g,0.12,1.3,0.12,sjM(0x3a3442),s*0.62,1.1,0);
+    const tx=canvasTex(512,128); C.holoT=tx; const hp=new THREE.Mesh(new THREE.PlaneGeometry(3.6,0.9),new THREE.MeshBasicMaterial({map:tx.t,transparent:true,side:THREE.DoubleSide})); hp.material.userData.own=true; hp.position.set(0,3.1,0); g.add(hp); C.holo=hp; hp.visible=!!D.c3_device; sjC3Holo(K);
+    sjSolid(3,64,65,60,60,2); }
+  { const cm=sjM(0x5a3a7a); for(const z of [61.2,61.6]){ const c=mcyl(R0,0.07,0.07,4,cm,64.2,Y+0.08,z+1.3,6); c.rotation.x=PI2; } // the cable it ran to the Lattice Core's power line
+    mcyl(R0,0.07,0.07,3.4,cm,64.2,Y+2.2,64.7,6); }
+  hwPlane(R0,sjTxt(['VOID SPACE 3-N7','SEALED AT LAUNCH · 2479','NOT IN USE'],'#2a2e35','#c4ccd6',256,96),66,Y+2.2,58.04,0,2.2,0.8,true);
+  for(const [x,z,w] of [[61,59,1],[61.2,63.6,0.8],[72.8,59,1.2]])mb(R0,w,w*0.8,w,sjM(0x4a4450),x,Y+w*0.4,z);
+  { const g=grp(R0,73.4,Y,63.2); for(const s of [-1,1])mb(g,0.08,3.6,0.08,sjM(0x6a6258),s*0.6,1.8,0); for(let i=0;i<4;i++)mb(g,1.3,0.06,0.5,sjM(0x6a6258),0,0.6+i*0.9,0); }
+  sjC3Show(K); }
+function sjC3Holo(K){ const C=K.c3, c=C.holoT, x=c.x; x.clearRect(0,0,512,128); x.fillStyle='rgba(90,40,160,0.35)'; x.fillRect(0,0,512,128); x.fillStyle='#e8d8ff'; x.font='bold 26px monospace'; x.textAlign='center'; x.fillText('THE PATHS ARE OPENING.',256,52); x.fillText('THE SEVEN MUST BE RECONNECTED.',256,96); x.textAlign='left'; c.t.needsUpdate=true; }
+// what shows depends on how far along you are
+function sjC3Show(K){ const C=K.c3, D=K.done, F=K.found; if(!C)return; const on=D.ch2&&!D.ch3;
+  C.E.forEach((m,i)=>m.visible=!!(on&&D.c3_order&&!F['c3e'+i]));
+  C.trail.visible=!!D.c3_crate; C.lid.visible=!D.c3_crate; C.foam.visible=!!D.c3_crate; C.split.visible=!!D.c3_crate; C.spark.visible=!!(D.c3_crate&&!D.c3_panel); C.holo.visible=!!D.c3_device;
+  C.keyLed.material.color.setHex(D.c3_crate?0x40ff80:0xff3a30); }
+function sjC3Tick(K,dt){ const C=K.c3, D=K.done, t=K.t, play=!demo&&onWayfinder(); if(!C)return;
+  if(C.seed){ const p=D.ch2&&!D.c3_device?(Math.floor(t*2.2)%7<4?1:0.4):0.8; C.seed.rotation.y+=dt; C.seed.material.color.setRGB(1*p,0.82*p,0.48*p); }
+  for(const m of C.E)if(m.visible){ m.rotation.y+=dt*3; m.rotation.x+=dt*2; m.scale.setScalar(0.8+Math.abs(Math.sin(t*7+m.position.x))*0.6); }
+  if(C.spark.visible)C.spark.scale.setScalar(Math.random()<0.3?1.5:0.2);
+  { const pr=[2,3,5,7], k=Math.floor(t*4)%34; let s=0, on=false; for(const n of pr){ if(k>=s&&k<s+n*2){ on=(k-s)%2===0; break; } s+=n*2+2; } C.dLed.visible=on; }
+  const lit=D.c3_device?1:D.ch2?0.35+Math.max(0,Math.sin(t*1.7))*0.25:0.25; C.core.material.color.setRGB(0.42*lit+0.1,0.25*lit+0.05,0.69*lit+0.1); C.ring.rotation.z+=dt*(D.c3_device?0.8:0.1);
+  C.nodes.forEach((n,i)=>{ n.material.color.setHex(D.c3_device?(i===0?0xffd27a:Math.floor(t*2+i)%7===0?0xc89aff:0x5a3a8a):0x2a2040); n.rotation.y+=dt; });
+  if(C.holo.visible){ C.holo.material.opacity=0.75+Math.sin(t*5)*0.2; C.holo.lookAt(camera.position.x,C.holo.getWorldPosition(new THREE.Vector3()).y,camera.position.z); }
+  // Chapter 3 begins a moment after you're aboard with Chapter 2 done
+  if(play&&D.ch2&&!D.c3_start&&!hwCv&&!K.ui&&!K.sit&&!K.cine&&!K.pick&&!K.beamFx){ K.c3wait=(K.c3wait||0)+dt; if(K.c3wait>5)sjC3Start(); }
+  // the glitches: until the device is found, the lights flicker and doors open on their own
+  if(play&&D.c3_start&&!D.c3_device){ K.glT=(K.glT==null?8:K.glT)-dt; if(K.glT<=0){ K.glT=18+Math.random()*20; sjC3Glitch(K); } }
+  if(K.flick>0){ K.flick-=dt; if(!(K.alert>0)){ const v=K.flick>0&&Math.random()<0.6?0.35:1; blockMat.color.setRGB(0.93*v,0.96*v,1*v); } }
+  if(K.shake>0){ K.shake-=dt; } }
+function sjC3Glitch(K){ K.flick=0.9; sfx('radio'); const me=pl.p, md=sjDeckOf(me[1]+0.2); let best=null, bd=14;
+  for(const o of K.doors){ if(!o.g||o.lock||o.D.kind==='secret'||o.D.d!==md)continue; const L=Math.hypot(me[0]-o.D.c[0],me[2]-o.D.c[1]); if(L>3&&L<bd){ bd=L; best=o; } } if(best)best.ghost=2.2;
+  let who=null, wd=9; for(const k in K.crew){ const a=K.crew[k]; if(!a.g.visible||a.d!==md||a.path)continue; const L=Math.hypot(me[0]-a.g.position.x,me[2]-a.g.position.z); if(L<wd){ wd=L; who=a; } }
+  if(who&&!hwCv){ const L=['Did the lights just flicker?','That door opened by itself. Again.','Is it me, or is the ship... humming?','Third time today. I\'m telling Torran.','Okay. That was weird.','I swear I heard the walls counting.']; odSay(K,who,L[Math.floor(Math.random()*L.length)]); } }
+function sjC3Start(){ const K=sjK; K.done.c3_start=true; sjSave(); K.flick=1.6; sfx('radio'); const near=K.doors.filter(o=>o.g&&!o.lock&&o.D.kind!=='secret'&&o.D.d===sjDeckOf(pl.p[1]+0.2)); near.forEach(o=>o.ghost=2.5);
+  hwConvo([[null,'💡 The lights flicker... dim... and come back. Somewhere nearby, a door slides open by itself. Nobody is there.'],
+    [null,'📡 Ensign Taral, over the comm: "Captain? I\'m picking up a transmission. It\'s not from outside. It\'s coming from INSIDE the ship. Deck 3, I think. It\'s just numbers: 2... 3... 5... 7..."'],
+    [null,'🤖 Unit 7, over the comm: "Captain, Unit 7. I must report a problem with the ship\'s security. Someone has been using restricted systems. Please meet me on the bridge."'],
+    [null,'🎯 New chapter: The Ship Has a Secret. Meet Unit 7 on the bridge (Deck 1).']],()=>sjChapterTitle(3)); }
+function sjChapterTitle(n){ toast('📖 Chapter '+n+': '+({3:'The Ship Has a Secret'})[n]); }
+function sjC3Report(){ const K=sjK, u=K.crew.unit7, z=K.crew.zyrak, t=K.crew.taral;
+  hwConvo([[u,'Captain. For nine nights, between 01:00 and 04:00, someone has used systems that only senior officers may use. 47 times.'],[u,'The cargo drones. The power routing. The internal comms. Every time from Deck 3.'],
+    [sjK.me,'Who?'],[u,'That is the problem, Captain. The authorization code belongs to no one. It is not in the crew list. It is not in my memory. It is... a ghost code.'],
+    [t&&t.g.visible?t:null,'And the transmission I heard came from Deck 3 too, Captain. Prime numbers. Like the Orrin signal.'],
+    [z&&z.g.visible?z:null,'The flickering lights. The doors. The numbers. Captain, I do not believe in coincidences. The Veyr have no word for them.'],
+    [sjK.me,'Then we investigate. Quietly. Commander, the bridge is yours. I\'ll start asking questions.'],[z&&z.g.visible?z:null,'Aye, Captain. I suggest you speak with Dr. Qor in the lab, check Engineering, the storage records... and the night watch.'],
+    [null,'🔎 Investigation ordered! Find the clues: ask Dr. Nimi (lab, Deck 2), scan Engineering, check the storage terminal and talk to the night watch. Your 📓 Journal keeps track.']],()=>{ K.done.c3_order=true; sjSave(); sjC3Show(K); }); }
+function sjC3Nimi(){ const K=sjK, n=K.crew.nimi; K.c3.seedFlash=3;
+  hwConvo([[n,'Captain! I was about to call you. Look at the Star Seed.'],[null,'🗿 In its case, the Star Seed blinks: long, long... short. Then again. Then again.'],[n,'It started three nights ago. It blinks in prime numbers: 2, 3, 5, 7. It\'s answering something.'],
+    [sjK.me,'Answering what?'],[n,'Something close. Very close. The signal is too strong to come from outside the hull. Whatever the Star Seed is talking to...'],[n,'...is aboard this ship. And it\'s made by the Old Ones, or I\'m a tadpole.'],
+    [null,'🔎 Clue: the Star Seed is answering something Old One that is hidden aboard the Wayfinder.']],()=>{ K.done.c3_lab=true; K.fr.nimi=Math.min(5,(K.fr.nimi||0)+1); sjSave(); sjC3Check(); }); }
+function sjC3Scan(i){ const K=sjK; K.found['c3e'+i]=1; sjSave(); sjC3Show(K); sfx('buy'); const n=[0,1,2].filter(k=>K.found['c3e'+k]).length;
+  if(n<3){ hwNote(['📡 Scan: a tiny pocket of violet energy, flickering in and out like a heartbeat. Not from the Lattice Core. ('+n+'/3)','📡 Scan: another one, closer to the north wall. The readings are getting stronger. ('+n+'/3)','📡 Scan: the strongest yet, right by the bulkhead. ('+n+'/3)'][Math.min(2,n-1)]); return; }
+  const t=K.crew.torran; hwConvo([[null,'📡 All three readings line up in a perfect row... pointing straight at the north wall: Bulkhead 3-N7.'],[t&&t.g.visible&&Math.hypot(t.g.position.x-pl.p[0],t.g.position.z-pl.p[2])<14?t:null,'That bulkhead? Captain, behind it is solid hull. I\'ve seen the plans a hundred times.'],
+    [null,'🔎 Clue: strange energy is leaking from behind Bulkhead 3-N7 in Engineering. But the bulkhead won\'t open, and there\'s no door.']],()=>{ K.done.c3_eng=true; sjSave(); sjC3Check(); }); }
+function sjC3Term(){ const K=sjK; sjConsoleUsed(); const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#8a5a10">🖥️ Storage inventory</div><div style="font:600 12px monospace;background:#0e1a12;color:#7aff9a;border-radius:10px;padding:10px;margin:8px 0;line-height:1.6">'+
+    'CRATE 2-117 · FROM: STARBASE KETTLE POINT<br>LABEL: "MISC. SUPPLIES · MEDICAL"<br>ORDERED BY: <span style="color:#ff9a9a">(NO RECORD)</span><br>SENDER: <span style="color:#ff9a9a">(BLANK)</span><br>---<br>02:14 · MOVED: CARGO BAY → SECURE STORAGE<br>&nbsp;&nbsp;BY: CARGO DRONE CD-4 · AUTH: <span style="color:#ff9a9a">?????</span><br>'+
+    '02:16 · SECURE STORAGE CODE CHANGED<br>&nbsp;&nbsp;NEW CODE: <span style="color:#ff9a9a">● ● ● ●</span> (4 DIGITS)<br>---<br>03:40 · CARGO DRONE CD-4: <span style="color:#ff9a9a">NO SIGNAL</span></div>'+
+    '<div style="font:600 13px sans-serif">A crate nobody ordered, moved in the middle of the night by a drone nobody sent, into a locked cage with a new code nobody knows. The night watch might have seen something.</div><button class="mbtn" data-x="1" style="width:100%;margin-top:10px">Close</button>','#d38a1e');
+  if(!K.done.c3_term){ K.done.c3_term=true; sjSave(); setTimeout(()=>{ if(sjK===K)toast('🔎 Clue: crate 2-117, moved to Secure Storage at night. (Journal)'); sjC3Check(); },300); } }
+function sjC3Rook(){ const K=sjK, r=K.crew.rook;
+  hwConvo([[r,'Captain! I\'m awake! Totally awake! I\'ve been awake all night! Which is... actually why I\'m so tired.'],[sjK.me,'Ensign, has anything strange happened on the night watch?'],
+    [r,'Strange? Captain, EVERYTHING. Three nights ago I was walking past Storage at about two in the morning, and a cargo drone floated past me. On its own. Glowing purple.'],
+    [r,'It stopped at the Secure Storage cage and punched in the code. I heard it: beep beep... beep beep beep... beep beep beep beep beep... and seven beeps.'],
+    [r,'Then the cage opened and I, um... I may have run away. Bravely. In the other direction.'],
+    [null,'🔎 Clue: the drone entered a code at Secure Storage. Ensign Rook heard 2 beeps, then 3, then 5, then 7.']],()=>{ K.done.c3_rook=true; K.met.rook=true; K.fr.rook=Math.min(5,(K.fr.rook||0)+1); sjSave(); sjC3Check(); }); }
+function sjC3Clues(K){ const D=K.done; return ['c3_lab','c3_eng','c3_term','c3_rook'].filter(k=>D[k]).length; }
+function sjC3Check(){ const K=sjK; if(sjC3Clues(K)===4&&!K.done.c3_clues){ K.done.c3_clues=true; sjSave(); setTimeout(()=>{ if(sjK===K)hwNote('🔎 All four clues point to one place: the Secure Storage cage on Deck 3. Rook heard the code: 2, 3, 5, 7 beeps. Time to open it.'); },400); } }
+function sjC3Keypad(){ const K=sjK; if(K.done.c3_crate){ sjNote('📦 Crate 2-117 lies open inside the cage. The packing foam has a hollow in it shaped like a ring with seven bumps. Whatever was in here is gone, and a trail of glowing violet dust leads out toward the south wall.'); return; }
+  let code=''; const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#a02a2a">🔢 Secure Storage</div><div style="margin:4px 0">Enter the 4-digit code.'+(K.done.c3_rook?' <i>(Rook heard 2 beeps, 3, 5, then 7.)</i>':'')+'</div><div id="kpD" style="font:900 30px monospace;letter-spacing:10px;background:#1a0a0a;color:#ff9a9a;border-radius:10px;padding:8px;text-align:center;margin:6px 0">_ _ _ _</div>'+
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">'+[1,2,3,4,5,6,7,8,9,'C',0,'✓'].map(k=>'<button class="mbtn'+(k==='C'?' gray':'')+'" data-k="'+k+'" style="padding:10px 0;font-size:20px">'+k+'</button>').join('')+'</div>','#c8401e');
+  const show=(txt,col)=>{ const d=el.querySelector('#kpD'); d.textContent=txt||(code+'____').slice(0,4).split('').join(' '); d.style.color=col||'#ff9a9a'; }; show();
+  el.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); const k=b.dataset.k; sfx('place');
+    if(k==='C'){ code=''; show(); return; } if(k!=='✓'){ if(code.length<4)code+=k; show(); if(code.length<4)return; }
+    if(code===SJ3.code){ show('OPEN','#7aff9a'); sfx('coin'); setTimeout(()=>{ el.close(); sjC3Open(); },500); } else { show('DENIED'); sfx('break'); code=''; setTimeout(()=>{ if(el.isConnected)show(); },700); } })); }
+function sjC3Open(){ const K=sjK; K.done.c3_crate=true; sjSave(); sjC3Show(K);
+  hwConvo([[null,'🔓 The cage clicks open. Inside sits crate 2-117, "MISC. SUPPLIES · MEDICAL"... and it has been split open. From the INSIDE.'],[null,'📦 The packing foam has a hollow shaped like a ring with seven bumps. Whatever was in here is gone. A trail of glowing violet dust leads out of the cage toward the south wall.'],
+    [null,'🎯 Follow the glowing trail.']]); }
+function sjC3Panel(){ const K=sjK; K.done.c3_panel=true; K.found.door_mpanel=1; sjSave(); sjDoorSync(); sjC3Show(K); sfx('break');
+  hwConvo([[null,'🔩 An access panel, scorched around the edges. It has been cut open with a cargo drone\'s laser and pushed back into place. When you pull it, it slides down into the floor.'],[null,'🤖 Unit 7, over the comm: "Captain, your location shows Maintenance Tunnel 3-S. It has been closed since the ship was built. Please be careful. And please wipe your feet."'],[null,'🎯 Follow the trail through the maintenance tunnel.']]); }
+function sjC3Drone(){ const K=sjK; K.found.c3_drone=1; sjSave(); sjNote('🤖 Cargo drone CD-4, wedged in the tunnel with its battery almost dead. Its light blinks 2... 3... 5... 7... over and over. Its memory has nine nights of jobs that nobody gave it: carry crate, cut panel, carry "object", run cable. The last job says: "Connect."'); }
+function sjC3Room(k){ const K=sjK, D=K.done; if(!D.c3_panel)return;
+  if(k==='mtun'&&!D.c3_tun){ D.c3_tun=true; sjSave(); hwNote('🔦 A cramped tunnel, dusty and dark. The violet trail glows on the floor, leading deeper in. Something small is blinking up ahead.'); }
+  if(k==='vault'&&!D.c3_vault){ D.c3_vault=true; sjSave(); hwConvo([[null,'😮 A whole room! Dusty, forgotten, and not on any deck plan. The wall on your left is the back of Bulkhead 3-N7: you\'re right behind Engineering.'],[null,'🌀 In the middle stands a strange device: a dark ring with seven crystal points, humming softly, wired into the ship\'s power with a drone\'s cable. The violet dust ends at its base.'],[null,'🎯 Examine the device.']]); } }
+function sjC3Device(){ const K=sjK, D=K.done, n=K.crew.nimi, tr=K.crew.torran, u=K.crew.unit7; sfx('zap'); K.flick=1.2; yaw=Math.atan2(-(SJ3.dev[0]-pl.p[0]),-(SJ3.dev[1]-pl.p[2])); pitch=0.3; // face the device to see the words
+  const go=()=>{ K.found.door_bulk=1; D.c3_device=true; sjSave(); sjLinks.m=null; sjDoorSync(); sjC3Show(K); for(const [a,k] of [[n,'v_nimi'],[tr,'v_torran'],[u,'v_unit7']]){ a.path=null; a.fade=0; a.want=k; sjArrive(a,SJ_SPOTS[k]); } };
+  hwConvo([[null,'✋ You touch the ring. The seven crystals light one by one, and the room fills with a deep, slow hum, like a giant breathing in.'],
+    [null,'🌀 Words of light appear above the device, in letters older than any language... and then, somehow, you can read them:',go],
+    [null,'"THE PATHS ARE OPENING. THE SEVEN MUST BE RECONNECTED."'],
+    [null,'🚪 Behind you, Bulkhead 3-N7 grinds open into Engineering. Dr. Nimi, Chief Torran and Unit 7 hurry in.'],
+    [tr,'This bulkhead was welded shut before the ship ever left the yard! This room is on the plans as SOLID HULL!'],
+    [u,'Here is my ghost code, Captain. The device used the cargo drones to carry itself here and to wire into our power. It drew 3 percent of the Lattice Core every night.'],
+    [n,'Oh. Oh my. Captain, this is an Old One machine, like the Star Seed. I\'d call it a Pathstone. Look at the seven points: seven doors, joined by paths.'],
+    [n,'I think it\'s part of a transportation network. Step in here... step out on a world a thousand light-years away. Instantly.'],
+    [sjK.me,'Then why hide in a crate? Why the flickering lights?'],
+    [n,'Because it\'s broken. It\'s been trying to reach the rest of the network every night and failing. Every try, it sends out a pulse... with our position in it.'],
+    [u,'Correction, Doctor. It did not fail. The last pulse was answered. The Wayfinder is no longer only a ship, Captain. The network has added us. We are a node.'],
+    [tr,'And who sent it to us in a box marked "medical"?'],[u,'The sender field is blank.'],
+    [null,'📡 Commander Zyrak, over the comm: "Captain, please come to the bridge at once. Lieutenant Chen reports that our heading is changing. Nobody is touching the helm."'],
+    [null,'🎯 Get to the bridge and take the captain\'s chair (Deck 1).']],()=>{ D.c3_call=true; sjSave(); }); }
+function sjC3Finale(){ const K=sjK, m=K.crew.maya, v=K.crew.vorne, n=K.crew.nimi, z=K.crew.zyrak; K.alert=12; K.alertBeep=0; K.shake=10; sjVsShow('ring'); sfx('jet');
+  const W=a=>a&&a.g.visible?a:null;
+  hwConvo([[W(m),'Captain! Something has hold of us! I\'ve got the engines in full reverse, and we\'re still moving forward!'],[W(v),'Gravitational disturbance dead ahead. Huge. It came out of nowhere, Captain.'],
+    [W(n),'On screen! Look at the shape. A ring... with seven lights. Exactly like the Pathstone!'],[W(z),'The device did not just call for help, Captain. It called for a ride.'],
+    [sjK.me,'Maya, everything we\'ve got. All hands, brace for impact!'],[W(m),'Giving her everything! It\'s not enough... we\'re being pulled in!'],
+    [null,'🌀 The stars stretch. The ring fills the screen. The Wayfinder, her crew, and her captain are drawn toward a strange region of space no one has ever charted.',()=>{ K.shake=0; K.alert=0.01; sjVsShow(null); }]],
+    ()=>{ K.done.ch3=true; K.found.pl_gate=1; coins+=70; updateHUD(); sjSave(); sjC3Show(K); sjChapterCard(3); }); }
+// Dr. Graft and Torran have something to say while you investigate (optional)
+function sjC3Talk(key){ const K=sjK, D=K.done, a=K.crew[key]; if(!D.c3_order||D.c3_device||!K.met[key])return false;
+  if(key==='graft'&&D.c3_term&&!K.found.c3_graft){ K.found.c3_graft=1; sjSave(); hwConvo([[a,'Crate 2-117? Medical supplies from Kettle Point? Captain, I ordered nothing. I have enough bandages to wrap the whole ship.'],[a,'And I\'d remember. I write every order in my great-great-great-grandmother\'s notebook.']]); return true; }
+  if(key==='torran'&&!K.found.c3_torran){ K.found.c3_torran=1; sjSave(); hwConvo([[a,'Captain! You heard about the lights? It\'s not my core! The Lattice Core is perfect!'],[a,'But... between you and me, every night she loses three percent of her power. It goes somewhere near the north wall. And then it just... vanishes.']]); return true; }
+  return false; }
+function sjSteps3(K){ const D=K.done, n=[0,1,2].filter(k=>K.found['c3e'+k]).length; return [[!!D.c3_order,'Hear Unit 7\'s report on the bridge'],
+    [!!D.c3_lab,'Ask Dr. Nimi about the Star Seed (science lab, Deck 2)',D.c3_lab?'The Star Seed blinks in primes. It\'s answering something Old One, hidden aboard.':''],
+    [!!D.c3_eng,'Scan the strange energy readings in Engineering ('+n+'/3)',D.c3_eng?'The readings point at Bulkhead 3-N7, which is supposed to be solid hull.':''],
+    [!!D.c3_term,'Check the storage terminal (Storage, Deck 3)',D.c3_term?'Crate 2-117: ordered by no one, moved at night by drone CD-4. The cage code was changed.':''],
+    [!!D.c3_rook,'Ask the night watch, Ensign Rook (Engineering)',D.c3_rook?'Rook heard the drone enter the code: 2 beeps, 3, 5, then 7.':''],
+    [!!D.c3_crate,'Open the secure storage compartment'],[!!D.c3_panel,'Find the damaged access panel'],[!!D.c3_tun,'Follow the trail through the maintenance tunnel'],
+    [!!D.c3_vault,'Discover the hidden room'],[!!D.c3_device,'Examine the device'],[!!D.ch3,'Get to the bridge']]; }
+function sjGoal3(K){ const D=K.done, c=K.crew, G3=SJC.G[3], F=K.found;
+  if(!D.c3_start)return {t:'Explore the ship. Something feels... off.'};
+  if(!D.c3_order)return {t:'Meet Unit 7 on the bridge (Deck 1)',p:sjAt(c.unit7)};
+  if(!D.c3_crate){ if(!D.c3_lab)return {t:'Ask Dr. Nimi about the strange signals (science lab, Deck 2)',p:sjAt(c.nimi)};
+    if(!D.c3_eng){ const i=[0,1,2].find(k=>!F['c3e'+k]); return {t:'Scan the strange energy readings in Engineering ('+[0,1,2].filter(k=>F['c3e'+k]).length+'/3)',p:i==null?null:[SJ3.E[i][0],G3,SJ3.E[i][1],3,1.6]}; }
+    if(!D.c3_term)return {t:'Check the storage terminal (Storage, Deck 3)',p:[SJ3.term[0],G3,SJ3.term[1],3,1.8]};
+    if(!D.c3_rook)return {t:'Ask the night watch: Ensign Rook (Engineering, Deck 3)',p:sjAt(c.rook)};
+    return {t:'Open Secure Storage (Storage, Deck 3). Rook heard the code.',p:[SJ3.key[0],G3,SJ3.key[1],3,1.8]}; }
+  if(!D.c3_panel)return {t:'Follow the glowing trail to the damaged panel',p:[SJ3.panel[0],G3,SJ3.panel[1],3,1.8]};
+  if(!D.c3_vault){ const inT=K.here&&K.here.k==='mtun'; return {t:'Follow the trail through the maintenance tunnel',p:inT?[73.5,G3,62,3,1.4]:[77.9,G3,58,3,1.4]}; }
+  if(!D.c3_device)return {t:'Examine the strange device',p:[SJ3.dev[0],G3,SJ3.dev[1],3,3.4]};
+  if(!D.ch3)return {t:'Get to the bridge: sit in the captain\'s chair (Deck 1)',p:[48,SJC.G[1],27.6,1]};
+  return {t:'Chapter 3 complete! Explore the ship. Chapter 4, The Meridian Gate, is coming.'}; }
+function sjC3Action(K,me,md){ const D=K.done; if(!D.ch2||D.ch3)return null; const near=(a,r)=>a&&a.g.visible&&!a.path&&a.d===md&&Math.hypot(me[0]-a.g.position.x,me[2]-a.g.position.z)<(r||2.4);
+  if(D.c3_start&&!D.c3_order&&near(K.crew.unit7,2.6))return {label:'🤖 Hear Unit 7\'s report',fn:sjC3Report};
+  if(!D.c3_order)return null;
+  if(!D.c3_lab&&near(K.crew.nimi,2.6))return {label:'🔬 Ask Nimi about the strange signals',fn:sjC3Nimi};
+  if(!D.c3_rook&&near(K.crew.rook,2.6))return {label:'🗣️ Ask Ensign Rook about the night watch',fn:sjC3Rook};
+  if(md===3){ for(let i=0;i<3;i++)if(!K.found['c3e'+i]&&Math.hypot(me[0]-SJ3.E[i][0],me[2]-SJ3.E[i][1])<1.8)return {label:'📡 Scan the strange energy reading',fn:()=>sjC3Scan(i)};
+    if(Math.hypot(me[0]-SJ3.term[0],me[2]-SJ3.term[1])<1.6)return {label:'🖥️ Check the storage terminal',fn:sjC3Term};
+    if(Math.hypot(me[0]-SJ3.key[0],me[2]-SJ3.key[1])<1.8)return {label:D.c3_crate?'📦 Look in crate 2-117':'🔢 Secure Storage keypad',fn:sjC3Keypad};
+    if(D.c3_crate&&!D.c3_panel&&Math.hypot(me[0]-SJ3.panel[0],me[2]-SJ3.panel[1])<1.8)return {label:'⚡ Examine the damaged access panel',fn:sjC3Panel};
+    if(D.c3_vault&&!D.c3_device&&Math.hypot(me[0]-SJ3.dev[0],me[2]-SJ3.dev[1])<3.2)return {label:'🌀 Examine the device',fn:sjC3Device}; }
+  return null; }
+// after Chapter 3: the Pathstone, the drone and the terminal can still be looked at
+function sjC3Acts(K){ const act=(d,x,z,r,lab,fn,pri)=>K.acts.push({d,x,z,r,lab,fn,pri:pri||0});
+  act(3,SJ3.drone[0]-0.4,SJ3.drone[1],1.5,'🤖 A stuck cargo drone',sjC3Drone,2);
+  act(3,SJ3.dev[0],SJ3.dev[1],2.6,()=>sjK.done.c3_device?'🌀 The Pathstone':null,()=>sjNote('🌀 The Pathstone hums quietly. One of its seven points glows gold: Dr. Nimi thinks that one is "us". The other six are dim, waiting. THE SEVEN MUST BE RECONNECTED.'),2);
+  act(3,SJ3.term[0],SJ3.term[1],1.6,()=>sjK.done.c3_term?'🖥️ Storage inventory':null,sjC3Term,1);
+  act(3,SJ3.key[0],SJ3.key[1],1.8,()=>{ const D=sjK.done; return D.c3_order&&!D.ch3?null:D.c3_crate?'📦 Look in crate 2-117':'🔒 Secure Storage (locked)'; },()=>{ if(sjK.done.c3_crate)return sjC3Keypad(); sjNote('🔒 SECURE STORAGE. A red light, a keypad, and a sign: "Authorized crew only. That means you, Unit 7. Stop reorganizing it."'); },1);
+  if(K.c3.seed)K.acts.push({d:2,x:55,z:42.2,r:1.6,lab:'🗿 The Star Seed',fn:()=>sjNote(sjK.done.c2_art&&sjK.done.ch2&&!sjK.done.c3_device?'🗿 The Star Seed blinks in its case: 2... 3... 5... 7... It\'s answering something.':'🗿 The Star Seed from Aurelia-9 glows softly in its case. Inside it, a map of stars joined by lines, like a net.'),pri:1}); }
+// where people stand during Chapter 3
+SJ_SPOTS.rookw={r:'eng',d:3,x:30.2,z:80,ry:PI2,pose:'work'};
+function sjC3Spots(K,s){ const D=K.done; if(D.ch3)return s;
+  if(D.c3_start&&!D.c3_order)s.unit7='ops';
+  if(D.c3_order&&!D.c3_device){ if(!D.c3_lab)s.nimi='labn'; if(!D.c3_rook)s.rook='rookw'; }
+  if(D.c3_device&&!D.c3_call)Object.assign(s,{nimi:'v_nimi',torran:'v_torran',unit7:'v_unit7'});
+  if(D.c3_call)Object.assign(s,{maya:'helm',vorne:'tac',taral:'com',zyrak:'xo',nimi:'sci',unit7:'ops'});
+  return s; }
 // ================= SPACE JOURNEY: AURELIA-9 (Chapter 2: First Contact) =================
 // A living world in the Corvane Reach, reached from the Wayfinder's Beamer. Floating floatstone islands (a stair of them
 // spirals up to a Sky Garden), lantern trees, a river that glows, crystal spires, wildlife (drifters in the air and hoplings

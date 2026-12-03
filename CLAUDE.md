@@ -46,7 +46,7 @@ Testing in a cloud session (the CDN for three.js is blocked there): run `npm pac
 
 ## Space Journey (the U.S.S. Wayfinder)
 
-A starship in 2489 that you captain. Chapters 1 and 2 are playable; Chapters 3–10 (the Meridian Network mystery) and the demo-mode movies come later. Search for `// ================= SPACE JOURNEY: THE U.S.S. WAYFINDER`.
+A starship in 2489 that you captain. Chapters 1–3 are playable; Chapters 4–10 (the Meridian Network mystery) and the demo-mode movies come later. Search for `// ================= SPACE JOURNEY: THE U.S.S. WAYFINDER`.
 
 - `PLACES.wayfinder`, layout constants in `SJC` (deck floor heights `SJC.G[1..3]`: Deck 1 Command, Deck 2 Crew, Deck 3 Engineering), rooms in `SJ_ROOMS` / `SJR`, doors in `SJ_DOORS`, windows in `SJ_WINDOWS`. `generateWayfinder` carves the rooms out of a solid hull box, then `sjGenExtras` adds the saved furnishings (garden beds, pond, quarantine glass, crates).
 - The hull can't be broken: every ship block has `hull:true`, `setBlock` refuses to change hull blocks unless `sjBuild` is true, and `doBreak` says so. Doors and big furniture use the invisible `sjsolid` block, written straight into `world` (`sjDoorSync`, `sjSolid`), so no remesh is needed. Flying is off aboard.
@@ -58,6 +58,9 @@ A starship in 2489 that you captain. Chapters 1 and 2 are playable; Chapters 3�
 - Reusable pieces: `sjOverlay(html,color,modal)` (closes with any `[data-x]` button and freezes the player while open), the journal (`sjJournal`, tabs incl. a drawn deck map), the beam effect `sjSiteToSite(to,yaw,done)`, the warp `sjWarp`, the viewscreen (`sjVsShow('voss'|'moon'|'signal')`), the looping title sequence (`sjIntro` / `sjCineCam`, 20-second loop until you tap; its original theme is synthesized live in `sjThemeStart` / `sjThemeTick` from `SJ_MEL` and `SJ_CHORDS`, and the pictures follow the music's clock), captain creator (`sjPickCaptain` → `sjCustomize`, reusing the character studio), mini-games (`sjTacOpen`, `sjBeamGame`, `sjArcade`).
 - Mysteries and side quests are listed in `SJ_MYST` (found flags `K.found.m_<key>`), oddities for the ready-room shelf in `SJ_ODD`. Stateroom 2-8 (`kind:'sealed'`) and the Reality Theater (`kind:'lock'`, opens with `K.done.theater`) are saved for later chapters.
 - Chapter 2 (First Contact): ship steps are `K.done.c2_*` flags (`sjVoss2`, the Aurelia-9 nav entry with `K.warpTo`, `sjScan2`, `sjBeamDown`, `sjVoss3`), listed by `sjSteps2`. `sjChapterCard(n)` shows a chapter's end card.
+
+- Chapter 3 (The Ship Has a Secret) is all aboard the ship: search for `// ================= SPACE JOURNEY: CHAPTER 3`. Steps are `K.done.c3_*` flags (`sjSteps3`, `sjGoal3`, `sjC3Action`, story spots in `sjC3Spots`); props are built by `sjC3Build` into `K.c3` and shown or hidden by `sjC3Show`. Clues: Nimi and the Star Seed (`c3_lab`), three energy readings in Engineering (`K.found.c3e0..2`), the storage terminal, Ensign Rook. The Secure Storage keypad code is `SJ3.code` (2357). Until the device is found, `sjC3Glitch` flickers the lights and opens doors (`o.ghost`).
+- Chapter 3 added two rooms, `mtun` (Maintenance Tunnel 3-S) and `vault` (Void Space 3-N7, behind Engineering's Bulkhead 3-N7), with the secret doors `mpanel` and `bulk`. `sjC3Patch` carves them into ships saved before Chapter 3. Secret doors count as routes for the crew once found (`sjLinks` is rebuilt then). The device is the Pathstone ("THE PATHS ARE OPENING. THE SEVEN MUST BE RECONNECTED."). The finale (`sjC3Finale`, from the captain's chair) uses the viewscreen mode `'ring'` and `K.shake`.
 
 ### Aurelia-9 (Chapter 2's planet)
 
