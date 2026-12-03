@@ -46,7 +46,7 @@ Testing in a cloud session (the CDN for three.js is blocked there): run `npm pac
 
 ## Space Journey (the U.S.S. Wayfinder)
 
-A starship in 2489 that you captain. Chapters 1–3 are playable; Chapters 4–10 (the Meridian Network mystery) and the demo-mode movies come later. Search for `// ================= SPACE JOURNEY: THE U.S.S. WAYFINDER`.
+A starship in 2489 that you captain. Chapters 1–4 are playable; Chapters 5–10 (the Meridian Network mystery) and the demo-mode movies come later. Search for `// ================= SPACE JOURNEY: THE U.S.S. WAYFINDER`.
 
 - `PLACES.wayfinder`, layout constants in `SJC` (deck floor heights `SJC.G[1..3]`: Deck 1 Command, Deck 2 Crew, Deck 3 Engineering), rooms in `SJ_ROOMS` / `SJR`, doors in `SJ_DOORS`, windows in `SJ_WINDOWS`. `generateWayfinder` carves the rooms out of a solid hull box, then `sjGenExtras` adds the saved furnishings (garden beds, pond, quarantine glass, crates).
 - The hull can't be broken: every ship block has `hull:true`, `setBlock` refuses to change hull blocks unless `sjBuild` is true, and `doBreak` says so. Doors and big furniture use the invisible `sjsolid` block, written straight into `world` (`sjDoorSync`, `sjSolid`), so no remesh is needed. Flying is off aboard.
@@ -61,6 +61,9 @@ A starship in 2489 that you captain. Chapters 1–3 are playable; Chapters 4–1
 
 - Chapter 3 (The Ship Has a Secret) is all aboard the ship: search for `// ================= SPACE JOURNEY: CHAPTER 3`. Steps are `K.done.c3_*` flags (`sjSteps3`, `sjGoal3`, `sjC3Action`, story spots in `sjC3Spots`); props are built by `sjC3Build` into `K.c3` and shown or hidden by `sjC3Show`. Clues: Nimi and the Star Seed (`c3_lab`), three energy readings in Engineering (`K.found.c3e0..2`), the storage terminal, Ensign Rook. The Secure Storage keypad code is `SJ3.code` (2357). Until the device is found, `sjC3Glitch` flickers the lights and opens doors (`o.ghost`).
 - Chapter 3 added two rooms, `mtun` (Maintenance Tunnel 3-S) and `vault` (Void Space 3-N7, behind Engineering's Bulkhead 3-N7), with the secret doors `mpanel` and `bulk`. `sjC3Patch` carves them into ships saved before Chapter 3. Secret doors count as routes for the crew once found (`sjLinks` is rebuilt then). The device is the Pathstone ("THE PATHS ARE OPENING. THE SEVEN MUST BE RECONNECTED."). The finale (`sjC3Finale`, from the captain's chair) uses the viewscreen mode `'ring'` and `K.shake`.
+
+- Chapter 4 (The Meridian Gate): search for `// ================= SPACE JOURNEY: CHAPTER 4`. Steps are `K.done.c4_*` flags (`sjSteps4`, `sjGoal4`, `sjC4Action`, `sjC4Spots`); props and space objects (the gateway, its drones, the nebula, the conduits) are in `K.c4`, shown by `sjC4Show`. Mini-games, reusable with a callback: `sjPatternGame`, `sjPipeGame(title,color,cb)`, `sjTractorGame`, `sjDefendGame`, `sjFlyGame`. Crew opinions of the gate are `SJ_C4TALK` (found flags `c4t_<key>`).
+- The derelict freighter Long Patience is built from blocks beside the hull (x84–94) by `sjC4Dock(on)` only while it's docked (`c4_tractor` and not `c4_escape`); `sjC4Show` keeps the saved world in step. Its rooms (`dbridge`, `dhold`, `dcore`) and door `dseal` are in `SJ_ROOMS` / `SJ_DOORS` but never on the map. You reach it by beaming (`sjSiteToSite`), not by walking. After Chapter 3 the planets Tavros, Lumen and Aurelia-9 are hidden: the ship is far away now.
 
 ### Aurelia-9 (Chapter 2's planet)
 
