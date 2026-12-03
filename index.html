@@ -14651,6 +14651,7 @@ function buildSjLife(){ clearSjLife(); const root=new THREE.Group(); scene.add(r
   sjSpace(K); sjDecor(K); sjOddBuild(K); sjCrewBuild(K);
   for(const D of SJ_DOORS)sjDoorBuild(K,D); sjDoorSync();
   if(!demo&&!K.cap)setTimeout(()=>{ if(sjK===K)sjPickCaptain(); },350); else if(!demo&&!K.done.intro)setTimeout(()=>{ if(sjK===K)sjIntro(); },400);
+  if(!demo&&K.cap&&K.done.intro&&!K.done.welcome&&K.met.zyrak){ K.done.welcome=true; sjSave(); } // older saves: you already met Zyrak, so the welcome step counts
   if(K.cap)dressHero(); }
 // a door: two panels slide apart in the wall when someone comes near (Commander Zyrak's door only opens for friends)
 function sjDoorBuild(K,D){ const o={D,open:0,lock:false}; K.doors.push(o); if(D.kind==='open')return; const G=D.y, w=(D.ax==='x'?D.z1-D.z0:D.x1-D.x0)+1, h=D.h, cx=D.c[0], cz=D.c[1];
@@ -14711,7 +14712,7 @@ function sjDecor(K){ const R0=K.root, Y=d=>SJC.G[d];
   sign(1,48,4.6,35.95,PI,['U.S.S. WAYFINDER','UWEC · NCV-2207'],5,0.9,'#0e2a36','#d8f4ff');
   act(1,44.5,18.1,1.3,'🧭 Helm console',()=>sjNavOpen(),1); act(1,51.5,18.1,1.3,'🗺️ Navigation console',()=>sjNavOpen(),1); act(1,48,22.5,1.9,'✨ Look at the holographic star map',()=>sjNavOpen(true));
   act(1,48,27.2,1.7,()=>K.sit?null:'💺 Sit in the captain\'s chair',()=>sjSitChair(),2); act(1,48,32.9,1.5,'🎯 Tactical console',()=>sjTacOpen(),1);
-  act(1,32.8,24,1.4,'🔬 Science console',()=>sjSciOpen(),1); act(1,32.8,30,1.4,'📡 Communications console',()=>sjComOpen(),1); act(1,63.2,24,1.4,'⚙️ Engineering systems display',()=>sjEngOpen(),1); act(1,63.2,30,1.4,'📊 Operations console',()=>sjEngOpen(),1);
+  act(1,32.8,24,1.4,'🔬 Science console',()=>sjSciOpen(),2.5); act(1,32.8,30,1.4,'📡 Communications console',()=>sjComOpen(),2.5); act(1,63.2,24,1.4,'⚙️ Engineering systems display',()=>sjEngOpen(),2.5); act(1,63.2,30,1.4,'📊 Operations console',()=>sjEngOpen(),2.5); // consoles beat the person working at them
   // the ready room: desk and computer, the curio shelf, star charts, books, alien artifacts, a fish tank, a big window
   { B(1,2.4,0.1,1.2,0x5a3a24,21.5,0.8,26.5); B(1,2.3,0.75,0.08,0x4a2a18,21.5,0.4,27.05); sjSolid(1,20,22,26,26); scr(1,21.3,1.25,26.5,-PI2,0.9,0.55,'bars'); chair(1,19.7,26.5,-PI2,0x13808a);
     B(1,6.4,0.08,0.45,0x5a3a24,22.6,1.0,19.3); B(1,6.4,0.08,0.45,0x5a3a24,22.6,1.7,19.3); B(1,6.4,0.08,0.45,0x5a3a24,22.6,2.4,19.3); sign(1,22.6,2.85,19.05,0,['THE VOSS COLLECTION OF ODDITIES'],4.2,0.35,'#3a2410','#f2c230');
@@ -15030,9 +15031,9 @@ function sjShelf(){ const K=sjK, can=K.odd.filter(k=>!K.shelf.includes(k)); if(c
   t+=n?'The Voss Collection: '+K.shelf.map(k=>SJ_ODD.find(o=>o[0]===k)[2]).join(' ')+' ('+n+' of 6).':'The shelf is empty. A small card says: "Every captain adds to the collection. Find the six oddities hidden aboard. — E. V."';
   if(n===6&&!K.done.shelf6){ K.done.shelf6=true; coins+=25; updateHUD(); sjSave(); t+=' 🏆 The collection is complete! A hidden drawer slides open: 25 coins and a note from Admiral Voss: "Told you she takes care of you."'; } sjNote(t); }
 // --- Chapter 1: First Command. The tour, then Admiral Voss's orders: fly to Orrin-4, scan it, beam a probe down... and the signal.
-SJ_SPOTS.tgreet={r:'transit',d:2,x:45.6,z:26,ry:0.5,pose:'stand'}; SJ_SPOTS.barchess={r:'bar',d:2,x:24,z:141.9,ry:Math.PI,pose:'sit'}; SJ_PLAN.nimi[2]='barchess';
+SJ_SPOTS.tgreet={r:'transit',d:2,x:45.6,z:26,ry:0.5,pose:'stand'}; SJ_SPOTS.barchess={r:'bar',d:2,x:24,z:141.9,ry:Math.PI,pose:'sit'}; SJ_PLAN.nimi[2]='barchess'; SJ_SPOTS.sciaside={r:'bridge',d:1,x:34.6,z:25.9,ry:PI2,pose:'stand'}; // Nimi waits beside the science console, not on it
 function sjStorySpots(K){ const D=K.done, s={}; if(D.ch1)return s; if(!D.tour)s.zyrak='tgreet'; else s.zyrak='xo';
-  if(D.voss){ Object.assign(s,{maya:'helm',taral:'com',vorne:'tac'}); s.nimi=D.scan&&!D.beam?'labn':'sci'; } return s; }
+  if(D.voss){ Object.assign(s,{maya:'helm',taral:'com',vorne:'tac'}); s.nimi=D.scan&&!D.beam?'labn':D.scan?'sci':'sciaside'; } return s; }
 const SJ_TOUR=[['met','maya','Meet Lt. Maya Chen, your pilot, on the bridge (Deck 1)'],['met','nimi','Meet Dr. Nimi Qor in the science lab (Deck 2)'],['met','torran','Meet Chief Engineer Torran in Engineering (Deck 3)'],['met','unit7','Find Unit 7 in the Deck 2 corridor'],
   ['met','graft','Visit Dr. Graft in the medical bay (Deck 2)'],['done','t_quarters','See your quarters (Deck 1)'],['met','jax','Meet Old Jax at the Gravity Well (Deck 2, at the stern)'],['done','t_obs','Visit the observation deck (Deck 1, at the stern)'],
   ['done','journal','Open your 📓 Journal'],['done','console','Try a console on the bridge']];
@@ -15052,7 +15053,7 @@ function sjGoal(K){ const D=K.done, c=K.crew, G1=SJC.G[1];
   return {t:'Chapter 1 complete! Explore, make friends and find mysteries. Chapter 2 is coming.'}; }
 function sjTourTick(text){ const K=sjK; sjSave(); const all=SJ_TOUR.every(([t,k])=>t==='met'?K.met[k]:K.done[k]); const n=SJ_TOUR.filter(([t,k])=>t==='met'?K.met[k]:K.done[k]).length;
   const L=[[null,text+' (Tour: '+n+'/'+SJ_TOUR.length+')']]; if(all&&!K.done.tour){ K.done.tour=true; sjSave(); L.push([null,'📡 Ensign Taral, over the comm: "Captain! A priority message from Fleet Admiral Voss. I\'ll put it through to your chair on the bridge."']); } hwConvo(L); }
-function sjStoryAction(K,me,md){ const D=K.done; if(D.beam&&!D.site&&md===2&&Math.hypot(me[0]-48,me[2]-20.5)<1.4)return {label:'✨ Beam to the bridge',fn:()=>sjSiteToSite([48,SJC.G[1],24.5],0,()=>sjSignal())}; return null; }
+function sjStoryAction(K,me,md){ const D=K.done; if(D.nav&&!D.scan&&md===1&&Math.hypot(me[0]-32.8,me[2]-24)<1.8)return {label:'🔬 Scan Orrin-4 (science console)',fn:()=>sjSciOpen()}; if(D.beam&&!D.site&&md===2&&Math.hypot(me[0]-48,me[2]-20.5)<1.4)return {label:'✨ Beam to the bridge',fn:()=>sjSiteToSite([48,SJC.G[1],24.5],0,()=>sjSignal())}; return null; }
 // --- meeting people, and talking to them after that
 const SJ_MEET={
   maya:k=>[[k,'Captain on the bridge! Sorry, I always wanted to say that. Lieutenant Maya Chen, pilot and navigator.'],[k,'I can fly anything with an engine. Once I flew a cargo hauler through an asteroid field backwards. Long story. Involved a bet.'],[sjK.me,'Then I\'m in good hands, Lieutenant.'],[k,'The best! When we get orders, the helm is right here. Just say where.']],
@@ -15078,6 +15079,7 @@ const SJ_TALK={
   lio:['I\'m Lio, the botanist. These plants are all from different worlds, and they all argue.','I talk to them. They grow better. Dr. Nimi says it\'s the carbon dioxide. I say it\'s love.','Careful near the fern. It whispers. Nobody knows what about.'],
   zhuun:['I came aboard for one trip, eleven years ago. The music was too good to leave.','This song is about a comet who wanted to stay. I relate to it.','Come to the talent show, Captain! Unit 7 is going to paint live. Very slowly.']};
 function sjTalkTo(key){ const K=sjK, a=K.crew[key], c=SJ_CREW[key]; if(a.spot&&a.spot.pose==='sleep')return sjRookWake();
+  if(key==='zyrak'&&!K.done.welcome&&K.cap)return sjWelcome(); // the welcome (and its journal step) also happens if the beam-in greeting was missed
   if(!K.met[key]){ K.met[key]=true; K.fr[key]=Math.max(K.fr[key]||0,K.cap&&K.cap.file==='diplomat'?2:1); sjSave(); const L=(SJ_MEET[key]?SJ_MEET[key](a):[[a,'Captain! '+c.n+', '+c.job.toLowerCase()+'. Honored to meet you.']]);
     hwConvo(L,()=>{ if(!K.done.ch1&&SJ_TOUR.some(q=>q[1]===key))sjTourTick('👋 You met '+c.n+', '+c.job+'.'); else hwNote('👋 You met '+c.n+', '+c.job+'. (Journal: 👥 Crew)'); }); return; }
   const w=Math.floor((K.clock||0)/SJ_WATCH); let up=false; K.talkW=K.talkW||{}; if(K.talkW[key]!==w){ K.talkW[key]=w; const was=K.fr[key]||0; K.fr[key]=Math.min(5,was+1); up=K.fr[key]>was; sjSave(); }
