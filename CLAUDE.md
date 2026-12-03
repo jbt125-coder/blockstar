@@ -43,3 +43,17 @@ Lessons learned:
 - Write commit messages to a file and use `git commit -F <file>`. Quotes inside `-m` text can break the shell command.
 
 Testing in a cloud session (the CDN for three.js is blocked there): run `npm pack three@0.128.0` in the scratchpad and extract `package/build/three.min.js`. Make a test copy of `index.html` that loads that file instead of the CDN and adds `window.__ev=s=>eval(s);` just before the final `requestAnimationFrame(frame);`, then drive it with Playwright (launch Chromium with `--use-gl=swiftshader`). Click through conversations by clicking the panel, and press real keys for the ride controls.
+
+## Space Journey (the U.S.S. Wayfinder)
+
+A starship in 2489 that you captain. Chapter 1 is playable; Chapters 2–10 (the Meridian Network mystery) and the demo-mode movies come later. Search for `// ================= SPACE JOURNEY: THE U.S.S. WAYFINDER`.
+
+- `PLACES.wayfinder`, layout constants in `SJC` (deck floor heights `SJC.G[1..3]`: Deck 1 Command, Deck 2 Crew, Deck 3 Engineering), rooms in `SJ_ROOMS` / `SJR`, doors in `SJ_DOORS`, windows in `SJ_WINDOWS`. `generateWayfinder` carves the rooms out of a solid hull box, then `sjGenExtras` adds the saved furnishings (garden beds, pond, quarantine glass, crates).
+- The hull can't be broken: every ship block has `hull:true`, `setBlock` refuses to change hull blocks unless `sjBuild` is true, and `doBreak` says so. Doors and big furniture use the invisible `sjsolid` block, written straight into `world` (`sjDoorSync`, `sjSolid`), so no remesh is needed. Flying is off aboard.
+- State is in `sjK`; progress is saved in localStorage `blockstar_space` (`sjSave`). The player is the captain: `K.cap` holds the case file, name and look; `sjCapLook` forces the Command-teal uniform with four pips (rank pips are the `pips` look option, uniform is `top:'sjuni'`).
+- Uniform colors (`SJ_DIV`): Command teal, Operations amber, Science/Medical violet.
+- The crew (`SJ_CREW`) walk a watch schedule (`SJ_PLAN`, a new watch every `SJ_WATCH` seconds of play) using `sjRoute` over the room/door/lift graph. `sjStorySpots` overrides where they stand during a story step. Before Chapter 1 is done the senior staff wait at `SJ_POST`.
+- Things to use go in `K.acts` (`act(...)` inside `sjDecor`) with a priority; `sjAction` picks story steps first, then the nearest thing or person.
+- Chapter 1 steps live in `K.done` and drive `sjGoal` (HUD and gold arrow), `sjSteps` (the journal), `sjStoryAction`.
+- Reusable pieces: `sjOverlay(html,color,modal)` (closes with any `[data-x]` button and freezes the player while open), the journal (`sjJournal`, tabs incl. a drawn deck map), the beam effect `sjSiteToSite(to,yaw,done)`, the warp `sjWarp`, the viewscreen (`sjVsShow('voss'|'moon'|'signal')`), letterbox cinematic (`sjIntro` / `sjCineCam`), captain creator (`sjPickCaptain` → `sjCustomize`, reusing the character studio), mini-games (`sjTacOpen`, `sjBeamGame`, `sjArcade`).
+- Mysteries and side quests are listed in `SJ_MYST` (found flags `K.found.m_<key>`), oddities for the ready-room shelf in `SJ_ODD`. Stateroom 2-8 (`kind:'sealed'`) and the Reality Theater (`kind:'lock'`, opens with `K.done.theater`) are saved for later chapters.
