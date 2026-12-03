@@ -4357,7 +4357,7 @@ const PLACES={survival:{name:'Survival world',icon:'🌳',key:'blockstar_v2',dim
   viking:{name:'Viking Lands of Beowulf',icon:'🛡️',key:'blockstar_viking_world',dims:[160,56,208],col:[216,168,74],viking:true,blurb:'King Hrothgar\'s Denmark, with its harbor and the great golden-roofed mead hall, a misty monster swamp with a lair under its deep pool, and across the cold sea, Beowulf\'s homeland and the smoking Dragon\'s Mountain full of gold.'},
   verona:{name:'Fair Verona',icon:'🌹',key:'blockstar_verona_world',dims:[160,48,160],col:[232,120,154],verona:true,blurb:'Renaissance Verona, the city of Romeo and Juliet: a piazza with a fountain and market, the Montague and Capulet palaces, Juliet\'s balcony and walled garden, Friar Laurence\'s chapel and herb garden, the cypress graveyard with the Capulet tomb, and Mantua over the river.'},
   hawaii:{name:'Hawaii: Magnus PI',icon:'🌺',key:'blockstar_hawaii_world',dims:[256,64,256],col:[40,190,210],hawaii:true,blurb:'Magnus PI: Player International. A Hawaiian island with the Palm Royale Resort, a chess championship, surfing waves, a marina, a little town, a jungle waterfall and a smoking volcano. Play as Magnus, chess champion and accidental detective.'},
-  hawaii2:{name:'Hidden Coast',icon:'🌴',key:'blockstar_hawaii2_world',dims:[256,64,256],col:[60,200,120],hawaii2:true,blurb:'The secret shore of Magnus PI\'s Hawaii: green mountains and waterfalls, a winding coast road, giant surf, a reef lagoon with sea turtles and monk seals, windsurfing, water skiing and deep-sea fishing.'},
+  hawaii2:{name:'Hidden Coast',icon:'🌴',key:'blockstar_hawaii2_world2',dims:[256,64,256],col:[60,200,120],hawaii2:true,blurb:'The secret shore of Magnus PI\'s Hawaii: green mountains and waterfalls, a winding coast road, giant surf, a reef lagoon with sea turtles and monk seals, windsurfing, water skiing and deep-sea fishing.'},
   drag:{name:'Drag Strip',icon:'🏁',key:'blockstar_drag',dims:[96,40,880],col:[255,200,60],drag:true,blurb:'A quarter-mile drag strip at night, high above a big city. Pick any car, truck or motorcycle in the pits and race!'}};
 const CITY_PLACES=['city','newyork','sanfran','orlando','philly'];
 const DESTS=['survival','city','newyork','sanfran','orlando','out','in_house1','in_house2','in_house3','in_house4','in_dealer','in_school','in_chem','in_english','in_math','in_history','in_club','ranch','drag','mansion','odyssey','petshop','matrix','philly','la','elf','viking','verona','hawaii','hawaii2']; // a portal's meta is (index in this list)*2 + which way it faces. Only ever add to the end
@@ -14174,27 +14174,36 @@ let hw2Fresh=false;
 function generateHawaii2(s){ seed=s; world=new Uint8Array(N); meta=new Uint8Array(N); activeW.clear(); activeL.clear(); lavaSet.clear(); fires.clear(); lavaArr=null; hw2Fresh=true;
   const P=(x,y,z,id)=>{ if(inB(x,y,z))world[idx(x,y,z)]=id; }, F=(x0,y0,z0,x1,y1,z1,id)=>{ for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)P(x,y,z,id); }, G=HW2C.G, L=HW2C.lag;
   const top=new Int16Array(W*D), at=(x,z)=>x+z*W;
-  for(let x=0;x<W;x++)for(let z=0;z<D;z++){ const rz=hw2RoadZ(x), cz=hw2Coast(x); let h=-99;
-    if(z<cz){ h=0; const d=rz-5-z; // north of the road: mountains with steep fluted ridges, like Hawaii's sea cliffs
-      if(d>0){ const n=wfNoise(x*0.045,z*0.045), ridge=Math.abs(Math.sin(x*0.19+n*4))*7*Math.min(1,d/10); h=Math.min(48,d*2.4)*(0.55+0.45*n)+ridge; if(d<3)h=Math.min(h,d*1.2); }
-      if(Math.abs(z-rz)<=4)h=0; if(x<18&&Math.abs(z-128.5)<18)h=Math.max(h,Math.min(18,(18-x)*2+6)); } // the tunnel's mountain spur covers the road
-    else { // the sea: shallow surf zone, the reef lagoon, the bay, deep water offshore
+  // an island: the sea all the way round. Shores to the north, west and east, a rocky headland for the tunnel at the
+  // west end, and a point for the sunset lookout at the east end
+  const zN=x=>30+Math.round(8*Math.sin(x*0.035)+4*Math.sin(x*0.11)), xW=z=>9+Math.round(3*Math.sin(z*0.1)), xE=z=>243+Math.round(3*Math.sin(z*0.08)), land=new Uint8Array(W*D);
+  for(let x=0;x<W;x++)for(let z=0;z<D;z++){ const cz=hw2Coast(x); let L0=z<cz&&z>zN(x)&&x>xW(z)&&x<xE(z); if(x<22&&Math.abs(z-128.5)<14&&z<cz)L0=true; if(Math.hypot(x-244,z-124)<12)L0=true; land[at(x,z)]=L0?1:0; }
+  const bfs=src=>{ const d=new Uint8Array(W*D).fill(40), q=new Int32Array(W*D); let h=0, t=0; for(let i=0;i<W*D;i++)if(land[i]===src){ d[i]=0; q[t++]=i; }
+    while(h<t){ const i=q[h++], x=i%W, z=(i/W)|0, nd=d[i]+1; if(nd>=40)continue; for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X=x+a, Z=z+b; if(X<0||Z<0||X>=W||Z>=D)continue; const j=at(X,Z); if(d[j]>nd){ d[j]=nd; q[t++]=j; } } } return d; };
+  const dl=bfs(0), dw=bfs(1);
+  for(let x=0;x<W;x++)for(let z=0;z<D;z++){ const rz=hw2RoadZ(x), cz=hw2Coast(x), i=at(x,z); let h=-99;
+    if(land[i]){ h=0; const d=rz-5-z; // mountains in the middle of the island, sloping down to the shore all round
+      if(d>0){ const n=wfNoise(x*0.045,z*0.045), pk=Math.max(0,Math.min(1,(wfNoise(x*0.03+3,z*0.03+5)-0.5)/0.3)), ridge=Math.abs(Math.sin(x*0.19+n*4))*3*Math.min(1,d/12)*pk; // rolling foothills, valleys, and a few separate peaks
+        h=(d<12?d*0.5:6+(d-12)*0.9)*(0.45+0.55*n); h=Math.min(5+pk*15,h*(0.3+0.7*pk))+ridge; if(d<3)h=Math.min(h,d*1.2); }
+      h=Math.min(h,Math.max(0,(dl[i]-2)*1.9)); if(Math.abs(z-rz)<=4)h=0; if(x<18&&Math.abs(z-128.5)<14)h=Math.max(h,Math.min(18,(18-x)*2+6)); if(Math.hypot(x-244,z-124)<9)h=0; } // the tunnel's headland covers the road
+    else if(z>=cz){ // the south sea: shallow surf zone, the reef lagoon, the bay, deep water offshore
       const far=z-cz; let fl=-(2+Math.min(9,Math.floor(far*0.3))); if(x>=24&&x<=88)fl=-(2+Math.min(5,Math.floor(far*0.16)));
       if(x>=L.x0&&x<=L.x1&&z<=L.z1)fl=-3; if(x>=L.x0&&x<=L.x1&&z>L.z1&&z<=L.z1+2&&!((x>=108&&x<=111)||(x>=128&&x<=131)))fl=0; h=fl; }
-    top[at(x,z)]=h; }
+    else h=-(2+Math.min(9,Math.floor(dw[i]*0.35))); // the sea to the north, west and east
+    top[i]=h; }
   for(let x=0;x<W;x++)for(let z=0;z<D;z++){ const h=top[at(x,z)], cz=hw2Coast(x), rz=hw2RoadZ(x);
     if(h<=-1){ const fy=G-1+h; for(let y=0;y<=fy;y++)P(x,y,z,y===fy?ID.sand:ID.granite); for(let y=fy+1;y<=G-1;y++)P(x,y,z,ID.water); continue; }
-    const t=G-1+Math.round(h), sand=z>rz+5&&h<1, reefTop=z>=cz&&h===0;
-    const mat=reefTop?ID.basalt:sand?ID.sand:h>26&&wfHash(x,z)<0.25?ID.basalt:ID.grass;
+    const t=G-1+Math.round(h), sand=(z>rz+5&&h<1)||(dl[at(x,z)]<=3&&h<2&&z<rz-4), reefTop=z>=cz&&h===0;
+    const mat=reefTop?ID.basalt:sand?ID.sand:h>20&&wfHash(x,z)<0.25?ID.basalt:ID.grass;
     for(let y=0;y<=t;y++)P(x,y,z,y===t?mat:y>t-3?(mat===ID.sand?ID.sand:ID.dirt):y>=G-1?ID.basalt:ID.granite); }
   // the scenic highway, with a yellow center line
-  for(let x=0;x<W;x++){ const rz=hw2RoadZ(x); for(let dz=-2;dz<=2;dz++){ const z=Math.round(rz+dz); P(x,G-1,z,dz===0&&x%6<3?ID.paint_yellow:ID.asphalt); for(let y=G;y<=G+4;y++)P(x,y,z,0); } }
+  for(let x=0;x<=250;x++){ const rz=hw2RoadZ(x); for(let dz=-2;dz<=2;dz++){ const z=Math.round(rz+dz); P(x,G-1,z,dz===0&&x%6<3?ID.paint_yellow:ID.asphalt); for(let y=G;y<=G+4;y++)P(x,y,z,0); } }
   // the tunnel back to the Palm Royale, through the mountain spur at the west end
   for(let x=0;x<=15;x++)for(let z=126;z<=131;z++){ for(let y=G;y<=G+3;y++)P(x,y,z,0); P(x,G-1,z,(z===128||z===129)&&x%4<2?ID.paint_yellow:ID.asphalt); }
   // the sunset lookout at the east end of the road: a parking area and a stone wall
   for(let x=236;x<=252;x++)for(let z=116;z<=132;z++){ if(Math.hypot(x-244,z-124)<8){ P(x,G-1,z,ID.concrete); for(let y=G;y<=G+5;y++)P(x,y,z,0); } else if(Math.hypot(x-244,z-124)<9)P(x,G,z,ID.basalt); }
   // two waterfalls pouring off the cliffs into pools beside the road
-  for(const fx of [58,176]){ const rz=Math.round(hw2RoadZ(fx)); let zf=rz-12; for(let z=rz-12;z>rz-40;z--){ let t2=0; for(let y=H-1;y>0;y--)if(world[idx(fx,y,z)]&&world[idx(fx,y,z)]!==ID.water){ t2=y; break; } if(t2>=G+20){ zf=z; break; } }
+  for(const fx of [58,176]){ const rz=Math.round(hw2RoadZ(fx)); let zf=rz-12; for(let z=rz-12;z>rz-40;z--){ let t2=0; for(let y=H-1;y>0;y--)if(world[idx(fx,y,z)]&&world[idx(fx,y,z)]!==ID.water){ t2=y; break; } if(t2>=G+9){ zf=z; break; } }
     for(let x=fx-4;x<=fx+5;x++)for(let z=zf+1;z<=rz-6;z++){ for(let y=G;y<H;y++)P(x,y,z,0); const pool=Math.abs(x-fx-0.5)<3.5&&z<=zf+5; P(x,G-1,z,pool?ID.water:ID.grass); if(pool){ P(x,G-2,z,ID.water); P(x,G-3,z,ID.sand); } }
     let t3=G; for(let y=H-1;y>0;y--)if(world[idx(fx,y,zf)]){ t3=y; break; } F(fx,G-1,zf,fx+1,t3,zf,ID.water); }
   // the reef: coral heads in the lagoon
