@@ -14664,8 +14664,8 @@ function sjSave(){ const K=sjK||auK; if(demo||!K)return; try{ localStorage.setIt
 function sjFresh(){ try{ localStorage.removeItem('blockstar_space'); }catch(e){} }
 let sjK=null;
 function onWayfinder(){ return curPlace()==='wayfinder'&&!!sjK; }
-function clearSjLife(){ const K=sjK; if(!K)return; if(K.zoom)sjScope(false); if(K.cine)sjCineEnd(true); if(K.sit)sjStand(); scene.remove(K.root); odFree(K.root); sjK=null; sjHud(false); sjUiClose(); if(hwCv&&!hwK&&!hw2K){ hwCv=null; if(hwCvEl){ hwCvEl.remove(); hwCvEl=null; } } blockMat.color.setRGB(1,1,1); waterMat.color.setRGB(1,1,1); sjMusicStop(); if(typeof rig!=='undefined'&&rig)dressHero(); }
-function sjDoorLocked(D){ const K=sjK; if(D.kind==='open')return false; if(D.kind==='sealed')return true; if(D.kind==='lock')return !K.done.theater; if(D.kind==='secret')return !K.found['door_'+D.k];
+function clearSjLife(){ const K=sjK; if(!K)return; if(K.zoom)sjScope(false); if(K.cine)sjCineEnd(true); if(K.sit)sjStand(); scene.remove(K.root); odFree(K.root); sjK=null; sjHud(false); sjUiClose(); if(hwCv&&!hwK&&!hw2K){ hwCv=null; if(hwCvEl){ hwCvEl.remove(); hwCvEl=null; } } blockMat.color.setRGB(1,1,1); waterMat.color.setRGB(1,1,1); sjMusicStop(); if(K.c5mode)sjC5Light(null); if(typeof rig!=='undefined'&&rig)dressHero(); }
+function sjDoorLocked(D){ const K=sjK; if(D.kind==='open')return false; if(D.kind==='sealed')return true; if(D.kind==='lock')return !K.done.theater; if(D.k==='eng'&&K.done.c5_dark&&!K.done.c5_door)return true; if(D.kind==='secret')return !K.found['door_'+D.k];
   if(D.kind==='crew'){ const who=Object.keys(SJ_CREW).find(c=>SJ_CREW[c].q===D.k); return !who||!sjInvited(who); } return false; }
 function sjInvited(who){ return (sjK.fr[who]||0)>=3; }
 function sjDoorSync(){ const K=sjK; for(const D of K.doors){ const L=sjDoorLocked(D.D); D.lock=L; for(let x=D.D.x0;x<=D.D.x1;x++)for(let z=D.D.z0;z<=D.D.z1;z++)for(let y=D.D.y;y<D.D.y+D.D.h;y++)world[idx(x,y,z)]=L?ID.sjsolid:0;
@@ -14676,7 +14676,7 @@ function buildSjLife(){ clearSjLife(); const root=new THREE.Group(); scene.add(r
     odd:Array.isArray(sv.odd)?sv.odd:[],shelf:Array.isArray(sv.shelf)?sv.shelf:[],logs:Array.isArray(sv.logs)?sv.logs:[],notes:Object.assign({},sv.notes||{}),arc:+sv.arc||0,clock:+sv.clock||0,brew:Array.isArray(sv.brew)?sv.brew:[]};
   K.me={g:model}; K.speak.push(K.me); K.meName='Captain';
   sjSpace(K); sjDecor(K); sjC3Build(K); sjC3Acts(K); sjOddBuild(K); sjCrewBuild(K); if(K.done.c2_nav)K.aur.visible=true; else if(K.done.nav){ K.moon.visible=true; K.moon.position.set(110,45,-380); } // where the ship is parked
-  for(const D of SJ_DOORS)sjDoorBuild(K,D); sjDoorSync(); sjC4Build(K); sjC4Acts(K);
+  for(const D of SJ_DOORS)sjDoorBuild(K,D); sjDoorSync(); sjC4Build(K); sjC4Acts(K); sjC5Build(K);
   if(sjBeamIn&&!demo){ sjBeamIn=false; pl.p=[48,SJC.G[2],20.5]; pl.v=[0,0,0]; yaw=Math.PI; setTimeout(()=>{ if(sjK!==K)return; sjSiteToSite([48,SJC.G[2],20.5],Math.PI,()=>{ if(K.done.c2_art&&!K.done.ch2){ const o=K.crew.ondo; hwConvo([[o.g.visible?o:null,'Welcome home, Captain! All atoms present. And... is that an Old One ARTIFACT? Please don\'t drop it on my pads.'],[null,'🎯 Report to Admiral Voss: sit in the captain\'s chair on the bridge (Deck 1).']]); } }); },80); } // beamed up from Aurelia-9
   if(!demo&&!K.cap)setTimeout(()=>{ if(sjK===K)sjPickCaptain(); },350); else if(!demo&&!K.done.intro)setTimeout(()=>{ if(sjK===K)sjIntro(); },400);
   if(!demo&&K.cap&&K.done.intro&&!K.done.welcome&&K.met.zyrak){ K.done.welcome=true; sjSave(); } // older saves: you already met Zyrak, so the welcome step counts
@@ -14934,7 +14934,7 @@ const SJ_PLANTTALK=['You\'re doing so well today. Look at that new leaf!','Don\'
 function sjTick(dt){ const K=sjK; K.t+=dt; K.frame++; const t=K.t, play=!demo&&onWayfinder();
   if(play&&((K.done.scan&&!K.done.beam)||(K.done.c2_scan&&!K.done.c2_land))&&!hwCv){ const o=K.crew.ondo, me=pl.p; if(o.g.visible&&sjDeckOf(me[1]+0.2)===2&&Math.hypot(me[0]-48,me[2]-29)<6&&t-(K.ondoAsk||-99)>15){ K.ondoAsk=t; odSay(K,o,K.done.beam?'Away team, the pads are ready! Step up to the console, Captain!':'Want to give it a go, Captain? Step right up to the console!'); } } // Ondo invites you to the Beamer
   if(play&&!K.cine&&!K.pick)K.clock=(K.clock||0)+dt;
-  sjSpaceTick(K,dt); sjDoorTick(K,dt); sjCrewTick(K,dt); sjC3Tick(K,dt); sjC4Tick(K,dt);
+  sjSpaceTick(K,dt); sjDoorTick(K,dt); sjCrewTick(K,dt); sjC3Tick(K,dt); sjC4Tick(K,dt); sjC5Tick(K,dt);
   if(K.frame%3===0)for(const s of K.scr)sjDrawScreen(s,t+(s.ph||(s.ph=Math.random()*9)));
   for(const s of K.spin)s.g.rotation.y+=dt*s.s; for(const b of K.bob)b.m.position.y=b.y+Math.sin(t*1.3+b.ph)*0.15;
   if(K.ring){ K.ring.rotation.z+=dt*(K.beam>0?6:0.4); } if(K.pads)K.pads.forEach((p,i)=>p.material=sjG(K.beam>0?0xffffff:(Math.floor(t*2+i)%7===0?0xffe8a0:0xffc860)));
@@ -15020,7 +15020,8 @@ function sjJournal(tab){ const K=sjK||auK; if(!K)return; if(tab)sjJTab=tab; if(!
   if(sjJEl)sjJEl.remove(); const tabs=[['missions','🎯 Missions'],['crew','👥 Crew'],['species','👽 Species'],['planets','🪐 Planets'],['artifacts','🗿 Artifacts'],['mysteries','❓ Mysteries'],['map','🗺️ Map'],['logs','📜 Logs']].filter(t=>sjK||t[0]!=='map');
   let h=SJX+'<div style="font:900 19px sans-serif;color:#0a6a7a">📓 Captain\'s Journal</div><div style="font:700 12px sans-serif;opacity:.8">'+(K.cap?K.cap.rank+' '+K.cap.name+' · '+K.cap.title:'')+'</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin:8px 0">'+tabs.map(([k,l])=>'<button class="ibtn'+(k===sjJTab?'':' gray')+'" data-t="'+k+'" style="padding:4px 8px;font-size:12px">'+l+'</button>').join('')+'</div><div>';
   const row=(ic,t,d,dim)=>'<div style="display:flex;gap:8px;margin:6px 0;padding:6px 8px;background:'+(dim?'#dde6ea':'#fff')+';border-radius:10px;opacity:'+(dim?0.6:1)+'"><div style="font-size:22px">'+ic+'</div><div><b>'+t+'</b><div style="font-weight:600;font-size:13px">'+d+'</div></div></div>';
-  if(sjJTab==='missions'){ if(K.done.ch3){ h+='<div style="font:900 14px sans-serif;margin-top:4px">Chapter 4: The Meridian Gate'+(K.done.ch4?' 🏆':'')+'</div>'; for(const s of sjSteps4(K))h+=row(s[0]?'✅':'⬜',s[1],s[2]||'',s[0]&&!s[2]); }
+  if(sjJTab==='missions'){ if(K.done.ch4){ h+='<div style="font:900 14px sans-serif;margin-top:4px">Chapter 5: Battle in the Nebula'+(K.done.ch5?' 🏆':'')+'</div>'; for(const s of sjSteps5(K))h+=row(s[0]?'✅':'⬜',s[1],s[2]||'',s[0]&&!s[2]); }
+    if(K.done.ch3){ h+=K.done.ch4?'<details style="margin-top:8px"><summary style="font:900 14px sans-serif;cursor:pointer">Chapter 4: The Meridian Gate 🏆</summary>':'<div style="font:900 14px sans-serif;margin-top:4px">Chapter 4: The Meridian Gate</div>'; for(const s of sjSteps4(K))h+=row(s[0]?'✅':'⬜',s[1],s[2]||'',s[0]&&!s[2]); if(K.done.ch4)h+='</details>'; }
     if(K.done.ch2){ h+=K.done.ch3?'<details style="margin-top:8px"><summary style="font:900 14px sans-serif;cursor:pointer">Chapter 3: The Ship Has a Secret 🏆</summary>':'<div style="font:900 14px sans-serif;margin-top:4px">Chapter 3: The Ship Has a Secret</div>'; for(const s of sjSteps3(K))h+=row(s[0]?'✅':'⬜',s[1],s[2]||'',s[0]&&!s[2]); if(K.done.ch3)h+='</details>'; }
     if(K.done.ch1){ const c2='<div style="font:900 14px sans-serif;margin-top:4px">Chapter 2: First Contact'+(K.done.ch2?' 🏆':'')+'</div>'; h+=K.done.ch2?'<details style="margin-top:8px"><summary style="font:900 14px sans-serif;cursor:pointer">Chapter 2: First Contact 🏆</summary>':c2; for(const s of sjSteps2(K))h+=row(s[0]?'✅':'⬜',s[1],'',s[0]); if(K.done.ch2)h+='</details>'; h+='<details style="margin-top:8px"><summary style="font:900 14px sans-serif;cursor:pointer">Chapter 1: First Command 🏆</summary>'; for(const s of sjSteps(K))h+=row(s[0]?'✅':'⬜',s[1],s[2]||'',s[0]); h+='</details>'; }
     else { h+='<div style="font:900 14px sans-serif;margin-top:4px">Chapter 1: First Command</div>'; for(const s of sjSteps(K))h+=row(s[0]?'✅':'⬜',s[1],s[2]||'',s[0]); } h+='<div style="font:900 14px sans-serif;margin-top:10px">Optional assignments</div>';
@@ -15070,7 +15071,7 @@ function sjShelf(){ const K=sjK, can=K.odd.filter(k=>!K.shelf.includes(k)); if(c
 // --- Chapter 1: First Command. The tour, then Admiral Voss's orders: fly to Orrin-4, scan it, beam a probe down... and the signal.
 SJ_SPOTS.tgreet={r:'transit',d:2,x:45.6,z:26,ry:0.5,pose:'stand'}; SJ_SPOTS.barchess={r:'bar',d:2,x:24,z:141.9,ry:Math.PI,pose:'sit'}; SJ_PLAN.nimi[2]='barchess'; SJ_SPOTS.sciaside={r:'bridge',d:1,x:34.6,z:25.9,ry:PI2,pose:'stand'}; // Nimi waits beside the science console, not on it
 SJ_SPOTS.tpadZ={r:'transit',d:2,x:46.4,z:19.2,ry:Math.PI,pose:'stand'}; SJ_SPOTS.tpadN={r:'transit',d:2,x:49.6,z:19.2,ry:Math.PI,pose:'stand'}; // the away team waits on the Beamer's pads
-function sjStorySpots(K){ const D=K.done, s={}; if(D.ch1){ if(D.ch2)return sjC4Spots(K,sjC3Spots(K,s)); Object.assign(s,{maya:'helm',taral:'com',vorne:'tac',zyrak:'xo'}); s.nimi=D.c2_nav&&!D.c2_scan?'sciaside':'sci'; if(D.c2_scan&&!D.c2_land){ s.zyrak='tpadZ'; s.nimi='tpadN'; } return s; }
+function sjStorySpots(K){ const D=K.done, s={}; if(D.ch1){ if(D.ch2)return sjC5Spots(K,sjC4Spots(K,sjC3Spots(K,s))); Object.assign(s,{maya:'helm',taral:'com',vorne:'tac',zyrak:'xo'}); s.nimi=D.c2_nav&&!D.c2_scan?'sciaside':'sci'; if(D.c2_scan&&!D.c2_land){ s.zyrak='tpadZ'; s.nimi='tpadN'; } return s; }
   if(!D.tour)s.zyrak='tgreet'; else s.zyrak='xo';
   if(D.voss){ Object.assign(s,{maya:'helm',taral:'com',vorne:'tac'}); s.nimi=D.scan&&!D.beam?'labn':D.scan?'sci':'sciaside'; } return s; }
 const SJ_TOUR=[['met','maya','Meet Lt. Maya Chen, your pilot, on the bridge (Deck 1)'],['met','nimi','Meet Dr. Nimi Qor in the science lab (Deck 2)'],['met','torran','Meet Chief Engineer Torran in Engineering (Deck 3)'],['met','unit7','Find Unit 7 in the Deck 2 corridor'],
@@ -15102,7 +15103,7 @@ function sjGoal(K){ const D=K.done, c=K.crew, G1=SJC.G[1];
   return sjGoal3(K); }
 function sjTourTick(text){ const K=sjK; sjSave(); const all=SJ_TOUR.every(([t,k])=>t==='met'?K.met[k]:K.done[k]); const n=SJ_TOUR.filter(([t,k])=>t==='met'?K.met[k]:K.done[k]).length;
   const L=[[null,text+' (Tour: '+n+'/'+SJ_TOUR.length+')']]; if(all&&!K.done.tour){ K.done.tour=true; sjSave(); L.push([null,'📡 Ensign Taral, over the comm: "Captain! A priority message from Fleet Admiral Voss. I\'ll put it through to your chair on the bridge."']); } hwConvo(L); }
-function sjStoryAction(K,me,md){ const D=K.done; { const c3=sjC3Action(K,me,md)||sjC4Action(K,me,md); if(c3)return c3; } if(D.ch1&&!D.ch2){ if(D.c2_nav&&!D.c2_scan&&md===1&&Math.hypot(me[0]-32.8,me[2]-24)<1.8)return {label:'🔬 Scan Aurelia-9 (science console)',fn:()=>sjScan2()}; if(D.c2_scan&&!D.c2_art&&md===2&&Math.hypot(me[0]-48,me[2]-29.2)<2.4)return {label:D.c2_land?'🎛️ Beam down to Aurelia-9':'🎛️ Beam the away team down',fn:()=>sjTransitConsole()}; } if(D.nav&&!D.scan&&md===1&&Math.hypot(me[0]-32.8,me[2]-24)<1.8)return {label:'🔬 Scan Orrin-4 (science console)',fn:()=>sjSciOpen()}; if(D.scan&&!D.beam&&md===2&&Math.hypot(me[0]-48,me[2]-29.2)<2.4)return {label:'🎛️ Beam the probe to Orrin-4',fn:()=>sjTransitConsole()}; if(D.beam&&!D.site&&md===2&&Math.hypot(me[0]-48,me[2]-20.5)<1.4)return {label:'✨ Beam to the bridge',fn:()=>sjSiteToSite([48,SJC.G[1],24.5],0,()=>sjSignal())}; return null; }
+function sjStoryAction(K,me,md){ const D=K.done; { const c3=sjC3Action(K,me,md)||sjC4Action(K,me,md)||sjC5Action(K,me,md); if(c3)return c3; } if(D.ch1&&!D.ch2){ if(D.c2_nav&&!D.c2_scan&&md===1&&Math.hypot(me[0]-32.8,me[2]-24)<1.8)return {label:'🔬 Scan Aurelia-9 (science console)',fn:()=>sjScan2()}; if(D.c2_scan&&!D.c2_art&&md===2&&Math.hypot(me[0]-48,me[2]-29.2)<2.4)return {label:D.c2_land?'🎛️ Beam down to Aurelia-9':'🎛️ Beam the away team down',fn:()=>sjTransitConsole()}; } if(D.nav&&!D.scan&&md===1&&Math.hypot(me[0]-32.8,me[2]-24)<1.8)return {label:'🔬 Scan Orrin-4 (science console)',fn:()=>sjSciOpen()}; if(D.scan&&!D.beam&&md===2&&Math.hypot(me[0]-48,me[2]-29.2)<2.4)return {label:'🎛️ Beam the probe to Orrin-4',fn:()=>sjTransitConsole()}; if(D.beam&&!D.site&&md===2&&Math.hypot(me[0]-48,me[2]-20.5)<1.4)return {label:'✨ Beam to the bridge',fn:()=>sjSiteToSite([48,SJC.G[1],24.5],0,()=>sjSignal())}; return null; }
 // --- meeting people, and talking to them after that
 const SJ_MEET={
   maya:k=>[[k,'Captain on the bridge! Sorry, I always wanted to say that. Lieutenant Maya Chen, pilot and navigator.'],[k,'I can fly anything with an engine. Once I flew a cargo hauler through an asteroid field backwards. Long story. Involved a bet.'],[sjK.me,'Then I\'m in good hands, Lieutenant.'],[k,'The best! When we get orders, the helm is right here. Just say where.']],
@@ -15170,6 +15171,10 @@ function sjDrawVS(K){ const c=K.vsTex, x=c.x, t=K.t, m=K.vsMode; x.fillStyle='#0
     if(K.done.c4_open){ for(let i=0;i<6;i++){ x.strokeStyle='hsla('+((t*60+i*50)%360)+',90%,70%,.6)'; x.lineWidth=4; x.beginPath(); x.arc(cx,cy,8+i*8,t*3+i,t*3+i+4); x.stroke(); } }
     if(m==='drones'){ x.fillStyle='#ff3a30'; for(let i=0;i<12;i++){ const a=t*0.8+i*0.52, r=70+((i*23+t*30)%120); x.fillRect(cx+Math.cos(a)*r*1.5,cy+Math.sin(a)*r*0.5,5,3); } }
     x.fillStyle='#e8d8ff'; x.font='bold 16px monospace'; x.fillText(m==='drones'?'DEFENSE DRONES: 12':'MERIDIAN GATEWAY',260,40); x.fillText('DIAMETER: 200 KM',260,70); x.fillStyle=m==='drones'?(Math.floor(t*3)%2?'#ff6a5a':'#ffb0a0'):'#7ff0ff'; x.fillText(m==='drones'?'HOSTILE · CLOSING':'AGE: 12,000+ YEARS',260,100); }
+  else if(m==='null'){ for(let i=0;i<6;i++){ const a=t*0.5+i*1.05, px=256+Math.cos(a)*190, py=80+Math.sin(a)*45; x.fillStyle='#d8dce6'; x.beginPath(); x.moveTo(px,py-8); x.lineTo(px-7,py+6); x.lineTo(px+7,py+6); x.fill(); x.fillStyle=K.done.c5_jam?'#1a2a30':'#6ae8ff'; x.fillRect(px-1.5,py-1,3,3); }
+    if(K.done.c5_bridge){ x.fillStyle='#e8ecf2'; x.fillRect(236,74,40,10); x.fillStyle='#13808a'; x.fillRect(252,70,4,18); x.fillStyle='#bfe8ff'; x.font='bold 11px sans-serif'; x.fillText('KESTREL',236,100); }
+    x.fillStyle=K.done.c5_jam?'#7ff0ff':(Math.floor(t*3)%2?'#ff6a5a':'#ffb0a0'); x.font='bold 14px monospace'; x.fillText(K.done.c5_jam?'NULL FLEET · SILENT':'NULL FLEET · 6 CONTACTS · HOSTILE',12,24); }
+  else if(m==='arch'){ x.fillStyle='#000'; x.fillRect(6,6,500,148); x.fillStyle=Math.random()<0.1?'#8a9aa8':'#f2f6ff'; x.font='bold 26px monospace'; x.textAlign='center'; x.fillText('THE ARCHITECTS',256+(Math.random()<0.05?3:0),70); x.fillText('HAVE RETURNED.',256,108); x.textAlign='left'; }
   else if(m==='signal'){ x.strokeStyle='#4ae8ff'; x.lineWidth=2; x.beginPath(); for(let i=0;i<500;i++){ const y=80+Math.sin(i*0.09+t*5)*30*Math.sin(i*0.013+t)*Math.sin(i*0.4)*1.2; i?x.lineTo(6+i,y):x.moveTo(6,y); } x.stroke();
     const pr=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47], k=Math.floor(t*3)%pr.length; x.fillStyle='#f2c230'; x.font='bold 18px monospace'; x.fillText('SIGNAL · '+pr.slice(0,k+1).join(' '),16,30); if(K.done.signal){ x.fillStyle='#ff9aff'; x.fillText('M E R I D I A N',180,148); } } c.t.needsUpdate=true; }
 function sjVossWho(K){ if(!K.vossA){ const g=grp(K.root,48,SJC.G[1]+1.6,14.6); K.vossA={g,nm:'Fleet Admiral Voss'}; } return K.vossA; }
@@ -15293,7 +15298,8 @@ function sjSignal(){ const K=sjK, D=K.done; D.site=true; sjSave(); const n=K.cre
 function sjChapterCard(n){ n=n||1; const C={1:['First Command','You took command of the Wayfinder, met your crew, and found a signal that has been waiting for thousands of years. 🪙 +50 coins.','Keep exploring: make friends, find the six oddities, catch a hamster, beat a chess champion... and uncover the ship\'s mysteries. Chapter 2, First Contact, starts now: Admiral Voss will call you in the captain\'s chair.'],
     2:['First Contact','You made first contact with the Auralith, helped them hear their far villages again, and found an Old One star map. 🪙 +60 coins.','Beam down to Aurelia-9 any time from the Beamer: climb the Floating Stair, scan the wildlife, visit your new friends. Chapter 3, The Ship Has a Secret, starts now. Keep an eye on the lights...'],
     3:['The Ship Has a Secret','You found what was hiding aboard: the Pathstone, a piece of an ancient network of paths between the stars. 🪙 +70 coins.','Something out there has hold of the Wayfinder, and it is pulling her in. Chapter 4, The Meridian Gate, starts now.'],
-    4:['The Meridian Gate','You found the first Meridian Gateway, saved a dead ship\'s secret, fought off its guardians and sang your way through to the other side of the galaxy. 🪙 +80 coins.','Something huge is powering up in the nebula. Chapter 5, Battle in the Nebula, is coming.']}[n];
+    4:['The Meridian Gate','You found the first Meridian Gateway, saved a dead ship\'s secret, fought off its guardians and sang your way through to the other side of the galaxy. 🪙 +80 coins.','Something huge is powering up in the nebula. Chapter 5, Battle in the Nebula, starts now.'],
+    5:['Battle in the Nebula','You saved the Kestrel, kept the Wayfinder flying through the dark, and silenced the Null Fleet. 🪙 +90 coins.','A message from the last ship: THE ARCHITECTS HAVE RETURNED. The crew need a rest while the ship is repaired. Chapter 6, The Reality Theater, is coming.']}[n];
   const el=sjOverlay('<div style="text-align:center"><div style="font:900 14px sans-serif;letter-spacing:4px;color:#13808a">SPACE JOURNEY</div><div style="font:900 30px sans-serif;color:#0a3a4a;margin:6px 0">CHAPTER '+n+' COMPLETE</div><div style="font:800 18px sans-serif;color:#7044b8">'+C[0]+'</div>'+
     '<div style="margin:12px 0">'+C[1]+'</div><div style="font:700 13px sans-serif;opacity:.85">'+C[2]+'</div><button class="mbtn" data-x="1" style="width:100%;margin-top:12px">Continue</button></div>','#f2c230'); sfx('coin'); }
 // --- the title sequence: a looping opening (the ship in four shots, then a jump to warp) with its own theme, until you tap to begin
@@ -15812,17 +15818,17 @@ function sjDefendGame(cb){ const K=sjK, big=K.cap&&K.cap.file==='tactician'; con
   cv.addEventListener('pointerdown',e=>{ e.preventDefault(); const b=cv.getBoundingClientRect(); tap((e.clientX-b.left)*320/b.width,(e.clientY-b.top)*260/b.height); });
   el.dg={tap,get drones(){ return Dr; },get run(){ return run; }}; return el; }
 // fly through the passage: dodge the drones for 20 seconds (three hits and you have to go round again)
-function sjFlyGame(cb){ const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#13808a">🚀 Fly through the passage!</div><div style="margin:4px 0">Lt. Chen needs you on the helm. Dodge the drones for 20 seconds: arrow keys or A/D, or drag.</div><canvas id="fgC" width="260" height="340" style="width:100%;max-width:300px;display:block;margin:auto;border-radius:10px;background:#0a0618;touch-action:none"></canvas><div id="fgS" style="text-align:center;font:900 16px sans-serif;margin-top:6px">Tap the screen to start</div>','#13808a');
-  const cv=el.querySelector('#fgC'), x=cv.getContext('2d'); let px=130, R=[], t=0, run=false, hp=3, last=performance.now(), keys={}, inv=0, won=false;
+function sjFlyGame(cb,o){ o=o||{}; const HP=o.hp||3; const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#13808a">'+(o.title||'🚀 Fly through the passage!')+'</div><div style="margin:4px 0">'+(o.desc||'Lt. Chen needs you on the helm. Dodge the drones for 20 seconds.')+' Arrow keys or A/D, or drag.</div><canvas id="fgC" width="260" height="340" style="width:100%;max-width:300px;display:block;margin:auto;border-radius:10px;background:#0a0618;touch-action:none"></canvas><div id="fgS" style="text-align:center;font:900 16px sans-serif;margin-top:6px">Tap the screen to start</div>','#13808a');
+  const cv=el.querySelector('#fgC'), x=cv.getContext('2d'); let px=130, R=[], t=0, run=false, hp=HP, last=performance.now(), keys={}, inv=0, won=false;
   const kd=e=>{ const k=e.key.toLowerCase(); keys[k]=e.type==='keydown'; if(['arrowleft','arrowright','a','d'].includes(k)){ e.preventDefault(); e.stopPropagation(); } }; window.addEventListener('keydown',kd,true); window.addEventListener('keyup',kd,true);
   const loop=now=>{ if(!el.isConnected){ window.removeEventListener('keydown',kd,true); window.removeEventListener('keyup',kd,true); return; } const dt=Math.min(0.05,(now-last)/1000); last=now;
     if(run){ t+=dt; inv-=dt; if(keys.arrowleft||keys.a)px-=210*dt; if(keys.arrowright||keys.d)px+=210*dt; px=Math.max(12,Math.min(248,px)); if(Math.random()<dt*(1.5+t*0.08))R.push({x:Math.random()*260,y:-20,v:110+Math.random()*70});
       R.forEach(r=>r.y+=r.v*dt); R=R.filter(r=>r.y<380); if(inv<=0&&R.some(r=>Math.hypot(r.x-px,r.y-312)<20)){ hp--; inv=1; sfx('hit'); if(hp<=0){ run=false; el.querySelector('#fgS').textContent='💥 Too many hits! Maya: "Going round again!" Tap to retry.'; } }
       if(run)el.querySelector('#fgS').textContent='⏱ '+Math.max(0,20-t).toFixed(1)+'s · ❤️ '+'♥'.repeat(hp); if(run&&t>=20){ run=false; won=true; sfx('coin'); el.querySelector('#fgS').textContent='✅ Through!'; setTimeout(()=>{ el.close(); cb(true); },600); } }
     x.fillStyle='#0a0618'; x.fillRect(0,0,260,340); for(let i=0;i<12;i++){ x.strokeStyle='hsla('+((i*30+t*60)%360)+',80%,65%,0.35)'; x.lineWidth=3; x.beginPath(); x.arc(130,170,20+((i*28+t*120)%260),0,7); x.stroke(); }
-    for(const r of R){ x.fillStyle='#4a4258'; x.fillRect(r.x-12,r.y-5,24,10); x.fillStyle='#ff3a30'; x.fillRect(r.x-3,r.y-3,6,6); }
+    for(const r of R){ if(o.neb){ x.fillStyle=r.v>150?'#bfe8ff':'#ffe060'; x.fillRect(r.x-3,r.y-14,6,28); continue; } x.fillStyle='#4a4258'; x.fillRect(r.x-12,r.y-5,24,10); x.fillStyle='#ff3a30'; x.fillRect(r.x-3,r.y-3,6,6); }
     if(!(inv>0&&Math.floor(t*10)%2)){ x.fillStyle='#7ff0ff'; x.beginPath(); x.moveTo(px,300); x.lineTo(px-12,322); x.lineTo(px+12,322); x.fill(); } requestAnimationFrame(loop); }; requestAnimationFrame(loop);
-  cv.addEventListener('pointerdown',e=>{ e.preventDefault(); if(!run&&!won){ run=true; R=[]; t=0; hp=3; px=130; inv=0; } const b=cv.getBoundingClientRect(); px=(e.clientX-b.left)*260/b.width; });
+  cv.addEventListener('pointerdown',e=>{ e.preventDefault(); if(!run&&!won){ run=true; R=[]; t=0; hp=HP; px=130; inv=0; } const b=cv.getBoundingClientRect(); px=(e.clientX-b.left)*260/b.width; });
   cv.addEventListener('pointermove',e=>{ if(!run||!e.buttons&&e.pointerType==='mouse')return; const b=cv.getBoundingClientRect(); px=(e.clientX-b.left)*260/b.width; });
   el.fg={win:()=>{ t=20; }}; return el; }
 // what each crew member thinks of the gateway
@@ -15910,9 +15916,210 @@ function sjGoal4(K){ const D=K.done, c=K.crew, G1=SJC.G[1], G3=SJC.G[3];
   if(!D.c4_defend)return {t:'Defend the ship at the tactical station (bridge, at the back)',p:[48,G1,33,1,2.2]};
   if(!D.c4_escape)return {t:'Fly through the passage at the helm (bridge, front left)',p:[44.5,G1,17.2,1,1.6]};
   if(!D.ch4)return {t:'Through the passage...'};
-  return {t:'Chapter 4 complete! Chapter 5, Battle in the Nebula, is coming.'}; }
+  return sjGoal5(K); }
 SJ_PLANETS.gate=['🌀','The Meridian Gateway','A ring 200 km across, made of seven segments, at least 12,000 years old. The first known gate of the Meridian Network. It answers its own song.'];
 SJ_PLANETS.neb=['🌌','The Unknown Nebula','Pink, blue and violet clouds, lit from inside, about 40,000 light-years from home. Where the passage came out.'];
+// ================= SPACE JOURNEY: CHAPTER 5, BATTLE IN THE NEBULA
+// The Null Fleet attacks in the nebula, hunting the lost survey ship Kestrel. On the bridge: identify the ships (science),
+// shields (operations), a power choice that changes later games (K.found.c5pw 'eng' or 'wpn'), the helm through the nebula
+// (sjFlyGame) and tactical (sjLockGame, protect the Kestrel). Then main power fails: emergency lights (sjC5Light), a dark
+// Deck 3 corridor with debris to the auxiliary relay in the shop, Engineering's jammed door (sjTimingGame), fires and the
+// core coupling. Back on the bridge: trace and cancel the control signal from the gate (sjTuneGame). One damaged ship
+// survives and sends "THE ARCHITECTS HAVE RETURNED." Steps are K.done.c5_* flags.
+const SJ5={sci:[32.8,24],ops:[63.3,30],engd:[63.3,24],helm:[44.5,17.3],tac:[48,32.6],com:[32.8,30],relay:[18.3,57],engdoor:[48,62.4],coupling:[48,82.6],
+  fires:[[36,100],[60,88],[40,74]], debris:[[46,47,55,55],[48,49,52,52],[46,46,47,47]]};
+function sjC5Battle(D){ return !!(D.c5_start&&!D.c5_jam); }
+function sjC5Light(mode){ const hemi=scene.children.find(o=>o.isHemisphereLight); if(!sjC5Light.h0&&hemi)sjC5Light.h0=hemi.intensity; const h0=sjC5Light.h0||0.85;
+  if(mode==='dark'){ scene.fog.near=2; scene.fog.far=22; scene.fog.color.setHex(0x060102); if(hemi)hemi.intensity=0.22; sun.intensity=0.08; }
+  else if(mode==='dim'){ scene.fog.near=12; scene.fog.far=90; scene.fog.color.setHex(0x0a0604); if(hemi)hemi.intensity=0.5; sun.intensity=0.3; }
+  else { if(hemi)hemi.intensity=h0; sun.intensity=0.55; if(curPlace()==='wayfinder')sjSky(); } }
+function sjC5Mode(D){ return D.c5_dark&&!D.c5_aux?'dark':D.c5_aux&&!D.c5_eng?'dim':null; }
+function sjC5Build(K){ const R0=K.root, own=c=>{ const m=new THREE.MeshBasicMaterial({color:c,fog:false}); m.userData.own=true; return m; }, own2=c=>{ const m=new THREE.MeshBasicMaterial({color:c}); m.userData.own=true; return m; }; const C=K.c5={};
+  // the Null Fleet: pale angular ships with a cold blue core
+  C.ships=[]; for(let i=0;i<6;i++){ const g=new THREE.Group(); R0.add(g); const b=new THREE.Mesh(new THREE.ConeGeometry(2.2,7,4),sjM(0xd8dce6)); b.rotation.x=-PI2; g.add(b);
+    for(const s of [-1,1]){ const w=new THREE.Mesh(new THREE.BoxGeometry(5,0.3,2.4),sjM(0xb8bcc8)); w.position.set(s*2.8,0,1.2); w.rotation.y=s*0.4; g.add(w); }
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.7,10,8),own(0x6ae8ff)); eye.position.z=1.2; eye.position.y=0.6; g.add(eye);
+    const vent=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.6,0.4),own(0x3a2a20)); vent.position.z=3.6; g.add(vent);
+    g.userData={a:i*1.05,r:70+(i%3)*18,y:-6+(i%4)*9,sp:0.12+(i%3)*0.03,eye,vent,ph:i,dead:false}; C.ships.push(g); }
+  C.beams=[]; for(let i=0;i<3;i++){ const m=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.18,1,6),own(0x9af4ff)); m.visible=false; R0.add(m); C.beams.push({m,t:0}); }
+  // the Kestrel: a small UWEC survey ship, off the starboard side
+  { const g=new THREE.Group(); R0.add(g); C.kes=g; g.position.set(130,16,70); const hull=new THREE.Mesh(new THREE.CylinderGeometry(2.2,3,16,8),sjM(0xe8ecf2)); hull.rotation.x=PI2; g.add(hull);
+    for(const s of [-1,1]){ const p=new THREE.Mesh(new THREE.CylinderGeometry(1,1,7,8),sjM(0xc8ccd6)); p.rotation.x=PI2; p.position.set(s*4.2,-0.5,4); g.add(p); const gl=new THREE.Mesh(new THREE.CircleGeometry(0.9,10),own(0x6ae8ff)); gl.position.set(s*4.2,-0.5,7.55); g.add(gl); }
+    const st=new THREE.Mesh(new THREE.BoxGeometry(0.4,4.7,4),own(0x13808a)); st.position.set(0,0,-2); g.add(st); C.kesSmoke=new THREE.Mesh(new THREE.SphereGeometry(1.4,8,6),own(0x5a5a62)); C.kesSmoke.position.set(1.5,2,3); g.add(C.kesSmoke); }
+  // damage aboard: sparks at the operations console, a hanging panel on Deck 2, fires in Engineering
+  C.sparks=[[1,63.8,30.6,1.4],[2,47,66,3.3],[3,47.2,50,3.2]].map(([d,x,z,y])=>{ const m=mb(R0,0.16,0.16,0.16,own2(0xfff2a0),x,SJC.G[d]+y,z); return m; });
+  C.panel=mb(R0,1.2,0.08,1.2,sjM(0x8a96a6),47.4,SJC.G[2]+3.4,66.4); C.panel.rotation.x=0.7;
+  C.fires=SJ5.fires.map(([x,z])=>{ const g=grp(R0,x,SJC.G[3],z); const f=[]; for(let i=0;i<5;i++){ const m=new THREE.Mesh(new THREE.ConeGeometry(0.45,1.7,6),own2(i%2?0xff7a1a:0xffc030)); m.position.set(Math.cos(i*1.3)*0.5,0.85,Math.sin(i*1.3)*0.5); g.add(m); f.push(m); } mb(g,1.1,0.25,0.8,sjM(0x2a2420),0,0.12,0); g.userData.f=f; return g; });
+  // debris in the dark Deck 3 corridor, and emergency floor strips to the auxiliary relay
+  C.debris=SJ5.debris.map(([x0,x1,z0,z1],i)=>{ const g=grp(R0,(x0+x1+1)/2,SJC.G[3],(z0+z1+1)/2); mb(g,x1-x0+0.9,0.9,0.9,sjM(i===1?0x8a96a6:0x5a626e),0,0.45,0); mb(g,0.8,0.5,0.7,sjM(0x3a414c),0.2,1.1,0.1).rotation.z=0.4; return g; });
+  { const pts=[[48.5,57.5],[48.5,53.5],[47,52],[47,49],[44.5,48.6],[40,52],[30,55],[20,57]]; C.strip=new THREE.Group(); R0.add(C.strip); const m=own2(0xff4a2a);
+    for(let i=0;i<pts.length-1;i++){ const [a,b]=[pts[i],pts[i+1]], L=Math.hypot(b[0]-a[0],b[1]-a[1]), n=Math.max(1,Math.round(L/1.1)); for(let k=0;k<n;k++){ const u=k/n, s=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.03,0.12),m); s.position.set(a[0]+(b[0]-a[0])*u,SJC.G[3]+0.03,a[1]+(b[1]-a[1])*u); s.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]); C.strip.add(s); } } }
+  // the auxiliary power relay, on the back wall of the shop
+  { const g=grp(R0,17.05,SJC.G[3],57,PI2); mb(g,1.6,1.8,0.3,sjM(0x3a414c),0,1.4,0.15); C.relayL=mb(g,0.3,0.3,0.05,own2(0xff3a30),0.5,2.0,0.32); hwPlane(g,sjTxt(['AUXILIARY POWER RELAY'],'#3a0a10','#ffb0a0',256,32),0,2.55,0.31,0,1.5,0.2,true); }
+  sjC5Show(K); }
+function sjC5Show(K){ const C=K.c5, D=K.done; if(!C)return; const bat=sjC5Battle(D);
+  C.ships.forEach((s,i)=>{ s.visible=!!(D.c5_start&&!D.ch5)||(D.ch5&&i===0); s.userData.dead=!!D.c5_jam; s.userData.eye.material.color.setHex(D.c5_jam?(i===0?0xff6a2a:0x1a2a30):0x6ae8ff); });
+  C.kes.visible=!!D.c5_bridge; C.kesSmoke.visible=!!(D.c5_bridge&&!D.ch5);
+  C.sparks.forEach((m,i)=>m.visible=!!(D.c5_fire&&!D.c5_eng)||(i===0&&bat&&D.c5_bridge&&!D.c5_eng)); C.panel.visible=!!(D.c5_fire&&!D.ch5);
+  C.fires.forEach((f,i)=>f.visible=!!(D.c5_fire&&!K.found['c5f'+i]&&!D.c5_eng));
+  const deb=!!(D.c5_fire&&!D.c5_eng); C.debris.forEach(g=>g.visible=deb); const G=SJC.G[3];
+  if(!demo)for(const [x0,x1,z0,z1] of SJ5.debris)for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)for(let y=G;y<G+2;y++){ const i=idx(x,y,z); if(deb&&!world[i])world[i]=ID.sjsolid; else if(!deb&&world[i]===ID.sjsolid)world[i]=0; }
+  C.strip.visible=!!(D.c5_dark&&!D.c5_aux); if(K.doors.length&&!demo)sjDoorSync(); C.relayL.material.color.setHex(D.c5_aux?0x40ff80:0xff3a30);
+  if(!demo&&onWayfinder()){ const m=sjC5Mode(D); if(m!==K.c5mode){ K.c5mode=m; sjC5Light(m); } } }
+function sjC5Hit(K,big){ K.shake=big?2.5:0.8; K.flick=big?1.4:0.5; sfx('boom'); const C=K.c5, B=C.beams.find(b=>b.t<=0); const s=C.ships[Math.floor(Math.random()*6)];
+  if(B&&s.visible){ const from=s.position.clone(), to=new THREE.Vector3(48+(Math.random()-0.5)*50,14+(Math.random()-0.5)*14,40+Math.random()*90), mid=from.clone().add(to).multiplyScalar(0.5), L=from.distanceTo(to);
+    B.m.position.copy(mid); B.m.scale.set(1,L,1); B.m.lookAt(to); B.m.rotateX(PI2); B.m.visible=true; B.t=0.35; } }
+function sjC5Tick(K,dt){ const C=K.c5, D=K.done, t=K.t, play=!demo&&onWayfinder(); if(!C)return;
+  for(const s of C.ships)if(s.visible){ const u=s.userData; if(!u.dead){ u.a+=dt*u.sp; s.position.set(48+Math.cos(u.a)*u.r*1.2,14+u.y+Math.sin(t*0.7+u.ph)*4,80+Math.sin(u.a)*u.r*1.6); s.rotation.y=-u.a+Math.PI; u.vent.material.color.setHex(Math.sin(t*2+u.ph*2)>0.8?0xffa040:0x3a2a20); }
+    else { s.rotation.z+=dt*0.05; if(s===C.ships[0])u.eye.visible=Math.random()<0.7; } }
+  for(const b of C.beams)if(b.t>0){ b.t-=dt; if(b.t<=0)b.m.visible=false; }
+  if(C.kes.visible){ C.kes.position.y=16+Math.sin(t*0.6)*1.2; C.kes.rotation.z=Math.sin(t*0.4)*0.08; C.kesSmoke.scale.setScalar(0.8+Math.sin(t*3)*0.3); }
+  for(const m of C.sparks)if(m.visible)m.scale.setScalar(Math.random()<0.3?1.6:0.25);
+  for(const f of C.fires)if(f.visible)f.userData.f.forEach((m,i)=>m.scale.y=0.6+Math.abs(Math.sin(t*7+i*1.9))*0.9);
+  if(K.c5mode==='dark'&&!(K.alert>0)){ const v=Math.random()<0.03?0.1:0.24; blockMat.color.setRGB(v*1.6,v*0.5,v*0.5); }
+  else if(K.c5mode==='dim'&&!(K.flick>0)&&!(K.alert>0))blockMat.color.setRGB(0.62,0.55,0.48);
+  if(play&&D.ch4&&!D.c5_start&&!hwCv&&!K.ui&&!K.sit&&!K.cine&&!K.pick&&!K.beamFx){ K.c5wait=(K.c5wait||0)+dt; if(K.c5wait>5)sjC5Start(); }
+  if(play&&sjC5Battle(D)&&!hwCv&&!K.ui&&!K.beamFx){ K.hitT=(K.hitT==null?6:K.hitT)-dt; if(K.hitT<=0){ K.hitT=12+Math.random()*12; sjC5Hit(K,false); } }
+  if(play&&D.c5_start&&!D.c5_bridge&&K.here&&K.here.k==='bridge'&&!hwCv)sjC5Bridge(); }
+function sjC5Start(){ const K=sjK; K.done.c5_start=true; sjSave(); sjC5Show(K); sjC5Hit(K,true); K.alert=6; K.alertBeep=0;
+  hwConvo([[null,'💥 BOOM! The whole ship shudders. Red lights flash in every corridor.'],[null,'📡 Lt. Vorne, over the comm: "Ships dropping out of the nebula! Six of them, and they\'re firing! Captain to the bridge!"'],
+    [null,'🎯 New chapter: Battle in the Nebula. Get to the bridge (Deck 1), fast!']],()=>toast('📖 Chapter 5: Battle in the Nebula')); }
+function sjC5Bridge(){ const K=sjK, c=K.crew, W=a=>a&&a.g.visible?a:null; K.done.c5_bridge=true; sjSave(); sjC5Show(K); sjVsShow('null');
+  hwConvo([[W(c.vorne),'Captain! Six ships, no markings, no names. They came out of the clouds shooting.'],[W(c.maya),'And there\'s a seventh ship! A small one, ours! It\'s hurt, and they\'re chasing it.'],
+    [W(c.taral),'Captain, a call from that ship: the UWEC survey ship Kestrel!'],[null,'📡 Captain Imara Sol, Kestrel: "Wayfinder?! You\'re a long way from home too, then. A gate pulled us through three months ago, and those things have hunted us ever since. Our engines are almost gone."'],
+    [sjK.me,'Hang on, Kestrel. We\'re not leaving you. Bridge crew, battle stations!'],[W(c.zyrak),'First we must know what we are fighting, Captain. Dr. Qor is ready at the science console.',()=>sjVsShow(null)],
+    [null,'🎯 Identify the enemy ships at the science console (bridge, left side).']]); }
+function sjC5Ident(){ const K=sjK, R=K.scan5=K.scan5||{}; sjConsoleUsed(); const items=[['a','🔺 Contact 1','No life signs. No crew at all. Its computer is the only thing alive aboard.'],['b','🔺 Contact 2','The same. All six ships move at exactly the same moment, like one mind.'],['c','🔺 Contact 3','A weak spot! The engine vent at the back glows orange just before the ship fires. Shots there get through its shields.']];
+  const draw=()=>{ const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#7044b8">🔬 Identify the enemy</div>'+items.map(([k,n,d])=>'<button class="mbtn'+(R[k]?' gray':'')+'" data-s="'+k+'" style="display:block;width:100%;margin:6px 0;text-align:left">'+n+(R[k]?' ✅<div style="font:600 12px sans-serif">'+d+'</div>':'')+'</button>').join(''),'#7044b8');
+    el.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); const k=b.dataset.s; if(R[k])return; R[k]=1; sfx('buy'); if(items.every(q=>R[q[0]])){ el.close(); K.done.c5_ident=true; K.found.sp_null=1; sjSave(); const n=K.crew.nimi, u=K.crew.unit7;
+      hwConvo([[n.g.visible?n:null,'No crews, Captain. They\'re machines. And they all move at once, as if one mind is flying all six.'],[u.g.visible?u:null,'They broadcast one word, over and over, on every channel: NULL. I suggest we call them the Null Fleet.'],[n.g.visible?n:null,'And remember the weak spot: shoot when the engine vents glow orange!'],
+        [null,'🎯 Lt. Vorne needs the shields set: go to the operations console (bridge, right side, at the back).']]); return; } draw(); })); };
+  draw(); }
+// shields: the hits come from all sides. Put the shields where the next shot is coming from.
+function sjShieldGame(cb){ const S=[['bow','⬆️ Bow (front)'],['port','⬅️ Port (left)'],['star','➡️ Starboard (right)'],['stern','⬇️ Stern (back)']];
+  const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#13808a">🛡️ Shields</div><div style="margin:4px 0">A red arrow shows where the next shot is coming from. Tap that side before it hits! Block 8 shots.</div><canvas id="sgC" width="240" height="200" style="width:100%;max-width:300px;display:block;margin:auto;border-radius:10px;background:#061820"></canvas>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">'+S.map(([k,n])=>'<button class="mbtn gray" data-sd="'+k+'">'+n+'</button>').join('')+'</div><div id="sgS" style="text-align:center;font:900 15px sans-serif;margin-top:6px">Get ready...</div>','#13808a');
+  const cv=el.querySelector('#sgC'), x=cv.getContext('2d'); let side=null, tleft=0, ok=0, miss=0, shield=null, last=performance.now(), wait=1.2, done=false;
+  const next=()=>{ side=S[Math.floor(Math.random()*4)][0]; tleft=2.2; shield=null; };
+  const press=k=>{ if(done||!side)return; shield=k; if(k===side){ ok++; sfx('place'); side=null; wait=0.5; if(ok>=8){ done=true; sfx('coin'); el.querySelector('#sgS').textContent='✅ Shields holding!'; setTimeout(()=>{ el.close(); cb(true); },600); } } else { sfx('break'); } };
+  el.querySelectorAll('[data-sd]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); press(b.dataset.sd); }));
+  const kd=e=>{ const m={arrowup:'bow',arrowleft:'port',arrowright:'star',arrowdown:'stern'}[e.key.toLowerCase()]; if(m){ e.preventDefault(); e.stopPropagation(); if(e.type==='keydown')press(m); } }; window.addEventListener('keydown',kd,true);
+  const loop=now=>{ if(!el.isConnected){ window.removeEventListener('keydown',kd,true); return; } const dt=Math.min(0.05,(now-last)/1000); last=now;
+    if(!done){ if(!side){ wait-=dt; if(wait<=0)next(); } else { tleft-=dt; if(tleft<=0){ miss++; sfx('hit'); side=null; wait=0.6; if(miss>=3){ ok=0; miss=0; } } } el.querySelector('#sgS').textContent=done?'✅ Shields holding!':'🛡️ Blocked '+ok+'/8'+(miss?' · hits taken '+miss+'/3':''); }
+    x.fillStyle='#061820'; x.fillRect(0,0,240,200); x.fillStyle='#bfe8ff'; x.fillRect(110,60,20,80); x.fillRect(96,110,48,14);
+    const pos={bow:[120,30],port:[50,100],star:[190,100],stern:[120,172]}; for(const [k] of S){ const [px,py]=pos[k]; x.strokeStyle=shield===k?'#4ae8ff':'rgba(74,232,255,.15)'; x.lineWidth=5; x.beginPath(); x.arc(120,100,70,{bow:-2.2,port:2.5,star:-0.6,stern:0.9}[k],{bow:-0.9,port:3.8,star:0.6,stern:2.2}[k]); x.stroke(); }
+    if(side){ const [px,py]=pos[side]; x.fillStyle=Math.floor(now/150)%2?'#ff3a30':'#ff9a80'; x.beginPath(); x.arc(px,py,10+tleft*3,0,7); x.fill(); }
+    requestAnimationFrame(loop); }; requestAnimationFrame(loop); el.sg={get side(){ return side; },press}; return el; }
+function sjC5Shields(){ const K=sjK; sjConsoleUsed(); sjShieldGame(()=>{ K.done.c5_shields=true; sjSave(); const v=K.crew.vorne;
+  hwConvo([[v.g.visible?v:null,'Shields holding at 80 percent! Good work, Captain.'],[null,'📡 Chief Torran, over the comm: "Captain! I can\'t feed everything at once. More power to the ENGINES, or to the WEAPONS? Your call!"'],[null,'🎯 Choose where the power goes at the engineering systems display (bridge, right side, at the front).']]); }); }
+function sjC5Power(){ const K=sjK; sjConsoleUsed(); const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#d38a1e">⚡ Redirect power</div><div style="margin:4px 0">Torran can boost one system for the rest of the battle. Choose:</div>'+
+    '<button class="mbtn" id="pwE" style="display:block;width:100%;margin:6px 0;text-align:left">🚀 ENGINES<div style="font:600 12px sans-serif">Faster turns. Flying through the nebula will be easier (more hits before you\'re in trouble).</div></button>'+
+    '<button class="mbtn" id="pwW" style="display:block;width:100%;margin:6px 0;text-align:left">🎯 WEAPONS<div style="font:600 12px sans-serif">Stronger shots. You\'ll need fewer hits to drive the enemy off at tactical.</div></button>','#d38a1e');
+  const pick=k=>{ el.close(); K.found.c5pw=k; K.done.c5_power=true; sjSave(); const t=K.crew.torran;
+    hwConvo([[null,'📡 Chief Torran: "'+(k==='eng'?'Engines it is! She\'ll dance for you, Captain!':'Weapons it is! Let\'s give them something to think about!')+'"'],[K.crew.maya.g.visible?K.crew.maya:null,'Captain, the Kestrel can\'t keep up out here. I\'m taking us into the thick of the nebula to cover her. I could use a co-pilot!'],[null,'🎯 Take the helm and fly through the nebula (bridge, front left).']]); };
+  hwBtn(el,'pwE',()=>pick('eng')); hwBtn(el,'pwW',()=>pick('wpn')); }
+function sjC5Helm(){ const K=sjK, eng=K.found.c5pw==='eng'; sjFlyGame(()=>{ K.done.c5_helm=true; sjSave(); const m=K.crew.maya;
+  hwConvo([[m.g.visible?m:null,'Woo! Look at that, we\'re right between them and the Kestrel. They have to come through us now.'],[K.crew.vorne.g.visible?K.crew.vorne:null,'And that\'s my favorite kind of target. Captain, weapons are yours. Lock on and fire. Protect that ship!'],[null,'🎯 Go to the tactical station (bridge, at the back): lock onto the enemy ships and fire.']]); },
+  {title:'🌌 Through the nebula',desc:'Lt. Chen is flying, you\'re dodging! Steer around the enemy shots and nebula lightning for 20 seconds.'+(eng?' (Extra engine power: 4 hits allowed.)':''),hp:eng?4:3,neb:true}); }
+// tactical: tap a ship to lock on, then FIRE while its engine vent glows orange. Protect the Kestrel!
+function sjLockGame(cb){ const K=sjK, wpn=K.found.c5pw==='wpn', need=wpn?4:6, big=K.cap&&K.cap.file==='tactician';
+  const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#c8401e">🎯 Tactical: protect the Kestrel</div><div style="margin:4px 0">Tap an enemy ship to lock on. Fire when its vent glows <b style="color:#d87a10">orange</b>. Hit '+need+'!'+(wpn?' (Extra weapons power.)':'')+' Don\'t let them hit the Kestrel.</div><canvas id="lgC" width="320" height="230" style="width:100%;max-width:420px;display:block;margin:auto;border-radius:10px;background:#0a0618;touch-action:none"></canvas>'+
+    '<button class="mbtn" id="lgF" style="width:100%;margin-top:6px;font-size:18px">🔥 FIRE</button><div id="lgS" style="text-align:center;font:900 15px sans-serif;margin-top:6px"></div>','#c8401e');
+  const cv=el.querySelector('#lgC'), x=cv.getContext('2d'); let E=[], lock=null, hits=0, kes=100, last=performance.now(), t=0, done=false, msg='', msgT=0, flash=[];
+  const reset=()=>{ E=[0,1,2,3].map(i=>({a:i*1.6,r:70+i*12,sp:0.5+i*0.12,ch:-1-Math.random()*3,cool:2+i*1.3})); lock=null; hits=0; kes=100; };
+  reset(); const pos=e=>[190+Math.cos(e.a)*e.r*0.9,110+Math.sin(e.a)*e.r*0.55], R=big?22:16;
+  const fire=()=>{ if(done)return; if(lock==null){ msg='Lock onto a ship first!'; msgT=1.2; return; } const e=E[lock]; const [ex,ey]=pos(e); flash.push([ex,ey,0.3]); sfx('laser');
+    if(e.ch>0){ hits++; e.ch=-1; e.cool=2.5+Math.random()*2; e.a+=Math.PI; lock=null; sfx('boom'); msg='💥 Direct hit!'; msgT=1; if(hits>=need){ done=true; sfx('coin'); setTimeout(()=>{ el.close(); cb(true); },800); } } else { msg='Deflected! Wait for the orange glow.'; msgT=1.2; } };
+  hwBtn(el,'lgF',fire); const kd=e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); if(e.type==='keydown')fire(); } }; window.addEventListener('keydown',kd,true);
+  cv.addEventListener('pointerdown',e=>{ e.preventDefault(); const b=cv.getBoundingClientRect(), px=(e.clientX-b.left)*320/b.width, py=(e.clientY-b.top)*230/b.height; let bi=null, bd=R+10; E.forEach((q,i)=>{ const [ex,ey]=pos(q), L=Math.hypot(ex-px,ey-py); if(L<bd){ bd=L; bi=i; } }); if(bi!=null){ lock=bi; sfx('place'); } });
+  const loop=now=>{ if(!el.isConnected){ window.removeEventListener('keydown',kd,true); return; } const dt=Math.min(0.05,(now-last)/1000); last=now; t+=dt;
+    if(!done){ for(const e of E){ e.a+=dt*e.sp*0.6; if(e.ch>0){ e.ch-=dt; if(e.ch<=0){ kes-=25; sfx('hit'); msg='The Kestrel is hit!'; msgT=1.2; e.cool=2.5+Math.random()*2; e.ch=-1; } } else { e.cool-=dt; if(e.cool<=0)e.ch=2.4; } }
+      if(kes<=0){ msg='The Kestrel\'s shields are down! Captain Sol: "We\'re pulling back! Try again, Wayfinder!"'; msgT=2.5; reset(); } }
+    x.fillStyle='#0a0618'; x.fillRect(0,0,320,230); for(let i=0;i<40;i++){ x.fillStyle='rgba('+(i%2?'255,90,176':'90,138,255')+',0.15)'; x.beginPath(); x.arc((i*97)%320,(i*53)%230,20+(i%5)*6,0,7); x.fill(); }
+    x.fillStyle='#e8ecf2'; x.fillRect(36,104,34,12); x.fillStyle='#13808a'; x.fillRect(50,100,4,20); x.fillStyle='#40ff80'; x.fillRect(20,140,kes*0.66,5); x.fillStyle='#fff'; x.font='bold 10px sans-serif'; x.fillText('KESTREL',22,136);
+    E.forEach((e,i)=>{ const [ex,ey]=pos(e); x.fillStyle='#d8dce6'; x.beginPath(); x.moveTo(ex,ey-R*0.6); x.lineTo(ex-R*0.7,ey+R*0.5); x.lineTo(ex+R*0.7,ey+R*0.5); x.fill(); x.fillStyle=e.ch>0?'#ffa040':'#3a2a20'; x.fillRect(ex-R*0.35,ey+R*0.3,R*0.7,R*0.25); x.fillStyle='#6ae8ff'; x.beginPath(); x.arc(ex,ey,R*0.15,0,7); x.fill();
+      if(e.ch>0){ x.strokeStyle='rgba(255,90,60,'+(0.3+0.3*Math.sin(t*20))+')'; x.lineWidth=2; x.beginPath(); x.moveTo(ex,ey); x.lineTo(53,110); x.stroke(); }
+      if(lock===i){ x.strokeStyle='#ff3a30'; x.lineWidth=2; x.beginPath(); x.arc(ex,ey,R+6+Math.sin(t*8)*2,0,7); x.stroke(); } });
+    flash=flash.filter(f=>(f[2]-=dt)>0); for(const f of flash){ x.strokeStyle='#ffe060'; x.lineWidth=3; x.beginPath(); x.moveTo(160,230); x.lineTo(f[0],f[1]); x.stroke(); }
+    if(msgT>0)msgT-=dt; el.querySelector('#lgS').textContent=done?'✅ They\'re breaking off!':'💥 Hits '+hits+'/'+need+' · 🛰️ Kestrel '+Math.max(0,kes)+'%'+(msgT>0?' · '+msg:''); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  el.lg={get E(){ return E; },lock:i=>{ lock=i; },fire}; return el; }
+function sjC5Tac(){ const K=sjK; sjVsShow('null'); sjLockGame(()=>{ K.done.c5_fire=true; sjSave(); sjVsShow(null); K.c5wait2=0; const W=a=>a&&a.g.visible?a:null, c=K.crew;
+  hwConvo([[W(c.vorne),'Got them! They\'re breaking off!'],[null,'📡 Captain Sol, Kestrel: "Wayfinder, thank you! We\'re still flying!"'],[W(c.maya),'Wait... they\'re all turning at once. All six of them. Straight at us!'],
+    [null,'💥 KA-BOOOM! Six beams hit the Wayfinder together. Sparks burst from the consoles. The lights die... and dim red emergency lights flicker on.',()=>{ K.done.c5_dark=true; K.alert=0; sjSave(); sjC5Hit(K,true); sjC5Show(K); }],
+    [W(c.unit7),'Main power is offline. We are on emergency batteries. Shields at 15 percent.'],[null,'📡 Chief Torran, over the comm, coughing: "Captain! There\'s a fire, and the door\'s jammed, I\'m stuck in here! You need to switch on the AUXILIARY RELAY in the maintenance shop on Deck 3. Follow the red floor lights!"'],
+    [null,'🎯 Get to the auxiliary power relay in the Maintenance Shop (Deck 3). Follow the red emergency strips through the dark corridor.']]); }); }
+function sjC5Relay(){ const K=sjK; sjPipeGame('⚡ The auxiliary power relay','#c8401e',()=>{ K.done.c5_aux=true; sjSave(); sjC5Show(K); sfx('zap');
+  hwConvo([[null,'⚡ The relay thunks into place. All over the ship, lights glow back on: dim and amber, but light!'],[null,'📡 Chief Torran: "Ha! Auxiliary power! Now get me OUT of here, Captain. The Engineering door is jammed shut, and I\'m too big to fit through the vents. I tried."'],
+    [null,'🎯 Pry open Engineering\'s jammed door (Deck 3, at the end of the corridor).']]); }); }
+// a needle sweeps back and forth: tap LOCK while it's in the green
+function sjTimingGame(title,col,txt,n,cb){ const K=sjK, wide=K.cap&&K.cap.file==='engineer'; const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:'+col+'">'+title+'</div><div style="margin:4px 0">'+txt+(wide?' (Your engineering training: wider green zones.)':'')+'</div><canvas id="tmC" width="320" height="80" style="width:100%;max-width:400px;display:block;margin:auto;border-radius:10px;background:#141008"></canvas><button class="mbtn" id="tmL" style="width:100%;margin-top:8px;font-size:18px">💪 NOW!</button><div id="tmS" style="text-align:center;font-weight:800;margin-top:6px"></div>',col);
+  const cv=el.querySelector('#tmC'), x=cv.getContext('2d'); let i=0, t=0, last=performance.now(), done=false; const zs=[]; for(let k=0;k<n;k++)zs.push({c:0.2+Math.random()*0.6,w:wide?0.2:0.13,sp:1.6+k*0.4});
+  const val=()=>0.5+0.5*Math.sin(t*zs[Math.min(i,n-1)].sp);
+  const lockIt=()=>{ if(done)return; const z=zs[i], v=val(); if(Math.abs(v-z.c)<z.w/2){ i++; sfx('place'); if(i>=n){ done=true; sfx('coin'); el.querySelector('#tmS').textContent='✅ Done!'; setTimeout(()=>{ el.close(); cb(true); },500); } else el.querySelector('#tmS').textContent='✅ '+i+'/'+n; } else { sfx('break'); el.querySelector('#tmS').textContent='Not quite! Wait for the green.'; } };
+  hwBtn(el,'tmL',lockIt); const kd=e=>{ if(e.key===' '){ e.preventDefault(); e.stopPropagation(); if(e.type==='keydown')lockIt(); } }; window.addEventListener('keydown',kd,true);
+  const loop=now=>{ if(!el.isConnected){ window.removeEventListener('keydown',kd,true); return; } const dt=Math.min(0.05,(now-last)/1000); last=now; if(!done)t+=dt;
+    x.fillStyle='#141008'; x.fillRect(0,0,320,80); if(i<n){ const z=zs[i]; x.fillStyle='#2a8a3a'; x.fillRect(10+(z.c-z.w/2)*300,20,z.w*300,40); x.fillStyle='#ffd23a'; x.fillRect(10+val()*300-2,12,4,56); } x.fillStyle='#fff'; x.font='bold 12px sans-serif'; x.fillText(Math.min(i+1,n)+'/'+n,286,14); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  el.tm={cheat:()=>{ const z=zs[i]; t=Math.asin(Math.max(-1,Math.min(1,(z.c-0.5)*2)))/z.sp; lockIt(); }}; return el; }
+function sjC5Door(){ const K=sjK; sjTimingGame('🚪 Jammed door','#d38a1e','Heave the door open a little at a time: tap NOW! when the needle is in the green.',3,()=>{ K.done.c5_door=true; sjSave(); sjDoorSync(); sfx('break'); const t=K.crew.torran;
+  hwConvo([[null,'🚪 With a screech of metal, the Engineering door grinds open. Smoke rolls out.'],[t.g.visible?t:null,'CAPTAIN! Torran owes you one! Now, quick: three fires to put out, then help me reconnect the core coupling!'],[null,'🎯 Put out the three fires in Engineering (use the extinguishers by them), then help Torran at the Engineering console.']]); }); }
+function sjC5Fire(i){ const K=sjK; K.found['c5f'+i]=1; sjSave(); sjC5Show(K); sfx('sizzle'); const n=[0,1,2].filter(k=>K.found['c5f'+k]).length; hwNote(n<3?'🧯 WHOOSH! A cloud of white foam, and the fire is out. ('+n+'/3)':'🧯 The last fire is out! Torran is waiting at the Engineering console.'); }
+function sjC5Coupling(){ const K=sjK, t=K.crew.torran; hwConvo([[t.g.visible?t:null,'The core coupling shook loose. I\'ll hold it, you lock it! Four bolts. Ready?']],()=>sjTimingGame('🔩 The core coupling','#d38a1e','Lock each bolt when the needle is in the green.',4,()=>{ K.done.c5_eng=true; sjSave(); sjC5Show(K); sfx('zap'); const c=K.crew, W=a=>a&&a.g.visible?a:null;
+  hwConvo([[null,'💠 The Lattice Core flares bright blue. All over the ship, the lights come back to full power!'],[W(t),'MAIN POWER! Listen to her sing! Captain, go, go! They need you on the bridge!'],
+    [null,'📡 Dr. Nimi, over the comm: "Captain, I\'ve worked out why they move like one mind. A signal is reaching them from far away. It\'s coming through the nebula... from the direction of the gate!"'],
+    [null,'🎯 Go to the communications console on the bridge (left side, at the back) and trace the control signal.']]); })); }
+// cancel the control signal: move the three sliders until your wave is the exact mirror of theirs
+function sjTuneGame(cb){ const tg=[0.2+Math.random()*0.6,0.2+Math.random()*0.6,0.2+Math.random()*0.6]; let v=[0.5,0.5,0.5], held=0, done=false;
+  const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#13808a">📡 Cancel the control signal</div><div style="margin:4px 0">The top wave is the gate\'s signal. Move the sliders until your wave (below) is its perfect mirror. When they cancel out, the line in the middle goes flat.</div><canvas id="tnC" width="320" height="150" style="width:100%;border-radius:10px;background:#061820"></canvas>'+
+    ['Pitch','Timing','Strength'].map((n,i)=>'<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><b style="width:70px">'+n+'</b><input type="range" min="0" max="1000" value="500" data-i="'+i+'" style="flex:1"></div>').join('')+'<div id="tnS" style="text-align:center;font:900 15px sans-serif"></div>','#13808a');
+  const cv=el.querySelector('#tnC'), x=cv.getContext('2d'); el.querySelectorAll('[data-i]').forEach(r=>r.addEventListener('input',()=>{ v[+r.dataset.i]=r.value/1000; }));
+  const f=(p,i)=>Math.sin(i*(0.03+p[0]*0.09)+p[1]*6.28)*(0.3+p[2]*0.7);
+  let last=performance.now(); const loop=now=>{ if(!el.isConnected)return; const dt=Math.min(0.05,(now-last)/1000); last=now; const err=Math.max(...tg.map((q,i)=>Math.abs(q-v[i])));
+    x.fillStyle='#061820'; x.fillRect(0,0,320,150); const line=(y0,fn,col)=>{ x.strokeStyle=col; x.lineWidth=2; x.beginPath(); for(let i=0;i<320;i++){ const y=y0-fn(i)*18; i?x.lineTo(i,y):x.moveTo(i,y); } x.stroke(); };
+    line(28,i=>f(tg,i),'#ff7a6a'); line(122,i=>-f(v,i),'#4ae8ff'); line(75,i=>f(tg,i)-f(v,i),err<0.05?'#40ff80':'#e8e8e8');
+    if(!done){ if(err<0.05){ held+=dt; if(held>1){ done=true; sfx('coin'); el.querySelector('#tnS').textContent='✅ Signal cancelled!'; setTimeout(()=>{ el.close(); cb(true); },600); } else el.querySelector('#tnS').textContent='Hold it...'; } else { held=0; el.querySelector('#tnS').textContent=err<0.15?'Very close!':''; } }
+    requestAnimationFrame(loop); }; requestAnimationFrame(loop); el.tn={tg,set:(i,a)=>{ v[i]=a; const r=el.querySelector('[data-i="'+i+'"]'); if(r)r.value=a*1000; }}; return el; }
+function sjC5Com(){ const K=sjK, c=K.crew, W=a=>a&&a.g.visible?a:null; sjConsoleUsed();
+  hwConvo([[W(c.taral),'Captain, there it is! Under the static. It\'s a command signal, and it\'s coming from the Meridian Gateway. The gate is TELLING them what to do!'],[W(c.unit7),'If we send back its exact mirror, the two signals will cancel out. Silence. The ships will hear nothing.'],[W(c.taral),'I\'ll find it, you match it, Captain!']],
+    ()=>sjTuneGame(()=>{ K.done.c5_jam=true; sjSave(); sjC5Show(K); sjVsShow('null'); K.alert=0.01;
+      hwConvo([[null,'🔇 The Null ships stop. All six at once. Their blue lights go dark, one after another, and they drift, silent, in the colored clouds.'],[W(c.vorne),'They\'ve stopped firing. They\'re... just floating.'],
+        [null,'📡 Captain Sol, Kestrel: "Wayfinder, we owe you our lives. We\'ll follow you anywhere. Slowly. Our engines are held together with tape."'],
+        [W(c.taral),'Captain! One of them is still awake. It\'s badly damaged... and it\'s sending a message. Just one line.',()=>sjVsShow('arch')],
+        [null,'📺 On the viewscreen, in cold white letters: "THE ARCHITECTS HAVE RETURNED."'],[W(c.nimi),'The Architects... the ones who built the network? After twelve thousand years?'],
+        [W(c.zyrak),'Or something that believes it speaks for them. Captain, those ships were not alive. Something sent them. Something old, and clever, and patient.'],
+        [sjK.me,'An ancient intelligence, running the whole network. And now it knows our name.'],[sjK.me,'Log it, Commander. And get the repair crews started. We have a lot of ship to fix.',()=>sjVsShow(null)]],
+        ()=>{ K.done.ch5=true; K.found.sp_null=1; coins+=90; updateHUD(); sjSave(); sjC5Show(K); sjChapterCard(5); }); })); }
+// where people stand
+function sjC5Spots(K,s){ const D=K.done; if(!D.ch4||D.ch5||!D.c5_start)return s;
+  Object.assign(s,{maya:'helm',taral:'com',vorne:'tac',zyrak:'xo',nimi:'sci',unit7:'ops',torran:'core'}); return s; }
+function sjC5Action(K,me,md){ const D=K.done; if(!D.ch4||D.ch5||!D.c5_bridge)return null; const at=(x,z,r,d)=>md===(d||1)&&Math.hypot(me[0]-x,me[2]-z)<r;
+  if(!D.c5_ident&&at(SJ5.sci[0],SJ5.sci[1],1.9))return {label:'🔬 Identify the enemy ships',fn:sjC5Ident};
+  if(D.c5_ident&&!D.c5_shields&&at(SJ5.ops[0],SJ5.ops[1],1.9))return {label:'🛡️ Set the shields (operations)',fn:sjC5Shields};
+  if(D.c5_shields&&!D.c5_power&&at(SJ5.engd[0],SJ5.engd[1],1.9))return {label:'⚡ Redirect power',fn:sjC5Power};
+  if(D.c5_power&&!D.c5_helm&&at(SJ5.helm[0],SJ5.helm[1],1.9))return {label:'🌌 Fly through the nebula (helm)',fn:sjC5Helm};
+  if(D.c5_helm&&!D.c5_fire&&at(SJ5.tac[0],SJ5.tac[1],2.4))return {label:'🎯 Lock on and fire (tactical)',fn:sjC5Tac};
+  if(D.c5_dark&&!D.c5_aux&&at(SJ5.relay[0],SJ5.relay[1],1.8,3))return {label:'⚡ Switch on the auxiliary relay',fn:sjC5Relay};
+  if(D.c5_aux&&!D.c5_door&&(at(SJ5.engdoor[0],SJ5.engdoor[1],2,3)||at(48,67.4,2,3)))return {label:'🚪 Pry open the jammed door',fn:sjC5Door};
+  if(D.c5_door&&!D.c5_eng){ for(let i=0;i<3;i++)if(!K.found['c5f'+i]&&at(SJ5.fires[i][0],SJ5.fires[i][1],2.2,3))return {label:'🧯 Put out the fire',fn:()=>sjC5Fire(i)};
+    if([0,1,2].every(k=>K.found['c5f'+k])&&at(SJ5.coupling[0],SJ5.coupling[1],2.2,3))return {label:'🔩 Help Torran with the core coupling',fn:sjC5Coupling}; }
+  if(D.c5_eng&&!D.c5_jam&&at(SJ5.com[0],SJ5.com[1],1.9))return {label:'📡 Trace the control signal',fn:sjC5Com};
+  return null; }
+function sjSteps5(K){ const D=K.done, f=[0,1,2].filter(k=>K.found['c5f'+k]).length; return [[!!D.c5_bridge,'Get to the bridge'],[!!D.c5_ident,'Identify the enemy ships (science)',D.c5_ident?'The Null Fleet: machines with no crews, moving as one mind. Weak spot: the engine vent glows orange before they fire.':''],
+    [!!D.c5_shields,'Set the shields (operations)'],[!!D.c5_power,'Redirect power to engines or weapons',D.c5_power?(K.found.c5pw==='eng'?'You chose ENGINES.':'You chose WEAPONS.'):''],[!!D.c5_helm,'Fly through the nebula with Lt. Chen'],[!!D.c5_fire,'Lock on, fire, and protect the Kestrel'],
+    [!!D.c5_aux,'Restore auxiliary power in the dark'],[!!D.c5_door,'Free Torran from Engineering'],[!!D.c5_eng,'Put out the fires ('+f+'/3) and fix the core coupling'],[!!D.c5_jam,'Trace and cancel the control signal',D.c5_jam?'The Null Fleet took its orders from the Meridian Gateway.':''],[!!D.ch5,'Hear the last message']]; }
+function sjGoal5(K){ const D=K.done, G1=SJC.G[1], G3=SJC.G[3];
+  if(!D.c5_start)return {t:'Repairs and quiet... for now.'};
+  if(!D.c5_bridge)return {t:'Red alert! Get to the bridge (Deck 1)',p:[48,G1,30,1]};
+  if(!D.c5_ident)return {t:'Identify the enemy ships at the science console',p:[31.8,G1,24,1,1.6]};
+  if(!D.c5_shields)return {t:'Set the shields at the operations console (bridge, right side, back)',p:[64.2,G1,30,1,1.6]};
+  if(!D.c5_power)return {t:'Redirect power at the engineering systems display (bridge, right side, front)',p:[64.2,G1,24,1,1.6]};
+  if(!D.c5_helm)return {t:'Take the helm and fly through the nebula (bridge, front left)',p:[44.5,G1,17.2,1,1.6]};
+  if(!D.c5_fire)return {t:'Lock on and fire at the tactical station (bridge, back)',p:[48,G1,33,1,2.2]};
+  if(!D.c5_aux)return {t:'In the dark: reach the auxiliary relay in the Maintenance Shop (Deck 3). Follow the red strips.',p:[SJ5.relay[0],G3,SJ5.relay[1],3,2.4]};
+  if(!D.c5_door)return {t:'Pry open Engineering\'s jammed door (Deck 3)',p:[48,G3,62.5,3,3.4]};
+  if(!D.c5_eng){ const i=[0,1,2].find(k=>!K.found['c5f'+k]); if(i!=null)return {t:'Put out the fires in Engineering ('+[0,1,2].filter(k=>K.found['c5f'+k]).length+'/3)',p:[SJ5.fires[i][0],G3,SJ5.fires[i][1],3,2]}; return {t:'Help Torran fix the core coupling (Engineering console)',p:[48,G3,82.6,3,2.2]}; }
+  if(!D.c5_jam)return {t:'Trace the control signal at the communications console (bridge, left side, back)',p:[31.8,G1,30,1,1.6]};
+  if(!D.ch5)return {t:'Listen...'};
+  return {t:'Chapter 5 complete! Repairs are under way. Chapter 6, The Reality Theater, is coming.'}; }
 // ================= SPACE JOURNEY: AURELIA-9 (Chapter 2: First Contact) =================
 // A living world in the Corvane Reach, reached from the Wayfinder's Beamer. Floating floatstone islands (a stair of them
 // spirals up to a Sky Garden), lantern trees, a river that glows, crystal spires, wildlife (drifters in the air and hoplings
