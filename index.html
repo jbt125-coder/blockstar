@@ -12999,7 +12999,7 @@ function buildHwLife(){ clearHwLife(); const root=new THREE.Group(); scene.add(r
   // Magnus's watch: a gold watch on his left wrist
   K.watch=grp(rig.armL,0,-0.58,0); mb(K.watch,0.25,0.08,0.25,mm(0xe8b830,{emissive:0x2a2000}),0,0,0); mb(K.watch,0.02,0.1,0.12,mm(0x1a2a4a),-0.13,0,0);
   // vehicles: Magnus's red Italian convertible, parked right by the hotel, and a few other cars
-  if(!demo){ const v=makeVehicle('magnus',125.5,G,143.5,0); freeVehicles.push(v); K.car=v; for(const [x,z,t] of [[112,140.5,'family'],[116,140.5,'sports'],[146,140.5,'pickup'],[150,152.5,'taxi'],[40,130,'family'],[200,177.5,'pickup']]){ if(!VEH[t])continue; const c=makeVehicle(t,x,G,z,z>140&&z<142?0:Math.PI/2); freeVehicles.push(c); } }
+  if(!demo){ const v=makeVehicle('magnus',125.5,G,143.5,0); freeVehicles.push(v); K.car=v; for(const [x,z,t] of [[112,140.5,'family'],[116,140.5,'sports'],[146,140.5,'pickup'],[150,152.5,'taxi'],[40,130,'family'],[204,173.6,'pickup']]){ if(!VEH[t])continue; const c=makeVehicle(t,x,G,z,z>140&&z<142?0:Math.PI/2); freeVehicles.push(c); } }
   K.speak.push(K.nina,K.koa,K.kimo,K.vale,K.hale,K.bart,K.kai,K.malia,K.lei,K.pua,K.lucky,...K.band,...K.walkers.map(w=>w.a),...K.folk);
   hwCastBuild(K); hwNames(K); hwSetShirt(); dressHero(); }
 function hwNames(K){ const N=(a,nm,role,lines)=>Object.assign(a,{nm,role,lines}); N(K.vale,'Dr. Adrian Vale','tournament director',[]); N(K.hale,'Victor Hale','operations manager',[]);
@@ -13781,9 +13781,9 @@ function hwTunnelBuild(P,get0){ const G=HWC.G;
   // the bore through it, with a road
   for(let x=246;x<=255;x++)for(let z=175;z<=180;z++){ for(let y=G;y<=G+3;y++)P(x,y,z,0); P(x,G-1,z,(z===177||z===178)&&x%4<2?ID.paint_yellow:ID.asphalt); }
   // the bridge: a road deck on concrete piers, with railings
-  for(let x=222;x<=245;x++){ for(let z=176;z<=179;z++){ P(x,G-1,z,(z===177||z===178)&&x%6<3?ID.paint_white:ID.asphalt); for(let y=G;y<=G+3;y++)P(x,y,z,0); }
-    if(x>=230){ P(x,G-1,175,ID.concrete); P(x,G,175,ID.iron); P(x,G-1,180,ID.concrete); P(x,G,180,ID.iron); } if(x>=230&&x%6===0)for(let y=G-9;y<G-1;y++){ P(x,y,176,ID.concrete); P(x,y,179,ID.concrete); } } }
-function hwTunnelPatch(){ const G=HWC.G; if(get(250,G+5,168)===ID.basalt&&get(240,G-1,177)===ID.asphalt)return; const cols=new Set();
+  for(let x=200;x<=245;x++){ for(let z=176;z<=179;z++){ P(x,G-1,z,(z===177||z===178)&&x%6<3?ID.paint_white:ID.asphalt); for(let y=G;y<=G+3;y++)P(x,y,z,0); }
+    if(x>=212){ P(x,G-1,175,ID.concrete); P(x,G,175,ID.iron); } if(x>=220){ P(x,G-1,180,ID.concrete); P(x,G,180,ID.iron); } if(x>=230&&x%6===0)for(let y=G-9;y<G-1;y++){ P(x,y,176,ID.concrete); P(x,y,179,ID.concrete); } } }
+function hwTunnelPatch(){ const G=HWC.G; if(get(250,G+5,168)===ID.basalt&&get(240,G-1,177)===ID.asphalt&&get(216,G-1,179)!==ID.water&&get(214,G-1,178)!==ID.water)return; const cols=new Set();
   hwTunnelBuild((x,y,z,id)=>{ if(!inB(x,y,z))return; const i=idx(x,y,z); world[i]=id; meta[i]=0; cols.add(x+','+z); }); for(const c of cols){ const [x,z]=c.split(',').map(Number); markDirty(x,z); } }
 function hwTunnelSet(){ const K=hwK; if(!K)return; const G=HWC.G, open=hwSecretOpen(); for(let z=175;z<=180;z++)for(let y=G;y<=G+3;y++){ const want=open?0:ID.iron; if(get(248,y,z)!==want)setBlock(248,y,z,want); }
   if(K.tunSign)K.tunSign.visible=!open; }
