@@ -14639,7 +14639,7 @@ function fishBagSave(){ if(demo)return; try{ localStorage.setItem(FISH_BAG_KEY,J
 // which water is this? Salt in the sea (the Odyssey Sea and the cities' bays and harbors), pool water in the mansion, fresh everywhere else
 function waterKind(at){ const p=curPlace(); if(p==='hawaii'||p==='hawaii2')return hwWaterKind(p,at||pl.p); return p==='odyssey'||p==='city'||p==='newyork'||p==='sanfran'?'salt':p==='mansion'?'pool':'fresh'; }
 function hwWaterKind(p,at){ const x=at[0], z=at[2], G=HWC.G; if(p==='hawaii'){ if(hwIn(x,z,HWC.deck,1)||hwIn(x,z,HWC.H))return 'pool'; if(Math.hypot(x-HWC.fall[0],z-HWC.fall[1]-3)<8||(x>=194&&x<=214&&z>=112&&z<=126))return 'fresh'; return 'salt'; }
-  return z<hw2RoadZ(x)?'fresh':'salt'; } // the Hidden Coast: waterfall pools above the road, the sea below it
+  for(const fx of [58,176])if(Math.abs(x-fx-0.5)<6&&z<hw2RoadZ(x)-4&&z>hw2RoadZ(x)-40)return 'fresh'; return 'salt'; } // the Hidden Coast: the two waterfall pools are fresh; the ocean all round the island is salt
 function fishMesh(k){ const F=FISH[k], g=new THREE.Group(), L=F.len, M=c=>new THREE.MeshLambertMaterial({color:c}), add=(w,h,d,m,x,y,z)=>{ const b=box(w,h,d,m); b.position.set(x,y,z); g.add(b); return b; };
   const body=new THREE.Group(); g.add(body);
   if(F.round){ const s=msph(body,L*0.45,M(F.c),0,0,0); for(let i=0;i<10;i++){ const a=i*0.9, b2=i*1.7; mb(body,0.03,0.03,0.08,M(F.c2),Math.cos(a)*L*0.45,Math.sin(b2)*L*0.3,Math.sin(a)*L*0.45); } }
