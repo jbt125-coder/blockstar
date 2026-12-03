@@ -12790,7 +12790,7 @@ function generateHawaii(s){ seed=s; world=new Uint8Array(N); meta=new Uint8Array
     { const y=G+15; F(105,y-1,164,139,y-1,166,ID.sandstone); for(let x=106;x<=138;x+=4){ F(x,y,157,x,y+2,163,ID.stucco); F(x,y,167,x,y+2,173,ID.stucco); }
       for(let x=105;x<=139;x++){ P(x,y,163,ID.stucco); P(x,y+1,163,ID.stucco); P(x,y+2,163,ID.stucco); P(x,y,167,ID.stucco); P(x,y+1,167,ID.stucco); P(x,y+2,167,ID.stucco); }
       F(140,y,157,140,y+2,173,ID.stucco); F(140,y,165,140,y+2,165,0); F(128,y,163,128,y+2,163,0);
-      for(let x=141;x<=155;x++)for(let z=157;z<=173;z++)P(x,y-1,z,(x+z)%3===0?ID.planks:ID.sandstone); F(144,y,z1,152,y+2,z1,0); F(142,y-1,z1+1,154,y-1,z1+3,ID.marble); } }
+      for(let x=141;x<=155;x++)for(let z=157;z<=173;z++)P(x,y-1,z,(x+z)%3===0?ID.planks:ID.sandstone); F(144,y,z1,152,y+2,z1,0); F(142,y-1,z1+1,154,y-1,z1+4,ID.marble); } }
   // the pool deck: the lagoon pool, the waterfall pool with its rock grotto, a hot tub and the tiki bar
   { const Dk=HWC.deck; pave(Dk.x0,Dk.z0,Dk.x1,Dk.z1,(x,z)=>(x*3+z)%7===0?ID.sandstone:ID.limestone);
     for(let x=104;x<=136;x++)for(let z=178;z<=192;z++){ const e=Math.hypot((x-120)/12,(z-185)/5.6)+0.12*Math.sin(x*0.5); if(e<1){ P(x,G-1,z,ID.water); P(x,G-2,z,ID.water); P(x,G-3,z,ID.quartz); } else if(e<1.12)P(x,G-1,z,ID.marble); }
@@ -12948,7 +12948,7 @@ function buildHwLife(){ clearHwLife(); const root=new THREE.Group(); scene.add(r
   // Magnus's suite: a big bed, a sofa, his own chessboard by the window, a cork board on the wall (for later), and lounge chairs on the balcony
   { const y=HW_UP; mb(root,2.4,0.5,2.8,mm(0x6a4a2a),153.6,y+0.25,159.6); mb(root,2.3,0.2,2.7,mm(0xf6f4ee),153.6,y+0.6,159.6); mb(root,2.3,0.14,1.6,mm(0xc8141e),153.6,y+0.74,160.2); mb(root,2.4,1.2,0.2,mm(0x6a4a2a),153.6,y+0.9,158.1);
     mb(root,2.6,0.5,0.9,mm(0x2a8a8a),146,y+0.25,160); mb(root,2.6,0.6,0.25,mm(0x2a8a8a),146,y+0.75,159.6); hwChessTable(root,149,y,171,0); mb(root,0.08,1.8,3.6,mm(0xb8875a),141.1,y+1.6,170.6);
-    for(const x of [145,149])hwLounger(root,x,y,175.6,Math.PI,0x2ab8c8); }
+    for(const x of [145,149])hwLounger(root,x,y,176.4,0,0x2ab8c8); }
   // the pool deck: umbrellas and loungers, swimmers in the pools, the band at the tiki bar, the bartender
   { const cols=[0xe8202a,0x2ab8c8,0xf2c230,0x3ac86a,0xe8789a]; let i=0; for(let x=101;x<=160;x+=5){ for(const z of [177,193]){ if(x>137&&x<153&&z===177)continue; if(x>151&&z===193)continue; hwUmbrella(root,x,G,z,cols[i++%cols.length]); hwLounger(root,x+1.4,G,z,z===177?0:Math.PI); } }
     K.band=[0,1,2].map(i2=>{ const a=hwP(root,'music',148+i2*2,G,193.6,0); a.inst=i2===2?(()=>{ const g=grp(a.R.armR,0,-0.7,-0.2); msph(g,0.25,mm(0xb87a3a),0,0,0,1,1.2,1); return g; })():rjLute(a.R.armL); a.R.armL.rotation.x=1.0; a.R.armR.rotation.x=1.1; return a; });
@@ -13742,20 +13742,23 @@ function hwFixHotel(K){ const G=HWC.G, y=HW_UP, A=HWC.anal; // full-height doorw
   K.doors.push({p:hwDoor(root,140.5,y,165,-Math.PI/2,0xc8141e,{flower:true}),x:140.5,z:165.5,y,auto:()=>true,t:0});
   hwSign(root,139.95,y+1.55,164.5,-Math.PI/2,['🌺 FLOWER','SUITE'],'#c8141e','#fff',0.9,0.6);
   K.doors.push({p:hwDoor(root,149.5,G,159,-Math.PI/2,0x5a3a1a,{num:'PRIVATE',numBg:'#1a1a1a',numFg:'#f2c230'}),x:149.5,z:159.5,y:G,auto:()=>hwChapter()===3&&K.done.m_ok,t:0});
-  K.doors.push({p:hwDoor(root,128,y,163.5,0,0x0e0e12,{num:'413',numBg:'#3a0a10',numFg:'#e8e2d0'}),x:128.5,z:163.8,y,auto:()=>true,t:0,creak:true});
+  K.doors.push({p:hwDoor(root,128,y,163.5,0,0x0e0e12,{num:'413',numBg:'#3a0a10',numFg:'#e8e2d0'}),x:128.5,z:163.8,y,auto:()=>false,t:0,creak:true,manual:true,open:false}); K.door413=K.doors[K.doors.length-1];
+  for(let x=142;x<=154;x++){ setBlock(x,y-1,178,ID.marble); setBlock(x,y,178,ID.glass); setBlock(x,y+1,178,ID.glass); } for(let z=175;z<=177;z++){ setBlock(142,y,z,ID.glass); setBlock(154,y,z,ID.glass); setBlock(142,y+1,z,ID.glass); setBlock(154,y+1,z,ID.glass); }
+  { const wm=mm(0xf6f4ee); mb(root,13.2,0.12,0.24,wm,148.5,y+2.04,178.5); for(const x of [142.5,154.5])mb(root,0.24,0.12,3.2,wm,x,y+2.04,176.9); for(let x=142.5;x<=154.5;x+=2)mcyl(root,0.06,0.06,2,wm,x,y+1,178.5,6); for(const x of [142.5,154.5])for(let z=175.5;z<=177.5;z+=1)mcyl(root,0.06,0.06,2,wm,x,y+1,z,6); }
   let n=1; for(let x=108;x<=136;x+=4){ if(x!==128)hwDoor(root,x+0.02,y,164.04,0,0x8a5a2a,{num:'4'+String(n).padStart(2,'0')}); n++; hwDoor(root,x+0.98,y,166.96,Math.PI,0x8a5a2a,{num:'4'+String(n).padStart(2,'0')}); n++; }
   // Room 413: candles, a coffin, and its occupant
   K.coffin=grp(root,128.5,y,159.6,0); const cw=mm(0x2a1410); mb(K.coffin,1.0,0.6,2.2,cw,0,0.3,0); mb(K.coffin,0.9,0.05,2.1,mm(0x8a0a1a),0,0.58,0); K.lid=grp(K.coffin,0,0.62,0); mb(K.lid,1.04,0.12,2.24,cw,0,0.06,0); mb(K.lid,0.08,0.02,0.9,mm(0xc8a030),0,0.13,-0.3); mb(K.lid,0.5,0.02,0.08,mm(0xc8a030),0,0.13,-0.5);
   K.drac=hwP(K.coffin,'dracula',0,0.35,0.95,0); K.drac.g.rotation.order='YXZ'; K.drac.g.rotation.x=-Math.PI/2; K.drac.nm='Count Dracula'; K.drac.g.visible=false; K.speak.push(K.drac);
   for(const [cx,cz] of [[127.2,157.6],[129.8,157.6]]){ mcyl(root,0.06,0.1,1,mm(0x2a2a2a),cx,y+0.5,cz,6); K.candles13=(K.candles13||[]); K.candles13.push(rjCandle(root,cx,y+1,cz,0.3)); } }
-function hwDoorTick(dt){ const K=hwK, me=pl.p; if(!K.doors)return; for(const d of K.doors){ const near=!demo&&d.auto()&&Math.hypot(me[0]-d.x,me[2]-d.z)<2.6&&Math.abs(me[1]-d.y)<2.5, was=d.t; d.t+=((near?1:0)-d.t)*Math.min(1,dt*4); d.p.pan.rotation.y=1.45*d.t;
+function hwDoorTick(dt){ const K=hwK, me=pl.p; if(!K.doors)return; for(const d of K.doors){ if(d.manual&&d.open&&Math.hypot(me[0]-d.x,me[2]-(d.z-2))>6.5)d.open=false; const near=!demo&&(d.manual?d.open:d.auto()&&Math.hypot(me[0]-d.x,me[2]-d.z)<2.6&&Math.abs(me[1]-d.y)<2.5), was=d.t; d.t+=((near?1:0)-d.t)*Math.min(1,dt*4); d.p.pan.rotation.y=1.45*d.t;
     if(near&&was<0.05&&d.creak)odS(v=>{ tone('sawtooth',180,90,0.7,0.025*v); tone('sine',220,140,0.6,0.02*v,0.1); }); }
+  { const d=K.door413; if(d&&d.t<0.6&&Math.abs(me[1]-d.y)<2&&me[0]>127.7&&me[0]<129.3&&me[2]>162.6&&me[2]<164.5){ me[2]=me[2]>163.6?164.5:162.6; pl.v[2]=0; } } // a closed door is solid
   if(K.candles13)rjCandlesTick(K.candles13,K.t); if(K.dracT>0){ K.dracT-=dt; const a=K.drac.g; a.rotation.x+=((K.dracT>0.6?0:-Math.PI/2)-a.rotation.x)*Math.min(1,dt*5); K.lid.position.x+=((K.dracT>0.6?1.1:0)-K.lid.position.x)*Math.min(1,dt*5); if(K.dracT<=0){ K.drac.g.visible=false; } } }
 function hwDracula(){ const K=hwK, first=!K.done.dracula; K.drac.g.visible=true; K.dracT=999; odS(v=>{ tone('sawtooth',90,60,1.2,0.04*v); noise(400,0.8,0.06*v,'lowpass'); }); for(let i=0;i<4;i++)setTimeout(()=>{ if(hwK)burst(128,HW_UP+1.6+Math.random(),159.6,new THREE.Color(0x1a1a1a),10); },i*150);
   const L=first?[[K.drac,'Who dares disturb my beauty sleep?!'],[K.me,'Room service. Also, a detective.'],[K.drac,'I vant... a late checkout. And NO garlic in the restaurant.'],[K.me,'I\'ll tell the chef. Would you like some SunBlocka?'],[K.drac,'SPF nine thousand? ...Leave a bottle by the door.'],[null,'🦇 You found the Palm Royale\'s spookiest secret! +15 coins. Bram Stoker\'s novel Dracula was published in 1897, and its count could not stand sunlight.',()=>{ coins+=15; updateHUD(); K.done.dracula=true; hwSave(); }]]
     :[[K.drac,['Again?! Do not make me call the front desk.','The sun is still up! Close the lid!','Checkmate? I prefer... check OUT. At midnight.'][Math.floor(Math.random()*3)]]];
   hwConvo(L,()=>{ if(hwK)hwK.dracT=0.6; }); }
-function hwAction6(){ const K=hwK, me=pl.p; if(!K.coffin||demo)return null; if(Math.abs(me[1]-HW_UP)<1.5&&Math.hypot(me[0]-128.5,me[2]-159.6)<2.8&&!(K.dracT>0))return {label:'⚰️ Open the coffin',fn:hwDracula}; return null; }
+function hwAction6(){ const K=hwK, me=pl.p; if(!K.coffin||demo)return null; const d=K.door413; if(d&&Math.abs(me[1]-d.y)<1.5&&Math.hypot(me[0]-128.5,me[2]-163.5)<2.2)return d.open?{label:'🚪 Close the door',fn:()=>{ d.open=false; }}:{label:'🚪 Open the black door',fn:()=>{ d.open=true; }}; if(Math.abs(me[1]-HW_UP)<1.5&&Math.hypot(me[0]-128.5,me[2]-159.6)<2.8&&!(K.dracT>0))return {label:'⚰️ Open the coffin',fn:hwDracula}; return null; }
 // ================= MAGNUS PI IN DEMO MODE =================
 // The story as a movie, one chapter per scene. Magnus is played by an actor dressed in the director's costume for him
 // (the red Hawaiian shirt with white flowers, unless you change it), so he can sit at the chessboard and drive his car.
