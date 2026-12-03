@@ -444,6 +444,15 @@ makeTile('sj_violet',166,(x,y,r)=>{ if(y===0||y===15)return [40,20,70]; if(y===7
 makeTile('sj_carpet',167,(x,y,r)=>{ const d=(Math.abs(x-7.5)+Math.abs(y-7.5))%6; if(d<1)return nz([150,90,190],r,.08); return nz([40,34,74],r,.12); });
 makeTile('sj_glow',168,(x,y,r)=>{ const v=Math.sin(x*0.8)+Math.cos(y*0.6); return v>1.2?[240,255,255]:nz([60,220,255],r,.15); });
 makeTile('portal_wayfinder',169,(x,y,r)=>{ if(x<1||y<1||x>14||y>14)return nz([30,110,130],r,.08); if(y>=7&&y<=8&&x>=2&&x<=13)return [220,228,240]; if(y===6&&x>=6&&x<=10)return [220,228,240]; if(y===9&&(x===4||x===11))return [80,230,255]; if(y===9&&x>=5&&x<=10)return [160,170,186]; return r()<0.05?[255,255,255]:nz([8,10,30],r,.3); });
+makeTile('aur_grass',170,(x,y,r)=>{ const q=r(); if(q<0.05)return [255,190,240]; if(q<0.09)return [190,255,250]; return nz((x+y*3)%7<2?[64,196,176]:[52,170,168],r,.16); });
+makeTile('aur_side',171,(x,y,r)=>{ if(y<3||(y===3&&r()<0.5))return nz([52,176,168],r,.14); return nz([146,108,166],r,.16); });
+makeTile('aur_soil',172,(x,y,r)=>{ const q=r(); if(q<0.06)return [176,140,196]; return nz([140,104,160],r,.18); });
+makeTile('aur_stone',173,(x,y,r)=>{ if((x+y*2)%9===0)return nz([170,150,200],r,.08); return nz([206,194,226],r,.1); });
+makeTile('aur_crystal',174,(x,y,r)=>{ const d=Math.abs(x-y), e=Math.abs(x+y-15); if(d<1||e<1)return [255,255,255]; if(d<3||e<3)return nz([255,170,230],r,.08); return nz((x>>2)%2?[150,240,255]:[120,200,255],r,.1); });
+makeTile('aur_leaf',175,(x,y,r)=>{ const q=r(); if(q<0.18)return [255,248,190]; if(q<0.3)return [255,150,220]; return nz([226,96,190],r,.22); });
+makeTile('aur_stalk',176,(x,y,r)=>{ if(y%5===0)return nz([190,210,200],r,.06); if(x<2||x>13)return nz([200,220,212],r,.06); return nz([232,240,226],r,.06); });
+makeTile('aur_ruin',177,(x,y,r)=>{ if(y%8===4&&x%8>1)return [90,230,255]; if(x%8===4&&y%8<3)return [90,230,255]; return nz([58,54,66],r,.1); });
+makeTile('portal_aurelia',178,(x,y,r)=>{ if(x<1||y<1||x>14||y>14)return nz([120,70,170],r,.08); const d=Math.hypot(x-7.5,y-8.5); if(d<4.6)return y<7?[120,230,220]:nz([180,110,220],r,.1); if(x>=11&&x<=12&&y>=2&&y<=5)return [255,190,240]; return r()<0.05?[255,255,255]:nz([214,170,236],r,.12); });
 { const furrow=(base,dk,r,x,y)=>{ let c=y%4<2?nz(base,r,.1):nz(dk,r,.1); if(r()<.05)c=mul(c,0.8); return c; };
   makeTile('farm_dry',111,(x,y,r)=>furrow([128,90,58],[100,68,44],r,x,y)); makeTile('farm_wet',112,(x,y,r)=>furrow([84,56,36],[64,42,28],r,x,y));
   makeTile('farm_rich',113,(x,y,r)=>{ const c=furrow([92,66,44],[70,50,34],r,x,y); return r()<.12?[40,30,22]:c; }); makeTile('farm_rich_wet',114,(x,y,r)=>{ const c=furrow([62,44,30],[46,32,22],r,x,y); return r()<.12?[28,20,14]:c; }); }
@@ -563,6 +572,14 @@ addBlock('sjcarpet','Deck Carpet','Building','Soft carpet for the quieter parts 
 addBlock('sjglow','Drive Glow','Building','The glow of the Wayfinder\'s engines.',{t:'sj_glow'},{hidden:true,hull:true,glow:true});
 addBlock('sjsolid','Ship Fitting','Building','Part of the ship\'s furniture.',{t:'sj_hull'},{hidden:true,hull:true,invisible:true,target:false,opaque:false});
 addBlock('portal_wayfinder','Wayfinder Portal','Portal','Place it and a doorway to the U.S.S. Wayfinder opens: a starship exploring deep space in the year 2489, with a bridge, a teleporter called the Beamer, a science lab, a space bar called The Gravity Well and a crew of humans, aliens and one curious robot. Light from the nearest star after the Sun takes over 4 years to reach us.',{t:'portal_wayfinder'},{portal:'wayfinder'});
+addBlock('aurgrass','Aurelian Moss','Soil','Teal moss from the planet Aurelia-9 in Space Journey (made up). Real mosses have no roots: they drink water through their leaves, and some can dry out for years and still come back to life.',{top:'aur_grass',side:'aur_side',bottom:'aur_soil'});
+addBlock('aursoil','Aurelian Soil','Soil','Violet soil from Aurelia-9 (made up). Real soil is alive: one spoonful can hold more tiny living things than there are people on Earth.',{t:'aur_soil'});
+addBlock('aurstone','Floatstone','Igneous','The pale rock that floats on Aurelia-9 (made up). A real rock comes close: pumice is so full of gas bubbles that it floats on water.',{t:'aur_stone'});
+addBlock('aurcrystal','Song Crystal','Mineral','A glowing crystal from Aurelia-9 (made up). Real quartz crystals make a tiny spark of electricity when squeezed. That is how quartz watches keep perfect time.',{t:'aur_crystal'},{glow:true});
+addBlock('aurleaf','Lantern Bloom','Plants','The glowing blooms of an Aurelian lantern tree (made up). Real glowing living things exist: fireflies, some mushrooms and many deep-sea fish make their own light.',{t:'aur_leaf'},{glow:true,flammable:true});
+addBlock('aurstalk','Lantern Stalk','Plants','The pale stalk of a lantern tree (made up). The fastest-growing real plant is bamboo: some kinds grow almost a meter in a single day.',{t:'aur_stalk'});
+addBlock('aurruin','Old One Metal','Building','The unrusting metal of the Old Ones (made up). On Earth, the Iron Pillar of Delhi has stood outdoors for about 1,600 years and has barely rusted.',{t:'aur_ruin'},{hidden:true});
+addBlock('portal_aurelia','Aurelia-9 Portal','Portal','Place it and a doorway to Aurelia-9 opens: the living world from Space Journey Chapter 2, with floating rocks, lantern trees, a glowing river and the crystal village of the Auralith. Real astronomers have found over 5,000 planets around other stars.',{t:'portal_aurelia'},{portal:'aurelia'});
 const isFlam=id=>id&&B[id].flammable;
 
 B.forEach(b=>{ if(!b)return; const id=b.side; const d=actx.getImageData((id%COLS)*T,Math.floor(id/COLS)*T,T,T).data;
@@ -683,7 +700,7 @@ function markDirty(x,z){
   const zs=[cz]; if(lz===0)zs.push(cz-1); if(lz===CH-1)zs.push(cz+1);
   for(const a of xs)for(const b of zs) if(a>=0&&b>=0&&a<NCX&&b<NCZ) dirty.add(a+b*NCX);
 }
-const FLINT_AT={matrix:()=>MXC.spawn,la:()=>BRC.spawn,elf:()=>ELC.spawn,viking:()=>WFC.spawn,verona:()=>RJC.spawn,hawaii:()=>[104.5,HWC.G,146.5],hawaii2:()=>[30.5,HWC.G,135.5],odyssey:()=>[64.5,15,176.5],ranch:()=>[RANCH.spawn[0],FY,RANCH.spawn[1]],mansion:()=>MN.spawn,petshop:()=>PS.spawn,drag:()=>[DR.spawn[0],DR.GY,DR.spawn[1]],philly:()=>null,wayfinder:()=>null};
+const FLINT_AT={aurelia:()=>null,matrix:()=>MXC.spawn,la:()=>BRC.spawn,elf:()=>ELC.spawn,viking:()=>WFC.spawn,verona:()=>RJC.spawn,hawaii:()=>[104.5,HWC.G,146.5],hawaii2:()=>[30.5,HWC.G,135.5],odyssey:()=>[64.5,15,176.5],ranch:()=>[RANCH.spawn[0],FY,RANCH.spawn[1]],mansion:()=>MN.spawn,petshop:()=>PS.spawn,drag:()=>[DR.spawn[0],DR.GY,DR.spawn[1]],philly:()=>null,wayfinder:()=>null};
 // Flint sets up his stand a few steps from where you arrive in a themed world (on open ground, near your level)
 // while you fly the helicopter, the police spinner or Santa's sleigh, the screen shows ⬆ Up and ⬇ Down buttons
 function flyVehButtons(){ const on=!demo&&!!((mxK&&mxK.heli&&mxK.heli.ride)||(brK&&brK.spin&&brK.spin.ride)||(elK&&elK.sleigh&&elK.sleigh.ride)||(hwK&&hwK.fly&&hwK.fly.ride)); if(document.body.classList.contains('flyveh')===on)return;
@@ -908,7 +925,7 @@ function applySnapshot(s){
   if(Array.isArray(s.apples)) for(const a of s.apples){ if(!Array.isArray(a.c))continue; const tr={x:a.x,ty:a.ty,z:a.z,cand:a.c,grow:+a.g||30,slots:[]}; appleTrees.push(tr);
     for(const [c,st,t] of (a.s||[])) if(tr.cand[c]) addFruit(tr,c,st,t); }
   setFly(!!s.fly,false);
-  applyMode(); edgeOpen=mode==='survival'; unstick(pl); edgeOpen=false; rebuildAll(); refreshPortals(); buildCityLife(); buildInteriorLife(); if(place==='ranch'){ buildRanchLife(s.ranch); dressHero(); } if(place==='drag')buildDragLife(s.drag); if(place==='mansion')buildMansionLife(s.mansion); if(place==='odyssey')buildOdyLife(); if(place==='matrix')buildMxLife(); if(place==='la')buildBrLife(); if(place==='elf')buildElfLife(); if(place==='viking')buildWfLife(); if(place==='verona')buildRjLife(); if(place==='hawaii')buildHwLife(); if(place==='hawaii2')buildHw2Life(); if(place==='wayfinder')buildSjLife(); if(place==='philly')buildRkLife(); if(place==='petshop')buildPetShopLife(); petsWorldEnter(); fishLoadList(s.fish);
+  applyMode(); edgeOpen=mode==='survival'; unstick(pl); edgeOpen=false; rebuildAll(); refreshPortals(); buildCityLife(); buildInteriorLife(); if(place==='ranch'){ buildRanchLife(s.ranch); dressHero(); } if(place==='drag')buildDragLife(s.drag); if(place==='mansion')buildMansionLife(s.mansion); if(place==='odyssey')buildOdyLife(); if(place==='matrix')buildMxLife(); if(place==='la')buildBrLife(); if(place==='elf')buildElfLife(); if(place==='viking')buildWfLife(); if(place==='verona')buildRjLife(); if(place==='hawaii')buildHwLife(); if(place==='hawaii2')buildHw2Life(); if(place==='wayfinder')buildSjLife(); if(place==='aurelia')buildAuLife(); if(place==='philly')buildRkLife(); if(place==='petshop')buildPetShopLife(); petsWorldEnter(); fishLoadList(s.fish);
   select(sel,false); refreshWeapon(); updateHUD(); updateWebHUD();
   $('bCam').textContent=camMode===1?'👁 1st':'👁 3rd'; $('bCam').classList.toggle('on',camMode===3);
 }
@@ -1854,7 +1871,7 @@ const OUT_MAX=70;
 function outsideDist(){ const ox=Math.max(0,-pl.p[0],pl.p[0]-W), oz=Math.max(0,-pl.p[2],pl.p[2]-D); return Math.hypot(ox,oz); }
 let viewF=-1;
 function updateViewRange(dt){ // fog thins out as you fly away so the whole landscape stays visible
-  if(curPlace()==='drag'||curPlace()==='mansion'||curPlace()==='odyssey'||curPlace()==='matrix'||curPlace()==='la'||curPlace()==='elf'||curPlace()==='viking'||curPlace()==='verona'||curPlace()==='hawaii'||curPlace()==='hawaii2'||curPlace()==='wayfinder'||curPlace()==='petshop'){ viewF=0; return; }
+  if(curPlace()==='drag'||curPlace()==='mansion'||curPlace()==='odyssey'||curPlace()==='matrix'||curPlace()==='la'||curPlace()==='elf'||curPlace()==='viking'||curPlace()==='verona'||curPlace()==='hawaii'||curPlace()==='hawaii2'||curPlace()==='wayfinder'||curPlace()==='aurelia'||curPlace()==='petshop'){ viewF=0; return; }
   const want=Math.min(1,outsideDist()/12); const f=viewF<0?want:viewF+(want-viewF)*Math.min(1,dt*2);
   if(Math.abs(f-viewF)<0.001)return; viewF=f;
   const big=curPlace()==='ranch'?2:1; scene.fog.near=40*big+f*130; scene.fog.far=90*big+f*260; camera.far=big>1?600:200+f*220; camera.updateProjectionMatrix(); }
@@ -2008,6 +2025,7 @@ function openNewGame(fromTitle){
     '<div class="item"><div class="ic">🌺</div><div class="tx"><b>Magnus PI: Hawaii</b><div class="fx">'+PLACES.hawaii.blurb+' Your Survival world stays safe.</div></div><button class="ibtn" data-newcity="hawaii">Start</button></div>'+
     '<div class="item"><div class="ic">🌴</div><div class="tx"><b>Magnus PI: Hidden Coast</b><div class="fx">'+PLACES.hawaii2.blurb+(hwSecretOpen()?' Your Survival world stays safe.':' 🔒 Pass Kai\'s surf challenge in Magnus PI: Hawaii to unlock it.')+'</div></div><button class="ibtn" data-newcity="hawaii2">'+(hwSecretOpen()?'Start':'🔒 Locked')+'</button></div>'+
     '<div class="item"><div class="ic">🚀</div><div class="tx"><b>Space Journey: U.S.S. Wayfinder</b><div class="fx">'+PLACES.wayfinder.blurb+' Your Survival world stays safe.</div></div><button class="ibtn" data-newcity="wayfinder">Start</button></div>'+
+    '<div class="item"><div class="ic">🌏</div><div class="tx"><b>Space Journey: Aurelia-9</b><div class="fx">'+PLACES.aurelia.blurb+(auOpen()?' Your Survival world stays safe.':' 🔒 Beam down to it in Chapter 2 of Space Journey to unlock it.')+'</div></div><button class="ibtn" data-newcity="aurelia">'+(auOpen()?'Start':'🔒 Locked')+'</button></div>'+
     '<div class="item"><div class="ic">🦃</div><div class="tx"><b>Thanksgiving Mansion</b><div class="fx">'+PLACES.mansion.blurb+' Your Survival world stays safe.</div></div><button class="ibtn" data-newcity="mansion">Start</button></div>'+
     '<div class="item"><div class="ic">🏁</div><div class="tx"><b>Car World</b><div class="fx">'+PLACES.drag.blurb+' Your Survival world stays safe.</div></div><button class="ibtn" data-newcity="drag">Start</button></div>'+
     '<div class="row"><button class="mbtn gold" id="nSave">💾 Save current game first</button><button class="mbtn gray" id="nBack">Back</button></div>';
@@ -2015,14 +2033,14 @@ function openNewGame(fromTitle){
   $('mbox').querySelectorAll('[data-new]').forEach(b=>onClick(b,()=>{
     if(!confirm('Start a new Survival game? The game you are playing now will be replaced.'))return;
     closeMenu(); startSurvival(); toast('🌍 Fresh world!'); }));
-  $('mbox').querySelectorAll('[data-newcity]').forEach(b=>onClick(b,()=>{ const k=b.dataset.newcity; if(k==='hawaii2'&&!hwSecretOpen()){ toast('🔒 The Hidden Coast is a secret! Pass Kai\'s surf challenge in Magnus PI: Hawaii to unlock it.'); return; } // a new city game; your Survival world is kept
+  $('mbox').querySelectorAll('[data-newcity]').forEach(b=>onClick(b,()=>{ const k=b.dataset.newcity; if(k==='aurelia'&&!auOpen()){ toast('🔒 Aurelia-9 is waiting to be discovered! Beam down to it in Chapter 2 of Space Journey to unlock it.'); return; } if(k==='hawaii2'&&!hwSecretOpen()){ toast('🔒 The Hidden Coast is a secret! Pass Kai\'s surf challenge in Magnus PI: Hawaii to unlock it.'); return; } // a new city game; your Survival world is kept
     if(citySaved(k)&&!confirm('Start a new game in '+PLACES[k].name+'? Your saved '+PLACES[k].name+' will be rebuilt from scratch. Your Survival world stays safe.'))return;
     if(k==='wayfinder')sjFresh(); goCity(k,true); }));
   tap($('nSave'),()=>openSaves(mode)); tap($('nBack'),()=>{ if(titleOn){ $('modal').style.display='none'; } else openMenu(); });
 }
 
 // ================= GAME MODES =================
-function clearEntities(){ if(titleOn)hideTitle(); clearRanchLife(); clearDragLife(); clearMansionLife(); clearOdyLife(); odStage=null; clearMxLife(); clearBrLife(); clearElfLife(); clearWfLife(); clearRjLife(); clearHwLife(); clearHw2Life(); clearSjLife(); clearRkLife(); clearPetShopLife(); petsClear(); fishClear(); if(drive&&freeVehicles.includes(drive))exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); clearApples(); for(const m of mobs.slice())removeMob(m); for(const c of drops)scene.remove(c.m); drops.length=0;
+function clearEntities(){ if(titleOn)hideTitle(); clearRanchLife(); clearDragLife(); clearMansionLife(); clearOdyLife(); odStage=null; clearMxLife(); clearBrLife(); clearElfLife(); clearWfLife(); clearRjLife(); clearHwLife(); clearHw2Life(); clearSjLife(); clearAuLife(); clearRkLife(); clearPetShopLife(); petsClear(); fishClear(); if(drive&&freeVehicles.includes(drive))exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); clearApples(); for(const m of mobs.slice())removeMob(m); for(const c of drops)scene.remove(c.m); drops.length=0;
   for(const sh of shots.slice())freeShot(sh); if(boom){ scene.remove(boom.mesh); boom=null; refreshHeld(); } }
 function applyMode(){ merchant.g.visible=place==='survival'; flintPlace(); $('coins').style.display=''; scene.background.setHex(SKY); scene.fog.color.setHex(SKY); for(const c of clouds)c.visible=true;
   lastOffer=Math.floor(coins/5); lastCoins=-1; updateHUD(); refreshArrowBtn();
@@ -4053,7 +4071,7 @@ function dodgeTick(K,p,dt){ if(p.gone)return; const px=p.g.position.x, pz=p.g.po
   else if(p.off){ p.off[0]*=Math.max(0,1-dt*1.2); p.off[1]*=Math.max(0,1-dt*1.2); if(Math.hypot(p.off[0],p.off[1])<0.02)p.off=null; } // drift back onto the sidewalk
   if(p.heyT>0){ p.heyT-=dt; if(p.heyT<=0&&p.hey)p.hey.visible=false; } }
 // what's near you to do? (the E key, the yellow button on touch screens, or Y on a controller)
-function nearAction(){ if(drive&&odyK){ const r=odLassoAction(); if(r)return r; } if(drive)return {label:'🚪 Get out',fn:()=>exitVehicle()}; if(!demo&&merchant.g.visible&&(merchant.here||place==='survival')&&Math.hypot(pl.p[0]-merchant.p[0],pl.p[2]-merchant.p[2])<2.6&&Math.abs(pl.p[1]-merchant.p[1])<2)return {label:'🛍️ Flint\'s Shop',fn:openShop}; { const c=coralAction(); if(c)return c; } { const c=weedAction(); if(c)return c; } if(ranchK){ const r=ranchAction(); if(r)return r; } if(mansionK){ const r=mansionAction(); if(r)return r; } if(odyK){ const r=odyAction(); if(r)return r; } if(mxK){ const r=mxAction(); if(r)return r; } if(brK){ const r=brAction(); if(r)return r; } if(elK){ const r=elAction(); if(r)return r; } if(wfK){ const r=wfAction(); if(r)return r; } if(rjK){ const r=rjAction(); if(r)return r; } if(hwK){ const r=hwAction(); if(r)return r; } if(hw2K){ const r=hw2Action(); if(r)return r; } if(sjK){ const r=sjAction(); if(r)return r; }
+function nearAction(){ if(drive&&odyK){ const r=odLassoAction(); if(r)return r; } if(drive)return {label:'🚪 Get out',fn:()=>exitVehicle()}; if(!demo&&merchant.g.visible&&(merchant.here||place==='survival')&&Math.hypot(pl.p[0]-merchant.p[0],pl.p[2]-merchant.p[2])<2.6&&Math.abs(pl.p[1]-merchant.p[1])<2)return {label:'🛍️ Flint\'s Shop',fn:openShop}; { const c=coralAction(); if(c)return c; } { const c=weedAction(); if(c)return c; } if(ranchK){ const r=ranchAction(); if(r)return r; } if(mansionK){ const r=mansionAction(); if(r)return r; } if(odyK){ const r=odyAction(); if(r)return r; } if(mxK){ const r=mxAction(); if(r)return r; } if(brK){ const r=brAction(); if(r)return r; } if(elK){ const r=elAction(); if(r)return r; } if(wfK){ const r=wfAction(); if(r)return r; } if(rjK){ const r=rjAction(); if(r)return r; } if(hwK){ const r=hwAction(); if(r)return r; } if(hw2K){ const r=hw2Action(); if(r)return r; } if(auK){ const r=auAction(); if(r)return r; } if(sjK){ const r=sjAction(); if(r)return r; }
   if(nearMerchant())return {label:'💬 Talk',fn:openShop};
   let best=null, bd=1e9;
   for(const v of vehList()){ if(v.npc||v.driver||v.wrecked||v.towed)continue; const d=Math.hypot(pl.p[0]-v.p[0],pl.p[2]-v.p[2])-v.V.len/2; if(d<1.8&&d<bd&&Math.abs(pl.p[1]-v.p[1])<2.5){ bd=d; best=v; } }
@@ -4396,9 +4414,10 @@ const PLACES={survival:{name:'Survival world',icon:'🌳',key:'blockstar_v2',dim
   hawaii:{name:'Hawaii: Magnus PI',icon:'🌺',key:'blockstar_hawaii_world',dims:[256,64,256],col:[40,190,210],hawaii:true,blurb:'Magnus PI: Player International. A Hawaiian island with the Palm Royale Resort, a chess championship, surfing waves, a marina, a little town, a jungle waterfall and a smoking volcano. Play as Magnus, chess champion and accidental detective.'},
   hawaii2:{name:'Hidden Coast',icon:'🌴',key:'blockstar_hawaii2_world2',dims:[256,64,256],col:[60,200,120],hawaii2:true,blurb:'The secret shore of Magnus PI\'s Hawaii: green mountains and waterfalls, a winding coast road, giant surf, a reef lagoon with sea turtles and monk seals, windsurfing, water skiing and deep-sea fishing.'},
   wayfinder:{name:'U.S.S. Wayfinder',icon:'🚀',key:'blockstar_wayfinder_world',dims:[96,32,160],col:[60,200,235],wayfinder:true,blurb:'Space Journey: the year is 2489 and you are the new captain of the deep-space explorer U.S.S. Wayfinder. Pick your captain, meet a crew of humans, aliens and one curious robot, and explore three decks: the bridge, the Beamer, the science lab, Engineering and The Gravity Well bar.'},
+  aurelia:{name:'planet Aurelia-9',icon:'🌏',key:'blockstar_aurelia_world',dims:[160,64,160],col:[110,210,190],aurelia:true,blurb:'Space Journey, Chapter 2: a living world in the Corvane Reach, with floating rocks, lantern trees, a river that glows, wild hoplings and drifters, and the crystal village of the Auralith, who speak in light and song.'},
   drag:{name:'Drag Strip',icon:'🏁',key:'blockstar_drag',dims:[96,40,880],col:[255,200,60],drag:true,blurb:'A quarter-mile drag strip at night, high above a big city. Pick any car, truck or motorcycle in the pits and race!'}};
 const CITY_PLACES=['city','newyork','sanfran','orlando','philly'];
-const DESTS=['survival','city','newyork','sanfran','orlando','out','in_house1','in_house2','in_house3','in_house4','in_dealer','in_school','in_chem','in_english','in_math','in_history','in_club','ranch','drag','mansion','odyssey','petshop','matrix','philly','la','elf','viking','verona','hawaii','hawaii2','wayfinder']; // a portal's meta is (index in this list)*2 + which way it faces. Only ever add to the end
+const DESTS=['survival','city','newyork','sanfran','orlando','out','in_house1','in_house2','in_house3','in_house4','in_dealer','in_school','in_chem','in_english','in_math','in_history','in_club','ranch','drag','mansion','odyssey','petshop','matrix','philly','la','elf','viking','verona','hawaii','hawaii2','wayfinder','aurelia']; // a portal's meta is (index in this list)*2 + which way it faces. Only ever add to the end
 const PLACE_KEY='blockstar_place';
 function loadPlace(k){ try{ const s=JSON.parse(localStorage.getItem(PLACES[k].key)||'null'); if(!validSave(s)||(s.place||'survival')!==k)return false; if(PLACES[k].city&&s.cityVer!==CITY_VER)return false; if(PLACES[k].interior&&s.intVer!==INT_VER)return false; /* an older city: build it fresh */ applySnapshot(s); return true; }catch(e){ return false; } }
 // --- the cities. Same kit, different style: a grid of roads every 32 blocks, sidewalks, blocks of buildings, parks,
@@ -4577,6 +4596,7 @@ function applyPlaceSky(){ const ck=cityKey(), cp=curPlace(), I=PLACES[cp]&&PLACE
   if(cp==='hawaii'){ hwSky('day'); return; }
   if(cp==='hawaii2'){ hwSky('day'); return; }
   if(cp==='wayfinder'){ sjSky(); return; }
+  if(cp==='aurelia'){ auSky(); return; }
   if(cp==='petshop'){ scene.background.setHex(0xfff2e0); scene.fog.color.setHex(0xfff2e0); scene.fog.near=60; scene.fog.far=200; for(const c of clouds)c.visible=false; setWeather('clear'); return; }
   if(cp==='ranch'){ scene.fog.near=80; scene.fog.far=190; if(camera.far<600){ camera.far=600; camera.updateProjectionMatrix(); } setWeather('clear'); return; } // see the mountains from far away
   if(!ck){ setWeather('clear'); return; } const S=CITY_STYLES[ck];
@@ -4624,7 +4644,7 @@ let portalArmed=false, portalSafe=null, traveling=false;
 function portalCheck(){ if(demo||traveling||dead||drive)return; const x=Math.floor(pl.p[0]), z=Math.floor(pl.p[2]); let g=-1;
   for(const dy of [0.3,1.2]){ const y=Math.floor(pl.p[1]+dy); if(get(x,y,z)===ID.pgate){ g=meta[idx(x,y,z)]; break; } }
   if(g<0){ portalArmed=true; portalSafe=[pl.p[0],pl.p[1],pl.p[2]]; return; } // you've stepped out: the next portal you touch takes you
-  const id=resolveDest(DESTS[g>>1]); if(id==='hawaii2'&&!hwSecretOpen()){ if(portalArmed){ portalArmed=false; toast('🔒 The Hidden Coast portal is sealed. Pass Kai\'s surf challenge in Magnus PI: Hawaii to open it!'); } return; } if(portalArmed&&id)travel(id); }
+  const id=resolveDest(DESTS[g>>1]); if(id==='hawaii2'&&!hwSecretOpen()){ if(portalArmed){ portalArmed=false; toast('🔒 The Hidden Coast portal is sealed. Pass Kai\'s surf challenge in Magnus PI: Hawaii to open it!'); } return; } if(id==='aurelia'&&!auOpen()){ if(portalArmed){ portalArmed=false; toast('🔒 The Aurelia-9 portal is sealed. Beam down to Aurelia-9 in Chapter 2 of Space Journey to open it!'); } return; } if(portalArmed&&id)travel(id); }
 function travel(dest){ if(dest===place)return; traveling=true; sfx('zap'); warpEl.classList.add('on');
   setTimeout(()=>{ try{ const from=place, kit={coins,owned:owned.slice(),weapon,arrows:{...arrows},hp}, carry=drive?{type:drive.type,dmg:drive.dmg||0}:null; if(drive){ const dv=drive; exitVehicle(true,true); removeVehicle(dv); } // your vehicle comes too
     petsLeaving(); if(portalSafe)pl.p=portalSafe.slice(); yaw+=Math.PI; saveNow(); // step back out of the doorway and turn round, so you come back facing away from it
@@ -4635,12 +4655,12 @@ function travel(dest){ if(dest===place)return; traveling=true; sfx('zap'); warpE
     if(PLACES[dest])toast(PLACES[dest].icon+' '+(PLACES[dest].interior?PLACES[dest].name:'Welcome to '+(PLACES[dest].city?'':'the ')+PLACES[dest].name+'!')); },650); }
 // the first visit to a place: make it, and put a portal back where you came from just behind you
 function newPlace(dest,from){ clearEntities(); placed.clear(); setWorldSize(...PLACES[dest].dims); place=dest; const inner=PLACES[dest].interior; let sp=null;
-  if(inner)sp=generateInterior(inner); else if(PLACES[dest].ranch){ generateRanch((Math.random()*1e9)|0); pl.p=[RANCH.spawn[0],FY,RANCH.spawn[1]]; } else if(PLACES[dest].drag){ generateDrag((Math.random()*1e9)|0); pl.p=[DR.spawn[0],DR.GY,DR.spawn[1]]; } else if(PLACES[dest].mansion){ generateMansion((Math.random()*1e9)|0); pl.p=MN.spawn.slice(); } else if(PLACES[dest].odyssey){ generateOdyssey((Math.random()*1e9)|0); pl.p=[64.5,15,176.5]; } else if(PLACES[dest].matrix){ generateMatrix((Math.random()*1e9)|0); pl.p=MXC.spawn.slice(); } else if(PLACES[dest].la){ generateLA((Math.random()*1e9)|0); pl.p=BRC.spawn.slice(); } else if(PLACES[dest].elf){ generateElf((Math.random()*1e9)|0); pl.p=ELC.spawn.slice(); } else if(PLACES[dest].viking){ generateViking((Math.random()*1e9)|0); pl.p=WFC.spawn.slice(); } else if(PLACES[dest].verona){ generateVerona((Math.random()*1e9)|0); pl.p=RJC.spawn.slice(); } else if(PLACES[dest].hawaii){ generateHawaii((Math.random()*1e9)|0); pl.p=HWC.spawn.slice(); } else if(PLACES[dest].hawaii2){ generateHawaii2((Math.random()*1e9)|0); pl.p=HW2C.spawn.slice(); } else if(PLACES[dest].wayfinder){ sjBuild=true; generateWayfinder((Math.random()*1e9)|0); sjBuild=false; } else if(PLACES[dest].petshop){ generatePetShop((Math.random()*1e9)|0); pl.p=PS.spawn.slice(); } else if(PLACES[dest].city){ generateCity((Math.random()*1e9)|0); cityExtras(PLACES[dest].city); citySpawn(); } else { generate((Math.random()*1e9)|0); pl.p=[CX+0.5,SPAWN_H,CZ+2.5]; }
-  if(sp)pl.p=sp.p.slice(); const city=!!PLACES[dest].city||!!PLACES[dest].ranch||!!PLACES[dest].drag||!!PLACES[dest].mansion||!!PLACES[dest].odyssey||!!PLACES[dest].matrix||!!PLACES[dest].la||!!PLACES[dest].elf||!!PLACES[dest].viking||!!PLACES[dest].verona||!!PLACES[dest].hawaii||!!PLACES[dest].hawaii2||!!PLACES[dest].wayfinder||!!PLACES[dest].petshop; pl.v=[0,0,0]; pl.kb=[0,0,0]; yaw=sp?sp.yaw:city?0:Math.PI; pitch=-0.1; setFly(false,false); unstick(pl); // in a city you face up the street towards the garage
-  if(!inner&&from&&PLACES[from]){ const gx=Math.floor(pl.p[0])-1, gz=Math.floor(pl.p[2])+(city?(PLACES[dest].ranch?7:3):-4); let gy=Math.floor(pl.p[1]); // the way back, just behind you (turn round to see it)
+  if(inner)sp=generateInterior(inner); else if(PLACES[dest].ranch){ generateRanch((Math.random()*1e9)|0); pl.p=[RANCH.spawn[0],FY,RANCH.spawn[1]]; } else if(PLACES[dest].drag){ generateDrag((Math.random()*1e9)|0); pl.p=[DR.spawn[0],DR.GY,DR.spawn[1]]; } else if(PLACES[dest].mansion){ generateMansion((Math.random()*1e9)|0); pl.p=MN.spawn.slice(); } else if(PLACES[dest].odyssey){ generateOdyssey((Math.random()*1e9)|0); pl.p=[64.5,15,176.5]; } else if(PLACES[dest].matrix){ generateMatrix((Math.random()*1e9)|0); pl.p=MXC.spawn.slice(); } else if(PLACES[dest].la){ generateLA((Math.random()*1e9)|0); pl.p=BRC.spawn.slice(); } else if(PLACES[dest].elf){ generateElf((Math.random()*1e9)|0); pl.p=ELC.spawn.slice(); } else if(PLACES[dest].viking){ generateViking((Math.random()*1e9)|0); pl.p=WFC.spawn.slice(); } else if(PLACES[dest].verona){ generateVerona((Math.random()*1e9)|0); pl.p=RJC.spawn.slice(); } else if(PLACES[dest].hawaii){ generateHawaii((Math.random()*1e9)|0); pl.p=HWC.spawn.slice(); } else if(PLACES[dest].hawaii2){ generateHawaii2((Math.random()*1e9)|0); pl.p=HW2C.spawn.slice(); } else if(PLACES[dest].wayfinder){ sjBuild=true; generateWayfinder((Math.random()*1e9)|0); sjBuild=false; } else if(PLACES[dest].aurelia){ generateAurelia((Math.random()*1e9)|0); pl.p=AUC.spawn.slice(); } else if(PLACES[dest].petshop){ generatePetShop((Math.random()*1e9)|0); pl.p=PS.spawn.slice(); } else if(PLACES[dest].city){ generateCity((Math.random()*1e9)|0); cityExtras(PLACES[dest].city); citySpawn(); } else { generate((Math.random()*1e9)|0); pl.p=[CX+0.5,SPAWN_H,CZ+2.5]; }
+  if(sp)pl.p=sp.p.slice(); const city=!!PLACES[dest].city||!!PLACES[dest].ranch||!!PLACES[dest].drag||!!PLACES[dest].mansion||!!PLACES[dest].odyssey||!!PLACES[dest].matrix||!!PLACES[dest].la||!!PLACES[dest].elf||!!PLACES[dest].viking||!!PLACES[dest].verona||!!PLACES[dest].hawaii||!!PLACES[dest].hawaii2||!!PLACES[dest].wayfinder||!!PLACES[dest].aurelia||!!PLACES[dest].petshop; pl.v=[0,0,0]; pl.kb=[0,0,0]; yaw=sp?sp.yaw:city?0:Math.PI; pitch=-0.1; setFly(false,false); unstick(pl); // in a city you face up the street towards the garage
+  if(!inner&&from&&PLACES[from]&&!(dest==='aurelia'&&from==='wayfinder')){ const gx=Math.floor(pl.p[0])-1, gz=Math.floor(pl.p[2])+(city?(PLACES[dest].ranch?7:3):-4); let gy=Math.floor(pl.p[1]); // the way back, just behind you (turn round to see it)
     for(let i=-1;i<=2;i++)for(let j=0;j<=4;j++){ const X=gx+i, Y=gy+j; if(inB(X,Y,gz)&&get(X,Y,gz))setBlock(X,Y,gz,0); }
     makeGateway(gx,gy,gz,true,from); }
-  applyMode(); rebuildAll(); refreshPortals(); buildCityLife(); buildInteriorLife(); if(place==='ranch'){ buildRanchLife(null); dressHero(); } if(place==='drag')buildDragLife(null); if(place==='mansion')buildMansionLife(null); if(place==='odyssey')buildOdyLife(); if(place==='matrix')buildMxLife(); if(place==='la')buildBrLife(); if(place==='elf')buildElfLife(); if(place==='viking')buildWfLife(); if(place==='verona')buildRjLife(); if(place==='hawaii')buildHwLife(); if(place==='hawaii2')buildHw2Life(); if(place==='wayfinder')buildSjLife(); if(place==='philly')buildRkLife(); if(place==='petshop')buildPetShopLife(); petsWorldEnter(); }
+  applyMode(); rebuildAll(); refreshPortals(); buildCityLife(); buildInteriorLife(); if(place==='ranch'){ buildRanchLife(null); dressHero(); } if(place==='drag')buildDragLife(null); if(place==='mansion')buildMansionLife(null); if(place==='odyssey')buildOdyLife(); if(place==='matrix')buildMxLife(); if(place==='la')buildBrLife(); if(place==='elf')buildElfLife(); if(place==='viking')buildWfLife(); if(place==='verona')buildRjLife(); if(place==='hawaii')buildHwLife(); if(place==='hawaii2')buildHw2Life(); if(place==='wayfinder')buildSjLife(); if(place==='aurelia')buildAuLife(); if(place==='philly')buildRkLife(); if(place==='petshop')buildPetShopLife(); petsWorldEnter(); }
 
 // --- picking a city from the title screen (or the menu)
 function citySaved(k){ try{ const s=JSON.parse(localStorage.getItem(PLACES[k].key)||'null'); return !!s&&s.cityVer===CITY_VER; }catch(e){ return false; } }
@@ -4899,7 +4919,7 @@ function chairMesh(){ const g=new THREE.Group(), w=lm(0x8a5a2e), dk=lm(0x6b4220)
   g.rotation.order='YXZ'; return g; }
 function onRanch(){ return curPlace()==='ranch'&&!!ranchK; }
 function riding(){ return !!(ranchK&&ranchK.ride); }
-function heroLook(){ if(shortK&&shortK.look)return shortK.look; if(!demo&&sjK&&sjK.cap&&curPlace()==='wayfinder')return sjCapLook(sjK.cap.look); if(!demo&&hw2K&&curPlace()==='hawaii2')return Object.assign({},look,HW_MAGNUS); if(!demo&&hwK&&curPlace()==='hawaii')return Object.assign({},look,HW_MAGNUS,hwK.souv==='visor'?{hat:'cap',hatC:'#f2c230'}:{}); // in Hawaii you are Magnus
+function heroLook(){ if(shortK&&shortK.look)return shortK.look; if(!demo&&sjK&&sjK.cap&&curPlace()==='wayfinder')return sjCapLook(sjK.cap.look); if(!demo&&auK&&auK.cap&&curPlace()==='aurelia')return sjCapLook(auK.cap.look); if(!demo&&hw2K&&curPlace()==='hawaii2')return Object.assign({},look,HW_MAGNUS); if(!demo&&hwK&&curPlace()==='hawaii')return Object.assign({},look,HW_MAGNUS,hwK.souv==='visor'?{hat:'cap',hatC:'#f2c230'}:{}); // in Hawaii you are Magnus
   if(demo&&demo.sc&&demo.sc.act==='ride')return Object.assign({},look,COWBOY); // the demo always rides as a cowboy
   if(demo&&demo.sc&&typeof movieOf==='function'){ const k=movieOf(demo.sc); if(k){ const L=Object.assign({},costumeFor(k).look); if(k==='beowulf'&&wfAgeOld())Object.assign(L,WF_OLD); return L; } } // a movie's hero: the director's costume, or the suggested one
   if(curPlace()==='ranch'&&ranchK){ const L=Object.assign({},look); for(const [k] of GEAR)if(ranchK.gear[k])L[k]=COWBOY[k]; if(ranchK.gear.neck)L.neckC=COWBOY.neckC;
@@ -5400,6 +5420,7 @@ function updatePlayer(dt){
   if(mansionK&&mansionK.danceT>0){ $('tint').style.opacity=0; mansionK.danceT-=dt; if(mansionK.danceT<=0&&mansionK.camWas){ camMode=mansionK.camWas; mansionK.camWas=0; } if(demo){ demoInput(dt); if(!demo.user)demoPilot(dt); } pl.v=[0,0,0]; return {hs:0}; } // dancing in the pool after the slide
   if(odyK&&odyK.ride)return odRideUpdate(dt); // sailing a ship on the Odyssey's sea
   if(sjK&&!demo){ const r3=sjUpdate(dt); if(r3)return r3; }
+  if(auK&&!demo){ const r4=auUpdate(dt); if(r4)return r4; }
   if(hw2K&&!demo){ const r2=hw2Update(dt); if(r2)return r2; } if(hwK&&!demo&&hwK.rent&&hwK.rent.ride)return hwBoatUpdate(dt); if(hwK&&!demo&&hwK.aboard)return hwAboardUpdate(dt);
   if(hwK&&!demo&&hwK.fly&&hwK.fly.ride)return hwHeliUpdate(dt); if(hwK&&!demo&&hwK.surf)return hwSurfUpdate(dt);
   if(mxK&&mxK.heli&&mxK.heli.ride)return mxHeliUpdate(dt);
@@ -5641,7 +5662,7 @@ function update(dt){
   if((cityK||ranchK)&&!drive&&!demo){ const gp=padRead(); if(gp.y&&!padYWas&&act)act.fn(); padYWas=gp.y; }
 
   if(!cityK)for(const v of vehList()){ if(v.V.siren)sirenTick(v,dt); vehSmoke(v,dt); }
-  portalCheck(); if(portalMeshes.length){ drawSwirls(dt); portalLabels(); } if(intK)interiorTick(dt); smokeTick(dt); if(saplings.length)saplingTick(dt); if(cityK)cityTick(dt); if(ranchK)ranchTick(dt); if(dragK)dragTick(dt); if(mansionK)mansionTick(dt); mowerTick(dt); coralTick(dt); weedTick(dt); if(odyK)odyTick(dt); if(mxK)mxTick(dt); if(brK)brTick(dt); brVkTick(dt); flyVehButtons(); if(elK)elTick(dt); if(wfK)wfTick(dt); if(rjK)rjTick(dt); if(hwK)hwTick(dt); if(hw2K)hw2Tick(dt); if(sjK)sjTick(dt); if(demo&&!(demo.sc&&demo.sc.act==='flint'))merchant.g.visible=false; /* Flint stays out of every demo scene but his own */ elToyTick(dt); if(rkK)rkTick(dt); rkBallTick(dt); petsTick(dt); fishTick(dt); dashTick(dt); if(!demo&&wxPts)updateWeather(dt);
+  portalCheck(); if(portalMeshes.length){ drawSwirls(dt); portalLabels(); } if(intK)interiorTick(dt); smokeTick(dt); if(saplings.length)saplingTick(dt); if(cityK)cityTick(dt); if(ranchK)ranchTick(dt); if(dragK)dragTick(dt); if(mansionK)mansionTick(dt); mowerTick(dt); coralTick(dt); weedTick(dt); if(odyK)odyTick(dt); if(mxK)mxTick(dt); if(brK)brTick(dt); brVkTick(dt); flyVehButtons(); if(elK)elTick(dt); if(wfK)wfTick(dt); if(rjK)rjTick(dt); if(hwK)hwTick(dt); if(hw2K)hw2Tick(dt); if(sjK)sjTick(dt); if(auK)auTick(dt); if(demo&&!(demo.sc&&demo.sc.act==='flint'))merchant.g.visible=false; /* Flint stays out of every demo scene but his own */ elToyTick(dt); if(rkK)rkTick(dt); rkBallTick(dt); petsTick(dt); fishTick(dt); dashTick(dt); if(!demo&&wxPts)updateWeather(dt);
   updateMobs(dt); updateShots(dt); updateBoomerang(dt); updateDrops(dt); updateTarget();
 
   // world sim
@@ -13814,7 +13835,7 @@ function hwAction6(){ const K=hwK, me=pl.p; if(!K.coffin||demo)return null; cons
 // leads to the Hidden Coast (a second Hawaii world). Iron gates keep it closed until you have passed Kai's surf challenge.
 function hwSecretOpen(){ if(hwK)return !!(hwK.done.c4_surf||(hwK.surfBest||0)>=300); try{ const s=JSON.parse(localStorage.getItem('blockstar_hawaii')||'null')||{}; return !!(s.done&&s.done.c4_surf)||(+s.surf||0)>=300; }catch(e){ return false; } }
 function hwSK(){ return hwK||hw2K; } // whichever Hawaii world you are in (for surfing)
-function hwCur(){ return hwK||hw2K||sjK; } // (for conversations)
+function hwCur(){ return hwK||hw2K||sjK||auK; } // (for conversations)
 function hwTunnelBuild(P,get0){ const G=HWC.G;
   // the sea cliff at the east edge: a basalt headland with grass on top
   for(let x=244;x<=255;x++)for(let z=152;z<=204;z++){ const dz=Math.abs(z-178)/26, dx=(x-244)/11, top=G+Math.round(13*(1-dz*dz)*Math.min(1,0.45+dx)); if(top<G+1)continue;
@@ -14539,12 +14560,14 @@ function sjFaceTex(sp,L){ const c=canvasTex(16,16), x=c.x, S=L.skin, dk=shadeHex
   else if(sp==='pellari'){ for(const ox of [1,9]){ px(ox,3,6,6,'#0c0e12'); px(ox+1,2,4,1,'#0c0e12'); px(ox+1,9,4,1,'#0c0e12'); px(ox+1,4,2,2,'#f2fff0'); px(ox+4,7,1,1,'#7ad0ff'); } px(6,10,1,1,dk); px(9,10,1,1,dk); px(3,12,10,1,dk); px(4,13,8,1,shadeHex(S,0.8)); for(let i=0;i<16;i+=3)px(i,0,2,1,lt); }
   else if(sp==='brakk'){ px(1,4,14,2,dk); px(4,6,2,1,L.eyes); px(10,6,2,1,L.eyes); px(7,7,2,3,shadeHex(S,0.8)); px(3,11,10,2,dk); for(const k of [4,6,8,10])px(k,11,1,1,'#f0e6d0'); px(1,1,1,3,dk); px(2,3,2,1,dk); px(13,8,2,1,dk); px(14,9,1,3,dk); px(2,14,3,1,dk); }
   else if(sp==='norr'){ px(3,3,10,8,'#f6f0e2'); px(4,2,8,1,dk); px(2,4,1,6,dk); px(13,4,1,6,dk); px(5,4,6,6,L.eyes); px(6,5,4,4,'#1a0e08'); px(6,5,1,1,'#fff'); px(5,12,6,1,dk); px(1,13,3,1,dk); px(12,13,3,1,dk); px(2,1,3,1,dk); px(11,1,3,1,dk); }
+  else if(sp==='auralith'){ px(2,5,4,3,'#f8fbff'); px(10,5,4,3,'#f8fbff'); px(3,5,2,3,L.eyes); px(11,5,2,3,L.eyes); px(3,5,1,1,'#fff'); px(11,5,1,1,'#fff'); px(7,1,2,2,'#7ff0ff'); px(1,9,1,3,lt); px(14,9,1,3,lt); px(2,10,1,2,lt); px(13,10,1,2,lt); px(6,12,4,1,dk); }
   else if(sp==='robot'){ px(0,0,16,16,'#9aa3ad'); px(1,4,14,4,'#14181e'); px(2,5,12,2,'#38e8ff'); px(3,10,10,3,'#5a636e'); for(let k=3;k<13;k+=2)px(k,10,1,3,'#2a3038'); px(0,0,16,1,'#c8d0d8'); px(7,14,2,1,'#f2a030'); }
   c.t.magFilter=c.t.minFilter=THREE.NearestFilter; c.t.generateMipmaps=false; c.t.needsUpdate=true; return c.t; }
 function sjSpecies(R,sp,L){ if(sp==='human')return; const d=R.head.userData.d, put=(par,w,h,dd,m,x,y,z)=>{ const b=box(w,h,dd,m); b.position.set(x,y,z); par.add(b); return b; };
   const fm=new THREE.MeshLambertMaterial({map:sjFaceTex(sp,L)}); fm.userData.own=true; const f=new THREE.Mesh(new THREE.PlaneGeometry(0.462,0.462),fm); f.position.set(0,0.23,-0.2312); f.rotation.y=Math.PI; d.add(f);
   const dk=cm(shadeHex(L.skin,0.7));
   if(sp==='veyr')for(const s of [-1,1]){ const st=new THREE.Group(); st.position.set(s*0.12,0.46,0.02); st.rotation.z=-s*0.35; d.add(st); put(st,0.05,0.22,0.05,cm(L.skin),0,0.11,0); const t=put(st,0.09,0.09,0.09,cm('#e8f4ff','#2a4a6a'),0,0.25,0); t.rotation.y=0.6; R['stalk'+s]=st; }
+  if(sp==='auralith'){ R.crest=[]; for(const [x,h,rz] of [[0,0.34,0],[-0.13,0.24,0.45],[0.13,0.24,-0.45]]){ const m=new THREE.MeshLambertMaterial({color:'#eefcff',emissive:new THREE.Color(L.eyes),emissiveIntensity:0.8}); m.userData.own=true; const c=new THREE.Mesh(new THREE.OctahedronGeometry(0.09),m); c.scale.y=h/0.18; c.position.set(x,0.47+h*0.4,0.02); c.rotation.z=rz; d.add(c); R.crest.push(c); } }
   if(sp==='pellari')for(const s of [-1,1]){ const fr=put(d,0.03,0.3,0.26,dk,s*0.25,0.28,0.05); fr.rotation.x=0.3; }
   if(sp==='brakk'){ put(d,0.5,0.1,0.42,dk,0,0.48,0.02); put(d,0.12,0.08,0.3,dk,0.1,0.55,0.05); for(const A of [R.armL,R.armR])put(A.userData.d,0.3,0.14,0.3,dk,0,0.02,0); }
   if(sp==='robot'){ put(d,0.03,0.3,0.03,cm('#5a636e'),0.14,0.6,0.05); put(d,0.07,0.07,0.07,cm('#ff4040','#601010'),0.14,0.77,0.05); for(const A of [R.armL,R.armR])put(A.userData.d,0.24,0.05,0.24,cm('#f2a030','#3a2000'),0,-0.2,0); put(R.torso.userData.d,0.18,0.12,0.02,cm('#38e8ff','#0a3a4a'),-0.08,1.02,-0.135); }
@@ -14567,6 +14590,7 @@ function sjGlowTex(r,g,b){ const c=canvasTex(128,128), x=c.x, gr=x.createRadialG
 function sjPlanetTex(kind){ const c=canvasTex(256,128), x=c.x, r=mulberry32(kind==='moon'?9:kind==='gas'?4:6);
   if(kind==='gas'){ for(let y=0;y<128;y++){ const v=Math.sin(y*0.18)*0.5+Math.sin(y*0.05+1)*0.5; x.fillStyle='rgb('+Math.round(190+v*50)+','+Math.round(120+v*40)+','+Math.round(90+v*30)+')'; x.fillRect(0,y,256,1); } x.fillStyle='rgba(160,60,40,0.8)'; x.beginPath(); x.ellipse(170,80,18,9,0,0,7); x.fill(); }
   else if(kind==='moon'){ x.fillStyle='#8e8a86'; x.fillRect(0,0,256,128); for(let i=0;i<70;i++){ const cx=r()*256, cy=r()*128, rr=2+r()*9; x.fillStyle='rgba(60,58,56,'+(0.3+r()*0.4)+')'; x.beginPath(); x.arc(cx,cy,rr,0,7); x.fill(); x.fillStyle='rgba(200,196,190,0.35)'; x.beginPath(); x.arc(cx-rr*0.25,cy-rr*0.25,rr*0.6,0,7); x.fill(); } }
+  else if(kind==='aur'){ x.fillStyle='#3aa89a'; x.fillRect(0,0,256,128); for(let i=0;i<50;i++){ x.fillStyle=r()<0.5?'#7a5ab0':'#2a8ac0'; x.beginPath(); x.ellipse(r()*256,16+r()*96,6+r()*24,4+r()*10,r()*3,0,7); x.fill(); } x.fillStyle='rgba(255,190,240,0.5)'; for(let i=0;i<26;i++){ x.beginPath(); x.ellipse(r()*256,r()*128,8+r()*20,2+r()*3,0,0,7); x.fill(); } }
   else { x.fillStyle='#2a5ab0'; x.fillRect(0,0,256,128); for(let i=0;i<40;i++){ x.fillStyle=r()<0.5?'#3a8a4a':'#8a7a4a'; x.beginPath(); x.ellipse(r()*256,20+r()*88,6+r()*26,4+r()*12,r()*3,0,7); x.fill(); } x.fillStyle='rgba(255,255,255,0.55)'; for(let i=0;i<30;i++){ x.beginPath(); x.ellipse(r()*256,r()*128,8+r()*20,2+r()*3,0,0,7); x.fill(); } }
   c.t.needsUpdate=true; return c.t; }
 // --- the space outside: stars all round, two nebulas, a ringed gas giant, a blue world, and dust streaming past the hull
@@ -14579,13 +14603,13 @@ function sjSpace(K){ const root=K.root, C=[48,14,80];
   K.neb=[neb(sjGlowTex(200,60,220),-300,160,-520,700),neb(sjGlowTex(40,160,255),420,-60,-380,560),neb(sjGlowTex(255,110,60),-420,-120,620,620),neb(sjGlowTex(60,255,180),520,200,520,480)];
   const planet=(kind,R,x,y,z)=>{ const m=new THREE.MeshLambertMaterial({map:sjPlanetTex(kind),fog:false}); m.userData.own=true; const s=new THREE.Mesh(new THREE.SphereGeometry(R,40,24),m); s.position.set(x,y,z); root.add(s); return s; };
   K.giant=planet('gas',150,-200,-30,-600); K.giant.rotation.z=0.3; { const ring=new THREE.Mesh(new THREE.RingGeometry(190,280,64),new THREE.MeshBasicMaterial({color:0xd8b890,transparent:true,opacity:0.45,side:THREE.DoubleSide,fog:false})); ring.material.userData.own=true; ring.rotation.x=1.2; ring.rotation.y=0.3; K.giant.add(ring); }
-  K.blue=planet('blue',60,380,90,700); K.moon=planet('moon',70,150,-30,-380); K.moon.visible=false;
+  K.blue=planet('blue',60,380,90,700); K.moon=planet('moon',70,150,-30,-380); K.moon.visible=false; K.aur=planet('aur',90,120,-10,-430); K.aur.visible=false;
   K.sunL=new THREE.DirectionalLight(0xfff0dd,0.0); root.add(K.sunL);
   { const n=260, pos=new Float32Array(n*6), r=mulberry32(5), seg=[]; for(let i=0;i<n;i++){ let x,y,z; do{ x=-160+r()*416; y=-90+r()*220; z=-300+r()*760; }while(x>4&&x<92&&y>-6&&y<34); seg.push([x,y,z]); }
     const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); K.dust=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xbfe8ff,transparent:true,opacity:0.7,fog:false})); K.dust.material.userData.own=true; K.dust.frustumCulled=false; K.dustP=seg; root.add(K.dust); } }
 function sjSpaceTick(K,dt){ const sp=K.warp>0?220:K.cruise, len=K.warp>0?40:0.6+sp*0.02; for(const p of K.dustP){ p[2]+=sp*dt; if(p[2]>460)p[2]-=760; }
   const a=K.dust.geometry.attributes.position.array; K.dustP.forEach((p,i)=>{ a[i*6]=p[0]; a[i*6+1]=p[1]; a[i*6+2]=p[2]; a[i*6+3]=p[0]; a[i*6+4]=p[1]; a[i*6+5]=p[2]-len; }); K.dust.geometry.attributes.position.needsUpdate=true;
-  K.stars.rotation.y+=dt*0.002; K.giant.rotation.y+=dt*0.01; if(K.moon.visible)K.moon.rotation.y+=dt*0.004; }
+  K.stars.rotation.y+=dt*0.002; K.giant.rotation.y+=dt*0.01; if(K.moon.visible)K.moon.rotation.y+=dt*0.004; if(K.aur.visible)K.aur.rotation.y+=dt*0.006; }
 function sjSky(){ scene.background.setHex(0x02030a); scene.fog.color.setHex(0x02030a); scene.fog.near=120; scene.fog.far=400; blockMat.color.setRGB(0.93,0.96,1); waterMat.color.setRGB(0.93,0.96,1); for(const c of clouds)c.visible=false;
   if(camera.far<1500){ camera.far=1500; camera.updateProjectionMatrix(); } setWeather('clear'); }
 // --- the ship's own exterior, for the opening and the jump to warp: an arrowhead hull with a command blister and two halo drives
@@ -14633,7 +14657,7 @@ function sjRoute(fr,fp,tr,tp){ const m=sjLinks(), prev={[fr]:null}, q=[fr]; whil
   pts.push({d:SJR[tr].d,x:tp[0],z:tp[1]}); return pts; }
 // --- saving your progress: your captain, the chapter, who you've met and what you've found
 function sjLoad(){ try{ return JSON.parse(localStorage.getItem('blockstar_space')||'null')||{}; }catch(e){ return {}; } }
-function sjSave(){ if(demo||!sjK)return; const K=sjK; try{ localStorage.setItem('blockstar_space',JSON.stringify({cap:K.cap,done:K.done,met:K.met,fr:K.fr,found:K.found,odd:K.odd,shelf:K.shelf,logs:K.logs,notes:K.notes,arc:K.arc||0,clock:K.clock||0,brew:K.brew||[]})); }catch(e){} }
+function sjSave(){ const K=sjK||auK; if(demo||!K)return; try{ localStorage.setItem('blockstar_space',JSON.stringify({cap:K.cap,done:K.done,met:K.met,fr:K.fr,found:K.found,odd:K.odd,shelf:K.shelf,logs:K.logs,notes:K.notes,arc:K.arc||0,clock:K.clock||0,brew:K.brew||[]})); }catch(e){} }
 function sjFresh(){ try{ localStorage.removeItem('blockstar_space'); }catch(e){} }
 let sjK=null;
 function onWayfinder(){ return curPlace()==='wayfinder'&&!!sjK; }
@@ -14648,8 +14672,9 @@ function buildSjLife(){ clearSjLife(); const root=new THREE.Group(); scene.add(r
     cap:sv.cap&&typeof sv.cap==='object'?sv.cap:null,done:Object.assign({},sv.done||{}),met:Object.assign({},sv.met||{}),fr:Object.assign({},sv.fr||{}),found:Object.assign({},sv.found||{}),
     odd:Array.isArray(sv.odd)?sv.odd:[],shelf:Array.isArray(sv.shelf)?sv.shelf:[],logs:Array.isArray(sv.logs)?sv.logs:[],notes:Object.assign({},sv.notes||{}),arc:+sv.arc||0,clock:+sv.clock||0,brew:Array.isArray(sv.brew)?sv.brew:[]};
   K.me={g:model}; K.speak.push(K.me); K.meName='Captain';
-  sjSpace(K); sjDecor(K); sjOddBuild(K); sjCrewBuild(K);
+  sjSpace(K); sjDecor(K); sjOddBuild(K); sjCrewBuild(K); if(K.done.c2_nav)K.aur.visible=true; else if(K.done.nav){ K.moon.visible=true; K.moon.position.set(110,45,-380); } // where the ship is parked
   for(const D of SJ_DOORS)sjDoorBuild(K,D); sjDoorSync();
+  if(sjBeamIn&&!demo){ sjBeamIn=false; pl.p=[48,SJC.G[2],20.5]; pl.v=[0,0,0]; yaw=Math.PI; setTimeout(()=>{ if(sjK!==K)return; sjSiteToSite([48,SJC.G[2],20.5],Math.PI,()=>{ if(K.done.c2_art&&!K.done.ch2){ const o=K.crew.ondo; hwConvo([[o.g.visible?o:null,'Welcome home, Captain! All atoms present. And... is that an Old One ARTIFACT? Please don\'t drop it on my pads.'],[null,'🎯 Report to Admiral Voss: sit in the captain\'s chair on the bridge (Deck 1).']]); } }); },80); } // beamed up from Aurelia-9
   if(!demo&&!K.cap)setTimeout(()=>{ if(sjK===K)sjPickCaptain(); },350); else if(!demo&&!K.done.intro)setTimeout(()=>{ if(sjK===K)sjIntro(); },400);
   if(!demo&&K.cap&&K.done.intro&&!K.done.welcome&&K.met.zyrak){ K.done.welcome=true; sjSave(); } // older saves: you already met Zyrak, so the welcome step counts
   if(K.cap)dressHero(); }
@@ -14904,7 +14929,7 @@ function sjCrewTick(K,dt){ const me=pl.p, md=sjDeckOf(me[1]+0.2), t=K.t;
 const SJ_PLANTTALK=['You\'re doing so well today. Look at that new leaf!','Don\'t listen to the ferns. You are not too tall.','Who\'s a good photosynthesizer? You are!','I read you a poem yesterday. You seemed to like the part about rain.','The captain is here! Stand up straight. Well, straighter.'];
 // --- everything that happens every frame aboard
 function sjTick(dt){ const K=sjK; K.t+=dt; K.frame++; const t=K.t, play=!demo&&onWayfinder();
-  if(play&&K.done.scan&&!K.done.beam&&!hwCv){ const o=K.crew.ondo, me=pl.p; if(o.g.visible&&sjDeckOf(me[1]+0.2)===2&&Math.hypot(me[0]-48,me[2]-29)<6&&t-(K.ondoAsk||-99)>15){ K.ondoAsk=t; odSay(K,o,'Want to give it a go, Captain? Step right up to the console!'); } } // Ondo invites you to the Beamer
+  if(play&&((K.done.scan&&!K.done.beam)||(K.done.c2_scan&&!K.done.c2_land))&&!hwCv){ const o=K.crew.ondo, me=pl.p; if(o.g.visible&&sjDeckOf(me[1]+0.2)===2&&Math.hypot(me[0]-48,me[2]-29)<6&&t-(K.ondoAsk||-99)>15){ K.ondoAsk=t; odSay(K,o,K.done.beam?'Away team, the pads are ready! Step up to the console, Captain!':'Want to give it a go, Captain? Step right up to the console!'); } } // Ondo invites you to the Beamer
   if(play&&!K.cine&&!K.pick)K.clock=(K.clock||0)+dt;
   sjSpaceTick(K,dt); sjDoorTick(K,dt); sjCrewTick(K,dt);
   if(K.frame%3===0)for(const s of K.scr)sjDrawScreen(s,t+(s.ph||(s.ph=Math.random()*9)));
@@ -14950,9 +14975,9 @@ let sjHudEl=null, sjJBtn=null;
 function sjHud(show){ if(!sjHudEl){ if(!show)return; sjHudEl=document.createElement('div'); sjHudEl.className='ui'; sjHudEl.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(98px + env(safe-area-inset-top));z-index:6;font:800 12px sans-serif;color:#e8fbff;background:rgba(6,24,34,.88);border:2px solid #4ae8ff;border-radius:12px;padding:5px 10px;display:none;pointer-events:none;max-width:min(70vw,340px)'; document.body.appendChild(sjHudEl);
     sjJBtn=document.createElement('button'); sjJBtn.className='ui'; sjJBtn.textContent='📓 Journal'; sjJBtn.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(156px + env(safe-area-inset-top));z-index:6;font:800 13px sans-serif;padding:6px 10px;border-radius:12px;border:2px solid #4ae8ff;background:rgba(19,128,138,.92);color:#fff;display:none';
     sjJBtn.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); sjJournal(); }); document.body.appendChild(sjJBtn); }
-  const on=show&&!!sjK&&!sjK.cine&&!sjK.pick; sjHudEl.style.display=on?'block':'none'; sjJBtn.style.display=on?'block':'none'; if(!on)return;
-  const K=sjK, d=sjDeckOf(pl.p[1]+0.2), R=K.here, g=sjGoal(K), key=d+'|'+(R?R.k:'')+'|'+g.t+'|'+(K.cap?K.cap.name:'');
-  if(sjHudEl.dataset.k!==key){ sjHudEl.dataset.k=key; sjHudEl.innerHTML='<div style="white-space:nowrap">🚀 U.S.S. WAYFINDER · Deck '+d+' · '+(R?R.n:SJ_DECKN[d])+'</div><div style="font-weight:700;opacity:.92;margin-top:2px;color:#ffe9a8">➜ '+g.t+'</div>'; } }
+  const on=show&&(sjK?!sjK.cine&&!sjK.pick:!!auK); sjHudEl.style.display=on?'block':'none'; sjJBtn.style.display=on?'block':'none'; if(!on)return;
+  let head, g; if(sjK){ const K=sjK, d=sjDeckOf(pl.p[1]+0.2), R=K.here; g=sjGoal(K); head='🚀 U.S.S. WAYFINDER · Deck '+d+' · '+(R?R.n:SJ_DECKN[d]); } else { g=auGoal(auK); head='🌏 AURELIA-9 · '+auRegion(); } // on the planet: where you are, and the next step
+  const key=head+'|'+g.t; if(sjHudEl.dataset.k!==key){ sjHudEl.dataset.k=key; sjHudEl.innerHTML='<div style="white-space:nowrap">'+head+'</div><div style="font-weight:700;opacity:.92;margin-top:2px;color:#ffe9a8">➜ '+g.t+'</div>'; } }
 // the gold arrow: over the person or place for your next step. On another deck, it points to the nearest lift.
 function sjBeaconTick(K,dt){ if(!K.beacon){ const b=K.beacon=grp(K.root,0,0,0); const cone=new THREE.Mesh(new THREE.ConeGeometry(0.36,0.8,10),sjG(0xffd23a)); cone.rotation.x=Math.PI; cone.position.y=0.4; b.add(cone); b.ring=new THREE.Mesh(new THREE.TorusGeometry(0.45,0.05,6,18),sjG(0xffffff)); b.ring.position.y=1.0; b.ring.rotation.x=PI2; b.add(b.ring); }
   const g=sjGoal(K), b=K.beacon; let p=g.p; const md=sjDeckOf(pl.p[1]+0.2);
@@ -14965,8 +14990,8 @@ function sjLiftMenu(L,d){ const K=sjK; const el=hwOverlay('<div style="font:900 
   el.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); const n=+b.dataset.d; close(); if(n===d)return; const R=SJR['lift'+L+n]; sfx('whoosh'); $('tint').style.background='#000'; $('tint').style.opacity=0.85;
     setTimeout(()=>{ pl.p=[52.5,SJC.G[n],(R.z0+R.z1+1)/2]; pl.v=[0,0,0]; yaw=Math.PI/2; $('tint').style.opacity=0; $('tint').style.background=''; sfx('buy'); toast('🛗 Deck '+n+': '+SJ_DECKN[n]); },350); })); }
 function sjUiClose(){ const K=sjK; if(K&&K.ui){ K.ui.remove(); K.ui=null; } if(hwTalkEl){ hwTalkEl.remove(); hwTalkEl=null; } if(sjJEl){ sjJEl.remove(); sjJEl=null; } }
-function sjNote(text){ if(sjK)hwNote(text); }
-function sjOverlay(html,col,modal){ const K=sjK; if(K&&K.ui){ K.ui.remove(); } const el=hwOverlay(html,col||'#4ae8ff'); el.querySelector('.hwbox').style.background='#eef8fb'; el.querySelector('.hwbox').style.color='#0e2430'; if(K)K.ui=el; const close=()=>{ el.remove(); if(K&&K.ui===el)K.ui=null; };
+function sjNote(text){ if(sjK||auK)hwNote(text); }
+function sjOverlay(html,col,modal){ const K=sjK||auK; if(K&&K.ui){ K.ui.remove(); } const el=hwOverlay(html,col||'#4ae8ff'); el.querySelector('.hwbox').style.background='#eef8fb'; el.querySelector('.hwbox').style.color='#0e2430'; if(K)K.ui=el; const close=()=>{ el.remove(); if(K&&K.ui===el)K.ui=null; };
   if(!modal)el.addEventListener('click',e=>{ if(e.target===el)close(); }); el.close=close; el.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); close(); })); return el; }
 const SJX='<button class="mbtn gray" data-x="1" style="position:sticky;top:0;float:right;padding:4px 10px;z-index:2">✕</button>';
 // --- the journal
@@ -14975,9 +15000,11 @@ const SJ_SPECIES={human:['🧑','Humans','From Earth. Curious, stubborn, and fam
   pellari:['🐸','The Pellari','Small, green and amphibious, from the swamp world Pell. Brilliant scientists. They sleep in warm water and can hold their breath for an hour.'],
   brakk:['🪨','The Brakk','Huge, orange and stony, from a high-gravity world. Gentle giants who love machines, loud music and cooking with far too much pepper.'],
   norr:['🦾','The Norr','One great eye and two extra mechanical arms they build themselves. Famous traders and even more famous storytellers.'],
+  auralith:['💎','The Auralith','The people of Aurelia-9: tall and gentle, with crests of crystal that glow with their feelings (gold means happy). They speak in light and song, and grow their homes from crystal.'],
   robot:['🤖','Synthetic crew','Thinking machines who serve as full crew members. Unit 7 is the Wayfinder\'s, and it is learning to paint.']};
 const SJ_PLANETS={tavros:['🪐','Tavros','A ringed gas giant in the Halcyon Drift. Its storm (the red spot) is wider than two Earths.'],lumen:['🌍','Lumen','A blue ocean world with green island chains. Home to a peaceful UWEC research colony.'],
-  orrin:['🌑','Orrin-4','A gray, cratered moon of Tavros. No air, no water... but your scan found buried metal in a perfect hexagon.']};
+  orrin:['🌑','Orrin-4','A gray, cratered moon of Tavros. No air, no water... but your scan found buried metal in a perfect hexagon.'],
+  aurelia:['🌏','Aurelia-9','A living world in the Corvane Reach. Breathable air, gravity 0.8 of Earth\'s, rocks that float, lantern trees, a river that glows, and the Auralith.'],shroud:['🌫️','The Vesper Shroud','A dark nebula that ships avoid. On the Old Ones\' star map, one of its stars blinks red.']};
 const SJ_MYST=[['hamster','🐹','The escape artist','Ensign Taral\'s hamster, Captain Nibbles, keeps getting out.'],['ghost','👻','The ghost of Stateroom 2-8','The crew say the sealed stateroom hums at night.'],['vent','🕳️','Eyes in the vent','Something with green eyes lives in the Deck 2 vents.'],
   ['models','🛸','The old model room','A forgotten club room behind a loose panel.'],['panel','🔩','The maintenance tunnel','A panel in Engineering that is "definitely not a secret tunnel".'],['nook','🪟','The engine view nook','The best view on the ship, at the end of the crawlway.'],
   ['brew','☕','The BrewMaster\'s rhymes','The coffee machine speaks only in rhyme.'],['rook','😴','Asleep on duty','Ensign Rook naps on night watch.'],['fern','🌿','The whispering fern','A fern in the arboretum that seems to whisper.'],['paint','🎨','Unit 7\'s paintings','A robot learning to paint.'],
@@ -14986,22 +15013,24 @@ const SJ_MYST=[['hamster','🐹','The escape artist','Ensign Taral\'s hamster, C
 const SJ_ODD=[['shell','a spiral shell','🐚',1,73.5,115.5,'A spiral shell that hums when you hold it to your ear. Not from any ocean on record.'],['die','a twelve-sided die','🎲',2,75.2,121,'A twelve-sided die. Every face shows a 7.'],['sock','a lone sock','🧦',3,40,108,'A lone sock, warm from the core. Torran swears it isn\'t his.'],
   ['glass','a glass planet','🔮',1,75,97,'A glass marble with a tiny planet inside. The clouds move.'],['duck','a rubber duck','🦆',3,30.5,27.5,'A rubber duck in a tiny UWEC uniform, on top of the crates.'],['radio','an old radio','📻',1,20,106,'An old radio. When you switch it on, between the static, something counts in prime numbers.']];
 let sjJEl=null, sjJTab='missions';
-function sjJournal(tab){ const K=sjK; if(!K)return; if(tab)sjJTab=tab; if(!K.done.journal){ K.done.journal=true; sjSave(); if(!K.done.ch1&&K.done.welcome)setTimeout(()=>sjTourTick('📓 Your journal keeps your missions, crew notes, species, planets, artifacts and mysteries.'),50); }
-  if(sjJEl)sjJEl.remove(); const tabs=[['missions','🎯 Missions'],['crew','👥 Crew'],['species','👽 Species'],['planets','🪐 Planets'],['artifacts','🗿 Artifacts'],['mysteries','❓ Mysteries'],['map','🗺️ Map'],['logs','📜 Logs']];
+function sjJournal(tab){ const K=sjK||auK; if(!K)return; if(tab)sjJTab=tab; if(!sjK&&sjJTab==='map')sjJTab='missions'; if(!K.done.journal){ K.done.journal=true; sjSave(); if(!K.done.ch1&&K.done.welcome)setTimeout(()=>sjTourTick('📓 Your journal keeps your missions, crew notes, species, planets, artifacts and mysteries.'),50); }
+  if(sjJEl)sjJEl.remove(); const tabs=[['missions','🎯 Missions'],['crew','👥 Crew'],['species','👽 Species'],['planets','🪐 Planets'],['artifacts','🗿 Artifacts'],['mysteries','❓ Mysteries'],['map','🗺️ Map'],['logs','📜 Logs']].filter(t=>sjK||t[0]!=='map');
   let h=SJX+'<div style="font:900 19px sans-serif;color:#0a6a7a">📓 Captain\'s Journal</div><div style="font:700 12px sans-serif;opacity:.8">'+(K.cap?K.cap.rank+' '+K.cap.name+' · '+K.cap.title:'')+'</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin:8px 0">'+tabs.map(([k,l])=>'<button class="ibtn'+(k===sjJTab?'':' gray')+'" data-t="'+k+'" style="padding:4px 8px;font-size:12px">'+l+'</button>').join('')+'</div><div>';
   const row=(ic,t,d,dim)=>'<div style="display:flex;gap:8px;margin:6px 0;padding:6px 8px;background:'+(dim?'#dde6ea':'#fff')+';border-radius:10px;opacity:'+(dim?0.6:1)+'"><div style="font-size:22px">'+ic+'</div><div><b>'+t+'</b><div style="font-weight:600;font-size:13px">'+d+'</div></div></div>';
-  if(sjJTab==='missions'){ h+='<div style="font:900 14px sans-serif;margin-top:4px">Chapter 1: First Command</div>'; for(const s of sjSteps(K))h+=row(s[0]?'✅':'⬜',s[1],s[2]||'',s[0]); h+='<div style="font:900 14px sans-serif;margin-top:10px">Optional assignments</div>';
+  if(sjJTab==='missions'){ if(K.done.ch1){ h+='<div style="font:900 14px sans-serif;margin-top:4px">Chapter 2: First Contact'+(K.done.ch2?' 🏆':'')+'</div>'; for(const s of sjSteps2(K))h+=row(s[0]?'✅':'⬜',s[1],'',s[0]); h+='<details style="margin-top:8px"><summary style="font:900 14px sans-serif;cursor:pointer">Chapter 1: First Command 🏆</summary>'; for(const s of sjSteps(K))h+=row(s[0]?'✅':'⬜',s[1],s[2]||'',s[0]); h+='</details>'; }
+    else { h+='<div style="font:900 14px sans-serif;margin-top:4px">Chapter 1: First Command</div>'; for(const s of sjSteps(K))h+=row(s[0]?'✅':'⬜',s[1],s[2]||'',s[0]); } h+='<div style="font:900 14px sans-serif;margin-top:10px">Optional assignments</div>';
     for(const s of sjSideSteps(K))h+=row(s[0]?'✅':'🔹',s[1],s[2],s[0]); }
   else if(sjJTab==='crew'){ for(const key in SJ_CREW){ const c=SJ_CREW[key], met=K.met[key]; const f=K.fr[key]||0; h+=row(met?['','🟦','🟧','🟪'][c.div==='cmd'?1:c.div==='ops'?2:c.div==='sci'?3:0]||'⬛':'❔',met?c.n:'Not met yet',met?c.job+' · '+(SJ_SPECIES[c.sp]||['','',''])[1]+' · friendship '+'💙'.repeat(Math.min(5,f))+'🤍'.repeat(Math.max(0,5-f))+(K.notes[key]?'<br>📝 '+K.notes[key]:''):'Somewhere aboard.',!met); }
     h+='<div style="font:600 12px sans-serif;margin-top:6px">Uniform colors: 🟦 teal is Command, 🟧 amber is Operations and Engineering, 🟪 violet is Science and Medical. Gold pips show rank (4 for a captain).</div>'; }
-  else if(sjJTab==='species'){ for(const k in SJ_SPECIES){ const known=Object.keys(SJ_CREW).some(c=>K.met[c]&&SJ_CREW[c].sp===k)||k==='human'; const s=SJ_SPECIES[k]; h+=row(known?s[0]:'❔',known?s[1]:'Unknown species',known?s[2]:'Meet one to learn about them.',!known); } }
+  else if(sjJTab==='species'){ for(const k in SJ_SPECIES){ const known=Object.keys(SJ_CREW).some(c=>K.met[c]&&SJ_CREW[c].sp===k)||k==='human'||K.found['sp_'+k]||(k==='auralith'&&K.done.c2_song); const s=SJ_SPECIES[k]; h+=row(known?s[0]:'❔',known?s[1]:'Unknown species',known?s[2]:'Meet one to learn about them.',!known); } }
   else if(sjJTab==='planets'){ for(const k in SJ_PLANETS){ const p=SJ_PLANETS[k], known=K.found['pl_'+k]; h+=row(known?p[0]:'❔',known?p[1]:'Uncharted',known?p[2]:'Look through the telescope, the astronomy displays or the science console.',!known); } }
   else if(sjJTab==='artifacts'){ for(const o of SJ_ODD){ const got=K.odd.includes(o[0]); h+=row(got?o[2]:'❔',got?o[1][0].toUpperCase()+o[1].slice(1):'Missing oddity',got?o[6]+(K.shelf.includes(o[0])?' (on your shelf)':' (put it on the shelf in your ready room)'):'Hidden somewhere aboard.',!got); }
-    h+=row(K.done.signal?'📡':'❔',K.done.signal?'The Orrin signal':'???',K.done.signal?'A mathematical signal from inside Orrin-4. Dr. Nimi says it is thousands of years old.':'Not found yet.',!K.done.signal); }
+    h+=row(K.done.signal?'📡':'❔',K.done.signal?'The Orrin signal':'???',K.done.signal?'A mathematical signal from inside Orrin-4. Dr. Nimi says it is thousands of years old.':'Not found yet.',!K.done.signal);
+    if(K.done.ch1)h+=row(K.done.c2_art?'🗿':'❔',K.done.c2_art?'The Star Seed':'???',K.done.c2_art?'An Old One artifact from the Hollow on Aurelia-9, about 12,000 years old. Inside is a star map of a whole network of stars. One red star blinks in the Vesper Shroud.':'Not found yet.',!K.done.c2_art); }
   else if(sjJTab==='mysteries'){ const n=SJ_MYST.filter(m=>K.found['m_'+m[0]]).length; h+='<div style="font-weight:800">Found '+n+' of '+SJ_MYST.length+'</div>'; for(const m of SJ_MYST){ const f=K.found['m_'+m[0]]; h+=row(f?m[1]:'❔',f?m[2]:'Undiscovered',f?m[3]:'Keep exploring. Talk to everyone. Look everywhere.',!f); } }
   else if(sjJTab==='map'){ h+='<div style="display:flex;gap:6px;margin-bottom:6px">'+[1,2,3].map(n=>'<button class="ibtn'+(n===(K.mapD||sjDeckOf(pl.p[1]+0.2))?'':' gray')+'" data-md="'+n+'">Deck '+n+'</button>').join('')+'</div><canvas id="sjMap" width="460" height="640" style="width:100%;max-width:360px;display:block;margin:auto;border-radius:10px;background:#061820"></canvas>'; }
   else if(sjJTab==='logs'){ h+=(K.logs.length?K.logs.slice().reverse().map(l=>row('📜','Captain\'s log, stardate '+l.sd,esc(l.t))).join(''):'<div>No logs yet. Sit in the captain\'s chair on the bridge to record one.</div>'); }
-  h+='</div><button class="mbtn gray" id="sjTitleBtn" style="width:100%;margin-top:8px">🎬 Watch the title sequence</button><button class="mbtn" data-x="1" style="width:100%;margin-top:8px">Close</button>';
+  h+='</div>'+(sjK?'<button class="mbtn gray" id="sjTitleBtn" style="width:100%;margin-top:8px">🎬 Watch the title sequence</button>':'')+'<button class="mbtn" data-x="1" style="width:100%;margin-top:8px">Close</button>';
   const el=sjJEl=sjOverlay(h,'#4ae8ff'); const c0=el.close; el.close=()=>{ c0(); sjJEl=null; }; el.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',()=>{ sjJEl=null; }));
   el.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); sjJournal(b.dataset.t); })); el.querySelectorAll('[data-md]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); K.mapD=+b.dataset.md; sjJournal('map'); }));
   hwBtn(el,'sjTitleBtn',()=>{ el.close(); sjJEl=null; if(hwCv)hwCvEnd(); if(K.zoom)sjScope(false); sjIntro(true); }); if(sjJTab==='map')sjDrawMap(el.querySelector('#sjMap'),K.mapD||sjDeckOf(pl.p[1]+0.2)); }
@@ -15033,14 +15062,20 @@ function sjShelf(){ const K=sjK, can=K.odd.filter(k=>!K.shelf.includes(k)); if(c
   if(n===6&&!K.done.shelf6){ K.done.shelf6=true; coins+=25; updateHUD(); sjSave(); t+=' 🏆 The collection is complete! A hidden drawer slides open: 25 coins and a note from Admiral Voss: "Told you she takes care of you."'; } sjNote(t); }
 // --- Chapter 1: First Command. The tour, then Admiral Voss's orders: fly to Orrin-4, scan it, beam a probe down... and the signal.
 SJ_SPOTS.tgreet={r:'transit',d:2,x:45.6,z:26,ry:0.5,pose:'stand'}; SJ_SPOTS.barchess={r:'bar',d:2,x:24,z:141.9,ry:Math.PI,pose:'sit'}; SJ_PLAN.nimi[2]='barchess'; SJ_SPOTS.sciaside={r:'bridge',d:1,x:34.6,z:25.9,ry:PI2,pose:'stand'}; // Nimi waits beside the science console, not on it
-function sjStorySpots(K){ const D=K.done, s={}; if(D.ch1)return s; if(!D.tour)s.zyrak='tgreet'; else s.zyrak='xo';
+SJ_SPOTS.tpadZ={r:'transit',d:2,x:46.4,z:19.2,ry:Math.PI,pose:'stand'}; SJ_SPOTS.tpadN={r:'transit',d:2,x:49.6,z:19.2,ry:Math.PI,pose:'stand'}; // the away team waits on the Beamer's pads
+function sjStorySpots(K){ const D=K.done, s={}; if(D.ch1){ if(D.ch2)return s; Object.assign(s,{maya:'helm',taral:'com',vorne:'tac',zyrak:'xo'}); s.nimi=D.c2_nav&&!D.c2_scan?'sciaside':'sci'; if(D.c2_scan&&!D.c2_land){ s.zyrak='tpadZ'; s.nimi='tpadN'; } return s; }
+  if(!D.tour)s.zyrak='tgreet'; else s.zyrak='xo';
   if(D.voss){ Object.assign(s,{maya:'helm',taral:'com',vorne:'tac'}); s.nimi=D.scan&&!D.beam?'labn':D.scan?'sci':'sciaside'; } return s; }
 const SJ_TOUR=[['met','maya','Meet Lt. Maya Chen, your pilot, on the bridge (Deck 1)'],['met','nimi','Meet Dr. Nimi Qor in the science lab (Deck 2)'],['met','torran','Meet Chief Engineer Torran in Engineering (Deck 3)'],['met','unit7','Find Unit 7 in the Deck 2 corridor'],
   ['met','graft','Visit Dr. Graft in the medical bay (Deck 2)'],['done','t_quarters','See your quarters (Deck 1)'],['met','jax','Meet Old Jax at the Gravity Well (Deck 2, at the stern)'],['done','t_obs','Visit the observation deck (Deck 1, at the stern)'],
   ['done','journal','Open your 📓 Journal'],['done','console','Try a console on the bridge']];
 function sjSteps(K){ const D=K.done, out=[[!!D.welcome,'Beam aboard and meet Commander Zyrak']]; for(const [t,k,n] of SJ_TOUR)out.push([t==='met'?!!K.met[k]:!!D[k],n]);
   out.push([!!D.voss,'Answer Admiral Voss from the captain\'s chair'],[!!D.nav,'Set a course for Orrin-4 at the helm'],[!!D.scan,'Scan Orrin-4 at the science console'],[!!D.beam,'Beam a probe down to Orrin-4 (the Beamer, Deck 2)'],[!!D.site,'Try a site-to-site beam to the bridge'],[!!D.signal,'Find out what\'s down there']); return out; }
+function sjSteps2(K){ const D=K.done; return [[!!D.c2_voss,'Hear Admiral Voss\'s new orders in the captain\'s chair'],[!!D.c2_nav,'Set a course for Aurelia-9'],[!!D.c2_scan,'Scan Aurelia-9: life signs, atmosphere and gravity'],[!!D.c2_land,'Beam down with Commander Zyrak and Dr. Nimi'],
+    [!!D.c2_hide,'Find the Auralith village'],[!!D.c2_song,'Speak to the Auralith through the Song Stone'],[!!D.c2_elder,'Meet Elder Sohl and hear their story'],[!!D.c2_fix,'Help Tam repair the song-caster'],[!!D.c2_symbol,'See the symbol on the Old Stone'],
+    [!!D.c2_art,'Find and scan the Old Ones\' artifact in the Hollow'],[!!D.ch2,'Beam up and report to Admiral Voss']]; }
 function sjSideSteps(K){ const D=K.done, F=K.found; return [[K.shelf.length>=6,'The Voss Collection','Find the six oddities hidden aboard and put them on your ready-room shelf ('+K.shelf.length+'/6).'],[!!D.hamDone,'The escape artist','Help Ensign Taral find Captain Nibbles the hamster.'],
+    ...(D.c2_land?[[AU_LIFE.every(q=>F['f_'+q[0]]),'Field biologist','Scan a hopling, a drifter and a lantern tree on Aurelia-9 ('+AU_LIFE.filter(q=>F['f_'+q[0]]).length+'/3).'],[!!F.au_sky,'The Floating Stair','Climb the floating rocks on Aurelia-9 all the way up to the Sky Garden.']]:[]),
     [!!D.chess,'Beat the chess champion','Someone at the Gravity Well is undefeated in 212 games.'],[Object.keys(SJ_CREW).filter(k=>(K.fr[k]||0)>=3).length>=5,'Friends aboard','Become good friends (3 💙) with five of the crew. Friends invite you to their quarters.'],[(K.arc||0)>=45,'Asteroid ace','Survive 45 seconds in Asteroid Dodger (best: '+(K.arc||0)+'s).']]; }
 function sjGoal(K){ const D=K.done, c=K.crew, G1=SJC.G[1];
   if(!K.cap)return {t:'Choose your captain'}; if(!D.welcome)return {t:'Talk to Commander Zyrak',p:sjAt(c.zyrak)};
@@ -15051,10 +15086,16 @@ function sjGoal(K){ const D=K.done, c=K.crew, G1=SJC.G[1];
   if(!D.beam)return {t:'Go to the Beamer (Deck 2, at the bow) and beam a probe down',p:[48,SJC.G[2],28,2,1.6]};
   if(!D.site)return {t:'Step onto the center pad of the Beamer',p:[48,SJC.G[2],20.5,2]};
   if(!D.ch1)return {t:'Listen to the signal on the bridge',p:[48,G1,24,1]};
-  return {t:'Chapter 1 complete! Explore, make friends and find mysteries. Chapter 2 is coming.'}; }
+  if(!D.c2_voss)return {t:'Sit in the captain\'s chair: Admiral Voss has new orders',p:[48,G1,27.6,1]};
+  if(!D.c2_nav)return {t:'Set a course for Aurelia-9 at the helm',p:[44.5,G1,17.2,1,1.6]};
+  if(!D.c2_scan)return {t:'Scan Aurelia-9 at the science console (bridge, left side)',p:[31.8,G1,24,1,1.6]};
+  if(!D.c2_land)return {t:'Go to the Beamer (Deck 2, at the bow): your away team is waiting',p:[48,SJC.G[2],28,2,1.6]};
+  if(!D.c2_art)return {t:'Beam back down to Aurelia-9 from the Beamer (Deck 2)',p:[48,SJC.G[2],28,2,1.6]};
+  if(!D.ch2)return {t:'Report to Admiral Voss from the captain\'s chair on the bridge',p:[48,G1,27.6,1]};
+  return {t:'Chapter 2 complete! Explore the ship, or beam down to Aurelia-9. Chapter 3 is coming.'}; }
 function sjTourTick(text){ const K=sjK; sjSave(); const all=SJ_TOUR.every(([t,k])=>t==='met'?K.met[k]:K.done[k]); const n=SJ_TOUR.filter(([t,k])=>t==='met'?K.met[k]:K.done[k]).length;
   const L=[[null,text+' (Tour: '+n+'/'+SJ_TOUR.length+')']]; if(all&&!K.done.tour){ K.done.tour=true; sjSave(); L.push([null,'📡 Ensign Taral, over the comm: "Captain! A priority message from Fleet Admiral Voss. I\'ll put it through to your chair on the bridge."']); } hwConvo(L); }
-function sjStoryAction(K,me,md){ const D=K.done; if(D.nav&&!D.scan&&md===1&&Math.hypot(me[0]-32.8,me[2]-24)<1.8)return {label:'🔬 Scan Orrin-4 (science console)',fn:()=>sjSciOpen()}; if(D.scan&&!D.beam&&md===2&&Math.hypot(me[0]-48,me[2]-29.2)<2.4)return {label:'🎛️ Beam the probe to Orrin-4',fn:()=>sjTransitConsole()}; if(D.beam&&!D.site&&md===2&&Math.hypot(me[0]-48,me[2]-20.5)<1.4)return {label:'✨ Beam to the bridge',fn:()=>sjSiteToSite([48,SJC.G[1],24.5],0,()=>sjSignal())}; return null; }
+function sjStoryAction(K,me,md){ const D=K.done; if(D.ch1&&!D.ch2){ if(D.c2_nav&&!D.c2_scan&&md===1&&Math.hypot(me[0]-32.8,me[2]-24)<1.8)return {label:'🔬 Scan Aurelia-9 (science console)',fn:()=>sjScan2()}; if(D.c2_scan&&!D.c2_art&&md===2&&Math.hypot(me[0]-48,me[2]-29.2)<2.4)return {label:D.c2_land?'🎛️ Beam down to Aurelia-9':'🎛️ Beam the away team down',fn:()=>sjTransitConsole()}; } if(D.nav&&!D.scan&&md===1&&Math.hypot(me[0]-32.8,me[2]-24)<1.8)return {label:'🔬 Scan Orrin-4 (science console)',fn:()=>sjSciOpen()}; if(D.scan&&!D.beam&&md===2&&Math.hypot(me[0]-48,me[2]-29.2)<2.4)return {label:'🎛️ Beam the probe to Orrin-4',fn:()=>sjTransitConsole()}; if(D.beam&&!D.site&&md===2&&Math.hypot(me[0]-48,me[2]-20.5)<1.4)return {label:'✨ Beam to the bridge',fn:()=>sjSiteToSite([48,SJC.G[1],24.5],0,()=>sjSignal())}; return null; }
 // --- meeting people, and talking to them after that
 const SJ_MEET={
   maya:k=>[[k,'Captain on the bridge! Sorry, I always wanted to say that. Lieutenant Maya Chen, pilot and navigator.'],[k,'I can fly anything with an engine. Once I flew a cargo hauler through an asteroid field backwards. Long story. Involved a bet.'],[sjK.me,'Then I\'m in good hands, Lieutenant.'],[k,'The best! When we get orders, the helm is right here. Just say where.']],
@@ -15097,12 +15138,12 @@ function sjZyrakTalk(){ const K=sjK, a=K.crew.zyrak; hwTalk('Commander Zyrak',[[
     ["And why do humans shake hands?",[["Long ago it showed you weren't holding a weapon.","Logical! The Veyr touch stalks for the same reason. Although our stalks are rarely armed."],["It's just a friendly way to say hello.","Friendly. I will practice. Please do not be alarmed if I shake your hand for nine minutes."]]]],
     ()=>{ K.done.zyHuman=true; K.fr.zyrak=Math.min(5,(K.fr.zyrak||0)+1); K.notes.zyrak='Studying human traditions. Now knows about birthdays and handshakes.'; sjSave(); hwConvo([[a,'Thank you, Captain. This has been... enjoyable. I believe that is the word.']]); }); }
 // --- the captain's chair
-function sjSitChair(){ const K=sjK; K.sit=true; pl.p=[48,SJC.G[1],27.6]; pl.v=[0,0,0]; yaw=0; pitch=-0.05; sfx('buy'); if(!K.done.voss&&K.done.tour){ sjVoss(); return; } sjChairMenu(); }
+function sjSitChair(){ const K=sjK; K.sit=true; pl.p=[48,SJC.G[1],27.6]; pl.v=[0,0,0]; yaw=0; pitch=-0.05; sfx('buy'); if(!K.done.voss&&K.done.tour){ sjVoss(); return; } if(K.done.ch1&&!K.done.c2_voss){ sjVoss2(); return; } if(K.done.c2_art&&!K.done.ch2){ sjVoss3(); return; } sjChairMenu(); }
 function sjStand(){ const K=sjK; if(!K)return; K.sit=false; pl.p=[48,SJC.G[1],26.2]; pl.v=[0,0,0]; }
 function sjChairMenu(){ const K=sjK; const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#0a6a7a">💺 The captain\'s chair</div><div style="margin:4px 0 8px">The arm panels light up under your hands. The bridge is yours.</div>'+
-    (K.done.tour&&!K.done.voss?'<button class="mbtn" id="sjV" style="width:100%;margin:4px 0">📡 Answer Admiral Voss</button>':'')+
+    (K.done.tour&&!K.done.voss||K.done.ch1&&!K.done.c2_voss||K.done.c2_art&&!K.done.ch2?'<button class="mbtn" id="sjV" style="width:100%;margin:4px 0">📡 Answer Admiral Voss</button>':'')+
     '<button class="mbtn gray" id="sjLog" style="width:100%;margin:4px 0">📜 Record a captain\'s log</button><button class="mbtn gray" id="sjRA" style="width:100%;margin:4px 0">🚨 Red alert drill</button><button class="mbtn gray" id="sjYA" style="width:100%;margin:4px 0">🟡 Yellow alert (just for fun)</button><button class="mbtn" id="sjUp" style="width:100%;margin:4px 0">🧍 Stand up</button>','#13808a');
-  hwBtn(el,'sjV',()=>{ el.close(); sjVoss(); }); hwBtn(el,'sjUp',()=>{ el.close(); sjStand(); }); hwBtn(el,'sjLog',()=>{ el.close(); sjLogWrite(); });
+  hwBtn(el,'sjV',()=>{ el.close(); if(!K.done.voss)sjVoss(); else if(!K.done.c2_voss)sjVoss2(); else sjVoss3(); }); hwBtn(el,'sjUp',()=>{ el.close(); sjStand(); }); hwBtn(el,'sjLog',()=>{ el.close(); sjLogWrite(); });
   hwBtn(el,'sjRA',()=>{ el.close(); K.alert=7; K.alertBeep=0; const v=K.crew.vorne; if(v.g.visible)odSay(K,v,'Red alert! Battle stations! ...This is a drill. Nobody panic. Unit 7, stop panicking.'); hwNote('🚨 RED ALERT drill! The lights flash red and the crew run to their stations. On real ships, crews drill often so they know what to do without thinking.'); });
   hwBtn(el,'sjYA',()=>{ el.close(); const m=K.crew.maya; if(m.g.visible)odSay(K,m,'Yellow alert! Which means... everyone be slightly more careful?'); }); }
 function sjLogWrite(){ const K=sjK, sd=(48900+Math.floor((K.clock||0)/12)/10).toFixed(1); const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#0a6a7a">📜 Captain\'s log, stardate '+sd+'</div><textarea id="sjLt" maxlength="400" style="width:100%;height:110px;margin:8px 0;font:600 14px sans-serif;border-radius:8px;padding:6px" placeholder="Captain\'s log... What happened today?"></textarea><button class="mbtn" id="sjLs" style="width:100%">💾 Save log</button>','#13808a');
@@ -15122,33 +15163,58 @@ function sjVoss(){ const K=sjK, V=sjVossWho(K), z=K.crew.zyrak; sjVsShow('voss')
   hwConvo([[V,'Captain '+K.cap.last+'. It\'s good to see you in that chair. It suits you.'],[V,'I\'ll be brief. Six days ago our listening post on Lumen caught something odd coming from Orrin-4, a dead moon of the gas giant Tavros. A pattern, hidden under the static.'],
     [V,'Probably nothing. Probably. But I\'d like the Wayfinder to take a look before anyone else does.'],[sjK.me,'Understood, Admiral. We\'re on our way.'],[V,'Set course for Orrin-4. Scan it. If you find anything, send a probe down with the Beamer. And Captain... trust your crew. They\'re the best in the fleet. Voss out.',()=>sjVsShow(null)],
     [z,'Shall I have Lieutenant Chen lay in a course, Captain?'],[null,'🎯 New orders: set a course for Orrin-4 at the helm or navigation console (in front of you).']],()=>{ K.done.voss=true; sjSave(); }); }
+function sjVoss2(){ const K=sjK, V=sjVossWho(K), z=K.crew.zyrak, m=K.crew.maya; sjVsShow('voss'); sfx('radio');
+  hwConvo([[V,'Captain. Lumen has decoded more of the Orrin signal. Under the prime numbers is a map: lines joining stars, like a net.'],[V,'One line ends at Aurelia-9, a living world in the Corvane Reach. Last week a survey drone saw strange pulses of light in its sky... and a village made of crystal.'],
+    [V,'No one from the Union has ever met the people who live there. You will be the first. That is not a small thing, Captain.'],[sjK.me,'We\'ll go gently, Admiral.'],
+    [V,'First-contact rules: listen first, help if you can, and never frighten anyone. Take Commander Zyrak and Dr. Qor with you. Voss out.',()=>sjVsShow(null)],[z,'Lieutenant Chen, prepare a course for Aurelia-9.'],[m.g.visible?m:null,'Aurelia-9! I\'ve always wanted to see a crystal forest. Ready when you are, Captain.'],
+    [null,'🎯 Chapter 2: First Contact. Set a course for Aurelia-9 at the helm (in front of you).']],()=>{ K.done.c2_voss=true; sjSave(); }); }
+function sjVoss3(){ const K=sjK, V=sjVossWho(K), z=K.crew.zyrak; sjVsShow('voss'); sfx('radio');
+  hwConvo([[V,'Captain. I\'ve read Dr. Qor\'s report. Tell me in your own words.'],[sjK.me,'The Auralith are safe, and they\'re our friends now. But the makers of the hexagon on Orrin-4 also built a door on Aurelia-9. And this artifact holds a map.'],
+    [V,'A map with one red star, deep in the Vesper Shroud.'],[V,'Captain, this week three more listening posts reported rings of light in the sky. Over three different worlds.'],
+    [V,'The signal. The hexagon. The door. The pulses. They are not separate mysteries. They are pieces of something much, much larger.'],[z,'A network, Admiral. Older than any of us. And it is waking up.'],
+    [V,'Then we need to understand it before it finishes waking. Stand by for orders, Captain. And... well done. All of you. Voss out.',()=>sjVsShow(null)]],
+    ()=>{ K.done.ch2=true; coins+=60; updateHUD(); sjSave(); sjChapterCard(2); }); }
+function sjScan2(){ const K=sjK, R=K.scan2=K.scan2||{}; sjConsoleUsed(); const items=[['life','👥 Life signs','Millions of life signs: forests, flying creatures... and about 300 people in a village of crystal, north of a glowing river.'],['air','💨 Atmosphere','Nitrogen and oxygen, a little richer in oxygen than Earth\'s. Breathable! The computer says it should smell "like rain and cinnamon".'],['grav','🪨 Gravity','Eight tenths of Earth\'s, so you\'ll feel light on your feet. And some of the rocks FLOAT: they\'re full of a gas lighter than air.']];
+  const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#7044b8">🌏 Scanning Aurelia-9</div><div style="margin:4px 0">Run all three scans before the away team goes down.</div>'+items.map(([k,n,t])=>'<button class="mbtn'+(R[k]?' gray':'')+'" data-s="'+k+'" style="display:block;width:100%;margin:6px 0;text-align:left">'+(R[k]?'✅ ':'🔍 ')+n+(R[k]?'<div style="font:600 12px sans-serif">'+t+'</div>':'')+'</button>').join(''),'#7044b8');
+  el.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); const k=b.dataset.s; if(R[k])return; R[k]=1; sfx('buy'); if(items.every(q=>R[q[0]])){ el.close(); sjScan2Done(); } else sjScan2(); })); }
+function sjScan2Done(){ const K=sjK, n=K.crew.nimi, z=K.crew.zyrak; K.done.c2_scan=true; K.found.pl_aurelia=1; sjSave();
+  hwConvo([[null,'🌏 Scan complete: breathable air, gentle gravity (0.8 of Earth\'s), floating rocks, and about 300 people living in a crystal village.'],[n,'Breathable air, gentle gravity, and PEOPLE. Captain, this is what I joined the fleet for!'],
+    [z,'Captain, I recommend a small away team: you, Dr. Qor and myself. We will meet you at the Beamer.'],[null,'🎯 Go to the Beamer (Deck 2, at the bow). Your away team will be waiting on the pads.']]); }
+function sjBeamDown(){ const K=sjK; if(K.beamFx||traveling)return; pl.p=[48,SJC.G[2],20.5]; pl.v=[0,0,0]; sjSiteToSite([48,SJC.G[2],20.5],Math.PI,()=>{ if(sjK!==K)return; auArrive=true; portalSafe=[48,SJC.G[2],20.5]; travel('aurelia'); }); }
+let sjBeamIn=false;
+function auOpen(){ try{ return !!((JSON.parse(localStorage.getItem('blockstar_space')||'null')||{}).done||{}).c2_land; }catch(e){ return false; } }
 // --- the consoles
 function sjConsoleUsed(){ const K=sjK; if(!K.done.console){ K.done.console=true; sjSave(); if(!K.done.ch1&&K.done.welcome)setTimeout(()=>sjTourTick('🖥️ Consoles: helm and navigation, science, communications, tactical and engineering. Each one does something different.'),60); } }
-const SJ_PLACES2=[['orrin','🌑 Orrin-4','A dead moon of Tavros. Admiral Voss\'s orders.'],['lumen','🌍 Lumen','A blue ocean world with a research colony.'],['kettle','🛰️ Starbase Kettle Point','UWEC base and home of Admiral Voss.'],['drift','🌌 The Halcyon Drift','A glowing nebula, full of uncharted stars.']];
-function sjNavOpen(map){ const K=sjK; sjConsoleUsed(); const ready=K.done.voss&&!K.done.nav;
+const SJ_PLACES2=[['aurelia','🌏 Aurelia-9','A living world in the Corvane Reach. A village of crystal?'],['orrin','🌑 Orrin-4','A dead moon of Tavros. Admiral Voss\'s orders.'],['lumen','🌍 Lumen','A blue ocean world with a research colony.'],['kettle','🛰️ Starbase Kettle Point','UWEC base and home of Admiral Voss.'],['drift','🌌 The Halcyon Drift','A glowing nebula, full of uncharted stars.']];
+function sjNavOpen(map){ const K=sjK; sjConsoleUsed(); const ready=K.done.voss&&!K.done.nav, ready2=K.done.c2_voss&&!K.done.c2_nav;
   const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#0a6a7a">'+(map?'✨ Holographic star map':'🧭 Helm and navigation')+'</div><canvas id="sjNm" width="440" height="220" style="width:100%;border-radius:10px;background:#061820;margin:6px 0"></canvas>'+
-    (map?'<div>The Halcyon Drift: a region of young stars, gas giants and glowing nebulas. Tap a destination at the helm to plot a course.</div>':SJ_PLACES2.map(([k,n,d])=>'<button class="mbtn'+(k==='orrin'&&ready?'':' gray')+'" data-p="'+k+'" style="display:block;width:100%;margin:5px 0;text-align:left">'+n+'<div style="font:600 12px sans-serif;opacity:.85">'+d+'</div></button>').join('')+
+    (map?'<div>The Halcyon Drift: a region of young stars, gas giants and glowing nebulas. Tap a destination at the helm to plot a course.</div>':SJ_PLACES2.map(([k,n,d])=>'<button class="mbtn'+(k==='orrin'&&ready||k==='aurelia'&&ready2?'':' gray')+'" data-p="'+k+'" style="display:block;width:100%;margin:5px 0;text-align:left">'+n+'<div style="font:600 12px sans-serif;opacity:.85">'+d+'</div></button>').join('')+
     '<div style="display:flex;gap:6px;margin-top:6px"><button class="ibtn gray" id="sjSlow">🐢 Cruise slowly</button><button class="ibtn gray" id="sjFast">🚀 Cruise faster</button></div>'),'#13808a');
   sjDrawNav(el.querySelector('#sjNm'),K);
   hwBtn(el,'sjSlow',()=>{ K.cruise=6; toast('🐢 Cruising at impulse. Enjoy the view.'); }); hwBtn(el,'sjFast',()=>{ K.cruise=24; toast('🚀 Full impulse!'); });
   el.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); const k=b.dataset.p, m=K.crew.maya; el.close();
-    if(k==='orrin'&&ready){ hwConvo([[m,'Course laid in for Orrin-4, Captain. Ready when you are.'],[sjK.me,'Engage!',()=>sjWarp()]]); return; }
+    if(k==='orrin'&&ready){ K.warpTo='orrin'; hwConvo([[m,'Course laid in for Orrin-4, Captain. Ready when you are.'],[sjK.me,'Engage!',()=>sjWarp()]]); return; }
+    if(k==='aurelia'){ if(ready2){ K.warpTo='aurelia'; hwConvo([[m,'Course laid in for Aurelia-9, Captain. The Corvane Reach! I\'ve never been this far out.'],[sjK.me,'Engage!',()=>sjWarp()]]); } else hwConvo([[m.g.visible?m:null,K.done.c2_nav?'We\'re in orbit of Aurelia-9, Captain. Look out the front window!':'Aurelia-9? That\'s way out in the Corvane Reach. We\'d need orders from the Admiral first.']]); return; }
+    if(k==='orrin'&&K.done.c2_nav){ hwNote('🌑 Orrin-4 is far behind us now. We\'re in orbit of Aurelia-9.'); return; }
     if(k==='orrin'&&K.done.nav){ hwNote('🌑 We\'re already holding position at Orrin-4.'); return; }
     hwConvo([[m.g.visible?m:null,k==='lumen'?'Lumen\'s beautiful this time of year. But we have orders, Captain. Maybe next time!':k==='kettle'?'Home base! Admiral Voss would be glad to see us... once we have something to report.':'The Drift! Uncharted stars. One day, Captain. One day.']]); })); }
 function sjDrawNav(cv,K){ const x=cv.getContext('2d'), r=mulberry32(3); x.fillStyle='#061820'; x.fillRect(0,0,440,220); for(let i=0;i<120;i++){ x.fillStyle='rgba(255,255,255,'+(0.3+r()*0.6)+')'; x.fillRect(r()*440,r()*220,1.4,1.4); }
   const g=x.createRadialGradient(330,60,4,330,60,90); g.addColorStop(0,'rgba(200,80,220,.55)'); g.addColorStop(1,'rgba(200,80,220,0)'); x.fillStyle=g; x.fillRect(220,0,220,170);
-  const P=[[90,120,'Tavros','#d8a070',16],[120,140,'Orrin-4','#aaa',5],[230,170,'Lumen','#4a9ad8',9],[60,40,'Kettle Point','#7ff0ff',4],[340,60,'Halcyon Drift','#e8a0ff',3]]; x.font='bold 12px sans-serif';
+  const P=[[90,120,'Tavros','#d8a070',16],[120,140,'Orrin-4','#aaa',5],[380,180,'Aurelia-9','#6ad8c0',7],[230,170,'Lumen','#4a9ad8',9],[60,40,'Kettle Point','#7ff0ff',4],[340,60,'Halcyon Drift','#e8a0ff',3]]; x.font='bold 12px sans-serif';
   for(const [px,py,n,c,s] of P){ x.fillStyle=c; x.beginPath(); x.arc(px,py,s,0,7); x.fill(); x.fillStyle='#fff'; x.fillText(n,px+s+4,py+4); }
-  const wp=K.done.nav?[120,140]:[200,110]; x.fillStyle='#ffd23a'; x.beginPath(); x.moveTo(wp[0],wp[1]-7); x.lineTo(wp[0]+5,wp[1]+5); x.lineTo(wp[0]-5,wp[1]+5); x.fill(); x.fillText('Wayfinder',wp[0]+8,wp[1]-6);
-  if(K.done.voss&&!K.done.nav){ x.setLineDash([5,4]); x.strokeStyle='#ffd23a'; x.beginPath(); x.moveTo(wp[0],wp[1]); x.lineTo(120,140); x.stroke(); x.setLineDash([]); } }
+  const wp=K.done.c2_nav?[380,180]:K.done.nav?[120,140]:[200,110]; x.fillStyle='#ffd23a'; x.beginPath(); x.moveTo(wp[0],wp[1]-7); x.lineTo(wp[0]+5,wp[1]+5); x.lineTo(wp[0]-5,wp[1]+5); x.fill(); x.fillText('Wayfinder',wp[0]+8,wp[1]-6);
+  if(K.done.voss&&!K.done.nav||K.done.c2_voss&&!K.done.c2_nav){ const to=K.done.nav?[380,180]:[120,140]; x.setLineDash([5,4]); x.strokeStyle='#ffd23a'; x.beginPath(); x.moveTo(wp[0],wp[1]); x.lineTo(to[0],to[1]); x.stroke(); x.setLineDash([]); } }
 // the jump to warp: stars stretch, the camera kicks, and the moon is there when you drop out
 function sjWarp(){ const K=sjK; K.warp=4.5; K.warpFov=1; sfx('jet'); const m=K.crew.maya; if(m.g.visible)odSay(K,m,'Warp in three... two... one...'); $('tint').style.background='#bfe8ff'; $('tint').style.opacity=0.6; setTimeout(()=>{ $('tint').style.opacity=0; $('tint').style.background=''; },250); }
-function sjWarpEnd(){ const K=sjK; K.moon.visible=true; K.moon.position.set(110,45,-380); K.done.nav=true; K.found.pl_tavros=1; sjSave(); sfx('whoosh'); $('tint').style.background='#fff'; $('tint').style.opacity=0.7; setTimeout(()=>{ $('tint').style.opacity=0; $('tint').style.background=''; },300);
+function sjWarpEnd(){ const K=sjK; if(K.warpTo==='aurelia'){ K.warpTo=null; K.moon.visible=false; K.aur.visible=true; K.done.c2_nav=true; sjSave(); sfx('whoosh'); $('tint').style.background='#fff'; $('tint').style.opacity=0.7; setTimeout(()=>{ $('tint').style.opacity=0; $('tint').style.background=''; },300);
+    camera.fov=75; camera.updateProjectionMatrix(); const m=K.crew.maya; hwConvo([[m,'Dropping out of warp... now. Aurelia-9, Captain. Look at those colors!'],[null,'🌏 Aurelia-9: teal and violet, wrapped in pink clouds. Next: scan it at the science console (left side of the bridge).']]); return; }
+  K.moon.visible=true; K.moon.position.set(110,45,-380); K.done.nav=true; K.found.pl_tavros=1; sjSave(); sfx('whoosh'); $('tint').style.background='#fff'; $('tint').style.opacity=0.7; setTimeout(()=>{ $('tint').style.opacity=0; $('tint').style.background=''; },300);
   camera.fov=75; camera.updateProjectionMatrix(); const m=K.crew.maya; hwConvo([[m,'Dropping out of warp... now. Orrin-4, dead ahead, Captain. Look out the front window!'],[null,'🌑 Orrin-4: a gray moon, pocked with craters. Next: scan it at the science console (left side of the bridge).']]); }
 function sjSciOpen(){ const K=sjK; sjConsoleUsed(); const can=K.done.nav&&!K.done.scan; const decks={1:[],2:[],3:[]}; for(const k in K.crew){ const a=K.crew[k]; if(K.met[k])decks[a.d].push(a.c.sh+' ('+(sjRoomAt(a.d,a.g.position.x,a.g.position.z)||{n:'walking'}).n+')'); }
-  const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#7044b8">🔬 Science station</div>'+(can?'<button class="mbtn" id="sjScan" style="width:100%;margin:6px 0">🌑 Scan Orrin-4</button>':'')+
+  const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#7044b8">🔬 Science station</div>'+(can?'<button class="mbtn" id="sjScan" style="width:100%;margin:6px 0">🌑 Scan Orrin-4</button>':'')+(K.done.c2_nav&&!K.done.c2_scan?'<button class="mbtn" id="sjScan2" style="width:100%;margin:6px 0">🌏 Scan Aurelia-9</button>':'')+
     '<button class="mbtn gray" id="sjSys" style="width:100%;margin:6px 0">🪐 Scan the star system</button><div style="font:900 14px sans-serif;margin-top:8px">👥 Life signs: '+(Object.keys(K.crew).length+K.patrons.length+2)+' aboard</div>'+[1,2,3].map(n=>'<div style="margin:4px 0"><b>Deck '+n+':</b> '+(decks[n].join(', ')||'(no crew you know)')+'</div>').join('')+
     '<div style="font:600 12px sans-serif;opacity:.8">(+1 hamster, location unknown. +1 creature in the Deck 2 vents?)</div>','#7044b8');
+  hwBtn(el,'sjScan2',()=>{ el.close(); sjScan2(); });
   hwBtn(el,'sjSys',()=>{ el.close(); K.found.pl_tavros=1; K.found.pl_lumen=1; sjSave(); hwNote('🪐 System scan: the gas giant Tavros (rings of ice and rock, a storm wider than two Earths), the ocean world Lumen, and 14 moons. Added to your 📓 Journal under Planets.'+(K.cap.file==='scientist'?' 🔬 Your trained eye spots it: one moon of Tavros, Orrin-4, gives off a faint, regular radio pulse.':'')); });
   hwBtn(el,'sjScan',()=>{ el.close(); const pg=sjOverlay('<div style="font:900 18px sans-serif;color:#7044b8">🌑 Scanning Orrin-4...</div><div style="height:22px;background:#ddd;border-radius:10px;overflow:hidden;margin:10px 0"><div id="sjPb" style="height:100%;width:0;background:linear-gradient(90deg,#7044b8,#4ae8ff)"></div></div><div id="sjPt">Surface...</div>','#7044b8');
     let p=0; const steps=['Surface: rock and ice','Atmosphere: none','Gravity: one tenth of Earth','Subsurface: METAL?']; const iv=setInterval(()=>{ p+=4; const b=pg.querySelector('#sjPb'); if(!b){ clearInterval(iv); return; } b.style.width=Math.min(100,p)+'%'; pg.querySelector('#sjPt').textContent=steps[Math.min(3,Math.floor(p/26))];
@@ -15176,12 +15242,14 @@ function sjTacOpen(){ const K=sjK; sjConsoleUsed(); const big=K.cap&&K.cap.file=
   cv.addEventListener('pointerdown',e=>{ e.preventDefault(); if(!run&&time>0){ run=true; last=performance.now(); requestAnimationFrame(loop); return; } const r=cv.getBoundingClientRect(), px=(e.clientX-r.left)*320/r.width, py=(e.clientY-r.top)*260/r.height; const i=T.findIndex(t=>Math.hypot(t.x-px,t.y-py)<t.r+4); if(i>=0){ T.splice(i,1); sc++; sfx('laser'); } }); draw(); }
 // --- the Beamer: training, the probe, and site-to-site beaming
 function sjTransitConsole(){ const K=sjK, D=K.done, o=K.crew.ondo;
+  if(D.ch1&&D.c2_scan&&!D.c2_land){ hwConvo([[o,'Away team to the pads! Commander, Doctor, Captain... a first contact! My hands are shaking. Not on the controls, though. Never on the controls.'],[K.crew.zyrak,'Ready when you are, Chief.'],[o,'Energizing!']],()=>sjBeamDown()); return; }
+  if(D.ch1&&D.c2_land&&!D.c2_art){ hwConvo([[o.g.visible?o:null,'Back down to Aurelia-9, Captain? Commander Zyrak and Dr. Nimi are already on the surface. Energizing!']],()=>sjBeamDown()); return; }
   if(D.scan&&!D.beam){ hwConvo([[o,'Captain! Dr. Nimi called ahead. One probe, going down to Orrin-4. Ever run a Beamer console?'],[o,'Three dials: phase, pattern and focus. Lock each one while its needle is in the green. Easy. Mostly. Don\'t sneeze.']],()=>sjBeamGame()); return; }
   if(!D.site&&!D.beam){ hwConvo([[o.g.visible?o:null,'The Beamer is warmed up and ready, Captain. Nothing to beam yet, though. Come back when we have somewhere to go!']]); return; }
   if(!D.site){ hwNote('✨ Step onto the center pad to beam to the bridge.'); return; }
-  const dest=[['bridge','🧭 The bridge',[48,SJC.G[1],24.5],0],['lab','🔬 The science lab',[63,SJC.G[2],42],Math.PI/2],['eng','⚙️ Engineering',[48,SJC.G[3],80],0],['capq','🛏️ Your quarters',[34,SJC.G[1],46],-Math.PI/2],['bar','🍹 The Gravity Well',[48,SJC.G[2],118],Math.PI],['obs','🌌 The observation deck',[48,SJC.G[1],120],Math.PI]];
+  const dest=[['bridge','🧭 The bridge',[48,SJC.G[1],24.5],0],['lab','🔬 The science lab',[63,SJC.G[2],42],Math.PI/2],['eng','⚙️ Engineering',[48,SJC.G[3],80],0],['capq','🛏️ Your quarters',[34,SJC.G[1],46],-Math.PI/2],['bar','🍹 The Gravity Well',[48,SJC.G[2],118],Math.PI],['obs','🌌 The observation deck',[48,SJC.G[1],120],Math.PI]]; if(D.c2_land)dest.push(['aurelia','🌏 Beam down to Aurelia-9',null,0]);
   const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#b8761a">🎛️ The Beamer: site-to-site</div><div style="margin:4px 0">Chief Ondo: "Where to, Captain? Step on the pad, and I\'ll do the rest."</div>'+dest.map((d,i)=>'<button class="mbtn gray" data-i="'+i+'" style="display:block;width:100%;margin:4px 0;text-align:left">'+d[1]+'</button>').join(''),'#d38a1e');
-  el.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); el.close(); const d=dest[+b.dataset.i]; pl.p=[48,SJC.G[2],20.5]; sjSiteToSite(d[2],d[3]); })); }
+  el.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); el.close(); const d=dest[+b.dataset.i]; if(d[0]==='aurelia'){ sjBeamDown(); return; } pl.p=[48,SJC.G[2],20.5]; sjSiteToSite(d[2],d[3]); })); }
 function sjBeamGame(){ const K=sjK, wide=K.cap&&K.cap.file==='engineer'; const dials=[['Phase','#ffb84a'],['Pattern','#4ae8ff'],['Focus','#c89aff']];
   const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#b8761a">🎛️ Beamer console: probe to Orrin-4</div><div style="margin:4px 0">Tap <b>LOCK</b> while the needle is in the green.'+(wide?' (Your engineering training: wider green zones.)':'')+'</div><canvas id="sjBg" width="320" height="180" style="width:100%;max-width:400px;display:block;margin:auto;border-radius:10px;background:#1a1206"></canvas><button class="mbtn" id="sjLock" style="width:100%;margin-top:8px;font-size:18px">🔒 LOCK</button><div id="sjBs" style="text-align:center;font-weight:800;margin-top:6px"></div>','#d38a1e');
   const cv=el.querySelector('#sjBg'), x=cv.getContext('2d'); let i=0, t=0, last=performance.now(), done=false; const zones=dials.map((d,k)=>({c:0.25+Math.random()*0.5,w:wide?0.2:0.12,sp:1.4+k*0.5}));
@@ -15195,7 +15263,7 @@ function sjProbe(){ const K=sjK, o=K.crew.ondo; const g=grp(K.root,48,SJC.G[2]+0
   K.beam=2.5; sfx('zap'); K.probe=g; setTimeout(()=>{ if(sjK===K&&K.probe){ K.root.remove(K.probe); K.probe=null; sfx('whoosh'); } },1800);
   setTimeout(()=>{ if(sjK!==K)return; K.done.beam=true; sjSave(); hwConvo([[o,'Probe away! And... it landed. Right on top of the hexagon. Data coming in now.'],[o,'Nicely done, Captain! Now, how about a real ride? Site-to-site: from this pad straight to the bridge. Step onto the center pad!'],[null,'✨ Step onto the glowing center pad.']]); },2300); }
 // the beam: sparkles rise around you, a flash, and you're somewhere else
-function sjSiteToSite(to,ry,done){ const K=sjK; if(K.beamFx)return; const g=grp(K.root,pl.p[0],pl.p[1],pl.p[2]); const m=new THREE.MeshBasicMaterial({color:0xffd870,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}); m.userData.own=true;
+function sjSiteToSite(to,ry,done){ const K=sjK||auK; if(!K||K.beamFx)return; const g=grp(K.root,pl.p[0],pl.p[1],pl.p[2]); const m=new THREE.MeshBasicMaterial({color:0xffd870,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}); m.userData.own=true;
   const col=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,2.4,16,1,true),m); col.position.y=1.2; g.add(col); const sp=[]; for(let i=0;i<40;i++){ const s=mb(g,0.05,0.05,0.05,sjG(i%3?0xfff0b0:0x9ae8ff),0,0,0); s.userData={a:Math.random()*7,r:0.3+Math.random()*0.45,y:Math.random()*2.4,v:0.6+Math.random()}; sp.push(s); }
   K.beamFx={t:0,g,col,sp,to,ry,done,jumped:false}; sfx('zap'); camMode=camMode; }
 function sjBeamFxTick(K,dt){ const F=K.beamFx; F.t+=dt; const t=F.t; F.col.material.opacity=t<1.2?t/1.2*0.55:t<1.6?0.55:Math.max(0,0.55-(t-1.6)*0.5);
@@ -15208,8 +15276,10 @@ function sjSignal(){ const K=sjK, D=K.done; D.site=true; sjSave(); const n=K.cre
     [n,'Captain, from the way the signal has decayed, it is thousands of years old. Older than the Union. Older than my species\' first song.'],[z,'Then whoever built it has been waiting a very long time. The question is: waiting for what?'],
     [n,'One more thing. The signal repeats one word. Not in any language... in mathematics. It translates as a name.',()=>{ D.signal=true; }],[n,'"Meridian."'],[sjK.me,'Then let\'s find out who Meridian is. Ensign Taral, send everything to Admiral Voss. Lieutenant Chen... stand by.']],
     ()=>{ D.ch1=true; coins+=50; updateHUD(); sjSave(); sjChapterCard(); }); }
-function sjChapterCard(){ const el=sjOverlay('<div style="text-align:center"><div style="font:900 14px sans-serif;letter-spacing:4px;color:#13808a">SPACE JOURNEY</div><div style="font:900 30px sans-serif;color:#0a3a4a;margin:6px 0">CHAPTER 1 COMPLETE</div><div style="font:800 18px sans-serif;color:#7044b8">First Command</div>'+
-    '<div style="margin:12px 0">You took command of the Wayfinder, met your crew, and found a signal that has been waiting for thousands of years. 🪙 +50 coins.</div><div style="font:700 13px sans-serif;opacity:.85">Keep exploring: make friends, find the six oddities, catch a hamster, beat a chess champion... and uncover the ship\'s mysteries. Chapter 2, The Meridian Signal, is coming.</div><button class="mbtn" data-x="1" style="width:100%;margin-top:12px">Continue</button></div>','#f2c230'); sfx('coin'); }
+function sjChapterCard(n){ n=n||1; const C={1:['First Command','You took command of the Wayfinder, met your crew, and found a signal that has been waiting for thousands of years. 🪙 +50 coins.','Keep exploring: make friends, find the six oddities, catch a hamster, beat a chess champion... and uncover the ship\'s mysteries. Chapter 2, First Contact, starts now: Admiral Voss will call you in the captain\'s chair.'],
+    2:['First Contact','You made first contact with the Auralith, helped them hear their far villages again, and found an Old One star map. 🪙 +60 coins.','Beam down to Aurelia-9 any time from the Beamer: climb the Floating Stair, scan the wildlife, visit your new friends. Chapter 3, The Ship Has a Secret, is coming.']}[n];
+  const el=sjOverlay('<div style="text-align:center"><div style="font:900 14px sans-serif;letter-spacing:4px;color:#13808a">SPACE JOURNEY</div><div style="font:900 30px sans-serif;color:#0a3a4a;margin:6px 0">CHAPTER '+n+' COMPLETE</div><div style="font:800 18px sans-serif;color:#7044b8">'+C[0]+'</div>'+
+    '<div style="margin:12px 0">'+C[1]+'</div><div style="font:700 13px sans-serif;opacity:.85">'+C[2]+'</div><button class="mbtn" data-x="1" style="width:100%;margin-top:12px">Continue</button></div>','#f2c230'); sfx('coin'); }
 // --- the title sequence: a looping opening (the ship in four shots, then a jump to warp) with its own theme, until you tap to begin
 const SJ_LOOP=20, SJ_BEAT=60/72; // 24 beats at 72 per minute = one 20-second loop, for the pictures and the music
 function sjIntro(replay){ const K=sjK; if(K.cine)return; K.cine={t:0,began:false,replay:!!replay,back:{p:pl.p.slice(),yaw,pitch}}; const C=K.cine, B=C.B=[300,420,0];
@@ -15387,6 +15457,263 @@ function sjHamCatch(){ const K=sjK; K.ham.g.visible=false; K.done.hamGot=true; s
 // Dr. Nimi's chess challenge (the position is the same one as Dr. Vale's warm-up in Magnus PI, checked to have one winning first move)
 HW_PUZ.sj_nimi=Object.assign({},HW_PUZ.fork,{title:'Dr. Nimi Qor\'s chess challenge',intro:'White to move and win material. Dr. Nimi says: "Look for a move that attacks two things at once."'});
 
+// ================= SPACE JOURNEY: AURELIA-9 (Chapter 2: First Contact) =================
+// A living world in the Corvane Reach, reached from the Wayfinder's Beamer. Floating floatstone islands (a stair of them
+// spirals up to a Sky Garden), lantern trees, a river that glows, crystal spires, wildlife (drifters in the air and hoplings
+// on the ground), and the Auralith: tall, gentle people with glowing crystal crests who speak in light and song. Their
+// village is in the middle; the Hollow, an Old One ruin, is in the hill to the north. Commander Zyrak and Dr. Nimi follow
+// you as your away team. Progress is shared with the ship (localStorage 'blockstar_space', saved by sjSave through auK).
+// Everything here is made up.
+const AUC={G:20,spawn:[80.5,21,140.5],plaza:[80.5,72.5],caster:[94.5,72.5],tablet:[80.5,61.5],hollow:[80,21],art:[80.5,18.5],stair:[40,80],grove:[124,128],sky:[40,80]};
+function auRiverZ(x){ return 101+Math.round(5*Math.sin(x*0.06)); }
+function auStep(i){ const a=0.4+i*0.38, r=11.5-i*0.32; return [Math.round(AUC.stair[0]+Math.cos(a)*r),Math.round(AUC.stair[1]+Math.sin(a)*r),AUC.G+1+i]; } // the Floating Stair: [x,z,top]
+const AU_HUTS=[0,2,3,5].map(k=>{ const a=k*Math.PI/3+Math.PI/6; return [Math.round(80+Math.cos(a)*15),Math.round(72+Math.sin(a)*15),a]; });
+const AU_SPIRES=[[58,54,16,1],[104,52,19,-1],[60,92,12,1],[103,90,14,-1],[68,47,10,0],[64,36,13,1],[96,38,15,-1],[118,72,18,1],[36,58,14,-1],[130,40,12,1],[30,120,11,1],[142,142,13,-1],[104,142,9,1],[50,140,10,-1]];
+const AU_TREES=(()=>{ const r=mulberry32(88), T=[]; for(let i=0;i<26;i++){ const a=r()*6.28, d=3+r()*14; T.push([Math.round(AUC.grove[0]+Math.cos(a)*d),Math.round(AUC.grove[1]+Math.sin(a)*d*0.8),5+Math.floor(r()*4)]); }
+  for(const p of [[64,128],[98,124],[56,112],[110,84],[38,100],[124,60],[30,46],[70,150],[94,148],[140,96],[22,84],[60,22],[104,20]])T.push([p[0],p[1],5+Math.floor(r()*3)]); return T; })();
+const AU_SHARDS=[[54.5,AUC.G+1.8,auRiverZ(54)-3.5,'by the glowing river'],[auStep(5)[0]+0.5,auStep(5)[2]+1.8,auStep(5)[1]+0.5,'on the Floating Stair'],[126.5,AUC.G+1.8,130.5,'in the lantern grove']];
+function generateAurelia(s){ seed=s; world=new Uint8Array(N); meta=new Uint8Array(N); activeW.clear(); activeL.clear(); lavaSet.clear(); fires.clear(); lavaArr=null;
+  const P=(x,y,z,id)=>{ if(inB(x,y,z))world[idx(x,y,z)]=id; }, F=(x0,y0,z0,x1,y1,z1,id)=>{ for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)P(x,y,z,id); }, G=AUC.G;
+  const Hm=new Int16Array(W*D), at=(x,z)=>x+z*W;
+  for(let x=0;x<W;x++)for(let z=0;z<D;z++){ let h=G+2.2*Math.sin(x*0.07)+1.8*Math.cos(z*0.06)+1.4*Math.sin((x+z)*0.11)+1;
+    const flat=(cx,cz,r,f)=>{ const d=Math.hypot(x-cx,z-cz); if(d<r)h=G; else if(d<r+f)h=G+(h-G)*(d-r)/f; };
+    flat(80,72,19,7); flat(80,140,8,6); flat(AUC.stair[0],AUC.stair[1],14,4); if(Math.abs(x-80)<4&&z>36&&z<146)h=G; else if(Math.abs(x-80)<8&&z>36&&z<146)h=G+(h-G)*(Math.abs(x-80)-4)/4;
+    const rz=auRiverZ(x); if(Math.abs(z-rz)<7)h=Math.min(h,G+(Math.abs(z-rz)-2)*0.6); // the river bank slopes down to the water
+    { const d=Math.hypot(x-80,(z-21)*1.1); if(d<18)h=Math.max(h,G+10-d*0.62); } // the Hollow's hill
+    const e=Math.min(x,z,W-1-x,D-1-z); if(e<16)h+=(16-e)*1.35; // mountains all round
+    Hm[at(x,z)]=Math.max(G-3,Math.round(h)); }
+  for(let x=0;x<W;x++)for(let z=0;z<D;z++){ const h=Hm[at(x,z)]; F(x,1,z,x,h-3,z,ID.aurstone); F(x,h-2,z,x,h-1,z,ID.aursoil); P(x,0,z,ID.basalt); P(x,h,z,h>G+15?ID.aurstone:ID.aurgrass); }
+  // the glowing river: water over a bed with glowing crystals, and a stone bridge on the path
+  for(let x=0;x<W;x++){ const rz=auRiverZ(x); for(let z=rz-2;z<=rz+2;z++){ F(x,G-2,z,x,G+3,z,0); P(x,G-3,z,(x*7+z*3)%5===0?ID.aurcrystal:ID.aurstone); P(x,G-2,z,ID.water); P(x,G-1,z,ID.water); }
+    for(const z of [rz-3,rz+3])if(Hm[at(x,z)]<G)P(x,G-1,z,ID.aurgrass); }
+  for(let x=77;x<=83;x++){ const rz=auRiverZ(x); for(let z=rz-3;z<=rz+3;z++){ P(x,G,z,ID.aurstone); if(x===77||x===83)P(x,G+1,z,ID.aurstone); } }
+  // crystal spires: tall, leaning, glowing
+  for(const [sx,sz,hh,lean] of AU_SPIRES){ const base=Hm[at(sx,sz)]; for(let y=0;y<hh;y++){ const r=Math.max(0,2.2-y*2.2/hh), ox=Math.round(lean*y*0.18);
+      for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(dx*dx+dz*dz<=r*r+0.3)P(sx+dx+ox,base+1+y,sz+dz,ID.aurcrystal); } }
+  // the village: six round crystal-topped homes, each with a door that faces the plaza
+  for(const [hx,hz,a] of AU_HUTS){ for(let dx=-3;dx<=3;dx++)for(let dz=-3;dz<=3;dz++)for(let dy=1;dy<=5;dy++){ const d=Math.hypot(dx,dz,(dy-1)*0.9); if(d<3.4&&d>=2.4)P(hx+dx,G+dy,hz+dz,dy>=3?ID.aurcrystal:ID.aurstone); }
+    const ux=-Math.cos(a), uz=-Math.sin(a); for(let s=2;s<=3;s++)for(let dy=1;dy<=2;dy++)P(Math.round(hx+ux*s),G+dy,Math.round(hz+uz*s),0); }
+  // the song-caster (cracked) and the Old Stone
+  F(93,G+1,71,95,G+1,73,ID.aurstone); F(94,G+2,72,94,G+6,72,ID.aurcrystal);
+  F(79,G+1,60,81,G+4,60,ID.aurruin); P(80,G+5,60,ID.aurruin);
+  // the Hollow: a corridor into the hill and a six-sided room of Old One metal, with a pedestal in the middle
+  F(74,G+1,13,86,G+6,26,ID.aurruin); F(75,G+1,14,85,G+5,25,0); F(75,G,14,85,G,25,ID.aurruin);
+  for(let z=27;z<=36;z++){ F(78,G,z,82,G+4,z,ID.aurruin); F(79,G+1,z,81,G+3,z,0); } F(79,G+1,26,81,G+3,26,0);
+  F(77,G+1,36,83,G+6,36,ID.aurruin); F(79,G+1,36,81,G+3,36,0); for(let z=37;z<=40;z++){ F(79,G+1,z,81,G+4,z,0); F(79,G,z,81,G,z,ID.aurstone); }
+  for(const [x,z] of [[75,14],[85,14],[75,25],[85,25],[75,19],[85,20]])P(x,G+1,z,ID.aurcrystal); for(let x=76;x<=84;x+=2){ P(x,G+5,14,ID.aurcrystal); P(x,G+5,25,ID.aurcrystal); }
+  P(80,G+1,18,ID.aurruin);
+  // lantern trees: pale stalks with glowing blooms
+  for(const [tx,tz,th] of AU_TREES){ const b=Hm[at(tx,tz)]; if(b<G-1||Math.abs(tz-auRiverZ(tx))<5)continue; for(let y=1;y<=th;y++)P(tx,b+y,tz,ID.aurstalk); const c=b+th+1;
+    for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=-1;dy<=1;dy++){ if(Math.abs(dx)+Math.abs(dz)+Math.abs(dy)*1.5>3)continue; if(!world[idx(tx+dx,c+dy,tz+dz)])P(tx+dx,c+dy,tz+dz,ID.aurleaf); } }
+  // the Floating Stair: floatstone steps spiralling up to the Sky Garden
+  for(let i=0;i<14;i++){ const [sx,sz,top]=auStep(i); F(sx-1,top-1,sz-1,sx+1,top-1,sz+1,ID.aurstone); F(sx-1,top,sz-1,sx+1,top,sz+1,ID.aurgrass); P(sx,top-2,sz,ID.aurstone); }
+  { const [cx,cz]=AUC.sky, top=G+15; for(let dx=-6;dx<=6;dx++)for(let dz=-6;dz<=6;dz++){ const d=Math.hypot(dx,dz); if(d>5.6)continue; const deep=Math.round((5.6-d)*1.1); F(cx+dx,top-deep,cz+dz,cx+dx,top-1,cz+dz,ID.aurstone); P(cx+dx,top,cz+dz,ID.aurgrass); }
+    for(let y=1;y<=5;y++)P(cx,top+y,cz,ID.aurstalk); for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=-1;dy<=1;dy++)if(Math.abs(dx)+Math.abs(dz)+Math.abs(dy)*1.5<=3&&!world[idx(cx+dx,top+6+dy,cz+dz)])P(cx+dx,top+6+dy,cz+dz,ID.aurleaf);
+    for(const [dx,dz] of [[-4,-1],[4,1],[-1,4]])F(cx+dx,top+1,cz+dz,cx+dx,top+3,cz+dz,ID.aurruin); }
+  // big floating rocks up high, with glowing vines hanging down
+  { const r=mulberry32(41); for(let i=0;i<11;i++){ const cx=20+Math.floor(r()*120), cz=20+Math.floor(r()*120), cy=G+18+Math.floor(r()*14), rr=2+Math.floor(r()*4);
+      if(Math.hypot(cx-80,cz-72)<22||Math.hypot(cx-AUC.sky[0],cz-AUC.sky[1])<12)continue;
+      for(let dx=-rr;dx<=rr;dx++)for(let dz=-rr;dz<=rr;dz++){ const d=Math.hypot(dx,dz); if(d>rr+0.4)continue; const deep=Math.round((rr+0.4-d)*1.4); F(cx+dx,cy-deep,cz+dz,cx+dx,cy-1,cz+dz,ID.aurstone); P(cx+dx,cy,cz+dz,ID.aurgrass);
+        if(r()<0.12){ const L=2+Math.floor(r()*4); for(let k=1;k<=L;k++)P(cx+dx,cy-deep-k,cz+dz,ID.aurleaf); } } } }
+  pl.p=AUC.spawn.slice(); }
+// ---- living things
+let auK=null, auArrive=false;
+function onAurelia(){ return curPlace()==='aurelia'&&!!auK; }
+function auFloor(x,y,z){ const X=Math.floor(x), Z=Math.floor(z); if(X<0||Z<0||X>=W||Z>=D)return y; for(let yy=Math.floor(y+1.5);yy>0;yy--){ const b=world[idx(X,yy,Z)]; if(b&&B[b].solid)return yy+1; } return y; }
+const AU_FOLK={elder:{n:'Elder Sohl',skin:'#d8d0f4',eyes:'#7a5ad8',topC:'#f2e6c8',sc:1.16},tam:{n:'Tam the Tinker',skin:'#bfe6ee',eyes:'#2a9ab0',topC:'#d38a5a',sc:1.04},lumi:{n:'Lumi',skin:'#f0d4ec',eyes:'#d84a9a',topC:'#ffd860',sc:0.66},
+  wenna:{n:'Wenna',skin:'#cfe0f8',eyes:'#4a7ad8',topC:'#9ad8c8',sc:1.08},orrik:{n:'Orrik',skin:'#e0d0f0',eyes:'#8a4ad8',topC:'#c8a0e8',sc:1.12},saphe:{n:'Saphe',skin:'#d4f0e8',eyes:'#2ab08a',topC:'#f0b0c0',sc:1.0},
+  kel:{n:'Kel',skin:'#c8d8f8',eyes:'#d8a03a',topC:'#a0c0f0',sc:1.1},yuun:{n:'Yuun',skin:'#f0e0d0',eyes:'#c84a4a',topC:'#e8d890',sc:0.95}};
+const AU_TALK={elder:['The crystals hum more calmly since you came. So do I.','When I was as small as Lumi, my grandmother told me: listen to the world, and it will tell you its name.','You may visit us whenever you wish, star-people. Our door has no lock.'],
+  tam:['A tinker\'s rule: if it hums, it works. If it sings, it works beautifully.','Your ship has a Beamer? It turns you into light and back? ...Can I see the inside of one? Just once?','I fixed the song-caster with your help. Next I want to build a song-caster that can reach the stars!'],
+  lumi:['Can you sing the greeting song again? Please? PLEASE?','A hopling lives under my house. I named him Grumble.','When I grow up I want to ride on your star-ship. I will be very quiet. Mostly.'],
+  wenna:['I grow the lantern trees. Each bloom glows a little brighter when someone laughs near it.','Mind the river at night. It glows so brightly the drifters come down to drink.'],
+  orrik:['The floatstones? They are light as breath. My grandfather climbed the Floating Stair to the Sky Garden every morning.','I was the first to run when you came. I am sorry. I am also very fast.'],
+  saphe:['Your Commander has four eyes! I have only two. I am a little jealous.','The hoplings sneeze when they are happy. Listen!'],
+  kel:['The sky-pulse comes at night: a ring of light, very high. It makes my crest itch.','The Old Ones? Nobody remembers them. Only their door, and their stone.'],
+  yuun:['I weave cloth from drifter silk. It is very soft and a little bit glowy.','Did you bring a gift? ...That is a joke. Lumi taught me jokes.']};
+function auPerson(par,key,x,y,z,ry){ const f=AU_FOLK[key], L=sjLook({civ:true,look:{skin:f.skin,eyes:f.eyes,hair:'bald',top:'long',topC:f.topC,bottomC:shadeHex(f.topC,0.6),shoeC:'#6a5a7a'}});
+  const g=grp(par,x,y,z,ry||0), R=makeRig(g); dressRig(R,L); sjSpecies(R,'auralith',L); g.scale.setScalar(f.sc);
+  if(key==='elder'){ const st=grp(g,0.42,0,-0.12); mcyl(st,0.03,0.03,1.9,cm('#d8c8a0'),0,0.95,0,5); const c=new THREE.Mesh(new THREE.OctahedronGeometry(0.13),cm('#bff4ff','#3a9ab0')); c.position.y=2.0; st.add(c); }
+  return {key,g,R,ph:Math.random()*6,nm:f.n,look:L,tgt:null,sp:2.2}; }
+function auMkCritters(K){ const root=K.root; K.hops=[]; K.drift=[]; const r=mulberry32(19);
+  for(let i=0;i<12;i++){ const g=grp(root,0,0,0), body=msph(g,0.32,cm(['#e8c8a0','#c8e0a0','#f0b8c8'][i%3]),0,0.32,0); body.scale.set(1,0.85,1.1);
+    for(const s of [-1,1]){ const e=mb(g,0.08,0.3,0.06,cm('#f8e0e8'),s*0.14,0.7,0.05); e.rotation.z=s*0.3; msph(g,0.06,cm('#101418'),s*0.12,0.42,-0.27); }
+    const a=r()*6.28, d=6+r()*20, c=i<6?[60,124]:[112,92]; K.hops.push({g,x:c[0]+Math.cos(a)*d,z:c[1]+Math.sin(a)*d,vx:0,vz:0,hop:r()*2,y:0,home:c}); }
+  for(let i=0;i<9;i++){ const g=grp(root,0,0,0), m=new THREE.MeshLambertMaterial({color:0xa0e8ff,emissive:0x3a7ab0,transparent:true,opacity:0.75}); m.userData.own=true;
+    const bell=new THREE.Mesh(new THREE.SphereGeometry(0.7,12,8,0,Math.PI*2,0,Math.PI/2),m); g.add(bell); for(let k=0;k<5;k++){ const t=mb(g,0.04,1.3,0.04,sjG(0xbfe8ff),Math.cos(k*1.26)*0.4,-0.65,Math.sin(k*1.26)*0.4); t.userData.k=k; }
+    K.drift.push({g,cx:30+r()*100,cz:30+r()*100,r:6+r()*12,a:r()*6.28,y:AUC.G+7+r()*8,sp:0.08+r()*0.12}); } }
+function clearAuLife(){ const K=auK; if(!K)return; if(K.ui){ K.ui.remove(); K.ui=null; } scene.remove(K.root); odFree(K.root); auK=null; sjHud(false); if(hwCv&&!hwK&&!hw2K&&!sjK){ hwCv=null; if(hwCvEl){ hwCvEl.remove(); hwCvEl=null; } } waterMat.color.setRGB(1,1,1); if(typeof rig!=='undefined'&&rig)dressHero(); }
+function buildAuLife(){ clearAuLife(); const root=new THREE.Group(); scene.add(root); const sv=demo?{}:sjLoad(), G=AUC.G;
+  const K=auK={root,t:0,frame:0,speak:[],acts:[],cap:sv.cap&&typeof sv.cap==='object'?sv.cap:null,done:Object.assign({},sv.done||{}),met:Object.assign({},sv.met||{}),fr:Object.assign({},sv.fr||{}),found:Object.assign({},sv.found||{}),
+    odd:Array.isArray(sv.odd)?sv.odd:[],shelf:Array.isArray(sv.shelf)?sv.shelf:[],logs:Array.isArray(sv.logs)?sv.logs:[],notes:Object.assign({},sv.notes||{}),arc:+sv.arc||0,clock:+sv.clock||0,brew:Array.isArray(sv.brew)?sv.brew:[]};
+  K.me={g:model}; K.speak.push(K.me); K.meName='Captain';
+  // the sky: a ringed planet and two small moons
+  { const m=new THREE.MeshBasicMaterial({map:sjPlanetTex('gas'),fog:false,color:0xb8d0ff}); m.userData.own=true; const p=new THREE.Mesh(new THREE.SphereGeometry(90,32,20),m); p.position.set(-220,170,-330); p.rotation.z=0.4; root.add(p);
+    const ring=new THREE.Mesh(new THREE.RingGeometry(120,170,48),new THREE.MeshBasicMaterial({color:0xf0d8ff,transparent:true,opacity:0.4,side:THREE.DoubleSide,fog:false})); ring.material.userData.own=true; ring.rotation.x=1.25; p.add(ring); K.giant=p;
+    for(const [x,y,z,r,c] of [[260,140,-160,14,0xffe8d0],[200,210,260,9,0xd0f0ff]]){ const mm2=new THREE.MeshBasicMaterial({color:c,fog:false}); mm2.userData.own=true; const s=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mm2); s.position.set(x,y,z); root.add(s); } }
+  // the Song Stone: a round stone with four singing crystals
+  { const [cx,cz]=AUC.plaza; mcyl(root,1.6,1.8,0.3,cm('#b8b0d0'),cx,G+1.15,cz,16); K.song=[];
+    [['#ff7ab0','#a02a60'],['#ffd23a','#a07a10'],['#4ae8d0','#108a7a'],['#b08aff','#5a3ab0']].forEach(([c,e],i)=>{ const a=i*Math.PI/2+Math.PI/4, m=new THREE.MeshLambertMaterial({color:c,emissive:e}); m.userData.own=true; const cr=new THREE.Mesh(new THREE.OctahedronGeometry(0.42),m); cr.scale.y=2.2; cr.position.set(cx+Math.cos(a)*2.4,G+2.0,cz+Math.sin(a)*2.4); root.add(cr); K.song.push({m:cr,e:new THREE.Color(e),hi:0}); }); }
+  // the song-caster's dish and ring (dark and crooked until it's mended)
+  { const [cx,cz]=AUC.caster, g=K.caster=grp(root,cx,G+7.2,cz); const dm=new THREE.MeshLambertMaterial({color:0xd8e0f0,emissive:0x000000,side:THREE.DoubleSide}); dm.userData.own=true; const dish=new THREE.Mesh(new THREE.SphereGeometry(1.3,16,8,0,Math.PI*2,0,1.0),dm); dish.rotation.x=Math.PI; dish.position.y=0.6; g.add(dish); K.dish=dish;
+    K.cring=new THREE.Mesh(new THREE.TorusGeometry(1.8,0.07,6,30),sjG(0x4ae8ff)); K.cring.rotation.x=PI2; g.add(K.cring); }
+  // the symbol on the Old Stone (the same as the Orrin signal)
+  { const c=canvasTex(128,128), x=c.x; x.fillStyle='#2a2630'; x.fillRect(0,0,128,128); x.strokeStyle='#7ff0ff'; x.lineWidth=4; x.beginPath(); for(let i=0;i<=6;i++){ const a=i*Math.PI/3; x.lineTo(64+Math.cos(a)*46,64+Math.sin(a)*46); } x.stroke();
+    const pr=[2,3,5,7,11]; x.fillStyle='#f2c230'; pr.forEach((n,k)=>{ for(let j=0;j<n;j++){ const a=j/n*Math.PI*2, rr=8+k*7; x.beginPath(); x.arc(64+Math.cos(a)*rr,64+Math.sin(a)*rr,2,0,7); x.fill(); } }); x.strokeStyle='rgba(255,154,255,.8)'; x.lineWidth=2; x.beginPath(); x.moveTo(18,64); x.lineTo(110,64); x.moveTo(41,24); x.lineTo(87,104); x.moveTo(87,24); x.lineTo(41,104); x.stroke(); c.t.needsUpdate=true;
+    hwPlane(root,c.t,80.5,G+2.9,61.03,0,2.8,2.8,true); }
+  // the artifact in the Hollow, and the star map it holds
+  { const [ax,az]=AUC.art, g=K.art=grp(root,ax,G+2.7,az); const m=new THREE.MeshLambertMaterial({color:0x6a6070,emissive:0x101820}); m.userData.own=true; const hx=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.5,6),m); g.add(hx);
+    const ln=new THREE.Mesh(new THREE.CylinderGeometry(0.44,0.44,0.08,6),sjG(0x4ae8ff)); g.add(ln); const c=new THREE.Mesh(new THREE.OctahedronGeometry(0.16),sjG(0xff9aff)); c.position.y=0.42; g.add(c); g.visible=!K.done.c2_art;
+    const H=K.holo=grp(root,ax,G+3.9,az), r=mulberry32(12), n=90, pos=new Float32Array(n*3), pts=[]; for(let i=0;i<n;i++){ const u=r()*2-1, a=r()*6.28, s=Math.sqrt(1-u*u), R=1.2+r()*1.8; pts.push([Math.cos(a)*s*R,u*R*0.6,Math.sin(a)*s*R]); pos.set(pts[i],i*3); }
+    const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(pos,3)); const pm=new THREE.PointsMaterial({color:0xbff4ff,size:0.12}); pm.userData.own=true; H.add(new THREE.Points(pg,pm));
+    const lp=[]; for(let i=0;i<n;i++){ let best=-1,bd=9; for(let j=0;j<n;j++){ if(j===i)continue; const d=Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1],pts[i][2]-pts[j][2]); if(d<bd){ bd=d; best=j; } } if(i%2===0)lp.push(...pts[i],...pts[best]); }
+    const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(lp),3)); const lm=new THREE.LineBasicMaterial({color:0x4ae8ff,transparent:true,opacity:0.5}); lm.userData.own=true; H.add(new THREE.LineSegments(lg,lm));
+    K.red=new THREE.Mesh(new THREE.SphereGeometry(0.14,10,8),sjG(0xff3a30)); K.red.position.set(2.0,0.4,-0.8); H.add(K.red); H.visible=false; }
+  // tuning shards (they appear once Tam asks for them)
+  K.shards=AU_SHARDS.map(([x,y,z,n],i)=>{ const g=grp(root,x,y,z); const c=new THREE.Mesh(new THREE.OctahedronGeometry(0.25),sjG(0x7ff0ff)); c.scale.y=1.8; g.add(c); g.visible=!!K.done.c2_tam&&!K.done.c2_fix&&!K.found['shard'+i]; return {g,x,y,z,n,i}; });
+  // little glowing bell flowers round the plaza
+  { const r=mulberry32(5); for(let i=0;i<40;i++){ const a=r()*6.28, d=8+r()*9, x=80.5+Math.cos(a)*d, z=72.5+Math.sin(a)*d; mcyl(root,0.02,0.02,0.4,cm('#5a8a6a'),x,G+1.2,z,4); msph(root,0.1,sjG([0xffb0e0,0xb0e8ff,0xfff0a0][i%3]),x,G+1.45,z); } }
+  auMkCritters(K);
+  // the away team, and the Auralith
+  const sp=AUC.spawn; K.zyrak=sjPerson(root,'zyrak',sp[0]-1.4,G+1,sp[2]+1.2,0); K.nimi=sjPerson(root,'nimi',sp[0]+1.4,G+1,sp[2]+1.2,0); for(const a of [K.zyrak,K.nimi]){ a.follow=true; K.speak.push(a); }
+  K.folk={}; for(const k in AU_FOLK){ const a=K.folk[k]=auPerson(root,k,80,G+1,72,0); K.speak.push(a); } auStage(K,true);
+  if(K.cap)dressHero();
+  if(auArrive&&!demo){ auArrive=false; pl.p=AUC.spawn.slice(); pl.v=[0,0,0]; yaw=0; K.zyrak.g.position.set(sp[0]-1.4,G+1,sp[2]+1.2); K.nimi.g.position.set(sp[0]+1.4,G+1,sp[2]+1.2);
+    setTimeout(()=>{ if(auK!==K)return; sjSiteToSite(AUC.spawn.slice(),0,()=>{ if(!K.done.c2_land)auLanding(); }); },80); }
+  else if(!demo&&!K.done.c2_land)setTimeout(()=>{ if(auK===K)auLanding(); },600); }
+// where everyone stands for this part of the story
+function auStage(K,snap){ const G=AUC.G, D=K.done, F=K.folk, put=(a,x,z,ry)=>{ a.tgt=[x,z]; if(snap){ a.g.position.set(x,G+1,z); if(ry!==undefined)a.g.rotation.y=ry; } };
+  const hide=(k,i)=>{ const h=AU_HUTS[i%AU_HUTS.length]; put(F[k],80.5+Math.cos(h[2])*20,72.5+Math.sin(h[2])*20); };
+  if(!D.c2_hide){ const ring=['elder','tam','wenna','orrik','saphe','kel','yuun']; ring.forEach((k,i)=>{ const a=i*0.9+0.3; put(F[k],80.5+Math.cos(a)*7,72.5+Math.sin(a)*7); }); put(F.lumi,84,74.5); }
+  else if(!D.c2_song){ ['elder','tam','wenna','orrik','saphe','kel','yuun'].forEach((k,i)=>hide(k,i%6)); put(F.lumi,84,75); }
+  else { put(F.elder,80.5,D.c2_fix&&!D.c2_symbol?63.2:D.c2_elder?76.5:75.8,Math.PI); put(F.tam,92.2,74.4,-PI2); put(F.lumi,83.5,75.5); for(const k of ['wenna','orrik','saphe','kel','yuun'])F[k].wander=true; } }
+// ---- the story on the planet
+function auLanding(){ const K=auK, n=K.nimi, z=K.zyrak; K.done.c2_land=true; K.found.pl_aurelia=1; sjSave();
+  hwConvo([[n,'Oh! Oh my. Captain, LOOK. The rocks are FLOATING!'],[z,'Gravity eight tenths, and the air is good. All as the scan said. The village should be north of here, past the glowing river.'],
+    [n,'Remember the first-contact rules, Captain: listen first, and move slowly. If they\'re frightened, we wait.'],[null,'🌏 You are the first person from the Union ever to stand on Aurelia-9. Follow the gold arrow north. (Commander Zyrak and Dr. Nimi will follow you.)']]); }
+function auSpotted(){ const K=auK, F=K.folk; K.done.c2_hide=true; sjSave(); auStage(K,false); for(const k in F)if(k!=='lumi'){ F[k].sp=5.5; odSay(K,F[k],['♪!','♫?!','♪♪!'][Math.floor(Math.random()*3)]); }
+  hwConvo([[null,'✨ The Auralith see you... and scatter! Their crests flash in fright, and in a moment the plaza is empty. Only one small Auralith doesn\'t run.'],[F.lumi,'♪ ♫ ♪?'],
+    [K.nimi,'They\'re frightened. Look how their crests flicker! They talk with light and tone, Captain. Our translator has never heard their language.'],[K.zyrak,'That ring of crystals in the middle of the village. A musical instrument? If we answer it, perhaps the translator can learn.'],
+    [null,'🎵 Try the Song Stone in the middle of the village: listen to the crystals, then play their song back.']]); }
+function auSongGame(){ const K=auK, cols=['#ff7ab0','#ffd23a','#4ae8d0','#b08aff'], notes=[523,659,784,1047], names=['Rose','Sun','Sea','Dusk'];
+  const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#7044b8">🎵 The Song Stone</div><div id="auSi" style="margin:4px 0">Listen to the crystals, then play the same song back. Three songs teach the translator their language.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0">'+
+    cols.map((c,i)=>'<button data-n="'+i+'" style="height:84px;border-radius:16px;border:3px solid #0003;background:'+c+';font:900 16px sans-serif;color:#1a1030;opacity:.55">'+names[i]+'</button>').join('')+'</div><button class="mbtn" id="auSl" style="width:100%">▶ Listen</button><div id="auSs" style="text-align:center;font-weight:800;margin-top:6px">Song 1 of 3</div>','#7044b8');
+  const btn=[...el.querySelectorAll('[data-n]')], r=mulberry32(Date.now()&0xffff); let round=0, seq=[], pos=0, busy=false;
+  const lit=(i,on)=>{ btn[i].style.opacity=on?1:0.55; btn[i].style.transform=on?'scale(1.05)':''; const s=K.song[i]; if(s)s.hi=on?1:0; };
+  const play=i=>{ audioInit(); if(AC&&sfxOn){ tone('sine',notes[i],notes[i],0.42,0.22); tone('triangle',notes[i]*2,notes[i]*2,0.3,0.06); } lit(i,true); setTimeout(()=>lit(i,false),330); };
+  const newSong=()=>{ seq=[]; for(let k=0;k<3+round;k++)seq.push(Math.floor(r()*4)); pos=0; };
+  const listen=()=>{ if(busy)return; busy=true; pos=0; el.querySelector('#auSs').textContent='🎶 Listen...'; seq.forEach((n,k)=>setTimeout(()=>{ if(el.isConnected)play(n); },300+k*560)); setTimeout(()=>{ busy=false; if(el.isConnected)el.querySelector('#auSs').textContent='Your turn! ('+(round+1)+' of 3)'; },300+seq.length*560); };
+  newSong(); hwBtn(el,'auSl',listen);
+  btn.forEach((b,i)=>b.addEventListener('click',e=>{ e.stopPropagation(); if(busy)return; play(i); if(i!==seq[pos]){ sfx('hit'); el.querySelector('#auSs').textContent='The crystals dim. That wasn\'t quite it. Tap ▶ Listen to hear it again.'; pos=0; return; }
+    pos++; if(pos<seq.length)return; round++; if(round<3){ busy=true; el.querySelector('#auSs').textContent='✨ The crystals glow! Song '+(round+1)+' of 3...'; setTimeout(()=>{ busy=false; newSong(); listen(); },900); return; }
+    el.querySelector('#auSs').textContent='✨✨✨ The whole stone is singing!'; busy=true; setTimeout(()=>{ el.close(); if(K.done.c2_song){ sfx('coin'); const F=K.folk; hwConvo([[F.lumi,'You sang it AGAIN! Again, again!']]); } else auSongDone(); },1100); }));
+  setTimeout(listen,500); }
+function auSongDone(){ const K=auK, F=K.folk; K.done.c2_song=true; K.found.sp_auralith=1; sjSave(); auStage(K,false); for(const k in F)F[k].sp=2.2;
+  hwConvo([[null,'🎵 The last note rings out... and the crystals answer by themselves. Your translator chirps: LANGUAGE LEARNED.'],[F.lumi,'You sang it right! Grandmother! GRANDMOTHER! The star-people can SING!'],
+    [null,'One by one, the Auralith come out from behind their homes. Their crests glow a soft gold.'],[F.elder,'Hush, Lumi. ...Strangers from the sky. You sang our greeting song, so you mean us no harm. I am Elder Sohl. Come, let us talk.']]); }
+function auElder(){ const K=auK, E=K.folk.elder; K.met.au_elder=true;
+  hwConvo([[E,'We are the Auralith. We have lived among the singing crystals for three thousand generations. We grow our homes. We listen to the world.'],[K.me,'We come from a ship among the stars. We\'re explorers. We\'d like to be friends.'],
+    [E,'Friends... The crystals tell me you speak true. Then I will tell you true, as well: we are afraid.'],[E,'Forty nights ago, the sky began to pulse. A ring of light, high above the clouds, once every night. The drifters stopped singing. The hoplings hide in their burrows.'],
+    [E,'And on the first night of the pulse, our song-caster cracked. It carries our voices to the far villages. Now we cannot even ask them if they are safe.'],[K.nimi,'Captain, pulses in the sky... exactly what the survey drone saw.'],
+    [E,'Our tinker, Tam, cannot mend it alone. Would you help us?'],[K.me,'Of course we will.'],[null,'🎯 Talk to Tam at the broken song-caster, east of the plaza.']],()=>{ K.done.c2_elder=true; sjSave(); auStage(K,false); }); }
+function auTam(){ const K=auK, T=K.folk.tam, D=K.done;
+  if(!D.c2_tam){ K.met.au_tam=true; hwConvo([[T,'Star-people! The Elder said you might come. Look at my poor song-caster. Cracked right through her heart crystal.'],[T,'The pulse shook three tuning shards loose and flung them away. One rolled down to the glowing river. One flew up the Floating Stair. And one landed in the lantern grove, east of here.'],
+      [T,'Bring them back and we\'ll tune her together!'],[null,'💎 Find the three glowing tuning shards. The gold arrow points to the nearest one.']],()=>{ D.c2_tam=true; sjSave(); for(const s of K.shards)s.g.visible=!K.found['shard'+s.i]; }); return; }
+  const n=K.shards.filter(s=>K.found['shard'+s.i]).length; if(n<3){ hwConvo([[T,'You have '+n+' of the 3 shards. The others are '+K.shards.filter(s=>!K.found['shard'+s.i]).map(s=>s.n).join(' and ')+'.']]); return; }
+  hwConvo([[T,'All three! Now we tune her. Each shard sings one note. Turn your dial until your wave matches the song-caster\'s wave, and hold it there.']],()=>auTuneGame()); }
+function auTuneGame(){ const K=auK; const el=sjOverlay(SJX+'<div style="font:900 18px sans-serif;color:#13808a">📡 Tuning the song-caster</div><div style="margin:4px 0">Slide the dial until your wave (<b style="color:#0aa8c8">blue</b>) matches the target (<b style="color:#c89a10">gold</b>). Hold it steady!</div><canvas id="auTc" width="320" height="140" style="width:100%;max-width:420px;display:block;margin:auto;border-radius:10px;background:#081820"></canvas><input id="auTr" type="range" min="0" max="1000" value="100" style="width:100%;margin:10px 0"><div id="auTs" style="text-align:center;font-weight:800">Shard 1 of 3</div>','#13808a');
+  const cv=el.querySelector('#auTc'), x=cv.getContext('2d'), rg=el.querySelector('#auTr'); rg.addEventListener('keydown',e=>e.stopPropagation()); let k=0, hold=0, t=0, last=performance.now(); const targets=[0.32,0.71,0.5].map(v=>v+(Math.random()-0.5)*0.1);
+  const loop=now=>{ if(!el.isConnected)return; const dt=Math.min(0.05,(now-last)/1000); last=now; t+=dt; const v=rg.value/1000, tv=targets[k], fT=2+tv*8, fY=2+v*8;
+    x.fillStyle='#081820'; x.fillRect(0,0,320,140); const wave=(f,col,w)=>{ x.strokeStyle=col; x.lineWidth=w; x.beginPath(); for(let i=0;i<=320;i++){ const y=70+Math.sin(i/320*Math.PI*2*f/2+t*3)*42; i?x.lineTo(i,y):x.moveTo(i,y); } x.stroke(); }; wave(fT,'#f2c230',5); wave(fY,'#4ae8ff',2.5);
+    const ok=Math.abs(v-tv)<0.035; hold=ok?hold+dt:Math.max(0,hold-dt*2); x.fillStyle=ok?'#40ff80':'#ff6a5a'; x.fillRect(0,132,320*Math.min(1,hold/1.2),8);
+    if(hold>=1.2){ sfx('buy'); audioInit(); if(AC&&sfxOn)tone('sine',440+k*220,440+k*220,0.5,0.2); k++; hold=0; if(k>=3){ el.querySelector('#auTs').textContent='✨ All three shards are singing!'; setTimeout(()=>{ el.close(); auFixed(); },900); return; } rg.value=Math.random()<0.5?40:960; el.querySelector('#auTs').textContent='Locked! Shard '+(k+1)+' of 3'; }
+    requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+function auFixed(){ const K=auK, F=K.folk; K.done.c2_fix=true; coins+=15; updateHUD(); sjSave(); K.fixT=1; for(const s of K.shards)s.g.visible=false; auStage(K,false); sfx('radio');
+  hwConvo([[null,'📡 The song-caster hums, then SINGS: a long, rising note that rolls away over the hills.'],[null,'...and far away, from three directions, other song-casters sing back. (+15 coins)'],[F.tam,'They answered! The far villages are safe! Oh, star-people, thank you, thank you!'],
+    [F.elder,'You have given us back our voices. Now let me show you something that no stranger has seen. Come to the Old Stone, north of the plaza.']]); }
+function auSymbol(){ const K=auK, E=K.folk.elder;
+  hwConvo([[E,'The Old Stone was here before the first Auralith. It was made by the Old Ones, who came from the stars long, long ago, and then went away.'],[null,'👁️ Carved into the stone: a hexagon, rings of dots, and lines joining them. 2, 3, 5, 7 and 11 dots: prime numbers.'],
+    [K.nimi,'Captain! That\'s the SAME pattern as the Orrin signal! The hexagon, the primes, the lines... the same makers built both!'],[K.zyrak,'Orrin-4 is many light-years from here. Whoever built these traveled very far. And long ago.'],
+    [E,'There is more. North of the village, in the hill we call the Hollow, is a door of the Old Ones. It was sealed since before memory... until the night of the first pulse, when it opened by itself.'],
+    [E,'We are afraid to go in. But you are not afraid of strange things, I think. Go. And if the Old Ones left answers, take them up to the stars.'],[null,'🎯 Explore the Hollow, in the hill north of the village.']],()=>{ K.done.c2_symbol=true; sjSave(); auStage(K,false); }); }
+function auScanArt(){ const K=auK; const pg=sjOverlay('<div style="font:900 18px sans-serif;color:#7044b8">🔬 Scanning the artifact...</div><div style="height:22px;background:#ddd;border-radius:10px;overflow:hidden;margin:10px 0"><div id="auPb" style="height:100%;width:0;background:linear-gradient(90deg,#7044b8,#4ae8ff)"></div></div><div id="auPt">Material...</div>','#7044b8',true);
+  let p=0; const steps=['Material: unknown metal, no rust','Age: about 12,000 years','Power: ...rising!','It\'s waking up!']; const iv=setInterval(()=>{ p+=4; const b=pg.querySelector('#auPb'); if(!b){ clearInterval(iv); return; } b.style.width=Math.min(100,p)+'%'; pg.querySelector('#auPt').textContent=steps[Math.min(3,Math.floor(p/26))];
+    if(p>=104){ clearInterval(iv); pg.close(); K.holo.visible=true; K.holoT=0; sfx('zap');
+      hwConvo([[null,'✨ The artifact wakes! A cloud of light spills out of it and hangs in the air: a STAR MAP.'],[K.nimi,'Stars! Hundreds of them, joined by lines... It\'s the net that was hidden in the Orrin signal. But this one is complete!'],
+        [K.zyrak,'There. One star is red, and it blinks. ...Captain, by our charts that star lies inside the Vesper Shroud.'],[K.me,'The Vesper Shroud?'],[K.zyrak,'A dark nebula. Ships go in. Few come back out. Fleet charts mark it as a hazard.'],
+        [K.nimi,'Whoever made this WANTED someone to find that star. And something is waking it all up: the hexagon, the pulses in the sky, this door...'],[K.me,'Then this goes to Admiral Voss. Commander, have Chief Ondo stand by to beam us up.'],
+        [null,'🗿 You found an Old One artifact: the Star Seed. It goes in your 📓 Journal under Artifacts. Talk to Commander Zyrak to beam up to the Wayfinder.']],()=>{ K.done.c2_art=true; K.found.pl_shroud=1; sjSave(); K.art.visible=false; K.holo.visible=false; }); } },110); }
+function auBeamUp(){ const K=auK; if(K.beamFx)return; sjSiteToSite(pl.p.slice(),yaw,()=>{ if(auK!==K)return; sjBeamIn=true; portalSafe=AUC.spawn.slice(); travel('wayfinder'); }); }
+function auTalk(k){ const K=auK, a=K.folk[k]; if(!K.done.c2_song){ hwConvo([[a,'♪ ♫ ♪...'],[null,'Without the translator, you can only hear music. Try the Song Stone first.']]); return; } const L=AU_TALK[k]; K.met['au_'+k]=true; hwConvo([[a,L[Math.floor(Math.random()*L.length)]]]); }
+const AU_LIFE=[['hop','🐾','Hopling','A round, furry hopper with long ears. It sneezes when it\'s happy. Lives in burrows under the moss.'],['drift','🎐','Drifter','A floating jelly-creature filled with a gas lighter than air. Hums softly. Its silk glows a little.'],['tree','🏮','Lantern tree','A tall pale stalk with glowing blooms. The light comes from tiny living things inside, like real fireflies or glowing mushrooms on Earth.']];
+function auScanLife(k){ const K=auK, L=AU_LIFE.find(q=>q[0]===k); K.found['f_'+k]=1; sjSave(); const n=AU_LIFE.filter(q=>K.found['f_'+q[0]]).length; sfx('buy');
+  hwNote('🔬 '+L[1]+' '+L[2]+': '+L[3]+' (Field biologist: '+n+'/3)'+(n===3&&!K.found.f_all?' 🏆 All three logged! +10 coins.':'')); if(n===3&&!K.found.f_all){ K.found.f_all=1; coins+=10; updateHUD(); sjSave(); } }
+// the HUD, the arrow and the next step
+function auRegion(){ const p=pl.p, G=AUC.G; if(p[2]<27&&p[2]>12&&Math.abs(p[0]-80)<7)return 'The Hollow'; if(p[1]>G+13&&Math.hypot(p[0]-AUC.sky[0],p[2]-AUC.sky[1])<8)return 'The Sky Garden'; if(Math.hypot(p[0]-80.5,p[2]-72.5)<20)return 'Crystal Village';
+  if(Math.abs(p[2]-auRiverZ(p[0]))<6)return 'The Glowing River'; if(Math.hypot(p[0]-AUC.grove[0],p[2]-AUC.grove[1])<18)return 'Lantern Grove'; if(Math.hypot(p[0]-AUC.stair[0],p[2]-AUC.stair[1])<15)return 'The Floating Stair'; if(Math.hypot(p[0]-80,p[2]-140)<14)return 'Landing Meadow'; return 'The Moss Plains'; }
+function auGoal(K){ const D=K.done, G=AUC.G, at=a=>a?[a.g.position.x,a.g.position.y,a.g.position.z]:null;
+  if(!D.c2_hide)return {t:'Head north to the crystal village (past the glowing river)',p:[80.5,G+1,86]};
+  if(!D.c2_song)return {t:'Play the Song Stone in the middle of the village',p:[80.5,G+1,72.5]};
+  if(!D.c2_elder)return {t:'Talk to Elder Sohl',p:at(K.folk.elder)};
+  if(!D.c2_tam)return {t:'Talk to Tam at the broken song-caster (east of the plaza)',p:at(K.folk.tam)};
+  if(!D.c2_fix){ const left=K.shards.filter(s=>!K.found['shard'+s.i]); if(left.length){ left.sort((a,b)=>Math.hypot(a.x-pl.p[0],a.z-pl.p[2])-Math.hypot(b.x-pl.p[0],b.z-pl.p[2])); const s=left[0]; return {t:'Find the tuning shards ('+(3-left.length)+'/3). Next: '+s.n,p:[s.x,s.y-1.4,s.z]}; } return {t:'Bring the three shards to Tam',p:at(K.folk.tam)}; }
+  if(!D.c2_symbol)return {t:'Meet Elder Sohl at the Old Stone',p:[80.5,G+1,62.5]};
+  if(!D.c2_art)return {t:'Explore the Hollow, in the hill north of the village',p:[80.5,G+1,18.5]};
+  if(!D.ch2)return {t:'Talk to Commander Zyrak to beam up to the Wayfinder',p:at(K.zyrak)};
+  return {t:'Explore Aurelia-9. Talk to Commander Zyrak to beam up.'}; }
+function auBeaconTick(K,dt){ if(!K.beacon){ const b=K.beacon=grp(K.root,0,0,0); const cone=new THREE.Mesh(new THREE.ConeGeometry(0.36,0.8,10),sjG(0xffd23a)); cone.rotation.x=Math.PI; cone.position.y=0.4; b.add(cone); b.ring=new THREE.Mesh(new THREE.TorusGeometry(0.45,0.05,6,18),sjG(0xffffff)); b.ring.position.y=1.0; b.ring.rotation.x=PI2; b.add(b.ring); }
+  const g=auGoal(K), b=K.beacon, p=g.p; b.visible=!!p&&!hwCv&&!hwTalkEl&&!K.ui; if(p){ b.position.set(p[0],p[1]+2.6+Math.sin(K.t*3)*0.15,p[2]); b.ring.rotation.z+=dt*2; } }
+function auSky(){ scene.background.setHex(0xd6b4ec); scene.fog.color.setHex(0xd6b4ec); scene.fog.near=70; scene.fog.far=230; blockMat.color.setRGB(1,0.97,1.03); waterMat.color.setRGB(0.55,1.45,1.6); for(const c of clouds)c.visible=false;
+  if(camera.far<700){ camera.far=700; camera.updateProjectionMatrix(); } setWeather('clear'); }
+// ---- every frame
+function auWalkTo(a,x,z,dt,sp){ const p=a.g.position, dx=x-p.x, dz=z-p.z, d=Math.hypot(dx,dz); if(d<0.25){ odWalk(a,dt,false); return false; } const s=Math.min(d,sp*dt); p.x+=dx/d*s; p.z+=dz/d*s; p.y=auFloor(p.x,p.y+0.6,p.z); a.g.rotation.y=Math.atan2(-dx,-dz); odWalk(a,dt,true,sp*3.2); return true; }
+function auTick(dt){ const K=auK; K.t+=dt; K.frame++; const t=K.t, play=!demo&&onAurelia(), me=pl.p, D=K.done, G=AUC.G;
+  if(play&&!K.ui)K.clock=(K.clock||0)+dt;
+  // the away team keeps up with you (and catches up if you leave them far behind)
+  [[K.zyrak,-1],[K.nimi,1]].forEach(([a,s])=>{ const p=a.g.position, fx=-Math.sin(yaw), fz=-Math.cos(yaw), tx=me[0]-fx*2.2+fz*s*1.3, tz=me[2]-fz*2.2-fx*s*1.3, d=Math.hypot(p.x-me[0],p.z-me[2]);
+    if(d>22||Math.abs(p.y-me[1])>6&&d>4){ p.set(tx,auFloor(tx,me[1]+1,tz),tz); return; } if(d>3.0&&!hwCv)auWalkTo(a,tx,tz,dt,d>8?7:4.6); else { odWalk(a,dt,false); if(d<6){ const ry=Math.atan2(-(me[0]-p.x),-(me[2]-p.z)); a.g.rotation.y+=(((ry-a.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*4); } } });
+  // the Auralith
+  for(const k in K.folk){ const a=K.folk[k]; if(a.wander&&!a.tgt){ const r=Math.random()*9+3, an=Math.random()*6.28; a.tgt=[80.5+Math.cos(an)*r,72.5+Math.sin(an)*r]; a.wait=2+Math.random()*5; }
+    if(a.tgt){ const moving=auWalkTo(a,a.tgt[0],a.tgt[1],dt,a.sp||2.2); if(!moving){ if(a.wander){ a.wait-=dt; if(a.wait<=0)a.tgt=null; } else { a.tgt=null; } } } else odWalk(a,dt,false);
+    if(!a.tgt||!a.wander){ const d=Math.hypot(a.g.position.x-me[0],a.g.position.z-me[2]); if(d<5&&D.c2_song&&!(a.wander&&a.tgt)){ const ry=Math.atan2(-(me[0]-a.g.position.x),-(me[2]-a.g.position.z)); a.g.rotation.y=ry; } }
+    if(a.R.crest)a.R.crest.forEach((c,i)=>{ c.material.emissiveIntensity=0.6+0.4*Math.sin(t*2+i+(k.length)); }); }
+  if(!D.c2_song&&D.c2_hide&&K.frame%240===0)odSay(K,K.folk.lumi,['♪?','♫ ♪','♪ ♪ ♫?'][Math.floor(Math.random()*3)]);
+  // critters
+  for(const h of K.hops){ const d=Math.hypot(h.x-me[0],h.z-me[2]); h.hop-=dt; if(h.hop<=0){ h.hop=0.5+Math.random()*1.6; let ax=(Math.random()-0.5)*2, az=(Math.random()-0.5)*2; if(d<5){ ax=(h.x-me[0])/d*2; az=(h.z-me[2])/d*2; h.hop=0.3; } if(Math.hypot(h.x-h.home[0],h.z-h.home[1])>24){ ax=(h.home[0]-h.x)*0.1; az=(h.home[1]-h.z)*0.1; } h.vx=ax*1.4; h.vz=az*1.4; h.air=0.35; }
+    if(h.air>0){ h.air-=dt; h.x+=h.vx*dt; h.z+=h.vz*dt; } const f=auFloor(h.x,G+4,h.z); h.g.position.set(h.x,f+(h.air>0?Math.sin((0.35-h.air)/0.35*Math.PI)*0.45:0),h.z); if(h.vx||h.vz)h.g.rotation.y=Math.atan2(-h.vx,-h.vz); }
+  for(const q of K.drift){ q.a+=dt*q.sp; q.g.position.set(q.cx+Math.cos(q.a)*q.r,q.y+Math.sin(t*0.7+q.r)*0.8,q.cz+Math.sin(q.a)*q.r); const s=1+Math.sin(t*2+q.r)*0.12; q.g.children[0].scale.set(s,1/s,s); q.g.children.forEach(c=>{ if(c.userData.k!==undefined)c.rotation.z=Math.sin(t*2+c.userData.k)*0.25; }); }
+  for(const s of K.song){ s.m.rotation.y+=dt*(0.5+s.hi*6); s.m.material.emissive.copy(s.e).multiplyScalar(0.6+s.hi*1.6+Math.sin(t*2)*0.15); }
+  for(const s of K.shards)if(s.g.visible){ s.g.rotation.y+=dt*2; s.g.position.y=s.y+Math.sin(t*2+s.i)*0.15; }
+  K.cring.visible=!!D.c2_fix; if(D.c2_fix){ K.cring.rotation.z+=dt*1.5; K.dish.material.emissive.setHex(Math.floor(t*2)%2?0x2a6a7a:0x1a4a5a); K.caster.rotation.z=0; } else K.caster.rotation.z=0.35;
+  if(K.art.visible){ K.art.rotation.y+=dt*0.7; K.art.position.y=G+2.7+Math.sin(t*1.5)*0.08; } if(K.holo.visible){ K.holo.rotation.y+=dt*0.25; const s=Math.min(1,(K.holoT=(K.holoT||0)+dt*1.5)); K.holo.scale.setScalar(s); K.red.scale.setScalar(1+Math.abs(Math.sin(t*4))*0.8); }
+  K.giant.rotation.y+=dt*0.01;
+  if(K.beamFx)sjBeamFxTick(K,dt);
+  if(play){ if(!D.c2_hide&&D.c2_land&&!hwCv&&Math.hypot(me[0]-80.5,me[2]-72.5)<22)auSpotted();
+    if(!K.found.au_hollow&&me[2]<26&&me[2]>13&&Math.abs(me[0]-80)<6&&me[1]<G+4){ K.found.au_hollow=1; sjSave(); hwNote('🏛️ Inside the Hollow: walls of a dark metal that hasn\'t rusted in thousands of years. Thin lines of light run along them... toward the middle of the room.'); }
+    if(!K.found.au_sky&&me[1]>G+14.5&&Math.hypot(me[0]-AUC.sky[0]-0.5,me[2]-AUC.sky[1]-0.5)<6){ K.found.au_sky=1; coins+=10; updateHUD(); sjSave(); hwNote('🌸 The Sky Garden! A tiny Old One shrine on a floating island, high above the plains. Real fact: pumice is a rock so full of gas bubbles that it floats on water. (+10 coins)'); }
+    sjHud(true); auBeaconTick(K,dt); if(K.speak.length)for(const p of K.speak)if(p.bubT>0&&p.bubT<9e8){ p.bubT-=dt; if(p.bubT<=0)odBubOff(p.g,p); } }
+  else sjHud(false); }
+function auUpdate(dt){ const K=auK; if(!K||demo||curPlace()!=='aurelia')return null; if(K.beamFx||K.ui){ pl.v=[0,0,0]; return {hs:0}; } return null; }
+// what you can do here: a story step first, then the nearest person or thing
+function auAction(){ const K=auK; if(!K||!onAurelia()||demo)return null; if(hwCv)return {label:'▶ Continue',fn:hwCvNext}; if(K.beamFx)return null;
+  const me=pl.p, D=K.done, G=AUC.G, F=K.folk, near=(x,y,z,r)=>Math.hypot(me[0]-x,me[2]-z)<r&&Math.abs(me[1]-y)<2.5, nearA=(a,r)=>near(a.g.position.x,a.g.position.y,a.g.position.z,r);
+  if(D.c2_hide&&!D.c2_song&&near(80.5,G+1,72.5,3.6))return {label:'🎵 Play the Song Stone',fn:auSongGame};
+  if(D.c2_song&&!D.c2_elder&&nearA(F.elder,3.2))return {label:'👋 Meet Elder Sohl',fn:auElder};
+  if(D.c2_elder&&!D.c2_fix&&nearA(F.tam,3.2)&&(!D.c2_tam||K.shards.every(s=>K.found['shard'+s.i])))return {label:D.c2_tam?'💎 Give Tam the shards':'👋 Talk to Tam the Tinker',fn:auTam};
+  if(D.c2_tam&&!D.c2_fix)for(const s of K.shards)if(s.g.visible&&Math.hypot(me[0]-s.x,me[2]-s.z)<2.2&&Math.abs(me[1]+1-s.y)<2.2)return {label:'💎 Pick up the tuning shard',fn:()=>{ K.found['shard'+s.i]=1; s.g.visible=false; sjSave(); sfx('coin'); const n=K.shards.filter(q=>K.found['shard'+q.i]).length; hwNote('💎 Tuning shard '+s.n+' ('+n+'/3).'+(n===3?' That\'s all three! Take them to Tam.':'')); }};
+  if(D.c2_fix&&!D.c2_symbol&&near(80.5,G+1,62.5,3.6))return {label:'👁️ Look at the Old Stone',fn:auSymbol};
+  if(D.c2_symbol&&!D.c2_art&&near(AUC.art[0],G+1,AUC.art[1],2.8))return {label:'🔬 Scan the artifact',fn:auScanArt};
+  if(D.c2_art&&!D.ch2&&nearA(K.zyrak,3))return {label:'📡 Beam up to the Wayfinder',fn:auBeamUp};
+  let best=null, bd=1e9; const consider=(L,lab,fn,pri)=>{ const sc=L-(pri||0)*0.6; if(sc<bd){ bd=sc; best={label:lab,fn}; } };
+  for(const k in F){ const a=F[k], L=Math.hypot(me[0]-a.g.position.x,me[2]-a.g.position.z); if(L<2.6&&Math.abs(me[1]-a.g.position.y)<2.5)consider(L,'💬 Talk to '+a.nm,()=>auTalk(k),1); }
+  for(const a of [K.zyrak,K.nimi]){ const L=Math.hypot(me[0]-a.g.position.x,me[2]-a.g.position.z); if(L<2.4)consider(L,a===K.zyrak?'📡 Beam up (Commander Zyrak)':'💬 Talk to Nimi',a===K.zyrak?()=>hwConvo([[K.zyrak,D.c2_art?'Shall I call the ship, Captain?':'We can return to the ship whenever you wish, Captain. Shall I call Chief Ondo?']],()=>auBeamUp()):()=>hwConvo([[K.nimi,['Every rock here is a little bit lighter than it should be. I want to take them ALL home.','The river glows because of tiny living things in the water. Like the glowing waves on some beaches on Earth!','Did you see the hoplings? I want to hug one. Scientifically.','Captain, the Auralith crests change color with their feelings. Gold means happy, I think!'][Math.floor(Math.random()*4)]]]),0); }
+  for(const h of K.hops){ const L=Math.hypot(me[0]-h.x,me[2]-h.z); if(L<3.2&&!K.found.f_hop)consider(L,'🔬 Scan the hopling',()=>auScanLife('hop'),2); }
+  if(!K.found.f_drift)for(const q of K.drift){ const p=q.g.position, L=Math.hypot(me[0]-p.x,me[2]-p.z); if(L<9&&Math.abs(me[1]-p.y)<12)consider(L*0.4,'🔬 Scan the drifter overhead',()=>auScanLife('drift'),1); }
+  if(!K.found.f_tree)for(const [tx,tz] of AU_TREES){ const L=Math.hypot(me[0]-tx-0.5,me[2]-tz-0.5); if(L<2.4)consider(L,'🔬 Scan the lantern tree',()=>auScanLife('tree'),1); }
+  if(D.c2_song&&near(80.5,G+1,72.5,3.2))consider(Math.hypot(me[0]-80.5,me[2]-72.5),'🎵 Play the Song Stone',auSongGame,0);
+  if(D.c2_symbol&&near(80.5,G+1,62.5,3.2))consider(1,'👁️ Look at the Old Stone',()=>hwNote('👁️ The Old Stone: a hexagon, rings of prime-number dots, and lines joining them. The same pattern as the Orrin signal.'),0);
+  if(!D.c2_symbol&&near(AUC.art[0],G+1,AUC.art[1],2.8))consider(1,'🔬 Scan the artifact',()=>hwConvo([[K.nimi,'It\'s humming, Captain... I don\'t want to wake it before we understand more. Let\'s talk to the Auralith first.']]),0);
+  return best; }
 // ================= PETS =================
 // Make a cat or a dog at the Pet Shop and it follows you everywhere, through portals too (one at a time). Tap it to say Sit,
 // again for Stay, again to call it back. It guards you from monsters (dogs bite harder than cats) and can get hurt: out of
@@ -15628,7 +15955,7 @@ let fishBag=[], fishes=[], fishK={cast:null,breedT:15};
 function fishBagLoad(){ try{ const s=JSON.parse(localStorage.getItem(FISH_BAG_KEY)||'null'); if(s&&Array.isArray(s.bag))fishBag=s.bag.filter(k=>FISH[k]).slice(0,40); }catch(e){} }
 function fishBagSave(){ if(demo)return; try{ localStorage.setItem(FISH_BAG_KEY,JSON.stringify({bag:fishBag})); }catch(e){} }
 // which water is this? Salt in the sea (the Odyssey Sea and the cities' bays and harbors), pool water in the mansion, fresh everywhere else
-function waterKind(at){ const p=curPlace(); if(p==='hawaii'||p==='hawaii2')return hwWaterKind(p,at||pl.p); return p==='odyssey'||p==='city'||p==='newyork'||p==='sanfran'?'salt':p==='mansion'?'pool':'fresh'; }
+function waterKind(at){ const p=curPlace(); if(p==='aurelia')return 'fresh'; if(p==='hawaii'||p==='hawaii2')return hwWaterKind(p,at||pl.p); return p==='odyssey'||p==='city'||p==='newyork'||p==='sanfran'?'salt':p==='mansion'?'pool':'fresh'; }
 function hwWaterKind(p,at){ const x=at[0], z=at[2], G=HWC.G; if(p==='hawaii'){ if(hwIn(x,z,HWC.deck,1)||hwIn(x,z,HWC.H))return 'pool'; if(Math.hypot(x-HWC.fall[0],z-HWC.fall[1]-3)<8||(x>=194&&x<=214&&z>=112&&z<=126))return 'fresh'; return 'salt'; }
   for(const fx of [58,176])if(Math.abs(x-fx-0.5)<6&&z<hw2RoadZ(x)-4&&z>hw2RoadZ(x)-40)return 'fresh'; return 'salt'; } // the Hidden Coast: the two waterfall pools are fresh; the ocean all round the island is salt
 function fishMesh(k){ const F=FISH[k], g=new THREE.Group(), L=F.len, M=c=>new THREE.MeshLambertMaterial({color:c}), add=(w,h,d,m,x,y,z)=>{ const b=box(w,h,d,m); b.position.set(x,y,z); g.add(b); return b; };
