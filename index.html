@@ -14651,6 +14651,7 @@ function buildSjLife(){ clearSjLife(); const root=new THREE.Group(); scene.add(r
   sjSpace(K); sjDecor(K); sjOddBuild(K); sjCrewBuild(K);
   for(const D of SJ_DOORS)sjDoorBuild(K,D); sjDoorSync();
   if(!demo&&!K.cap)setTimeout(()=>{ if(sjK===K)sjPickCaptain(); },350); else if(!demo&&!K.done.intro)setTimeout(()=>{ if(sjK===K)sjIntro(); },400);
+  if(!demo&&K.cap&&K.done.intro&&!K.done.welcome&&K.met.zyrak){ K.done.welcome=true; sjSave(); } // older saves: you already met Zyrak, so the welcome step counts
   if(K.cap)dressHero(); }
 // a door: two panels slide apart in the wall when someone comes near (Commander Zyrak's door only opens for friends)
 function sjDoorBuild(K,D){ const o={D,open:0,lock:false}; K.doors.push(o); if(D.kind==='open')return; const G=D.y, w=(D.ax==='x'?D.z1-D.z0:D.x1-D.x0)+1, h=D.h, cx=D.c[0], cz=D.c[1];
@@ -15078,6 +15079,7 @@ const SJ_TALK={
   lio:['I\'m Lio, the botanist. These plants are all from different worlds, and they all argue.','I talk to them. They grow better. Dr. Nimi says it\'s the carbon dioxide. I say it\'s love.','Careful near the fern. It whispers. Nobody knows what about.'],
   zhuun:['I came aboard for one trip, eleven years ago. The music was too good to leave.','This song is about a comet who wanted to stay. I relate to it.','Come to the talent show, Captain! Unit 7 is going to paint live. Very slowly.']};
 function sjTalkTo(key){ const K=sjK, a=K.crew[key], c=SJ_CREW[key]; if(a.spot&&a.spot.pose==='sleep')return sjRookWake();
+  if(key==='zyrak'&&!K.done.welcome&&K.cap)return sjWelcome(); // the welcome (and its journal step) also happens if the beam-in greeting was missed
   if(!K.met[key]){ K.met[key]=true; K.fr[key]=Math.max(K.fr[key]||0,K.cap&&K.cap.file==='diplomat'?2:1); sjSave(); const L=(SJ_MEET[key]?SJ_MEET[key](a):[[a,'Captain! '+c.n+', '+c.job.toLowerCase()+'. Honored to meet you.']]);
     hwConvo(L,()=>{ if(!K.done.ch1&&SJ_TOUR.some(q=>q[1]===key))sjTourTick('👋 You met '+c.n+', '+c.job+'.'); else hwNote('👋 You met '+c.n+', '+c.job+'. (Journal: 👥 Crew)'); }); return; }
   const w=Math.floor((K.clock||0)/SJ_WATCH); let up=false; K.talkW=K.talkW||{}; if(K.talkW[key]!==w){ K.talkW[key]=w; const was=K.fr[key]||0; K.fr[key]=Math.min(5,was+1); up=K.fr[key]>was; sjSave(); }
