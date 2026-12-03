@@ -46,7 +46,7 @@ Testing in a cloud session (the CDN for three.js is blocked there): run `npm pac
 
 ## Space Journey (the U.S.S. Wayfinder)
 
-A starship in 2489 that you captain. Chapters 1–4 are playable; Chapters 5–10 (the Meridian Network mystery) and the demo-mode movies come later. Search for `// ================= SPACE JOURNEY: THE U.S.S. WAYFINDER`.
+A starship in 2489 that you captain. Chapters 1–5 are playable; Chapters 6–10 (the Meridian Network mystery) and the demo-mode movies come later. Search for `// ================= SPACE JOURNEY: THE U.S.S. WAYFINDER`.
 
 - `PLACES.wayfinder`, layout constants in `SJC` (deck floor heights `SJC.G[1..3]`: Deck 1 Command, Deck 2 Crew, Deck 3 Engineering), rooms in `SJ_ROOMS` / `SJR`, doors in `SJ_DOORS`, windows in `SJ_WINDOWS`. `generateWayfinder` carves the rooms out of a solid hull box, then `sjGenExtras` adds the saved furnishings (garden beds, pond, quarantine glass, crates).
 - The hull can't be broken: every ship block has `hull:true`, `setBlock` refuses to change hull blocks unless `sjBuild` is true, and `doBreak` says so. Doors and big furniture use the invisible `sjsolid` block, written straight into `world` (`sjDoorSync`, `sjSolid`), so no remesh is needed. Flying is off aboard.
@@ -64,6 +64,8 @@ A starship in 2489 that you captain. Chapters 1–4 are playable; Chapters 5–1
 
 - Chapter 4 (The Meridian Gate): search for `// ================= SPACE JOURNEY: CHAPTER 4`. Steps are `K.done.c4_*` flags (`sjSteps4`, `sjGoal4`, `sjC4Action`, `sjC4Spots`); props and space objects (the gateway, its drones, the nebula, the conduits) are in `K.c4`, shown by `sjC4Show`. Mini-games, reusable with a callback: `sjPatternGame`, `sjPipeGame(title,color,cb)`, `sjTractorGame`, `sjDefendGame`, `sjFlyGame`. Crew opinions of the gate are `SJ_C4TALK` (found flags `c4t_<key>`).
 - The derelict freighter Long Patience is built from blocks beside the hull (x84–94) by `sjC4Dock(on)` only while it's docked (`c4_tractor` and not `c4_escape`); `sjC4Show` keeps the saved world in step. Its rooms (`dbridge`, `dhold`, `dcore`) and door `dseal` are in `SJ_ROOMS` / `SJ_DOORS` but never on the map. You reach it by beaming (`sjSiteToSite`), not by walking. After Chapter 3 the planets Tavros, Lumen and Aurelia-9 are hidden: the ship is far away now.
+
+- Chapter 5 (Battle in the Nebula): search for `// ================= SPACE JOURNEY: CHAPTER 5`. Steps are `K.done.c5_*` (`sjSteps5`, `sjGoal5`, `sjC5Action`, `sjC5Spots`); props (the Null Fleet, the survey ship Kestrel, sparks, fires, corridor debris, emergency strips) are in `K.c5`, shown by `sjC5Show`. The power choice is `K.found.c5pw` ('eng' or 'wpn') and changes the helm and tactical games. The power cut uses `sjC5Light('dark'|'dim'|null)` (fog, scene lights and the block tint; `clearSjLife` restores them). Engineering's door is jammed while `c5_dark` and not `c5_door` (in `sjDoorLocked`). More mini-games: `sjShieldGame`, `sjLockGame`, `sjTimingGame(title,color,text,n,cb)`, `sjTuneGame`; `sjFlyGame(cb,{title,desc,hp,neb})` takes options.
 
 ### Aurelia-9 (Chapter 2's planet)
 
