@@ -93,3 +93,12 @@ Search for `// ================= SPACE JOURNEY: AURELIA-9`. `PLACES.aurelia`, co
 - Story: `auGoal` (HUD and gold arrow), `auAction` (story steps first), `auStage` (where the Auralith stand), and the steps `auLanding` → `auSpotted` → `auSongGame` (Simon-style Song Stone) → `auElder` → `auTam` (three tuning shards, `K.found.shard0..2`) → `auTuneGame` (wave-matching slider) → `auSymbol` (the Old Stone) → `auScanArt` (the Hollow's artifact and star map).
 - People: the Auralith (`AU_FOLK`, species `'auralith'` in `sjFaceTex` / `sjSpecies`, crest crystals in `R.crest`); Zyrak and Nimi follow you (`auTick`). Wildlife: hoplings and drifters (`auMkCritters`); scanning them and a lantern tree is the "Field biologist" side assignment (`AU_LIFE`). The Floating Stair (`auStep`) climbs to the Sky Garden (`found.au_sky`).
 
+
+## The Void Reaper and the landmark Shorts
+
+Search for `// ================= THE VOID REAPER`, `// ================= LIBERTY BLOCKBUSTER` and `// ================= TIMELINE TRAGEDY: THE TAJ MAHAL`.
+
+- The Void Reaper is the recurring villain of the landmark episodes. Keep him the same everywhere: `vrModel()` builds him (black armor, hood, cloak, red/blue/purple eyes), `vrPose`/`vrTrail` animate him, `vrPortal`/`vrPortalAt`/`vrPortalTick` make warp portals (purple, or blue for the hero), `vrBolt` fires his energy blasts, `vrArrowAt`/`vrArrowTick` fire the hero's exploding arrows that burst in the air beside him (he dodges).
+- Shared effects for these episodes: `vxFx(K)` (debris, sparks, smoke, flashes), `vxHolo(K,cells,color)`, `libBlast` (removes real blocks), `libFxTick`. They need `shortK.vx` plus `K.floor`, `K.sea`, `K.cx`, `K.cz`.
+- Liberty Blockbuster (`act:'liberty'`): the hero builds the statue, the Reaper destroys it (`libReaperAct`); the hero's arrows never break blocks.
+- Timeline Tragedy: Taj Mahal (`act:'tajmahal'`): a demo-only stage (`tjWorldGen`), the control room set far above it (`tjRoom`, screen text in `tjDrawScreen`), the wrist computer (`tjWrist`). The script in `tjPilot` is in 30-second time (`T`), stretched for 45/60. The rebuild restores every block that differs from `K.orig`.
