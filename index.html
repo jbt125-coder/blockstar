@@ -464,6 +464,10 @@ makeTile('vn_crystal',185,(x,y,r)=>{ const d=Math.abs(x-y), e=Math.abs(x+y-15); 
 makeTile('portal_vanthara',186,(x,y,r)=>{ if(x<1||y<1||x>14||y>14)return nz([96,84,76],r,.08); const d=Math.hypot(x-7.5,y-8.5); if(d<4.6)return y<8?[255,196,90]:nz([40,200,190],r,.1); if(y===2&&x>3&&x<12)return [255,220,150]; return r()<0.05?[255,255,255]:nz([164,146,122],r,.12); });
 // copper with a green patina (verdigris), in three shades, for the Statue of Liberty
 for(const [k,sd,c] of [['copper',187,[92,170,140]],['copper_dark',188,[60,128,104]],['copper_light',189,[132,200,170]]])makeTile(k,sd,(x,y,r)=>{ const q=r(); if(q<0.06)return nz([150,110,70],r,.1); if(q<0.2)return nz(c.map(v=>v*0.86),r,.06); return nz(c,r,.07); });
+// the Taj Mahal: white marble inlaid with colored stone flowers, marble in shadow, and red sandstone
+makeTile('marble_inlay',190,(x,y,r)=>{ const d=Math.hypot(x-7.5,y-7.5); if(x===0||y===0||x===15||y===15)return nz([200,170,90],r,.06); if(d<1.6)return [200,60,60]; if(d<3.6&&Math.abs(Math.atan2(y-7.5,x-7.5)*4/Math.PI%1)<0.45)return nz([60,140,90],r,.1); if(d>5.2&&d<6.2)return nz([90,110,170],r,.08); return nz([244,242,236],r,.03); });
+makeTile('marble_shade',191,(x,y,r)=>{ const v=Math.abs(Math.sin(x*0.4+y*0.5)); return v<0.1?nz([150,150,160],r,.06):nz([206,206,214],r,.04); });
+makeTile('red_sandstone',192,(x,y,r)=>{ const b=Math.sin(y*1.1+Math.sin(x*0.4)); return nz(b>0.5?[160,70,52]:b<-0.6?[186,92,66]:[172,80,58],r,.07); });
 { const furrow=(base,dk,r,x,y)=>{ let c=y%4<2?nz(base,r,.1):nz(dk,r,.1); if(r()<.05)c=mul(c,0.8); return c; };
   makeTile('farm_dry',111,(x,y,r)=>furrow([128,90,58],[100,68,44],r,x,y)); makeTile('farm_wet',112,(x,y,r)=>furrow([84,56,36],[64,42,28],r,x,y));
   makeTile('farm_rich',113,(x,y,r)=>{ const c=furrow([92,66,44],[70,50,34],r,x,y); return r()<.12?[40,30,22]:c; }); makeTile('farm_rich_wet',114,(x,y,r)=>{ const c=furrow([62,44,30],[46,32,22],r,x,y); return r()<.12?[28,20,14]:c; }); }
@@ -601,6 +605,9 @@ addBlock('portal_vanthara','Vanthara Portal','Portal','Place it and a doorway to
 addBlock('copper','Weathered Copper','Mineral','Copper turns green when air and rain slowly change its surface into a crust called patina (verdigris). The Statue of Liberty was copper-brown in 1886 and turned green over about 30 years; her copper skin is only about 2.4 mm thick, as thin as two coins.',{t:'copper'});
 addBlock('copper_dark','Dark Copper','Mineral','Copper patina in shadow.',{t:'copper_dark'},{hidden:true});
 addBlock('copper_light','Light Copper','Mineral','Copper patina in the sun.',{t:'copper_light'},{hidden:true});
+addBlock('marble_inlay','Inlaid Marble','Building','White marble with flowers made of colored stones set into it (pietra dura). On the Taj Mahal, stones like jasper, jade and lapis lazuli were cut and fitted into the marble by hand.',{t:'marble_inlay'});
+addBlock('marble_shade','Shaded Marble','Building','Marble in shadow.',{t:'marble_shade'},{hidden:true});
+addBlock('red_sandstone','Red Sandstone','Sedimentary','Sandstone colored red by iron oxide (rust) in the grains. The Mughal emperors built with it: the Red Fort and the gateway of the Taj Mahal are made of it.',{t:'red_sandstone'});
 const isFlam=id=>id&&B[id].flammable;
 
 B.forEach(b=>{ if(!b)return; const id=b.side; const d=actx.getImageData((id%COLS)*T,Math.floor(id/COLS)*T,T,T).data;
@@ -2153,7 +2160,7 @@ function steerSeek(s,dt){ const sp=Math.hypot(s.v[0],s.v[1],s.v[2])||1;
   s.v[0]+=(dx/d*sp-s.v[0])*k; s.v[1]+=(dy/d*sp-s.v[1])*k; s.v[2]+=(dz/d*sp-s.v[2])*k; }
 function specialImpact(s,m,x,y,z,x0,y0,z0){
   if(s.sp==='fire'){ if(m){ if(!m.t.fireproof){ m.fireT=4; m.burnT=0; } } else { const fx=Math.floor(x0),fy=Math.floor(y0),fz=Math.floor(z0); if(get(fx,fy,fz)===0)tryIgnite(fx,fy,fz); } sfx('sizzle'); }
-  else if(s.sp==='explode'){ if(s.lib)libImpact(s,x,y,z); else explodeAt(x,y,z,s.big); } }
+  else if(s.sp==='explode'){ if(s.vxHit)s.vxHit(s,x,y,z); else explodeAt(x,y,z,s.big); } }
 function explodeAt(x,y,z,big){ sfx('boom'); const R2=big?big*big:3.2, Ri=big?Math.ceil(big):2; for(let k=0;k<(big?9:4);k++) burst(x-0.5+(rand()-.5)*2,y-0.5+(rand()-.5)*2,z-0.5+(rand()-.5)*2,new THREE.Color(1,0.35+rand()*0.4,0.05),12);
   for(const m of mobs.slice()){ const d=Math.hypot(m.p[0]-x,m.p[1]+m.h*0.5-y,m.p[2]-z); if(d<3.4&&mobs.includes(m)) damageMob(m,Math.round(2+9*(1-d/3.4)),m.p[0]-x,m.p[2]-z,9); }
   const pd=Math.hypot(pl.p[0]-x,pl.p[1]+0.9-y,pl.p[2]-z); if(pd<2.2){ const l=Math.hypot(pl.p[0]-x,pl.p[2]-z)||1; hurtPlayer(1,(pl.p[0]-x)/l,(pl.p[2]-z)/l,'Your own explosion'); }
@@ -2617,7 +2624,7 @@ function autoSing(beat){ if(Math.floor(beat/16)%4===3)return 0;
 // Line up scenes, pick a song and the game plays itself (great for recording a video). A scene is: what the hero does,
 // the time of day, the weather, the land, the camera, how many seconds it lasts and an optional caption.
 const DEMO_KEY='blockstar_demo';
-const DM_ACT={showcase:'🕺 Show off my character',explore:'🚶 Explore',build:'🏠 Build a house',wonder:'🏛️ Build a wonder',chop:'🪓 Chop down trees',city:'🏙️ City life',fight:'⚔️ Fight monsters',concert:'🎤 Night club concert',stadium:'🏟️ Outdoor concert (giant band)',fire:'🔥 Fire concert (burn a giant statue)',ride:'🐴 Horse ride (mountain ranch)',drag:'🏁 Drag race (Car World)',thanks:'🦃 Thanksgiving dinner (mansion)',petshop:'🐾 Pet shop: make a pet',petranch:'🐶 A day at the ranch with your dog',od1:'🏛️ Odyssey 1: The Fall of Troy',od2:'🏛️ Odyssey 2: The Great Voyage',od3:'🏛️ Odyssey 3: The Land of the Cyclops',od4:'🏛️ Odyssey 4: Circe and the Pigs',od5:'🏛️ Odyssey 5: The Sirens',od6:'🏛️ Odyssey 6: The Underworld',od7:'🏛️ Odyssey 7: Scylla and Charybdis',od8:'🏛️ Odyssey 8: The Island of the Sun God',od9:'🏛️ Odyssey 9: Calypso\'s Island',od10:'🏛️ Odyssey 10: The Return to Ithaca',mx1:'💊 Matrix 1: Follow the White Rabbit',mx2:'💊 Matrix 2: The Agents',mx3:'💊 Matrix 3: The Red Pill',mx4:'💊 Matrix 4: The Real World',mx5:'💊 Matrix 5: Training',mx6:'💊 Matrix 6: The Oracle',mx7:'💊 Matrix 7: The Trap',mx8:'💊 Matrix 8: The Rescue',mx9:'💊 Matrix 9: The One',mx10:'💊 Matrix 10: Free Your Mind',rk1:"🥊 Rocky 1: Rocky's Neighborhood",rk2:'🥊 Rocky 2: Adrian and Butkus',rk3:"🥊 Rocky 3: Mickey's Gym",rk4:'🥊 Rocky 4: The Ice Rink',rk5:"🥊 Rocky 5: The Champion's Challenge",rk6:'🥊 Rocky 6: The Meat Locker',rk7:'🥊 Rocky 7: The Training Montage',rk8:'🥊 Rocky 8: The Museum Steps',rk9:'🥊 Rocky 9: Fight Night',rk10:'🥊 Rocky 10: The Last Round',br1:'🌃 Blade Runner 1: The Eye of the Future',br2:'🌃 Blade Runner 2: The Blade Runner Returns',br3:'🌃 Blade Runner 3: The Tyrell Corporation',br4:'🌃 Blade Runner 4: The Hunt Through the City',br5:'🌃 Blade Runner 5: The Artificial Human',br6:'🌃 Blade Runner 6: The Strange World of J.F. Sebastian',br7:'🌃 Blade Runner 7: The Creator and His Creation',br8:'🌃 Blade Runner 8: The Final Hunt at the Bradbury',br9:'🌃 Blade Runner 9: The Rooftop and the Last Moments',br10:'🌃 Blade Runner 10: The Final Escape',el1:'🎄 Elf 1: The North Pole and the Mysterious Baby',el2:'🎄 Elf 2: Buddy Discovers the Truth',el3:'🎄 Elf 3: The Journey to New York',el4:'🎄 Elf 4: The Department Store',el5:'🎄 Elf 5: The Christmas Spaghetti',el6:'🎄 Elf 6: The Snowball Fight',el7:'🎄 Elf 7: The Mail Room and the Fake Santa',el8:'🎄 Elf 8: The Family Trouble',el9:"🎄 Elf 9: Santa's Sleigh Crashes",el10:'🎄 Elf 10: The Great Christmas Flight',wf1:'🛡️ Beowulf 1: The Kingdom of the Vikings',wf2:'🛡️ Beowulf 2: Grendel Attacks the Mead Hall',wf3:'🛡️ Beowulf 3: Beowulf Arrives',wf4:'🛡️ Beowulf 4: The Night of the Monster',wf5:'🛡️ Beowulf 5: The Defeat of Grendel',wf6:"🛡️ Beowulf 6: The Revenge of Grendel's Mother",wf7:'🛡️ Beowulf 7: The Underwater Monster Lair',wf8:'🛡️ Beowulf 8: The Return of the Hero',wf9:'🛡️ Beowulf 9: The Dragon Awakens',wf10:'🛡️ Beowulf 10: The Last Battle of Beowulf',rj1:'🌹 Romeo and Juliet 1: The City of Verona',rj2:'🌹 Romeo and Juliet 2: The Masked Ball',rj3:'🌹 Romeo and Juliet 3: The Balcony Scene',rj4:'🌹 Romeo and Juliet 4: The Secret Wedding',rj5:'🌹 Romeo and Juliet 5: The Street Fight',rj6:'🌹 Romeo and Juliet 6: The Night of Separation',rj7:'🌹 Romeo and Juliet 7: The Dangerous Plan',rj8:'🌹 Romeo and Juliet 8: The False Death',rj9:'🌹 Romeo and Juliet 9: The Tomb of the Capulets',rj10:'🌹 Romeo and Juliet 10: The End of the Feud',hw1:'🌺 Magnus PI 1: Arrival at the Palm Royale',hw2:'🌺 Magnus PI 2: The Chess Championship',hw3:'🌺 Magnus PI 3: The Murder at the Chess Tournament',hw4:'🌺 Magnus PI 4: The Surfing Detective',hw5:'🌺 Magnus PI 5: The Helicopter and the Volcano',hw6:'🌺 Magnus PI 6: The SunBlocka Show',hw7:'🌺 Magnus PI 7: The Secret of the Marina',hw8:'🌺 Magnus PI 8: Everyone Has a Secret',hw9:'🌺 Magnus PI 9: The Final Deduction',hw10:'🌺 Magnus PI 10: The Champion of Hawaii',fly:'🪽 Fly over the world',shortmow:'🚜 Short: Mower vs. Everything',cubemovies:'🧊 Short: One Cube. Nine Movies.',liberty:'🗽 Liberty Blockbuster (build it, fly it, blow it up)',side:'🔭 Rock layers (side view)',flint:'🧔 Visit Flint\'s shop'};
+const DM_ACT={showcase:'🕺 Show off my character',explore:'🚶 Explore',build:'🏠 Build a house',wonder:'🏛️ Build a wonder',chop:'🪓 Chop down trees',city:'🏙️ City life',fight:'⚔️ Fight monsters',concert:'🎤 Night club concert',stadium:'🏟️ Outdoor concert (giant band)',fire:'🔥 Fire concert (burn a giant statue)',ride:'🐴 Horse ride (mountain ranch)',drag:'🏁 Drag race (Car World)',thanks:'🦃 Thanksgiving dinner (mansion)',petshop:'🐾 Pet shop: make a pet',petranch:'🐶 A day at the ranch with your dog',od1:'🏛️ Odyssey 1: The Fall of Troy',od2:'🏛️ Odyssey 2: The Great Voyage',od3:'🏛️ Odyssey 3: The Land of the Cyclops',od4:'🏛️ Odyssey 4: Circe and the Pigs',od5:'🏛️ Odyssey 5: The Sirens',od6:'🏛️ Odyssey 6: The Underworld',od7:'🏛️ Odyssey 7: Scylla and Charybdis',od8:'🏛️ Odyssey 8: The Island of the Sun God',od9:'🏛️ Odyssey 9: Calypso\'s Island',od10:'🏛️ Odyssey 10: The Return to Ithaca',mx1:'💊 Matrix 1: Follow the White Rabbit',mx2:'💊 Matrix 2: The Agents',mx3:'💊 Matrix 3: The Red Pill',mx4:'💊 Matrix 4: The Real World',mx5:'💊 Matrix 5: Training',mx6:'💊 Matrix 6: The Oracle',mx7:'💊 Matrix 7: The Trap',mx8:'💊 Matrix 8: The Rescue',mx9:'💊 Matrix 9: The One',mx10:'💊 Matrix 10: Free Your Mind',rk1:"🥊 Rocky 1: Rocky's Neighborhood",rk2:'🥊 Rocky 2: Adrian and Butkus',rk3:"🥊 Rocky 3: Mickey's Gym",rk4:'🥊 Rocky 4: The Ice Rink',rk5:"🥊 Rocky 5: The Champion's Challenge",rk6:'🥊 Rocky 6: The Meat Locker',rk7:'🥊 Rocky 7: The Training Montage',rk8:'🥊 Rocky 8: The Museum Steps',rk9:'🥊 Rocky 9: Fight Night',rk10:'🥊 Rocky 10: The Last Round',br1:'🌃 Blade Runner 1: The Eye of the Future',br2:'🌃 Blade Runner 2: The Blade Runner Returns',br3:'🌃 Blade Runner 3: The Tyrell Corporation',br4:'🌃 Blade Runner 4: The Hunt Through the City',br5:'🌃 Blade Runner 5: The Artificial Human',br6:'🌃 Blade Runner 6: The Strange World of J.F. Sebastian',br7:'🌃 Blade Runner 7: The Creator and His Creation',br8:'🌃 Blade Runner 8: The Final Hunt at the Bradbury',br9:'🌃 Blade Runner 9: The Rooftop and the Last Moments',br10:'🌃 Blade Runner 10: The Final Escape',el1:'🎄 Elf 1: The North Pole and the Mysterious Baby',el2:'🎄 Elf 2: Buddy Discovers the Truth',el3:'🎄 Elf 3: The Journey to New York',el4:'🎄 Elf 4: The Department Store',el5:'🎄 Elf 5: The Christmas Spaghetti',el6:'🎄 Elf 6: The Snowball Fight',el7:'🎄 Elf 7: The Mail Room and the Fake Santa',el8:'🎄 Elf 8: The Family Trouble',el9:"🎄 Elf 9: Santa's Sleigh Crashes",el10:'🎄 Elf 10: The Great Christmas Flight',wf1:'🛡️ Beowulf 1: The Kingdom of the Vikings',wf2:'🛡️ Beowulf 2: Grendel Attacks the Mead Hall',wf3:'🛡️ Beowulf 3: Beowulf Arrives',wf4:'🛡️ Beowulf 4: The Night of the Monster',wf5:'🛡️ Beowulf 5: The Defeat of Grendel',wf6:"🛡️ Beowulf 6: The Revenge of Grendel's Mother",wf7:'🛡️ Beowulf 7: The Underwater Monster Lair',wf8:'🛡️ Beowulf 8: The Return of the Hero',wf9:'🛡️ Beowulf 9: The Dragon Awakens',wf10:'🛡️ Beowulf 10: The Last Battle of Beowulf',rj1:'🌹 Romeo and Juliet 1: The City of Verona',rj2:'🌹 Romeo and Juliet 2: The Masked Ball',rj3:'🌹 Romeo and Juliet 3: The Balcony Scene',rj4:'🌹 Romeo and Juliet 4: The Secret Wedding',rj5:'🌹 Romeo and Juliet 5: The Street Fight',rj6:'🌹 Romeo and Juliet 6: The Night of Separation',rj7:'🌹 Romeo and Juliet 7: The Dangerous Plan',rj8:'🌹 Romeo and Juliet 8: The False Death',rj9:'🌹 Romeo and Juliet 9: The Tomb of the Capulets',rj10:'🌹 Romeo and Juliet 10: The End of the Feud',hw1:'🌺 Magnus PI 1: Arrival at the Palm Royale',hw2:'🌺 Magnus PI 2: The Chess Championship',hw3:'🌺 Magnus PI 3: The Murder at the Chess Tournament',hw4:'🌺 Magnus PI 4: The Surfing Detective',hw5:'🌺 Magnus PI 5: The Helicopter and the Volcano',hw6:'🌺 Magnus PI 6: The SunBlocka Show',hw7:'🌺 Magnus PI 7: The Secret of the Marina',hw8:'🌺 Magnus PI 8: Everyone Has a Secret',hw9:'🌺 Magnus PI 9: The Final Deduction',hw10:'🌺 Magnus PI 10: The Champion of Hawaii',fly:'🪽 Fly over the world',shortmow:'🚜 Short: Mower vs. Everything',cubemovies:'🧊 Short: One Cube. Nine Movies.',liberty:'🗽 Liberty Blockbuster (build it, fly it, blow it up)',tajmahal:'🕌 Timeline Tragedy: Taj Mahal (Void Reaper)',side:'🔭 Rock layers (side view)',flint:'🧔 Visit Flint\'s shop'};
 const DM_TIME={day:'☀️ Day',sunset:'🌅 Sunset',night:'🌙 Night'};
 const DM_WX={clear:'Clear',rain:'🌧️ Rain',snow:'❄️ Snow'};
 const DM_LAND={normal:'🌳 Green',snowy:'⛄ Snowy',desert:'🏜️ Desert'};
@@ -2740,7 +2747,7 @@ function openDemo(){ if(document.pointerLockElement)document.exitPointerLock(); 
       s.act==='ride'?'<label>Story'+sel(DM_RSTORY,'rstory',i,s.rstory)+'</label><label>Horse'+sel(DM_HORSE,'horse',i,s.horse)+'</label><label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label>':
       s.act==='city'?'<label>City'+sel(Object.assign({},DM_CITY,...CITY_PLACES.map(k=>({[k]:PLACES[k].icon+' '+PLACES[k].name}))),'dcity',i,s.dcity)+'</label><label>Which city'+sel(DM_DSRC,'dsrc',i,s.dsrc)+'</label>':
       (s.act==='wonder'?'<label>Wonder'+sel(DM_WON,'wonder',i,s.wonder)+'</label><label>Monsters'+sel(DM_WMON,'wmon',i,s.wmon)+'</label>':'')+'<label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label><label>Land'+sel(DM_LAND,'land',i,s.land)+'</label>')+
-    (s.act==='stadium'||s.act==='fire'||s.act==='ride'||s.act==='drag'||s.act==='thanks'||isFilm(s)||s.act==='petshop'||s.act==='petranch'||s.act==='liberty'?'':'<label>Camera'+sel(DM_CAM,'cam',i,s.cam)+'</label>')+'<label>Color look'+sel(DM_FXS,'fx',i,s.fx)+'</label><label>Seconds<input type="number" min="3" max="300" data-i="'+i+'" data-k="secs" value="'+s.secs+'"></label></div>'+
+    (s.act==='stadium'||s.act==='fire'||s.act==='ride'||s.act==='drag'||s.act==='thanks'||isFilm(s)||s.act==='petshop'||s.act==='petranch'||s.act==='liberty'||s.act==='tajmahal'?'':'<label>Camera'+sel(DM_CAM,'cam',i,s.cam)+'</label>')+'<label>Color look'+sel(DM_FXS,'fx',i,s.fx)+'</label><label>Seconds<input type="number" min="3" max="300" data-i="'+i+'" data-k="secs" value="'+s.secs+'"></label></div>'+
     '<label class="dmCapL">Caption (leave blank for none)<input maxlength="80" data-i="'+i+'" data-k="cap" value="'+esc(s.cap)+'" placeholder="Words that fade in at the bottom"></label></div>'; });
   h+='<div class="row"><button class="mbtn gray" id="dmAdd">＋ Add a scene</button><button class="mbtn gray" id="dmReset">↺ Example scenes</button></div><div class="row"><button class="mbtn gold" id="dmOdyssey">🏛️ Load the whole Odyssey (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMatrix">💊 Load the whole Matrix (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRocky">🥊 Load the whole Rocky (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBlade">🌃 Load the whole Blade Runner (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmElf">🎄 Load the whole Elf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBeowulf">🛡️ Load the whole Beowulf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRomeo">🌹 Load the whole Romeo and Juliet (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMagnus">🌺 Load the whole Magnus PI (10 chapters)</button></div>';
   h+='<h3>🎵 Song</h3><div class="chips">'+[['none','🔇 No music'],['tune','🎹 Built-in tune'],['mp3','📁 My song file'],['yt','▶️ YouTube link']].map(([k,l])=>'<div class="chip'+(mus.src===k?' on':'')+'" data-src="'+k+'">'+l+'</div>').join('')+'</div>';
@@ -2768,7 +2775,7 @@ function openDemo(){ if(document.pointerLockElement)document.exitPointerLock(); 
   box2.querySelectorAll('[data-sout]').forEach(el=>onClick(el,()=>{ shortOutfit=el.dataset.sout; try{ localStorage.setItem('blockstar_short_outfit',shortOutfit); }catch(e){} redraw(); }));
   onClick($('shWatch'),()=>shortRun(false)); onClick($('shRec'),()=>shortRun(true));
   box2.querySelectorAll('[data-i]').forEach(el=>{ const ev=el.tagName==='SELECT'?'change':'input'; el.addEventListener(ev,()=>{ const s=dmCfg.scenes[+el.dataset.i]; s[el.dataset.k]=el.dataset.k==='secs'?el.value:el.value;
-    dmCfg.scenes[+el.dataset.i]=cleanScene(s); if(el.dataset.k==='secs')dmCfg.scenes[+el.dataset.i].secs=Math.max(3,+el.value||0)||3; if(el.dataset.k==='act'||el.dataset.k==='mstory'){ const sc2=dmCfg.scenes[+el.dataset.i], want=sc2.act==='thanks'?(sc2.mstory==='tour'?80:sc2.mstory==='bowl'?60:sc2.mstory==='hunt'?82:sc2.mstory==='mow'?46:95):sc2.act==='shortmow'||sc2.act==='cubemovies'?60:sc2.act==='liberty'?40:sc2.act==='drag'?75:isFilm(sc2)?OD_CH[sc2.act].secs:sc2.act==='petshop'?25:sc2.act==='petranch'?32:0; if(want&&sc2.secs<want)sc2.secs=want; } // long enough for the whole story
+    dmCfg.scenes[+el.dataset.i]=cleanScene(s); if(el.dataset.k==='secs')dmCfg.scenes[+el.dataset.i].secs=Math.max(3,+el.value||0)||3; if(el.dataset.k==='act'||el.dataset.k==='mstory'){ const sc2=dmCfg.scenes[+el.dataset.i], want=sc2.act==='thanks'?(sc2.mstory==='tour'?80:sc2.mstory==='bowl'?60:sc2.mstory==='hunt'?82:sc2.mstory==='mow'?46:95):sc2.act==='shortmow'||sc2.act==='cubemovies'?60:sc2.act==='liberty'?40:sc2.act==='tajmahal'?30:sc2.act==='drag'?75:isFilm(sc2)?OD_CH[sc2.act].secs:sc2.act==='petshop'?25:sc2.act==='petranch'?32:0; if(want&&sc2.secs<want)sc2.secs=want; } // long enough for the whole story
     saveDemo(); if(el.dataset.k==='act'||el.dataset.k==='mstory'){ redraw(); return; } const t2=box2.querySelector('.dmTot'); if(t2)t2.textContent='total '+dmTime(dmCfg.scenes.reduce((a,s2)=>a+s2.secs,0)); }); });
   box2.querySelectorAll('[data-mv]').forEach(el=>onClick(el,()=>{ const i=+el.dataset.mv, j=i+(+el.dataset.d); if(j<0||j>=dmCfg.scenes.length)return; const a=dmCfg.scenes; [a[i],a[j]]=[a[j],a[i]]; saveDemo(); redraw(); }));
   box2.querySelectorAll('[data-dup]').forEach(el=>onClick(el,()=>{ if(dmCfg.scenes.length>=30)return; const i=+el.dataset.dup; dmCfg.scenes.splice(i+1,0,cleanScene(dmCfg.scenes[i])); saveDemo(); redraw(); }));
@@ -2851,10 +2858,10 @@ function groundY(x,z){ const s=surfaceAt(Math.floor(x),Math.floor(z)); return s.
 function landSpot(cx,cz,r){ for(let k=0;k<40;k++){ const a=Math.random()*Math.PI*2, d=Math.random()*r, x=Math.floor(cx+Math.cos(a)*d), z=Math.floor(cz+Math.sin(a)*d);
   if(x<3||z<3||x>=W-3||z>=D-3)continue; const s=surfaceAt(x,z); if(s.y<0||s.id===ID.water||s.id===ID.lava||s.id===ID.leaves||!B[s.id].solid)continue; return [x+0.5,s.y+1,z+0.5]; } return [CX+0.5,groundY(CX,CZ+2),CZ+2.5]; }
 function demoSetup(sc){ dirBackClear(); if(isFilm(sc)){ if(musOnNow==='tune'){ tuneStop(); musOnNow=''; demo.tunePaused=true; } } else if(demo.tunePaused){ demo.tunePaused=false; musicPlay(); } // the stories bring their own soundtrack
-  if(drive)exitVehicle(true,true); petsClear(); storyReset(); if(riding())dismount(true); if((demo.cityWorld&&sc.act!=='city')||(demo.ranchWorld&&sc.act!=='ride')||(demo.dragWorld&&sc.act!=='drag')||(demo.mansionWorld&&sc.act!=='thanks')||(demo.odyWorld&&!isOdy(sc))||(demo.mxWorld&&!isMx(sc))||(demo.rkWorld&&!isRk(sc))||(demo.brWorld&&!isBr(sc))||(demo.elWorld&&!isElf(sc))||(demo.wfWorld&&!isWf(sc))||(demo.rjWorld&&!isRj(sc))||(demo.hwWorld&&!isHw(sc))||(demo.petWorld&&sc.act!=='petshop')||(demo.libWorld&&sc.act!=='liberty'))demoBaseWorld(); dressHero(); setTime(sc.time); setLand(sc.land); setWeather(sc.wx);
+  if(drive)exitVehicle(true,true); petsClear(); storyReset(); if(riding())dismount(true); if((demo.cityWorld&&sc.act!=='city')||(demo.ranchWorld&&sc.act!=='ride')||(demo.dragWorld&&sc.act!=='drag')||(demo.mansionWorld&&sc.act!=='thanks')||(demo.odyWorld&&!isOdy(sc))||(demo.mxWorld&&!isMx(sc))||(demo.rkWorld&&!isRk(sc))||(demo.brWorld&&!isBr(sc))||(demo.elWorld&&!isElf(sc))||(demo.wfWorld&&!isWf(sc))||(demo.rjWorld&&!isRj(sc))||(demo.hwWorld&&!isHw(sc))||(demo.petWorld&&sc.act!=='petshop')||(demo.libWorld&&sc.act!=='liberty')||(demo.tjWorld&&sc.act!=='tajmahal'))demoBaseWorld(); dressHero(); setTime(sc.time); setLand(sc.land); setWeather(sc.wx);
   for(const m of mobs.slice())removeMob(m); for(const c of drops)scene.remove(c.m); drops.length=0; if(boom){ scene.remove(boom.mesh); boom=null; }
   hp=MAXHP; dead=false; burning=0; clearWeb(false); setFly(false,false); pl.v=[0,0,0]; pl.kb=[0,0,0]; pitch=-0.1;
-  weapon=!isFilm(sc)&&dmCfg.dirWeapon&&dmCfg.dirWeapon!=='fists'&&!isConc(sc)&&!['chop','thanks','shortmow','cubemovies','liberty'].includes(sc.act)?DIR_GAME_WP[dmCfg.dirWeapon]:sc.act==='fight'?'diamond':isConc(sc)||sc.act==='chop'||sc.act==='thanks'||sc.act==='shortmow'||sc.act==='cubemovies'||sc.act==='liberty'?'fists':demo.was.weapon; refreshWeapon(); camMode=sc.cam==='first'&&sc.act!=='stadium'&&sc.act!=='fire'?1:3;
+  weapon=!isFilm(sc)&&dmCfg.dirWeapon&&dmCfg.dirWeapon!=='fists'&&!isConc(sc)&&!['chop','thanks','shortmow','cubemovies','liberty','tajmahal'].includes(sc.act)?DIR_GAME_WP[dmCfg.dirWeapon]:sc.act==='fight'?'diamond':isConc(sc)||sc.act==='chop'||sc.act==='thanks'||sc.act==='shortmow'||sc.act==='cubemovies'||sc.act==='liberty'||sc.act==='tajmahal'?'fists':demo.was.weapon; refreshWeapon(); camMode=sc.cam==='first'&&sc.act!=='stadium'&&sc.act!=='fire'?1:3;
   const P=demo.pil={t:0,d:1e9,up:0,side:0,n:0,wp:null,wpT:0,jT:2+Math.random()*2};
   demo.puppet=false; club.visible=false; merchant.g.visible=sc.act==='flint'; /* Flint only appears in his own scene */ model.rotation.z=0; setMouth(rig,0); viewF=-1; for(const b of brickPool){ b.on=false; b.m.visible=false; }
   if(sc.act==='fight'||sc.act==='wonder')arrows.explode=999; // bomb arrows for the show (nothing the demo does is saved)
@@ -2862,6 +2869,7 @@ function demoSetup(sc){ dirBackClear(); if(isFilm(sc)){ if(musOnNow==='tune'){ t
   if(sc.act==='shortmow'){ shortSetup(sc,P); return; }
   if(sc.act==='cubemovies'){ cbSetup(sc,P); return; }
   if(sc.act==='liberty'){ libSetup(sc,P); return; }
+  if(sc.act==='tajmahal'){ tjSetup(sc,P); return; }
   if(sc.act==='city'){ demoCitySetup(sc,P); return; }
   if(sc.act==='concert'){ concertSetup(sc,P); return; }
   if(sc.act==='stadium'){ stadiumSetup(sc,P); return; }
@@ -2903,6 +2911,7 @@ function demoPilot(dt){ const sc=demo.sc, P=demo.pil; demoUp=demoDown=false; if(
   if(sc.act==='shortmow')return shortPilot(dt,P);
   if(sc.act==='cubemovies')return cbPilot(dt,P);
   if(sc.act==='liberty')return libPilot(dt,P);
+  if(sc.act==='tajmahal')return tjPilot(dt,P);
   if(sc.act==='city')return demoCityPilot(dt,P);
   if(sc.act==='drag'){ dragPilot(dt,P); return {ix:0,iz:0}; }
   if(sc.act==='thanks')return mansionPilot(dt,P);
@@ -2929,7 +2938,7 @@ function demoPilot(dt){ const sc=demo.sc, P=demo.pil; demoUp=demoDown=false; if(
     turnTo(pl.p[0]-5,pl.p[2],dt,2); P.wave=true; return {ix:0,iz:0}; } // done: turn round and wave, with the house behind
   return {ix:0,iz:0}; }
 // the camera: smooth moves around the hero. Cinematic sways from side to side behind them (in front for show-off scenes)
-function demoCamera(dt){ if(isFilm(demo.sc)){ odyCam(dt); return; } if(demo.sc.act==='petshop'||demo.sc.act==='petranch'){ petDemoCam(dt); return; } if(demo.sc.act==='drag'){ dragDemoCam(dt); return; } if(demo.sc.act==='thanks'){ mansionDemoCam(dt); return; } if(demo.sc.act==='shortmow'){ shortCam(dt); return; } if(demo.sc.act==='cubemovies'){ cbCam(dt); return; } if(demo.sc.act==='liberty'){ libCam(dt); return; } if(demo.sc.act==='concert'){ concertCam(dt); return; } if(demo.sc.act==='stadium'){ stadiumCam(dt); return; } if(demo.sc.act==='fire'){ fireCam(dt); return; } if(demo.sc.act==='ride'){ const P=demo.pil; if(P.story&&!riding())storyCam(dt,P); else if(P.view>0)vistaCam(dt,P); else rideDemoCam(dt); return; } if(demo.sc.act==='wonder'&&demo.sc.cam!=='follow'&&demo.pil.phase!=='fight'){ wonderCam(dt); return; } // in the fight, the camera follows the hero
+function demoCamera(dt){ if(isFilm(demo.sc)){ odyCam(dt); return; } if(demo.sc.act==='petshop'||demo.sc.act==='petranch'){ petDemoCam(dt); return; } if(demo.sc.act==='drag'){ dragDemoCam(dt); return; } if(demo.sc.act==='thanks'){ mansionDemoCam(dt); return; } if(demo.sc.act==='shortmow'){ shortCam(dt); return; } if(demo.sc.act==='cubemovies'){ cbCam(dt); return; } if(demo.sc.act==='liberty'){ libCam(dt); return; } if(demo.sc.act==='tajmahal'){ tjCam(dt); return; } if(demo.sc.act==='concert'){ concertCam(dt); return; } if(demo.sc.act==='stadium'){ stadiumCam(dt); return; } if(demo.sc.act==='fire'){ fireCam(dt); return; } if(demo.sc.act==='ride'){ const P=demo.pil; if(P.story&&!riding())storyCam(dt,P); else if(P.view>0)vistaCam(dt,P); else rideDemoCam(dt); return; } if(demo.sc.act==='wonder'&&demo.sc.cam!=='follow'&&demo.pil.phase!=='fight'){ wonderCam(dt); return; } // in the fight, the camera follows the hero
   const sc=demo.sc, T=demo.t, k=sc.cam, front=sc.act==='showcase'||(sc.act==='flint'&&demo.pil.wave)||(sc.act==='build'&&demo.pil.k>=demo.pil.plan.length);
   const tgt=new THREE.Vector3(pl.p[0],pl.p[1]+1.15,pl.p[2]); const base=yaw+(front?Math.PI:0);
   if(!demo.cam)demo.cam={a:base,p:null,l:tgt.clone(),orb:base};
@@ -2951,6 +2960,7 @@ function demoTick(dt){ if(!demo||!demo.sc)return; fxTick(dt); demo.t+=dt; if(!de
   if(sc.act==='showcase'&&!demo.user){ const b=musBeat(); head.rotation.x=0.05-0.22*(0.5+0.5*Math.cos(b*2*Math.PI)); model.position.y+=Math.abs(Math.sin(b*Math.PI))*0.04; } // bobbing to the music
   if(sc.act==='concert')concertTick(dt);
   if(sc.act==='liberty')libTick(dt);
+  if(sc.act==='tajmahal')tjTick(dt);
   if(sc.act==='stadium')stadiumTick(dt);
   if(sc.act==='fire')fireConcertTick(dt);
   if(sc.act==='ride'&&P.story){ storyGrow(dt,P); if(!riding()&&!demo.user)storyPose(dt,P); }
@@ -4362,7 +4372,7 @@ function demoCitySetup(sc,P){ if(demo.ranchWorld){ clearRanchLife(); clearApples
   activeW.clear(); activeL.clear(); fires.clear(); rebuildAll(); refreshPortals(); buildCityLife(); applyPlaceSky(); citySpawn(); yaw=0; pitch=-0.05;
   Object.assign(P,{c:{mode:'pick',t:0,last:''}}); }
 // leave a city scene: put back the demo's usual world for the next scene
-function demoBaseWorld(){ if(drive)exitVehicle(true,true); if(demo.ranchWorld){ clearRanchLife(); clearApples(); demo.ranchWorld=false; } if(demo.dragWorld){ clearDragLife(); demo.dragWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mansionWorld){ clearMansionLife(); demo.mansionWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.odyWorld){ odStageClear(); clearOdyLife(); demo.odyWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.petWorld){ clearPetShopLife(); demo.petWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mxWorld){ clearMxLife(); demo.mxWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.rkWorld){ clearRkLife(); demo.rkWorld=false; demo.vplace=null; } if(demo.brWorld){ clearBrLife(); demo.brWorld=false; demo.vplace=null; } if(demo.elWorld){ clearElfLife(); demo.elWorld=false; demo.vplace=null; } if(demo.wfWorld){ clearWfLife(); demo.wfWorld=false; demo.vplace=null; } if(demo.rjWorld){ clearRjLife(); demo.rjWorld=false; demo.vplace=null; } if(demo.hwWorld){ hwFilmClear(); clearHwLife(); demo.hwWorld=false; demo.vplace=null; } if(demo.libWorld){ libEnd(); demo.vplace=null; applyPlaceSky(); } clearCityLife(); clearInteriorLife(); demo.cityKey=null; demo.vplace=null; demo.inKind=null; demo.stack=[]; demo.cityWorld=false;
+function demoBaseWorld(){ if(drive)exitVehicle(true,true); if(demo.ranchWorld){ clearRanchLife(); clearApples(); demo.ranchWorld=false; } if(demo.dragWorld){ clearDragLife(); demo.dragWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mansionWorld){ clearMansionLife(); demo.mansionWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.odyWorld){ odStageClear(); clearOdyLife(); demo.odyWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.petWorld){ clearPetShopLife(); demo.petWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mxWorld){ clearMxLife(); demo.mxWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.rkWorld){ clearRkLife(); demo.rkWorld=false; demo.vplace=null; } if(demo.brWorld){ clearBrLife(); demo.brWorld=false; demo.vplace=null; } if(demo.elWorld){ clearElfLife(); demo.elWorld=false; demo.vplace=null; } if(demo.wfWorld){ clearWfLife(); demo.wfWorld=false; demo.vplace=null; } if(demo.rjWorld){ clearRjLife(); demo.rjWorld=false; demo.vplace=null; } if(demo.hwWorld){ hwFilmClear(); clearHwLife(); demo.hwWorld=false; demo.vplace=null; } if(demo.libWorld){ libEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.tjWorld){ tjEnd(); demo.vplace=null; applyPlaceSky(); } clearCityLife(); clearInteriorLife(); demo.cityKey=null; demo.vplace=null; demo.inKind=null; demo.stack=[]; demo.cityWorld=false;
   let ok=false; if(dmCfg.world==='mine')try{ const s=JSON.parse(localStorage.getItem(PLACES[place].key)||'null'); if(s&&rleOK(s.w)){ const dm=s.dims||[96,48,96]; setWorldSize(dm[0],dm[1],dm[2]); world=rleDecode(s.w); meta=rleDecode(s.m); ok=true; } }catch(e){}
   if(!ok){ setWorldSize(96,48,96); generate(dmCfg.seed); } rebuildAll(); refreshPortals(); }
 // --- going in and out of buildings (the city or hallway waits, exactly as it was)
@@ -7304,10 +7314,10 @@ function weedAction(){ if(!weedHeld||demo||riding())return null; const c=bedAim(
 // frame, with the captions, fades and flashes (which are page elements, not part of the 3D view) painted on top of it.
 let shortQ='smooth'; try{ if(localStorage.getItem('blockstar_short_q')==='sharp')shortQ='sharp'; }catch(e){}
 const SHORT_Q={smooth:{n:'🏃 Smooth (720p)',w:720,h:1280,bits:6e6},sharp:{n:'✨ Sharp (1080p)',w:1080,h:1920,bits:12e6}};
-const SHORTS_KEYS=['mower','cube','liberty'];
+const SHORTS_KEYS=['mower','cube','liberty','taj'];
 let shortLen=60, shortSaved=null, shortK=null, shortOutfit='current', shortPick='mower';
 try{ const k=localStorage.getItem('blockstar_short_pick'); if(SHORTS_KEYS.includes(k))shortPick=k; }catch(e){}
-const SHORTS={mower:{n:'🚜 Mower vs. Everything',file:'mower-vs-everything',act:'shortmow',d:'The riding mower breaks out of the garage, races a dragster and a whale, and comes home.'},cube:{n:'🧊 One Cube. Nine Movies.',file:'one-cube-nine-movies',act:'cubemovies',d:'A glowing cube throws the hero through sci-fi, fantasy, western, horror, pirates, space, action, a monster movie and Christmas, and back again.'},liberty:{n:'🗽 Liberty Blockbuster',file:'liberty-blockbuster',act:'liberty',d:'A superhero builds the Statue of Liberty block by block in New York Harbor, flies round it, then blows it apart with explosive arrows.'}};
+const SHORTS={mower:{n:'🚜 Mower vs. Everything',file:'mower-vs-everything',act:'shortmow',d:'The riding mower breaks out of the garage, races a dragster and a whale, and comes home.'},cube:{n:'🧊 One Cube. Nine Movies.',file:'one-cube-nine-movies',act:'cubemovies',d:'A glowing cube throws the hero through sci-fi, fantasy, western, horror, pirates, space, action, a monster movie and Christmas, and back again.'},liberty:{n:'🗽 Liberty Blockbuster',file:'liberty-blockbuster',act:'liberty',d:'A superhero builds the Statue of Liberty block by block in New York Harbor and flies round it, then the Void Reaper bursts out of a portal and blows it apart.'},taj:{n:'🕌 Timeline Tragedy: Taj Mahal',file:'timeline-tragedy-taj-mahal',act:'tajmahal',d:'The Void Reaper destroys the Taj Mahal. The hero gets the alert, chases him off with exploding arrows, and rebuilds it with rebuild-holo.'}};
 try{ const o=localStorage.getItem('blockstar_short_outfit'); if(['current','random','standard'].includes(o))shortOutfit=o; }catch(e){}
 const SHORT_OUTFITS={current:'🎽 What I\'m wearing',random:'🎲 A random outfit',standard:'👕 White tee, jeans & sneakers'};
 function shortLook(){ const keep={skin:look.skin,eyes:look.eyes,hair:look.hair,hairC:look.hairC,beard:look.beard}; // always the same face and hair
@@ -7341,6 +7351,78 @@ function recDone(){ const R=rec; if(!R)return; R.done=true; renderer.setPixelRat
   $('modal').style.display='flex'; onClick($('recSave'),()=>{ const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); toast('💾 Saved '+name); });
   if($('recShare'))onClick($('recShare'),()=>{ const file=new File([blob],name,{type}); if(navigator.canShare({files:[file]}))navigator.share({files:[file],title:'Blockstar Short'}).catch(()=>{}); else toast('📤 This device can\'t share video files. Use 💾 Save video.'); });
   onClick($('recClose'),()=>{ closeMenu(); URL.revokeObjectURL(url); }); }
+// ================= THE VOID REAPER =================
+// The recurring villain of the Demo Mode episodes (Liberty Blockbuster, Timeline Tragedy): a tall figure in near-black armor
+// with a deep hood, angular shoulder plates and a long cloak, purple and electric-blue energy lines, and eyes that glow red,
+// blue and purple out of the dark of the hood. He opens warp portals, flies, throws energy blasts and escapes through portals.
+// vrModel() builds him (all his materials are his own, so disposeG frees them); vrPose() animates him each frame;
+// vrPortal() makes a swirling portal; vrBolt() fires one of his blasts. Everything goes in the episode's K.root.
+function vrModel(){ const g=new THREE.Group(), body=new THREE.Group(); g.add(body); const tex=glowTex();
+  const M=(c,e)=>{ const m=new THREE.MeshLambertMaterial({color:c,emissive:e||0}); m.userData.own=true; return m; }, E=c=>{ const m=new THREE.MeshBasicMaterial({color:c}); m.userData.own=true; return m; };
+  const blk=M(0x111016,0x05040a), blk2=M(0x1c1a24,0x07060e), dark=M(0x050308), pur=E(0x9a3cff), blu=E(0x2ec8ff);
+  const add=(par,w,h,d,m,x,y,z)=>{ const b=box(w,h,d,m); b.position.set(x,y,z); par.add(b); return b; }, piv=(par,x,y,z)=>{ const p=new THREE.Group(); p.position.set(x,y,z); par.add(p); return p; };
+  const legL=piv(body,-0.15,0.92,0), legR=piv(body,0.15,0.92,0);
+  for(const [L,s] of [[legL,-1],[legR,1]]){ add(L,0.27,0.62,0.3,blk,0,-0.31,0); add(L,0.31,0.34,0.38,blk2,0,-0.76,-0.03); add(L,0.03,0.5,0.02,s<0?pur:blu,0.1*s,-0.35,-0.16); }
+  const torso=piv(body,0,0.92,0); add(torso,0.62,0.78,0.36,blk,0,0.38,0); add(torso,0.56,0.42,0.06,blk2,0,0.52,-0.2);
+  for(const s of [-1,1]){ add(torso,0.03,0.4,0.02,pur,0.12*s,0.5,-0.235).rotation.z=0.3*s; add(torso,0.02,0.26,0.02,blu,0.22*s,0.28,-0.21); }
+  add(torso,0.66,0.08,0.4,blk2,0,0.02,0); add(torso,0.12,0.1,0.02,blu,0,0.02,-0.205); // a belt with a glowing buckle
+  const shL=piv(torso,-0.42,0.74,0), shR=piv(torso,0.42,0.74,0); // big angular shoulder armor
+  for(const [S,s] of [[shL,-1],[shR,1]]){ const a=add(S,0.4,0.16,0.46,blk2,0.06*s,0.06,0); a.rotation.z=0.32*s; const b=add(S,0.22,0.12,0.3,blk,0.16*s,0.17,0); b.rotation.z=0.55*s; add(S,0.36,0.025,0.02,pur,0.06*s,0.06,-0.235).rotation.z=0.32*s; }
+  const armL=piv(torso,-0.42,0.66,0), armR=piv(torso,0.42,0.66,0);
+  for(const [A,s] of [[armL,-1],[armR,1]]){ add(A,0.22,0.6,0.24,blk,0,-0.3,0); add(A,0.28,0.24,0.3,blk2,0,-0.68,0); add(A,0.02,0.4,0.02,blu,0.12*s,-0.3,-0.1); }
+  const head=piv(torso,0,0.8,0); add(head,0.52,0.52,0.54,blk,0,0.26,0.02); add(head,0.4,0.36,0.04,dark,0,0.22,-0.255); add(head,0.46,0.1,0.5,blk2,0,0.52,0.02);
+  add(head,0.3,0.2,0.3,blk,0,0.6,0.16).rotation.x=0.5; add(head,0.56,0.04,0.04,pur,0,0.43,-0.26); // the hood's peak and its glowing edge
+  const eyes=[]; for(const s of [-1,1]){ add(head,0.1,0.045,0.02,E(0xff3050),0.09*s,0.26,-0.28); const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:s<0?0xb040ff:0x40b8ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})); sp.material.userData.own=true;
+    sp.position.set(0.09*s,0.26,-0.3); sp.scale.setScalar(0.32); head.add(sp); eyes.push(sp); const core=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:0xff2040,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})); core.material.userData.own=true; core.position.copy(sp.position); core.scale.setScalar(0.16); head.add(core); eyes.push(core); }
+  // the cloak: five panels hanging from the shoulders, each hinged on the one above, so it can stream out behind him
+  const cm=M(0x0c0a12,0x040308); cm.side=THREE.DoubleSide; const em=E(0x6a28c8); let par=piv(torso,0,0.74,0.2); const cloak=[];
+  for(let i=0;i<5;i++){ const p=i?piv(par,0,-0.34,0):par; const w=0.86+i*0.07; add(p,w,0.36,0.03,cm,0,-0.17,0); add(p,0.03,0.36,0.035,em,-w/2,-0.17,0); add(p,0.03,0.36,0.035,em,w/2,-0.17,0); cloak.push(p); par=p; }
+  const aura=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:0x6a20d0,transparent:true,opacity:0.55,blending:THREE.AdditiveBlending,depthWrite:false})); aura.material.userData.own=true; aura.scale.setScalar(3.6); aura.position.y=1.2; body.add(aura);
+  g.scale.setScalar(1.35); return {g,body,torso,head,armL,armR,legL,legR,cloak,eyes,aura,t:Math.random()*9,lean:0,eyeK:1}; }
+// pose him each frame: fly (0 hovering .. 1 flying flat out), the cloak streams and ripples, the eyes pulse
+function vrPose(R,dt,fly){ R.t+=dt; const t=R.t, s=Math.sin; R.lean+=((fly||0)*-1.15-R.lean)*Math.min(1,dt*4); R.body.rotation.x=R.lean+0.04*s(t*1.7);
+  R.body.position.y=0.12*s(t*2.1)*(1-(fly||0));
+  R.legL.rotation.x=0.18+0.1*s(t*2); R.legR.rotation.x=-0.1+0.1*s(t*2+1); if(!R.armHold){ R.armL.rotation.x=0.25+0.12*s(t*1.6); R.armR.rotation.x=0.25+0.12*s(t*1.6+1); R.armL.rotation.z=-0.25; R.armR.rotation.z=0.25; }
+  const stream=0.25+(fly||0)*0.9; R.cloak.forEach((c,i)=>{ c.rotation.x=(i?0.12:stream)+0.16*s(t*(5+i)-i*0.9)*(0.4+(fly||0)); });
+  const k=R.eyeK*(0.85+0.15*s(t*9)); R.eyes.forEach((e,i)=>e.scale.setScalar((i%2?0.16:0.34)*k)); R.aura.material.opacity=0.4+0.15*s(t*3); }
+// energy particles trailing behind him (blue, red and purple)
+function vrTrail(K,R){ const p=R.g.position, C=[[0.6,0.2,1],[0.2,0.75,1],[1,0.15,0.3]]; for(let i=0;i<3;i++){ const c=C[(Math.random()*3)|0]; sparkAdd(K.trail,p.x+(rand()-0.5)*0.8,p.y+1.2+(rand()-0.5)*1.4,p.z+(rand()-0.5)*0.8,(rand()-0.5)*0.6,(rand()-0.5)*0.6,(rand()-0.5)*0.6,c[0],c[1],c[2],0.5+rand()*0.4,0); } }
+// he faces where he's going (or a point), and moves toward a spot
+function vrFace(R,x,z,dt,rate){ let w=Math.atan2(-(x-R.g.position.x),-(z-R.g.position.z))-R.g.rotation.y; while(w>Math.PI)w-=2*Math.PI; while(w<-Math.PI)w+=2*Math.PI; R.g.rotation.y+=w*Math.min(1,dt*(rate||5)); }
+function vrTo(R,p,dt,maxS){ const g=R.g.position, d=[p[0]-g.x,p[1]-g.y,p[2]-g.z], l=Math.hypot(...d)||1, st=Math.min(l*Math.min(1,dt*2.5),maxS*dt); g.x+=d[0]/l*st; g.y+=d[1]/l*st; g.z+=d[2]/l*st; return st/Math.max(dt,1e-3); }
+// raise the right arm toward a point (for a blast)
+function vrAim(R,x,y,z){ R.armHold=true; const hp=new THREE.Vector3(); R.armR.getWorldPosition(hp); const d=Math.hypot(x-hp.x,z-hp.z); R.armR.rotation.set(Math.PI/2+Math.atan2(y-hp.y,d)-R.lean,0,0); R.armL.rotation.x=0.4; }
+// a warp portal: swirling discs (purple, blue and white), a rim and a glow; open goes 0..1, and it can turn to face the camera
+function vrSpiralTex(c1,c2){ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'), g=x.createRadialGradient(128,128,4,128,128,128);
+  g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(0.18,c1); g.addColorStop(0.7,c2); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=g; x.fillRect(0,0,256,256);
+  x.globalCompositeOperation='lighter'; for(let a=0;a<5;a++)for(let i=0;i<120;i++){ const t=i/120, r=t*118, th=a*1.2566+t*7; x.fillStyle='rgba(255,255,255,'+(0.22*(1-t)).toFixed(3)+')'; x.beginPath(); x.arc(128+Math.cos(th)*r,128+Math.sin(th)*r,2+t*7,0,6.28); x.fill(); }
+  return new THREE.CanvasTexture(c); }
+function vrPortal(K,blue){ const g=new THREE.Group(), tex=vrSpiralTex(blue?'rgba(90,200,255,0.95)':'rgba(170,70,255,0.95)',blue?'rgba(40,90,255,0.75)':'rgba(40,60,255,0.7)'), discs=[];
+  for(let i=0;i<3;i++){ const m=new THREE.MeshBasicMaterial({map:tex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,opacity:0.9-i*0.2}); m.userData.own=true; if(!i)tex.userData={}; const d=new THREE.Mesh(new THREE.CircleGeometry(1-i*0.12,48),m); d.position.z=i*0.02; g.add(d); discs.push(d); }
+  const dark=new THREE.Mesh(new THREE.CircleGeometry(0.55,40),new THREE.MeshBasicMaterial({color:blue?0x081a40:0x0a0218,transparent:true,opacity:0.85,depthWrite:false})); dark.material.userData.own=true; dark.position.z=-0.01; g.add(dark);
+  const rimM=new THREE.MeshBasicMaterial({color:blue?0xbff0ff:0xe0b0ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}); rimM.userData.own=true; const rim=new THREE.Mesh(new THREE.TorusGeometry(1,0.045,8,64),rimM); g.add(rim);
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:K.tex||glowTex(),color:blue?0x50b0ff:0x8a3cff,transparent:true,opacity:0.7,blending:THREE.AdditiveBlending,depthWrite:false})); glow.material.userData.own=true; glow.scale.setScalar(3.2); g.add(glow);
+  g.visible=false; K.root.add(g); const P={g,discs,rim,glow,dark,open:0,want:0,size:1,blue,face:true,t:0}; (K.portals||(K.portals=[])).push(P); return P; }
+function vrPortalAt(P,x,y,z,size){ P.g.position.set(x,y,z); P.size=size; P.want=1; P.g.visible=true; snd(()=>{ noise(300,1.2,0.22,'lowpass'); tone('sawtooth',40,90,1.2,0.12); tone('sine',900,200,0.9,0.05); }); }
+function vrPortalTick(K,dt){ for(const P of K.portals||[]){ if(!P.g.visible)continue; P.t+=dt; P.open+=(P.want-P.open)*Math.min(1,dt*(P.want?3.2:5)); if(!P.want&&P.open<0.02){ P.g.visible=false; P.open=0; continue; }
+    const e=P.open*(1+0.04*Math.sin(P.t*7)); P.g.scale.setScalar(P.size*e); P.discs.forEach((d,i)=>d.rotation.z+=dt*(i%2?-1.6:2.4)*(1+i*0.3)); if(P.face){ const c=camera.position; P.g.lookAt(c.x,c.y,c.z); }
+    if(Math.random()<0.7){ const a=rand()*6.28, r=P.size*P.open*(1.1+rand()*0.6), q=P.g.position, side=new THREE.Vector3(1,0,0).applyQuaternion(P.g.quaternion), up=new THREE.Vector3(0,1,0).applyQuaternion(P.g.quaternion);
+      const px=q.x+(side.x*Math.cos(a)+up.x*Math.sin(a))*r, py=q.y+(side.y*Math.cos(a)+up.y*Math.sin(a))*r, pz=q.z+(side.z*Math.cos(a)+up.z*Math.sin(a))*r;
+      sparkAdd(K.trail,px,py,pz,(q.x-px)*1.2,(q.y-py)*1.2,(q.z-pz)*1.2,P.blue?0.4:0.75,P.blue?0.8:0.3,1,0.7,0); } } } // sparks pulled into the portal
+// one of his energy blasts: a glowing ball with a trail that flies to a point, then calls hit()
+function vrBolt(K,from,to,speed,hit){ const m=new THREE.Sprite(new THREE.SpriteMaterial({map:K.tex,color:0xc060ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})); m.material.userData.own=true; m.scale.setScalar(2.4); m.position.copy(from); K.root.add(m);
+  const b={m,to:to.clone(),speed,hit,t:0}; (K.bolts||(K.bolts=[])).push(b); snd(()=>{ tone('sawtooth',160,40,0.5,0.14); noise(700,0.4,0.12,'bandpass'); }); return b; }
+function vrBoltTick(K,dt){ for(const b of (K.bolts||[]).slice()){ b.t+=dt; const p=b.m.position, d=b.to.clone().sub(p), l=d.length(), st=b.speed*dt; b.m.scale.setScalar(2.2+0.5*Math.sin(b.t*30));
+    for(let i=0;i<4;i++){ const c=i%2?[0.3,0.75,1]:[0.75,0.25,1]; sparkAdd(K.trail,p.x+(rand()-0.5)*0.6,p.y+(rand()-0.5)*0.6,p.z+(rand()-0.5)*0.6,(rand()-0.5)*1.5,(rand()-0.5)*1.5,(rand()-0.5)*1.5,c[0],c[1],c[2],0.45,0); }
+    if(l<=st){ K.bolts.splice(K.bolts.indexOf(b),1); K.root.remove(b.m); b.m.material.dispose(); b.hit(b.to); } else p.addScaledVector(d,st/l); } }
+// an arrow bursting in the air near him (no blocks are broken): a flash, sparks in orange, yellow and blue, a boom
+function vrAirBurst(K,x,y,z){ libFlash(K,x,y,z,7); for(let i=0;i<90;i++){ const u=rand()*2-1, a=rand()*6.28, s=Math.sqrt(1-u*u), sp=5+rand()*11, c=i%3===0?[0.3,0.7,1]:i%3===1?[1,0.85,0.2]:[1,0.45,0.1]; sparkAdd(K.sparks,x,y,z,s*Math.cos(a)*sp,u*sp,s*Math.sin(a)*sp,c[0],c[1],c[2],0.5+rand()*0.5,0.6); }
+  libSmoke(K,x,y,z,3,false); dirShake(0.45,0.3); sfx('boom'); }
+// the hero's arrow at him: it bursts where it was aimed (beside him: he dodges), or when it hits something on the way
+function vrArrowAt(K,to,blue){ const o=new THREE.Vector3(pl.p[0],pl.p[1]+EYE-0.1,pl.p[2]), d=to.clone().sub(o), L=d.length(); d.normalize(); arrows.explode=999; fireSpecial('explode',o,d,WP.bow);
+  const s=shots[shots.length-1]; s.vx=1; s.vxBlue=blue!==false; s.grav=0; s.life=9; s.airT=L/48; s.v=[d.x*48,d.y*48,d.z*48]; s.mesh.scale.setScalar(1.8); s.air=to.clone(); s.vxHit=(s2,x,y,z)=>vrAirBurst(K,x,y,z); libFlash(K,o.x+d.x,o.y+d.y,o.z+d.z,2); return s; }
+// arrows that reach their spot burst there
+function vrArrowTick(K,dt){ for(const s of shots.slice())if(s.air){ s.airT-=dt; if(s.airT<=0){ vrAirBurst(K,s.p[0],s.p[1],s.p[2]); freeShot(s); } } }
 // ================= LIBERTY BLOCKBUSTER =================
 // A Short (and a Demo Mode scene): New York Harbor. The hero drops onto empty Liberty Island, a hologram of the Statue of Liberty
 // appears, and the hero flies round it building the whole statue block by block (real blocks, the same ones you can place).
@@ -7442,17 +7524,23 @@ function libScenery(K){ const G=K.root, add=(m,x,y,z)=>{ m.position.set(x,y,z); 
     c.position.set(-150+r()*420,118+r()*24,-220+r()*380); G.add(c); K.clouds.push(c); } }
 // --- effects: the hologram, glowing snaps as blocks go in, flying debris that lands as rubble or splashes, smoke, flashes,
 // energy trails, and the inscription on the tablet
-function libFx(K){ const G=K.root, tex=glowTex();
-  const n=K.cells.length; K.holo=new THREE.InstancedMesh(new THREE.BoxGeometry(1.02,1.02,1.02),new THREE.MeshBasicMaterial({color:0x40e8ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),n); K.holo.frustumCulled=false;
-  const o=new THREE.Object3D(); K.cells.forEach((c,i)=>{ o.position.set(c[0]+0.5,c[1]+0.5,c[2]+0.5); o.updateMatrix(); K.holo.setMatrixAt(n-1-i,o.matrix); }); G.add(K.holo); // (in reverse, so drawing fewer instances hides the ones already built)
+// the shared effects (Liberty, the Void Reaper episodes): K.vx is set; K.floor is the lowest y a blast can break, K.sea the water
+// level (debris splashes below it), K.cx/K.cz the middle of the stage
+function vxFx(K){ const G=K.root, tex=K.tex=glowTex();
+  if(K.cells)vxHolo(K,K.cells,0x40e8ff);
   K.snaps=[]; for(let i=0;i<28;i++){ const m=new THREE.Mesh(new THREE.BoxGeometry(1.08,1.08,1.08),new THREE.MeshBasicMaterial({color:0x9ff6ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false})); m.visible=false; G.add(m); K.snaps.push({m,t:0}); }
-  K.deb=new THREE.InstancedMesh(new THREE.BoxGeometry(0.82,0.82,0.82),new THREE.MeshLambertMaterial(),700); K.deb.frustumCulled=false; K.debs=[]; const c0=new THREE.Color(1,1,1);
-  for(let i=0;i<700;i++){ K.debs.push({on:false,p:new THREE.Vector3(),v:new THREE.Vector3(),r:new THREE.Euler(),rv:new THREE.Vector3(),id:0}); o.scale.setScalar(0); o.updateMatrix(); K.deb.setMatrixAt(i,o.matrix); K.deb.setColorAt(i,c0); } o.scale.setScalar(1); G.add(K.deb);
+  const o=new THREE.Object3D(), DN=K.debN||700; K.deb=new THREE.InstancedMesh(new THREE.BoxGeometry(0.82,0.82,0.82),new THREE.MeshLambertMaterial(),DN); K.deb.frustumCulled=false; K.debs=[]; const c0=new THREE.Color(1,1,1);
+  for(let i=0;i<DN;i++){ K.debs.push({on:false,p:new THREE.Vector3(),v:new THREE.Vector3(),r:new THREE.Euler(),rv:new THREE.Vector3(),id:0}); o.scale.setScalar(0); o.updateMatrix(); K.deb.setMatrixAt(i,o.matrix); K.deb.setColorAt(i,c0); } o.scale.setScalar(1); G.add(K.deb);
   K.sparks=sparkSys(G,1600,0.5,tex); K.trail=sparkSys(G,900,0.7,tex);
   const st=document.createElement('canvas'); st.width=st.height=64; { const x=st.getContext('2d'), g=x.createRadialGradient(32,32,2,32,32,32); g.addColorStop(0,'rgba(90,90,96,0.9)'); g.addColorStop(1,'rgba(90,90,96,0)'); x.fillStyle=g; x.fillRect(0,0,64,64); }
   const smT=new THREE.CanvasTexture(st); K.smoke=[]; for(let i=0;i<54;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smT,transparent:true,opacity:0,depthWrite:false})); s.visible=false; G.add(s); K.smoke.push({s,t:0,life:0,v:new THREE.Vector3()}); }
   K.flashes=[]; for(let i=0;i<6;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:0xffd090,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0})); s.visible=false; G.add(s); K.flashes.push({s,t:0}); }
-  K.flashL=new THREE.PointLight(0xffa050,0,70); G.add(K.flashL);
+  K.flashL=new THREE.PointLight(0xffa050,0,70); G.add(K.flashL); }
+// a hologram of blocks (cells in build order; drawing fewer instances hides the ones already built)
+function vxHolo(K,cells,col){ if(K.holo){ K.root.remove(K.holo); K.holo.geometry.dispose(); K.holo.material.dispose(); } const n=cells.length;
+  K.holo=new THREE.InstancedMesh(new THREE.BoxGeometry(1.02,1.02,1.02),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),Math.max(1,n)); K.holo.frustumCulled=false;
+  const o=new THREE.Object3D(); cells.forEach((c,i)=>{ o.position.set(c[0]+0.5,c[1]+0.5,c[2]+0.5); o.updateMatrix(); K.holo.setMatrixAt(n-1-i,o.matrix); }); K.holo.count=n; K.root.add(K.holo); }
+function libFx(K){ const G=K.root; vxFx(K); const tex=K.tex;
   K.torch=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:0xffd04a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})); K.torch.scale.setScalar(9); K.torch.position.set(LB.cx-8+0.5,88,LB.cz+1.5); K.torch.visible=false; G.add(K.torch);
   K.torchL=new THREE.PointLight(0xffc060,0,40); K.torchL.position.copy(K.torch.position); G.add(K.torchL);
   const ic=document.createElement('canvas'); ic.width=96; ic.height=176; { const x=ic.getContext('2d'); x.fillStyle='#2f5f4f'; x.font='bold 22px Georgia,serif'; x.textAlign='center'; ['JULY','IV','MDCC','LXXVI'].forEach((l,i)=>x.fillText(l,48,48+i*36)); }
@@ -7468,24 +7556,27 @@ function libFlash(K,x,y,z,size){ const f=K.flashes[K.flI=(K.flI||0)%K.flashes.le
 function libDebris(K,c,from){ const d=K.debs.find(q=>!q.on); if(!d)return; d.on=true; d.id=c[3]; d.p.set(c[0]+0.5,c[1]+0.5,c[2]+0.5); const dir=d.p.clone().sub(from); dir.y=Math.max(0.2,dir.y); dir.normalize();
   d.v.copy(dir).multiplyScalar(6+rand()*10); d.v.y+=4+rand()*6; d.rv.set((rand()-0.5)*10,(rand()-0.5)*10,(rand()-0.5)*10); d.r.set(0,0,0); K.deb.setColorAt(K.debs.indexOf(d),B[c[3]].avg); K.deb.instanceColor.needsUpdate=true; }
 // a blast: real blocks are removed, a share of them fly off as debris, with a flash, smoke, sparks and a boom
-function libBlast(x,y,z,R,quiet){ const K=shortK; if(!K||!K.lib)return; const from=new THREE.Vector3(x,y,z), Ri=Math.ceil(R); let flew=0;
-  for(let dx=-Ri;dx<=Ri;dx++)for(let dy=-Ri;dy<=Ri;dy++)for(let dz=-Ri;dz<=Ri;dz++){ if(dx*dx+dy*dy+dz*dz>R*R)continue; const bx=Math.floor(x)+dx, by=Math.floor(y)+dy, bz=Math.floor(z)+dz; if(by<=LB.sea+1||!inB(bx,by,bz))continue;
-    const id=get(bx,by,bz); if(!id||B[id].fluid)continue; setBlock(bx,by,bz,0); if(flew<46&&rand()<0.55){ libDebris(K,[bx,by,bz,id],from); flew++; } }
+function libBlast(x,y,z,R,quiet){ const K=shortK; if(!K||!K.vx)return; const from=new THREE.Vector3(x,y,z), Ri=Math.ceil(R); let flew=0;
+  for(let dx=-Ri;dx<=Ri;dx++)for(let dy=-Ri;dy<=Ri;dy++)for(let dz=-Ri;dz<=Ri;dz++){ if(dx*dx+dy*dy+dz*dz>R*R)continue; const bx=Math.floor(x)+dx, by=Math.floor(y)+dy, bz=Math.floor(z)+dz; if(by<K.floor||!inB(bx,by,bz))continue;
+    const id=get(bx,by,bz); if(!id||B[id].fluid)continue; setBlock(bx,by,bz,0); if(flew<(K.flyCap||46)&&rand()<0.55){ libDebris(K,[bx,by,bz,id],from); flew++; } }
   libFlash(K,x,y,z,R*3.2); libSmoke(K,x,y,z,Math.min(10,4+Math.round(R)),R>3); for(let i=0;i<60;i++){ const u=rand()*2-1, a=rand()*6.28, s=Math.sqrt(1-u*u), sp=6+rand()*10; sparkAdd(K.sparks,x,y,z,s*Math.cos(a)*sp,u*sp,s*Math.sin(a)*sp,1,0.55+rand()*0.4,0.15,0.5+rand()*0.6,1); }
+  if(K.blastCol)for(let i=0;i<40;i++){ const u=rand()*2-1, a=rand()*6.28, s=Math.sqrt(1-u*u), sp=5+rand()*9, c=K.blastCol[i%K.blastCol.length]; sparkAdd(K.sparks,x,y,z,s*Math.cos(a)*sp,u*sp,s*Math.sin(a)*sp,c[0],c[1],c[2],0.6+rand()*0.5,1); }
   burst(x-0.5,y-0.5,z-0.5,new THREE.Color(0.85,0.8,0.7),12); dirShake(Math.min(1.6,0.35+R*0.22),0.5); if(!quiet){ sfx('boom'); snd(()=>tone('sine',90,32,0.7,0.35)); } }
 function libFxTick(K,dt){ const o=new THREE.Object3D(), T=performance.now()/1000;
   for(const s of K.snaps){ if(s.t<=0){ if(s.m.visible)s.m.visible=false; continue; } s.t-=dt; const f=Math.max(0,s.t/0.35); s.m.scale.setScalar(1+0.3*f); s.m.material.opacity=0.9*f; }
   let any=false; K.debs.forEach((d,i)=>{ if(!d.on)return; any=true; d.v.y-=24*dt; d.p.addScaledVector(d.v,dt); d.r.x+=d.rv.x*dt; d.r.y+=d.rv.y*dt; d.r.z+=d.rv.z*dt;
     const bx=Math.floor(d.p.x), by=Math.floor(d.p.y-0.42), bz=Math.floor(d.p.z), under=get(bx,by,bz);
-    if(d.p.y<LB.sea+0.3&&(!under||B[under].fluid)){ d.on=false; for(let k=0;k<10;k++)sparkAdd(K.sparks,d.p.x,LB.sea+0.2,d.p.z,(rand()-0.5)*3,3+rand()*4,(rand()-0.5)*3,0.8,0.92,1,0.5+rand()*0.4,0); if(rand()<0.3)snd(()=>noise(1200,0.15,0.05,'lowpass')); } // a splash
+    if((d.p.y<K.sea+0.3&&!under)||(under&&B[under].fluid&&d.v.y<0)){ d.on=false; for(let k=0;k<10;k++)sparkAdd(K.sparks,d.p.x,Math.max(K.sea,by+1)+0.2,d.p.z,(rand()-0.5)*3,3+rand()*4,(rand()-0.5)*3,0.8,0.92,1,0.5+rand()*0.4,0); if(rand()<0.3)snd(()=>noise(1200,0.15,0.05,'lowpass')); } // a splash
     else if(d.v.y<0&&under&&B[under].solid&&!B[under].fluid){ d.on=false; if((K.rubble||0)<170&&inB(bx,by+1,bz)&&!get(bx,by+1,bz)){ setBlock(bx,by+1,bz,d.id); K.rubble=(K.rubble||0)+1; } } // lands as rubble
-    else if(d.p.y<-5||Math.abs(d.p.x-64)>120||Math.abs(d.p.z-64)>120)d.on=false;
+    else if(d.p.y<-5||Math.abs(d.p.x-K.cx)>120||Math.abs(d.p.z-K.cz)>120)d.on=false;
     if(d.on){ o.position.copy(d.p); o.rotation.copy(d.r); o.scale.setScalar(1); } else o.scale.setScalar(0); o.updateMatrix(); K.deb.setMatrixAt(i,o.matrix); });
   if(any||K.debAny){ K.deb.instanceMatrix.needsUpdate=true; } K.debAny=any;
   for(const q of K.smoke){ if(q.t<=0)continue; q.t-=dt; const f=q.t/q.life; q.s.position.addScaledVector(q.v,dt); q.s.scale.multiplyScalar(1+dt*0.35); q.s.material.opacity=0.55*Math.min(1,f*2)*Math.min(1,(1-f)*6); if(q.t<=0)q.s.visible=false; }
   for(const f of K.flashes){ if(f.t<=0)continue; f.t-=dt; f.s.material.opacity=Math.max(0,f.t/0.35); if(f.t<=0)f.s.visible=false; } K.flashL.intensity=Math.max(0,K.flashL.intensity-dt*14);
   sparkTick(K.sparks,dt,T); sparkTick(K.trail,dt,T);
-  for(const s of shots)if(s.lib){ for(let k=0;k<3;k++)sparkAdd(K.trail,s.p[0],s.p[1],s.p[2],(rand()-0.5)*0.6,(rand()-0.5)*0.6,(rand()-0.5)*0.6,1,0.45+rand()*0.3,0.1,0.35+rand()*0.25,0); } // glowing arrow trails
+  for(const s of shots)if(s.vx){ for(let k=0;k<3;k++){ const b=k===2&&s.vxBlue; sparkAdd(K.trail,s.p[0],s.p[1],s.p[2],(rand()-0.5)*0.6,(rand()-0.5)*0.6,(rand()-0.5)*0.6,b?0.3:1,b?0.7:0.45+rand()*0.3,b?1:0.1,0.35+rand()*0.25,0); } } // glowing arrow trails
+  if(K.lib)libSceneTick(K,dt,T); }
+function libSceneTick(K,dt,T){
   const flame=get(LB.cx-8,86,LB.cz+1); K.torch.visible=!!flame; K.torchL.intensity=flame?1.6+0.4*Math.sin(T*9):0; if(flame)K.torch.scale.setScalar(8.5+Math.sin(T*7)*0.8);
   K.ins.visible=K.built>0&&get(LB.cx+5,50,LB.cz+5)===ID.copper_light&&get(LB.cx+6,52,LB.cz+5)===ID.copper_light;
   K.waterTex.offset.x+=dt*0.004; K.waterTex.offset.y+=dt*0.002;
@@ -7500,20 +7591,17 @@ const LB_FLY=[[12,62,20],[3,68,10],[-3,80,6],[-13,86,4],[-9,74,-14],[12,54,-12],
 function libSetup(sc,P){ if(drive)exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); petsClear();
   clearCityLife(); clearInteriorLife(); clearApples(); demo.cityKey=null; demo.vplace='liberty'; demo.libWorld=true; libWorldGen();
   if(shortK&&shortK.lib){ const sv=shortSaved; shortSaved=null; shortEnd(); shortSaved=sv; }
-  const K=shortK={lib:1,cap:'',capT:0,root:new THREE.Group(),built:0,rubble:0,pops:[],fired:0,cam0:-1}; scene.add(K.root);
-  K.cells=libCells(); libScenery(K); libFx(K); for(const c of clouds)c.visible=false; K.fog=[scene.fog.near,scene.fog.far,camera.far];
+  const K=shortK={lib:1,vx:1,floor:LB.sea+2,sea:LB.sea,cx:LB.cx,cz:LB.cz,cap:'',capT:0,root:new THREE.Group(),built:0,rubble:0,pops:[],fired:0,hFired:0,cam0:-1}; scene.add(K.root);
+  K.cells=libCells(); libScenery(K); libFx(K); K.vr=vrModel(); K.vr.g.visible=false; K.root.add(K.vr.g); K.p1=vrPortal(K); K.p2=vrPortal(K); for(const c of clouds)c.visible=false; K.fog=[scene.fog.near,scene.fog.far,camera.far];
   K.curve=new THREE.CatmullRomCurve3(LB_FLY.map(p=>new THREE.Vector3(LB.cx+p[0],p[1],LB.cz+p[2])));
-  K.cleanup=()=>{ rig.armR.remove(K.tool); rig.armL.remove(K.bowGlow); for(const c of clouds)c.visible=true; for(const s of shots.slice())if(s.lib)freeShot(s); DIR.ts=1;
-    scene.fog.near=K.fog[0]; scene.fog.far=K.fog[1]; camera.far=K.fog[2]; camera.updateProjectionMatrix(); };
+  K.cleanup=()=>{ rig.armR.remove(K.tool); rig.armL.remove(K.bowGlow); for(const c of clouds)c.visible=true; for(const s of shots.slice())if(s.vx)freeShot(s); DIR.ts=1;
+    scene.fog.near=K.fog[0]; scene.fog.far=K.fog[1]; camera.far=K.fog[2]; camera.updateProjectionMatrix(); setTime(demo&&demo.sc?demo.sc.time:'day'); };
   pl.p=[LB.cx+0.5,84,LB.cz+15.5]; yaw=0; pitch=-0.2; Object.assign(P,{hs:0,ph:'drop'}); demo.puppet=true; setFly(true,false); demo.cam=null; shortCap(''); }
 function libEnd(){ if(shortK&&shortK.lib)shortEnd(); demo.libWorld=false; }
 function libCap(t,secs){ shortCap(t); if(shortK)shortK.capT=secs||2.4; }
 function libAim(x,y,z,dt){ turnTo(x,z,dt,7); pitch=Math.max(-1.3,Math.min(1.3,Math.atan2(y-(pl.p[1]+EYE),Math.max(0.5,Math.hypot(x-pl.p[0],z-pl.p[2]))))); }
-function libFire(K,S){ const o=new THREE.Vector3(pl.p[0],pl.p[1]+EYE-0.1,pl.p[2]), t=new THREE.Vector3(LB.cx+S.at[0],S.at[1],LB.cz+S.at[2]), d=t.clone().sub(o).normalize();
-  arrows.explode=999; fireSpecial('explode',o,d,WP.bow); const s=shots[shots.length-1]; s.lib=S; s.big=S.R; s.grav=0; s.life=8; const sp=S.crown?55:42; s.v=[d.x*sp,d.y*sp,d.z*sp]; s.mesh.scale.setScalar(1.8);
-  K.arrow=s; K.arrowT=0; libFlash(K,o.x+d.x,o.y+d.y,o.z+d.z,2.5); snd(()=>tone('sawtooth',880,220,0.25,0.08)); }
-// what an arrow does when it hits: a blast, and for some arrows more (the torch arm breaks off, the crown's rays pop, the chain reaction)
-function libImpact(s,x,y,z){ const K=shortK, S=s.lib; if(!K||!K.lib)return; libBlast(x,y,z,S.R); K.arrow=null; K.hitT=performance.now()/1000;
+// what one of the Void Reaper's blasts does when it hits: a blast, and for some more (the torch arm breaks off, the crown's rays pop, the chain reaction)
+function libImpact(s,x,y,z){ const K=shortK, S=s.lib; if(!K||!K.lib)return; libBlast(x,y,z,S.R); K.hitT=performance.now()/1000;
   if(S.arm){ const from=new THREE.Vector3(LB.cx-7,66,LB.cz+1); for(const c of K.cells){ if(c[0]-LB.cx>-4||c[1]<69)continue; const id=get(c[0],c[1],c[2]); if(!id)continue; world[idx(c[0],c[1],c[2])]=0; markDirty(c[0],c[2]); libDebris(K,[c[0],c[1],c[2],id],from); } }
   if(S.crown){ for(let k=-3;k<=3;k++){ const th=k*0.42, e=0.45, r=3.2+6*Math.cos(e); K.pops.push({at:0.22+(k+3)*0.13,p:[LB.cx+Math.sin(th)*r,70.5+6*Math.sin(e),LB.cz+Math.cos(th)*r],R:2.1}); } K.slowEnd=demo.st+1.1; }
   if(S.chain){ let at=0.15; for(let y=90;y>=24;y-=4){ for(let n=0;n<2;n++){ const c=K.cells.filter(q=>q[1]>=y-2&&q[1]<=y+1&&get(q[0],q[1],q[2])); if(!c.length)continue; const q=c[Math.floor(rand()*c.length)]; K.pops.push({at,p:[q[0]+0.5,q[1]+0.5,q[2]+0.5],R:4.4,loud:n===0,band:y>=37&&n===0?y:0}); at+=0.09; } } } }
@@ -7543,23 +7631,44 @@ function libPilot(dt,P){ const K=shortK; if(!K||!K.lib)return {ix:0,iz:0}; const
     P.hs=heroTo([cx+14,78,cz+14],dt,20); libAim(cx-8,84,cz+1,dt);
     if(u>0.545&&!K.bow){ K.bow=1; weapon='bow'; refreshWeapon(); K.bowGlow.visible=true; libFlash(K,pl.p[0],pl.p[1]+1,pl.p[2],3); sfx('zap'); snd(()=>tone('sawtooth',110,660,0.5,0.1)); }
     if(K.bow)P.bowPose=true; return {ix:0,iz:0}; }
-  if(u<0.68){ // superhero flight round the statue, with energy trails
-    const f=(u-0.58)/0.10, e=f*f*(3-2*f), p=K.curve.getPointAt(e), q=K.curve.getPointAt(Math.min(1,e+0.01)); if(!K.flyIn){ K.flyIn=1; sfx('whoosh'); }
+  if(u<0.645){ // superhero flight round the statue, with energy trails
+    const f=(u-0.58)/0.065, e=f*f*(3-2*f), p=K.curve.getPointAt(e), q=K.curve.getPointAt(Math.min(1,e+0.01)); if(!K.flyIn){ K.flyIn=1; sfx('whoosh'); }
     P.hs=heroTo([p.x,p.y,p.z],dt,90); if(q.distanceTo(p)>0.01)turnTo(q.x,q.z,dt,9); pitch=Math.max(-0.8,Math.min(0.8,(q.y-p.y)*2)); return {ix:0,iz:0}; }
-  if(u<0.90){ // the explosive arrows
-    const next=LB_SHOTS[Math.min(K.fired,LB_SHOTS.length-1)], cur=LB_SHOTS[Math.max(0,K.fired-1)], S2=K.fired<LB_SHOTS.length&&u>next.t-0.035?next:cur;
-    P.hs=heroTo([cx+S2.from[0],S2.from[1],cz+S2.from[2]],dt,40); libAim(cx+S2.at[0],S2.at[1],cz+S2.at[2],dt); P.bowPose=true;
-    if(K.fired<LB_SHOTS.length&&u>=next.t){ libFire(K,next); K.fired++; }
-    if(K.arrow&&K.arrow.lib.crown&&!K.slowEnd){ const a=K.arrow.p, d=Math.hypot(a[0]-cx,a[1]-71,a[2]-cz-3.6); if(d<9&&DIR.ts>0.25){ DIR.ts=0.2; snd(()=>tone('sine',300,80,1.4,0.12)); } }
-    return {ix:0,iz:0}; }
-  // the end: fly backwards, away from the ruins
-  if(!K.title){ K.title=1; DIR.ts=1; }
-  const f=Math.min(1,(u-0.90)/0.10); P.hs=heroTo([cx+2,58+16*f,cz+34+34*f],dt,22); libAim(cx,45,cz,dt); P.bowPose=true; return {ix:0,iz:0}; }
+  return libReaperAct(K,P,dt,u); }
+// --- the Void Reaper comes through a portal and blows the statue apart; the hero's arrows chase him but he dodges them and escapes
+const LB_HERO=[0.684,0.715,0.755,0.795,0.838,0.869]; // when the hero fires at him
+function libReaperAct(K,P,dt,u){ const cx=LB.cx, cz=LB.cz, R=K.vr, g=R.g.position; P.bowPose=u<0.93;
+  if(u>=0.635&&!K.p1on){ K.p1on=1; vrPortalAt(K.p1,cx+18,86,cz-10,14); snd(()=>{ tone('sine',55,30,2.5,0.3); tone('sawtooth',62,40,2.2,0.08); }); }
+  if(u>=0.65&&!K.vrIn){ K.vrIn=1; R.g.visible=true; g.set(cx+18,84,cz-10); dirShake(0.8,0.6); snd(()=>tone('sine',70,25,1.2,0.35)); }
+  if(u>=0.695&&K.p1.want)K.p1.want=0;
+  // the hero hovers across from him, aiming; fires arrows that burst beside him as he dodges
+  const hx=g.x-16, hy=g.y+4, hz=g.z+12; if(u<0.88)P.hs=heroTo([Math.max(cx-40,hx),Math.max(26,Math.min(90,hy)),Math.min(cz+50,Math.max(cz+18,hz))],dt,30); else P.hs=heroTo([cx+10,62,cz+40],dt,20);
+  if(R.g.visible&&u<0.91)libAim(g.x,g.y+1.6,g.z,dt); else libAim(cx,45,cz,dt);
+  if(K.hFired<LB_HERO.length&&u>=LB_HERO[K.hFired]){ K.hFired++; const side=new THREE.Vector3(rand()<0.5?-1:1,0.3,0).normalize(), to=new THREE.Vector3(g.x,g.y+1.6,g.z).addScaledVector(side,2.6);
+    if(u>0.86&&K.p2.want)to.set(K.p2.g.position.x,K.p2.g.position.y,K.p2.g.position.z); vrArrowAt(K,to); K.heroShot=demo.st; K.dodge={v:side.clone().multiplyScalar(-14),t:0.35}; }
+  if(K.dodge&&K.dodge.t>0){ K.dodge.t-=dt; g.addScaledVector(K.dodge.v,dt); }
+  // his blasts: he flies to each spot, raises his arm and fires
+  if(u<0.875){ const next=LB_SHOTS[Math.min(K.fired,LB_SHOTS.length-1)];
+    if(u<0.668){ K.vrFly=1; vrTo(R,[cx+10,80,cz+16],dt,30); vrFace(R,cx+10,cz+16,dt); } else if(u<0.686){ K.vrFly=0; vrTo(R,[cx+10,80,cz+16],dt,10); vrFace(R,pl.p[0],pl.p[2],dt,6); R.eyeK=1.6; }
+    else { K.vrFly=0.25; vrTo(R,[cx+next.from[0]*0.8,next.from[1]+4,cz+next.from[2]*0.8],dt,26); vrFace(R,cx+next.at[0],cz+next.at[2],dt,6); R.armHold=u>next.t-0.012&&K.fired<LB_SHOTS.length; if(R.armHold)vrAim(R,cx+next.at[0],next.at[1],cz+next.at[2]); }
+    if(K.fired<LB_SHOTS.length&&u>=next.t){ const S=next, from=new THREE.Vector3(); R.armR.localToWorld(from.set(0,-0.8,0)); K.fired++; libFlash(K,from.x,from.y,from.z,3);
+      K.bolt=vrBolt(K,from,new THREE.Vector3(cx+S.at[0],S.at[1],cz+S.at[2]),S.crown?34:60,p=>{ libImpact({lib:S},p.x,p.y,p.z); K.bolt=null; K.hitAt=demo.st; K.hitS=S; }); K.bolt.S=S; K.boltT=0; } }
+  else if(u<0.905){ // he turns to the hero, eyes blazing, and escapes through a portal
+    R.armHold=false; K.vrFly=u>0.888?1:0.2; R.eyeK=2; vrFace(R,pl.p[0],pl.p[2],dt,8);
+    if(!K.p2on){ K.p2on=1; const away=new THREE.Vector3(g.x-pl.p[0],0,g.z-pl.p[2]).normalize(); vrPortalAt(K.p2,g.x+away.x*5,g.y+2.5,g.z+away.z*5,4); K.p2.face=false; K.p2.g.lookAt(pl.p[0],pl.p[1]+2,pl.p[2]); }
+    if(u>0.888){ const q=K.p2.g.position; vrFace(R,q.x,q.z,dt,10); vrTo(R,[q.x,q.y-1.5,q.z],dt,24); const d=Math.hypot(g.x-q.x,g.z-q.z); R.g.scale.setScalar(1.35*Math.min(1,d/4)); if(d<0.8&&R.g.visible){ R.g.visible=false; snd(()=>tone('sine',400,60,0.6,0.15)); } } }
+  else { R.g.visible=false; if(K.p2.want){ K.p2.want=0; snd(()=>noise(500,0.5,0.15,'lowpass')); } }
+  if(K.bolt&&K.bolt.S.crown&&!K.slowEnd){ const a=K.bolt.m.position, d=Math.hypot(a.x-cx,a.y-71,a.z-cz-3.6); if(d<9&&DIR.ts>0.25){ DIR.ts=0.2; snd(()=>tone('sine',300,80,1.4,0.12)); } }
+  if(u>0.93&&weapon==='bow'){ weapon='fists'; refreshWeapon(); }
+  if(u>=0.93){ const f=Math.min(1,(u-0.93)/0.07); P.hs=heroTo([cx+2,58+12*f,cz+34+26*f],dt,22); libAim(cx,45,cz,dt); }
+  return {ix:0,iz:0}; }
 // effects and poses every frame (also while you're playing)
 function libTick(dt){ const K=shortK; if(!K||!K.lib)return; const T=performance.now()/1000, u=demo.st/demo.sc.secs;
   scene.fog.near=150; scene.fog.far=560; if(camera.far<900){ camera.far=900; camera.updateProjectionMatrix(); }
   const ho=K.holo.material; ho.opacity=u<0.07?0:Math.min(0.13,(u-0.07)*5)*(0.85+0.15*Math.sin(T*6)); K.holo.visible=!K.done&&ho.opacity>0.01;
-  libFxTick(K,dt); const building=!demo.user&&u>=0.10&&u<0.46; K.tool.visible=building;
+  libFxTick(K,dt); vrPortalTick(K,dt); vrBoltTick(K,dt); vrArrowTick(K,dt); if(K.vr.g.visible){ vrPose(K.vr,dt,K.vrFly||0); if((K.vrFly||0)>0.5)vrTrail(K,K.vr); }
+  if(u>0.63){ const f=Math.min(1,(u-0.63)/0.05)*(u>0.92?Math.max(0.35,1-(u-0.92)/0.08):1); const S0=DM_SKY[demo.sc.time]||DM_SKY.day; scene.background.setHex(S0.bg).lerp(new THREE.Color(0x2a1a4a),f*0.85); scene.fog.color.copy(scene.background); blockMat.color.setRGB(S0.blk[0]*(1-0.3*f),S0.blk[1]*(1-0.32*f),S0.blk[2]*(1-0.12*f)); } // the sky darkens while he's here
+  const building=!demo.user&&u>=0.10&&u<0.46; K.tool.visible=building;
   if(!demo.user&&building){ armR.rotation.x=1.3+0.25*Math.sin(T*16); armR.rotation.z=-0.1; }
   K.bowGlow.visible=weapon==='bow'&&!!K.bow; K.bowGlow.material.opacity=0.6+0.3*Math.sin(T*10);
   if(fly&&(P_hs(demo.pil)>4||(u>0.58&&u<0.68))){ for(let k=0;k<3;k++){ const s=k-1; sparkAdd(K.trail,pl.p[0]+(rand()-0.5)*0.5+Math.cos(yaw)*s*0.3,pl.p[1]+0.9+(rand()-0.5)*0.5,pl.p[2]+(rand()-0.5)*0.5-Math.sin(yaw)*s*0.3,0,0,0,0.3,0.85,1,0.6,0); } } }
@@ -7577,14 +7686,284 @@ function libCam(dt){ const K=shortK; if(!K||!K.lib)return; dt=dirRealDt; const S
   else if(u<0.58){ const f=(u-0.46)/0.12; key='rev';
     if(f<0.55){ const g=f/0.55, e=g*g*(3-2*g); p=V(cx+5,17+e*72,cz+28-e*8); l=V(cx-2*e,20+e*66,cz); } // the crane: from the pedestal to the torch
     else { const g=(f-0.55)/0.45, e=1-Math.pow(1-g,2); key='pull'; p=V(cx+10+14*e,60+10*e,cz+36+60*e); l=V(cx,52+6*e,cz-40*e); } } // pull back: the statue against the skyline
-  else if(u<0.68){ key='fly'; const bk=V(-Math.sin(yaw),0,-Math.cos(yaw)), rt=V(Math.cos(yaw),0,-Math.sin(yaw)); p=h.clone().addScaledVector(bk,-6.5).addScaledVector(rt,1.6).add(V(0,1.4,0)); l=h.clone().addScaledVector(bk,8); DIR.dutch=0.12*Math.sin(T*1.3); }
-  else if(u<0.90){ const a=K.arrow; DIR.dutch=0;
-    if(a&&K.arrowT<(a.lib.crown?9:0.5)){ K.arrowT+=dt; key='arrow'+K.fired; const v=V(...a.v).normalize(); p=V(...a.p).addScaledVector(v,-3.2).add(V(0.6,0.7,0)); l=V(...a.p).addScaledVector(v,6); snap=true; }
-    else { const S2=LB_SHOTS[Math.max(0,K.fired-1)]; key='hit'+K.fired; const at=V(cx+S2.at[0],S2.at[1],cz+S2.at[2]); p=at.clone().add(V(22,6,30)); if(S2.chain)p=V(cx+30,48,cz+70); l=at.clone().lerp(V(cx,S2.chain?42:S2.at[1],cz),0.4); } }
-  else { const f=(u-0.90)/0.10; key='end'; p=V(cx+6+8*f,60+14*f,cz+44+60*f); l=V(cx,40+6*f,cz-10*f); }
+  else if(u<0.635){ key='fly'; const bk=V(-Math.sin(yaw),0,-Math.cos(yaw)), rt=V(Math.cos(yaw),0,-Math.sin(yaw)); p=h.clone().addScaledVector(bk,-6.5).addScaledVector(rt,1.6).add(V(0,1.4,0)); l=h.clone().addScaledVector(bk,8); DIR.dutch=0.12*Math.sin(T*1.3); }
+  else if(u<0.91){ const R=K.vr, g=R.g.position, rh=V(g.x,g.y+2.2,g.z); DIR.dutch=0;
+    if(u<0.665){ key='portal'; p=V(cx+4,30,cz+36); l=V(cx+16,78,cz-6); } // looking up from the island as the portal opens and he comes out
+    else if(u<0.674){ key='track'; const f=V(-Math.sin(R.g.rotation.y),0,-Math.cos(R.g.rotation.y)); p=rh.clone().addScaledVector(f,-4.5).add(V(2,1.2,0)); l=rh.clone().addScaledVector(f,6); }
+    else if(u<0.686){ key='eyes'; const hp=V(), f=V(); R.head.getWorldPosition(hp); R.head.getWorldDirection(f); f.negate(); hp.addScaledVector(V(0,1,0).applyQuaternion(R.head.getWorldQuaternion(new THREE.Quaternion())),0.35); p=hp.clone().addScaledVector(f,2.4); l=hp; snap=true; }
+    else if(u>=0.875){ key='escape'; const bk=V(g.x-pl.p[0],0,g.z-pl.p[2]).normalize(); p=h.clone().addScaledVector(bk,-4.5).add(V(1.5,0.8,0)); l=rh; }
+    else if(K.bolt&&(K.bolt.S.crown||K.bolt.t<0.45)){ const b=K.bolt.m.position, v=K.bolt.to.clone().sub(b).normalize(); key='bolt'+K.fired; p=b.clone().addScaledVector(v,-3.4).add(V(0.7,0.8,0)); l=b.clone().addScaledVector(v,6); snap=true; }
+    else if(K.hitAt!==undefined&&demo.st-K.hitAt<1.3){ const S2=K.hitS; key='hit'+K.fired; const at=V(cx+S2.at[0],S2.at[1],cz+S2.at[2]); p=at.clone().add(V(22,6,30)); if(S2.chain)p=V(cx+30,48,cz+70); l=at.clone().lerp(V(cx,S2.chain?42:S2.at[1],cz),0.4); }
+    else if(K.heroShot!==undefined&&demo.st-K.heroShot<0.7){ key='shot'+K.hFired; const bk=V(g.x-pl.p[0],0,g.z-pl.p[2]).normalize(), rt=V(-bk.z,0,bk.x); p=h.clone().addScaledVector(bk,-4).addScaledVector(rt,1.4).add(V(0,1,0)); l=rh; }
+    else { key='duel'; const m=rh.clone().lerp(V(cx,40,cz),0.45); p=m.clone().add(V(14,4,44)); l=m; } }
+  else { const f=(u-0.91)/0.09; key='end'; p=V(cx+6+8*f,60+14*f,cz+44+60*f); l=V(cx,40+6*f,cz-10*f); }
   const C=demo.cam&&demo.cam.k==='lib'?demo.cam:(demo.cam={k:'lib',key:'',p:p.clone(),l:l.clone()}); if(C.key!==key){ C.key=key; if(!['pull','end'].includes(key)||snap){ C.p.copy(p); C.l.copy(l); } }
   const kk=snap?14:key==='fly'?6:3; C.p.lerp(p,Math.min(1,dt*kk)); C.l.lerp(l,Math.min(1,dt*(kk+1))); if(C.p.y<LB.sea+1)C.p.y=LB.sea+1;
-  camera.position.copy(C.p); camera.lookAt(C.l); DIR.fovT=key==='fly'?88:key==='pull'||key==='end'?62:72; dirCam(dt,C.l); model.visible=true; }
+  camera.position.copy(C.p); camera.lookAt(C.l); DIR.fovT=key==='fly'?88:key==='eyes'?50:key==='portal'?80:key==='pull'||key==='end'?62:72; dirCam(dt,C.l); model.visible=true; }
+// ================= TIMELINE TRAGEDY: THE TAJ MAHAL =================
+// A 30-second Short (and a Demo Mode scene) with the Void Reaper. At night a portal opens over the Taj Mahal and he blasts it apart.
+// In the Timeline Control Room the screen flashes TIMELINE TRAGEDY ALERT; the hero arrives, takes the mission and jumps through a
+// blue portal to the ruins, fires exploding arrows at the Reaper (who dodges them and escapes through a portal), then types
+// rebuild-holo on a wrist computer and the monument rebuilds itself block by block. The room's screen turns green
+// (TIMELINE TRAGEDY FIXED), and as the hero admires the Taj the wrist flashes purple: UNKNOWN WARP DETECTED.
+// The script is written for 30 seconds and stretches to fit 45 or 60. The stage is 128 x 80 x 168: the Taj on its plinth near
+// the river (north), the garden with its reflecting pool and cypress trees to the south, red sandstone buildings and a gateway.
+// The control room is a small set built far above the stage.
+const TJ={cx:64,cz:50,G:10,room:{x:64,y:230,z:60}};
+// --- the world
+function tjWorldGen(){ setWorldSize(128,80,168); world=new Uint8Array(N); meta=new Uint8Array(N); activeW.clear(); activeL.clear(); lavaSet.clear(); fires.clear(); lavaArr=null; placed.clear();
+  const cx=TJ.cx, cz=TJ.cz, G=TJ.G, I=ID, put=(x,y,z,id)=>{ if(inB(x,y,z))world[idx(x,y,z)]=id; }, r=mulberry32(5);
+  const M=I.marble, MI=I.marble_inlay, MS=I.marble_shade, RS=I.red_sandstone, GD=I.gold, LS=I.limestone;
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){ put(x,0,z,I.basalt); for(let y=1;y<7;y++)put(x,y,z,I.dirt); if(z<11){ put(x,7,z,I.sand); put(x,8,z,I.water); put(x,9,z,0); } else { put(x,7,z,I.dirt); put(x,8,z,I.dirt); put(x,9,z,I.grass); } } // the river Yamuna behind it
+  const fill=(x0,x1,y0,y1,z0,z1,id)=>{ for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)put(x,y,z,typeof id==='function'?id(x,y,z):id); };
+  // the garden wall and the great gate (red sandstone with white trim)
+  for(let x=18;x<=110;x++)for(const z of [12,162])fill(x,x,G,G+3,z,z+1,(X,y)=>y===G+3?(X%2?MS:RS):RS);
+  for(let z=12;z<=163;z++)for(const x of [18,109])fill(x,x+1,G,G+3,z,z,(X,y,Z)=>y===G+3?(Z%2?MS:RS):RS);
+  fill(50,78,G,G+17,158,165,RS); fill(58,70,G,G+11,158,165,0); for(let x=57;x<=71;x++)for(let y=G;y<=G+14;y++){ const u=Math.abs(x-64); if(y>G+11&&u<=6-Math.max(0,y-G-11)*2)put(x,y,158,0); if(u===7||y===G+15)put(x,y,157,MS); } // the arch
+  for(const x of [50,77])for(const z of [158,164]){ fill(x,x+1,G+18,G+19,z,z+1,M); put(x,G+20,z,GD); }
+  for(let x=50;x<=78;x+=2)put(x,G+18,161,M);
+  // the garden: paths, the reflecting pool, cypress trees, a raised marble tank in the middle
+  fill(40,88,G-1,G-1,76,91,M); fill(20,108,G-1,G-1,118,122,LS); fill(58,70,G-1,G-1,92,156,LS); fill(20,108,G-1,G-1,92,93,LS); fill(20,21,G-1,G-1,92,156,LS); fill(107,108,G-1,G-1,92,156,LS); fill(20,108,G-1,G-1,155,156,LS);
+  for(const x of [40,88])fill(x-1,x+1,G-1,G-1,92,156,LS); for(const z of [104,138])fill(20,108,G-1,G-1,z,z+1,LS);
+  fill(62,66,G-1,G-1,94,154,I.water); fill(62,66,G-2,G-2,94,154,M); for(let z=94;z<=154;z++){ put(61,G-1,z,M); put(67,G-1,z,M); }
+  fill(57,71,G-1,G-1,113,127,M); fill(60,68,G-1,G-1,116,124,I.water); for(let x=57;x<=71;x++)for(const z of [113,127])put(x,G,z,MS); for(let z=113;z<=127;z++)for(const x of [57,71])put(x,G,z,MS);
+  const cypress=(x,z)=>{ put(x,G,z,I.log); for(let y=G+1;y<=G+6;y++){ put(x,y,z,I.leaves); if(y<G+5){ put(x+1,y,z,I.leaves); put(x,y,z+1,I.leaves); put(x+1,y,z+1,I.leaves); } } };
+  for(let z=96;z<=152;z+=6)if(z<111||z>129){ cypress(58,z); cypress(69,z); }
+  for(let k=0;k<26;k++){ const x=24+Math.floor(r()*80), z=96+Math.floor(r()*58); if(Math.abs(x-64)<10||world[idx(x,G-1,z)]!==I.grass||Math.abs(z-120)<4)continue; put(x,G,z,I.log); put(x,G+1,z,I.log); for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=2;c<=3;c++)if(!(Math.abs(a)+Math.abs(b)===2&&c===3))put(x+a,G+c,z+b,I.leaves); }
+  // the mosque (west) and its twin (east): red sandstone, three arches, three white domes
+  const dome=(x0,y0,z0,R,shell)=>{ for(let y=0;y<=R*1.6;y++){ const s=y/(R*1.6), rr=s<0.3?R+0.6*Math.sin(s/0.3*Math.PI/2):(R+0.6)*Math.pow(Math.cos((s-0.3)/0.7*Math.PI/2),0.8);
+      for(let x=-R-1;x<=R+1;x++)for(let z=-R-1;z<=R+1;z++){ const d=Math.hypot(x,z); if(d<=rr+0.2&&(!shell||d>rr-1.8||y>=R*1.6-1))put(x0+x,y0+y,z0+z,M); } } put(x0,y0+Math.ceil(R*1.6)+1,z0,GD); };
+  for(const [x0,f] of [[22,1],[92,-1]]){ fill(x0,x0+14,G,G+9,36,64,RS); fill(x0+1,x0+13,G+10,G+10,37,63,MS); const fx=f>0?x0+14:x0;
+    for(const zc of [43,50,57]){ for(let y=G;y<=G+7;y++)for(let z=zc-2;z<=zc+2;z++){ const u=Math.abs(z-zc); if(y<=G+5||u<=2-(y-G-5))put(fx,y,z,MS); } put(fx,G+8,zc,MI); }
+    for(const zc of [42,50,58])dome(x0+7,G+11,zc,zc===50?4:3,false); }
+  // the plinth: a marble platform with a row of arched niches, and the terrace in front of it
+  const cx0=cx-25, cx1=cx+25, cz0=cz-25, cz1=cz+25; fill(cx0,cx1,G,G+3,cz0,cz1,(x,y,z)=>{ const e=x===cx0||x===cx1||z===cz0||z===cz1, u=(x===cx0||x===cx1)?z:x; if(e&&y>=G+1&&y<=G+2&&((u%4+4)%4===1||(u%4+4)%4===2))return MS; return y===G+3&&e?MI:M; });
+  fill(cx-5,cx+5,G,G+2,cz1+1,cz1+3,(x,y,z)=>y<=G+2-(z-cz1-1)?M:0); // steps up to the plinth
+  // the mausoleum: a square with cut corners, a great arch (pishtaq) on each side and two rows of smaller arches beside it
+  const T0=G+4, TH=23, H2=15, CH=5; // the floor, the wall height, half the width, the cut corners
+  const archTop=(u,w,h)=>h-Math.max(0,(Math.abs(u)-0)*(Math.abs(u)>w-1.5?1.8:0.45));
+  for(let y=T0;y<=T0+TH;y++)for(let x=-H2;x<=H2;x++)for(let z=-H2;z<=H2;z++){ const ax=Math.abs(x), az=Math.abs(z); if(ax+az>2*H2-CH)continue; const edge=Math.max(ax,az)>=H2-1||ax+az>=2*H2-CH-1; if(!edge)continue;
+    const outer=Math.max(ax,az)===H2||ax+az===2*H2-CH, v=y-T0, onFace=Math.max(ax,az)>=H2-1&&ax+az<2*H2-CH-1, u=ax>=az?z:x; let id=M;
+    if(onFace){ const au=Math.abs(u);
+      if(au<=4&&v<=archTop(u,4.5,17)){ if(outer)continue; id=v<=6&&au<=1?MS:MS; } // the great arch, set back
+      else if(au<=6&&(au>=5||v===18||v===19))id=MI; // its frame: an inlaid band of flowers and writing
+      else if(au>=8&&au<=12){ const cu=au-10; if(Math.abs(cu)<=1.5&&((v>=1&&v<=archTop(cu,1.5,8))||(v>=12&&v<=archTop(cu,1.5,8)+11))){ if(outer)continue; id=MS; } else if(v===10||v===TH)id=MI; } }
+    else if(v===10||v===TH||(v>=2&&v<=7&&(x+z)%2===0&&!outer))id=v===10||v===TH?MI:M;
+    put(cx+x,y,cz+z,id); }
+  for(let x=-H2;x<=H2;x++)for(let z=-H2;z<=H2;z++)if(Math.abs(x)+Math.abs(z)<=2*H2-CH){ put(cx+x,T0+TH+1,cz+z,M); const e=Math.max(Math.abs(x),Math.abs(z))===H2||Math.abs(x)+Math.abs(z)===2*H2-CH; if(e&&(x+z)%2===0)put(cx+x,T0+TH+2,cz+z,M); }
+  for(const [ax,az] of [[0,1],[0,-1],[1,0],[-1,0]])for(let u=-6;u<=6;u++)for(let y=T0+TH+1;y<=T0+TH+3;y++){ const x=ax?ax*H2:u, z=az?az*H2:u; put(cx+x,y,cz+z,y===T0+TH+3?(u%2?MI:M):M); } // the arches rise above the roof
+  // the drum and the great onion dome, with a golden finial
+  const DY=T0+TH+2; for(let y=DY;y<=DY+5;y++)for(let x=-10;x<=10;x++)for(let z=-10;z<=10;z++){ const d=Math.hypot(x,z); if(d<=9.3&&d>7.4)put(cx+x,y,cz+z,y===DY+4?MI:M); }
+  const BY=DY+6, BH=22; for(let y=0;y<=BH;y++){ const s=y/BH, rr=s<0.32?9.2+1.9*Math.sin(s/0.32*Math.PI/2):11.1*Math.pow(Math.cos((s-0.32)/0.68*Math.PI/2),0.85);
+    for(let x=-12;x<=12;x++)for(let z=-12;z<=12;z++){ const d=Math.hypot(x,z); if(d<=rr+0.25&&(d>rr-2.1||y>=BH-2))put(cx+x,BY+y,cz+z,y<=1?MS:M); } }
+  for(let y=BY+BH+1;y<=BY+BH+7;y++){ put(cx,y,cz,GD); if(y===BY+BH+3||y===BY+BH+5)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])put(cx+a,y,cz+b,GD); }
+  // four little domed pavilions (chhatris) on the roof
+  for(const sx of [-1,1])for(const sz of [-1,1]){ const x0=cx+sx*10, z0=cz+sz*10, y0=T0+TH+2; for(const a of [-2,2])for(const b of [-2,2])fill(x0+a,x0+a,y0,y0+3,z0+b,z0+b,M); fill(x0-3,x0+3,y0+4,y0+4,z0-3,z0+3,MS); dome(x0,y0+5,z0,3,false); }
+  // the four minarets at the corners of the plinth: tall white towers with three balconies and a little dome on top
+  for(const sx of [-1,1])for(const sz of [-1,1]){ const x0=cx+sx*23, z0=cz+sz*23;
+    for(let y=G+4;y<=G+43;y++)for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){ const d=Math.hypot(x,z); if(d<=1.9)put(x0+x,y,z0+z,(y-G)%4===0?MI:M); }
+    for(const by of [G+16,G+28,G+40]){ for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){ const d=Math.hypot(x,z); if(d<=3.2)put(x0+x,by,z0+z,MS); if(d<=3.2&&d>2.3&&(x+z)%2===0)put(x0+x,by+1,z0+z,M); } }
+    for(const a of [-1,1])for(const b of [-1,1])fill(x0+a,x0+a,G+44,G+45,z0+b,z0+b,M); fill(x0-2,x0+2,G+46,G+46,z0-2,z0+2,MS); dome(x0,G+47,z0,2,false); }
+  rebuildAll(); refreshPortals(); }
+// --- the control room: dark walls, glowing consoles, the big screen and a hologram table with a little Taj Mahal made of points
+function tjScreenTex(K){ const c=document.createElement('canvas'); c.width=512; c.height=512; K.scrC=c; K.scrT=new THREE.CanvasTexture(c); return K.scrT; }
+function tjDrawScreen(K,mode,T){ const c=K.scrC, x=c.getContext('2d'), red=mode==='alert', grn=mode==='fixed', fl=red?(Math.sin(T*14)>0?1:0.75):1;
+  x.fillStyle=red?'rgb('+Math.round(120*fl)+',8,12)':grn?'#06301a':'#07182c'; x.fillRect(0,0,512,512);
+  x.strokeStyle=red?'#ff4050':grn?'#40ff90':'#40c8ff'; x.lineWidth=8; x.strokeRect(10,10,492,492); x.lineWidth=2; for(let i=0;i<512;i+=6){ x.globalAlpha=0.08; x.beginPath(); x.moveTo(0,i); x.lineTo(512,i); x.stroke(); } x.globalAlpha=1;
+  x.textAlign='center'; x.fillStyle='#fff'; const line=(t,y,sz,col)=>{ x.font='900 '+sz+'px Impact, "Arial Black", sans-serif'; x.fillStyle=col||'#fff'; x.fillText(t,256,y); };
+  if(red){ line('TIMELINE TRAGEDY',92,54,'#ffd0d0'); line('ALERT',160,72,'#ff3040'); line('LOCATION: AGRA, INDIA',262,34); line('LANDMARK: TAJ MAHAL',318,34); line('STATUS: DESTROYED',392,42,'#ff5060'); }
+  else if(mode==='mission'){ line('MISSION:',150,48,'#8fe8ff'); line('REPAIR TIMELINE',214,52); line('DESTINATION:',310,42,'#8fe8ff'); line('TAJ MAHAL',372,56); }
+  else if(grn){ line('TIMELINE TRAGEDY',120,52,'#d0ffe0'); line('FIXED',192,70,'#40ff90'); line('LANDMARK RESTORED',300,40); line('MISSION COMPLETE',372,44,'#40ff90'); }
+  else { line('TIMELINE MONITOR',240,42,'#8fe8ff'); line('ALL CLEAR',300,34); }
+  K.scrT.needsUpdate=true; K.scrMode=mode; }
+function tjRoom(K){ const R=TJ.room, g=new THREE.Group(); g.position.set(R.x,R.y,R.z); K.root.add(g); const own=m=>{ m.userData.own=true; return m; };
+  const wall=own(new THREE.MeshLambertMaterial({color:0x1a2232,emissive:0x0a1020,fog:false})), trim=own(new THREE.MeshBasicMaterial({color:0x2ec8ff,fog:false})), dk=own(new THREE.MeshLambertMaterial({color:0x0d1118,emissive:0x05070c,fog:false}));
+  const add=(w,h,d,m,x,y,z)=>{ const b=box(w,h,d,m); b.position.set(x,y,z); g.add(b); return b; };
+  add(20,0.4,16,dk,0,-0.2,0); add(20,0.4,16,wall,0,7.2,0); add(0.4,7.4,16,wall,-10,3.5,0); add(0.4,7.4,16,wall,10,3.5,0); add(20,7.4,0.4,wall,0,3.5,-8); add(20,7.4,0.4,wall,0,3.5,8);
+  for(const z of [-7.7,7.7])add(19.6,0.08,0.08,trim,0,0.05,z); for(const x of [-9.7,9.7])add(0.08,0.08,15.6,trim,x,0.05,0); for(let i=-3;i<=3;i++)add(0.1,0.05,15.6,trim,i*2.8,7,0);
+  for(const s of [-1,1]){ add(4,1.1,1.4,dk,s*6,0.55,-5.8); add(3.6,0.06,1.1,own(new THREE.MeshBasicMaterial({color:0x1060a0,fog:false})),s*6,1.12,-5.8); for(let k=0;k<6;k++)add(0.3,0.05,0.2,own(new THREE.MeshBasicMaterial({color:[0xff4050,0x40ff90,0x40c8ff][k%3],fog:false})),s*6-1.4+k*0.55,1.16,-5.4); }
+  for(const s of [-1,1])for(let k=0;k<3;k++)add(1.2,5,0.3,dk,s*(8.6),2.8,-6+k*5); // tall server racks with lights
+  K.screen=new THREE.Mesh(new THREE.PlaneGeometry(7.2,7.2),own(new THREE.MeshBasicMaterial({map:tjScreenTex(K),fog:false}))); K.screen.position.set(0,3.75,-7.75); g.add(K.screen); add(7.8,7.8,0.2,dk,0,3.75,-7.9);
+  const tb=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.9,1,24),dk); tb.position.set(5.5,0.5,-2.5); g.add(tb); add(2.8,0.05,2.8,trim,5.5,1.02,-2.5).geometry=new THREE.CylinderGeometry(1.5,1.5,0.05,32);
+  // the little hologram Taj: one point for each block of the monument
+  const pts=[]; for(let y=TJ.G;y<H;y+=1)for(let z=TJ.cz-26;z<=TJ.cz+26;z+=1)for(let x=TJ.cx-26;x<=TJ.cx+26;x+=1){ const b=world[idx(x,y,z)]; if(!b||b===ID.leaves)continue; const open=!world[idx(x,y+1,z)]||!world[idx(x+1,y,z)]||!world[idx(x-1,y,z)]||!world[idx(x,y,z+1)]||!world[idx(x,y,z-1)]; if(open)pts.push((x-TJ.cx)*0.055,(y-TJ.G)*0.055,(z-TJ.cz)*0.055); }
+  const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pts),3)); K.hpM=own(new THREE.PointsMaterial({color:0xff4050,size:0.05,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
+  K.hp=new THREE.Points(pg,K.hpM); K.hp.position.set(5.5,1.1,-2.5); g.add(K.hp); K.ring=new THREE.Mesh(new THREE.TorusGeometry(1.7,0.05,8,48),own(new THREE.MeshBasicMaterial({color:0xff4050,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}))); K.ring.rotation.x=Math.PI/2; K.ring.position.set(5.5,1.6,-2.5); g.add(K.ring);
+  K.roomL=new THREE.PointLight(0xff3040,0,30); K.roomL.position.set(0,6,0); g.add(K.roomL); K.roomG=g; tjDrawScreen(K,'idle',0); }
+// --- the wrist computer on the hero's left arm
+function tjWristMake(K){ const g=new THREE.Group(); g.add(box(0.3,0.14,0.3,lm(0x2a2e36))); const c=document.createElement('canvas'); c.width=256; c.height=192; K.wrC=c; K.wrT=new THREE.CanvasTexture(c);
+  const sc=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.3),new THREE.MeshBasicMaterial({map:K.wrT,depthTest:false})); sc.material.userData.own=true; sc.renderOrder=5; K.root.add(sc); K.wrScr=sc; // (it floats just in front of the band, toward the camera)
+  g.position.set(0,-0.5,0); rig.armL.add(g); K.wrist=g; tjWrist(K,'',''); }
+function tjWrist(K,txt,mode){ const c=K.wrC, x=c.getContext('2d'), col=mode==='purple'?'#c060ff':mode==='ok'?'#40ffb0':'#40c8ff'; x.fillStyle=mode==='purple'?'#22062e':'#061424'; x.fillRect(0,0,256,192); x.strokeStyle=col; x.lineWidth=6; x.strokeRect(4,4,248,184);
+  x.fillStyle=col; x.textAlign='center'; const L=String(txt).split('\n'); let sz=L.length>2?32:40; x.font='900 '+sz+'px "Courier New", monospace'; const wmax=Math.max(...L.map(l=>x.measureText(l).width)); if(wmax>230){ sz=Math.floor(sz*230/wmax); x.font='900 '+sz+'px "Courier New", monospace'; } L.forEach((l,i)=>x.fillText(l,128,96+(i-(L.length-1)/2)*(sz+8)+sz*0.35)); K.wrT.needsUpdate=true; }
+// a hero pose: the left wrist raised in front of the chest, screen up
+function tjWristScr(K){ const b=new THREE.Vector3(); K.wrist.getWorldPosition(b); const d=camera.position.clone().sub(b).normalize(); K.wrScr.position.copy(b).addScaledVector(d,0.24); K.wrScr.lookAt(camera.position); K.wrScr.visible=model.visible&&!K.hide; }
+function tjWristPose(k){ armL.rotation.x=1.15*k; armL.rotation.y=0; armL.rotation.z=0.75*k; head.rotation.x=0.3*k; }
+// --- fliers: glowing blue blocks that fly into place during the rebuild
+function tjFliers(K){ K.fl=new THREE.InstancedMesh(new THREE.BoxGeometry(0.9,0.9,0.9),new THREE.MeshBasicMaterial({color:0x7fe8ff,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false}),260); K.fl.frustumCulled=false; K.fls=[];
+  const o=new THREE.Object3D(); o.scale.setScalar(0); o.updateMatrix(); for(let i=0;i<260;i++){ K.fl.setMatrixAt(i,o.matrix); K.fls.push({on:false,a:new THREE.Vector3(),b:new THREE.Vector3(),t:0}); } K.root.add(K.fl); }
+function tjFly(K,c,from){ const f=K.fls.find(q=>!q.on); if(!f)return; f.on=true; f.t=0; f.a.copy(from); f.b.set(c[0]+0.5,c[1]+0.5,c[2]+0.5); }
+function tjFlyTick(K,dt){ const o=new THREE.Object3D(); let any=false; K.fls.forEach((f,i)=>{ if(!f.on){ return; } any=true; f.t+=dt/0.4; if(f.t>=1){ f.on=false; o.scale.setScalar(0); } else { const e=f.t*f.t; o.position.lerpVectors(f.a,f.b,e); o.position.y+=Math.sin(f.t*Math.PI)*3; o.rotation.set(f.t*6,f.t*4,0); o.scale.setScalar(1-0.3*f.t); } o.updateMatrix(); K.fl.setMatrixAt(i,o.matrix); });
+  if(any||K.flAny)K.fl.instanceMatrix.needsUpdate=true; K.flAny=any; }
+// --- setup
+function tjSetup(sc,P){ if(drive)exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); petsClear(); musicStop();
+  clearCityLife(); clearInteriorLife(); clearApples(); demo.cityKey=null; demo.vplace='taj'; demo.tjWorld=true;
+  if(shortK&&(shortK.taj||shortK.lib)){ const sv=shortSaved; shortSaved=null; shortEnd(); shortSaved=sv; }
+  tjWorldGen(); const K=shortK={taj:1,vx:1,floor:TJ.G,sea:-9,cx:TJ.cx,cz:TJ.cz+30,debN:900,flyCap:110,cap:'',capT:0,root:new THREE.Group(),rubble:0,pops:[],fired:0,ev:{}}; scene.add(K.root);
+  K.orig=world.slice(); vxFx(K); tjFliers(K); tjRoom(K); tjWristMake(K); K.vr=vrModel(); K.vr.g.visible=false; K.root.add(K.vr.g); K.pS=vrPortal(K); K.pE=vrPortal(K); K.pB1=vrPortal(K,true); K.pB2=vrPortal(K,true);
+  K.blastCol=[[0.75,0.3,1],[0.3,0.7,1]];
+  { const tex=K.tex, moon=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:0xfff2d0,transparent:true,fog:false,depthWrite:false})); moon.material.userData.own=true; moon.scale.setScalar(26); moon.position.set(TJ.cx-90,150,TJ.cz-260); K.root.add(moon); K.moon=moon;
+    const n=700, pos=new Float32Array(n*3), rr=mulberry32(3); for(let i=0;i<n;i++){ const a=rr()*6.28, e=0.08+rr()*1.3; pos[i*3]=TJ.cx+Math.cos(a)*Math.cos(e)*420; pos[i*3+1]=Math.sin(e)*420; pos[i*3+2]=TJ.cz+Math.sin(a)*Math.cos(e)*420; }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); const sm=new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,fog:false}); sm.userData.own=true; K.stars=new THREE.Points(g,sm); K.root.add(K.stars); }
+  K.warm=[]; for(const s of [-1,1]){ const L=new THREE.PointLight(0xffc070,1.3,140); L.position.set(TJ.cx+s*24,26,TJ.cz+46); K.root.add(L); K.warm.push(L); }
+  K.pulse=new THREE.Mesh(new THREE.RingGeometry(0.8,1,48),new THREE.MeshBasicMaterial({color:0x60d8ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})); K.pulse.material.userData.own=true; K.pulse.rotation.x=-Math.PI/2; K.pulse.visible=false; K.root.add(K.pulse);
+  K.bowGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:K.tex,color:0x40c8ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.8})); K.bowGlow.scale.setScalar(1.4); K.bowGlow.position.set(0,-0.62,-0.1); K.bowGlow.visible=false; rig.armL.add(K.bowGlow);
+  for(const c of clouds)c.visible=false; K.fog=[scene.fog.near,scene.fog.far,camera.far]; setTime('night'); if(stars)stars.visible=false;
+  K.cleanup=()=>{ rig.armL.remove(K.wrist); rig.armL.remove(K.bowGlow); for(const c of clouds)c.visible=true; for(const s of shots.slice())if(s.vx)freeShot(s); DIR.ts=1; model.visible=true; head.rotation.set(0,0,0);
+    scene.fog.near=K.fog[0]; scene.fog.far=K.fog[1]; camera.far=K.fog[2]; camera.updateProjectionMatrix(); hemi.color.setHex(0xffffff); setTime(demo&&demo.sc?demo.sc.time:'day'); $('dmFade').style.transition='none'; $('dmFade').style.opacity=0; };
+  pl.p=[TJ.cx+4.5,TJ.G,TJ.cz+36.5]; yaw=0; pitch=0; Object.assign(P,{hs:0}); demo.puppet=true; setFly(false,false); demo.cam=null; shortCap(''); K.hide=true; }
+function tjEnd(){ if(shortK&&shortK.taj)shortEnd(); demo.tjWorld=false; }
+// a quick fade through black between places (the recording keeps it too)
+function tjFade(hold){ const f=$('dmFade'); f.style.transition='none'; f.style.opacity=1; if(hold)return; requestAnimationFrame(()=>requestAnimationFrame(()=>{ f.style.transition='opacity .35s'; f.style.opacity=0; })); }
+// --- the music and sounds, all made here (original)
+function tjSfx(k){ snd(()=>{
+  if(k==='drone'){ tone('sawtooth',41,39,4.2,0.07); tone('sine',55,50,4.2,0.16); tone('triangle',82,110,4,0.04,0.4); }
+  else if(k==='hit'){ tone('sine',62,22,1.6,0.42); noise(180,1.4,0.35,'lowpass'); noise(2400,0.5,0.12,'highpass'); }
+  else if(k==='crack'){ noise(3000,0.25,0.12,'highpass'); tone('square',180,60,0.3,0.05); }
+  else if(k==='alarm'){ for(let i=0;i<6;i++){ tone('square',i%2?660:880,i%2?660:880,0.22,0.06,i*0.25); } }
+  else if(k==='hero'){ [392,523,659,784].forEach((f,i)=>tone('triangle',f,f,0.5,0.1,i*0.11)); tone('sawtooth',98,98,1.2,0.05); }
+  else if(k==='beam'){ tone('sine',300,1400,0.6,0.08); noise(5000,0.5,0.05,'highpass'); }
+  else if(k==='key'){ tone('square',1800+Math.random()*400,1800,0.04,0.04); }
+  else if(k==='enter'){ tone('square',1200,1200,0.08,0.06); tone('square',1600,1600,0.12,0.06,0.09); }
+  else if(k==='rise'){ tone('sawtooth',180,1300,1.4,0.07); tone('sine',90,360,1.4,0.1); }
+  else if(k==='win'){ [523,659,784,1047].forEach((f,i)=>tone('triangle',f,f,1.4-i*0.2,0.1,i*0.12)); tone('sine',131,131,1.6,0.12); }
+  else if(k==='warn'){ tone('sine',220,208,1.2,0.12); tone('sine',233,221,1.2,0.1); tone('sawtooth',55,52,1.4,0.06); } }); }
+// --- the episode, second by second (in a 30-second script; T is stretched for longer Shorts)
+function tjPilot(dt,P){ const K=shortK; if(!K||!K.taj)return {ix:0,iz:0}; const S=demo.sc.secs, T=demo.st*30/S, R=K.vr, g=R.g.position, cx=TJ.cx, cz=TJ.cz, RM=TJ.room, ev=n=>{ if(K.ev[n])return false; K.ev[n]=1; return true; };
+  for(const q of K.pops.slice()){ q.at-=dt; if(q.at<=0){ K.pops.splice(K.pops.indexOf(q),1); q.f(); } }
+  if(K.slowEnd&&demo.st>K.slowEnd){ K.slowEnd=0; DIR.ts=1; }
+  P.hs=0; P.bowPose=false; K.wristK=0; K.vrFly=0;
+  if(T<7){ K.hide=true; K.place='taj'; pl.p=[cx+4.5,TJ.G,cz+36.5]; // 1-2: the Void Reaper arrives and destroys the Taj Mahal
+    if(ev('drone'))tjSfx('drone');
+    if(T>=1.4&&ev('portal')){ vrPortalAt(K.pS,cx,TJ.G+76,cz+4,16); }
+    if(T>=2.0&&ev('out')){ R.g.visible=true; g.set(cx,TJ.G+73,cz+4); dirShake(0.9,0.6); snd(()=>tone('sine',70,25,1.3,0.4)); }
+    if(T>=2.0&&T<3.3){ const a=(T-2)*1.9; K.vrFly=T<2.6?1:0.6; vrTo(R,[cx+Math.sin(a)*22,TJ.G+56-(T-2)*4,cz+18+Math.cos(a)*16],dt,40); const nx=cx+Math.sin(a+0.3)*22, nz=cz+18+Math.cos(a+0.3)*16; vrFace(R,nx,nz,dt,6); }
+    if(T>=3.3&&T<4.0){ vrTo(R,[cx+10,TJ.G+50,cz+34],dt,20); vrFace(R,cx,cz,dt,6); R.eyeK=T>3.4?1.9:1.2; if(T>3.55){ R.armHold=true; vrAim(R,cx,TJ.G+50,cz); } }
+    if(T>=3.7&&ev('blast')){ const from=new THREE.Vector3(); R.armR.localToWorld(from.set(0,-0.8,0)); libFlash(K,from.x,from.y,from.z,4); K.bolt=vrBolt(K,from,new THREE.Vector3(cx,TJ.G+50,cz+6),70,()=>{ K.bolt=null; tjDestroy(K); }); }
+    if(T>=2.2&&T<3.6&&ev('p0'))K.pS.want=1; if(T>=3.8)K.pS.want=0;
+    if(T>=4.6){ R.armHold=false; R.eyeK=1; } if(T>=5.6){ K.vrFly=1; vrTo(R,[cx-10,TJ.G+64,cz-70],dt,26); vrFace(R,cx-10,cz-70,dt,5); }
+    return {ix:0,iz:0}; }
+  if(T<13){ // 3-4: the control room: the alert, then the hero arrives, takes the mission and jumps through a portal
+    if(ev('room')){ tjFade(); R.g.visible=false; K.place='room'; tjDrawScreen(K,'alert',0); tjSfx('alarm'); K.hp.material.color.setHex(0xff4050); K.ring.material.color.setHex(0xff4050); }
+    if(T<10){ K.hide=true; pl.p=[RM.x+4,RM.y,RM.z+3]; if(T>8.5&&ev('alarm2'))tjSfx('alarm'); return {ix:0,iz:0}; }
+    if(ev('beamin')){ K.hide=false; pl.p=[RM.x+4,RM.y,RM.z+3]; yaw=Math.PI/4; tjSfx('beam'); tjSfx('hero'); for(let i=0;i<80;i++)sparkAdd(K.sparks,pl.p[0]+(rand()-0.5)*1.2,pl.p[1]+rand()*2.2,pl.p[2]+(rand()-0.5)*1.2,0,1+rand()*2,0,0.4,0.85,1,0.8,0.5); }
+    if(T<11.2){ const d=Math.hypot(pl.p[0]-RM.x-0.5,pl.p[2]-RM.z+2.6); if(d>0.15&&T>10.4){ const st=Math.min(d,3*dt); pl.p[0]+=(RM.x+0.5-pl.p[0])/d*st; pl.p[2]+=(RM.z-2.6-pl.p[2])/d*st; P.hs=st/Math.max(dt,1e-3); } turnTo(RM.x,RM.z-8,dt,6); pitch=0.15; }
+    if(T>=10.8&&K.scrMode!=='mission'){ tjDrawScreen(K,'mission',0); K.hp.material.color.setHex(0x40c8ff); K.ring.material.color.setHex(0x40c8ff); snd(()=>tone('sine',660,990,0.3,0.08)); }
+    if(T>=11.2&&T<12.3){ turnTo(RM.x-3,RM.z-1,dt,6); K.wristK=Math.min(1,(T-11.2)*4); if(ev('wr1')){ tjWrist(K,'OPEN\nPORTAL',''); tjSfx('enter'); } }
+    if(T>=11.6&&ev('pb1')){ vrPortalAt(K.pB1,RM.x-3.2,RM.y+1.6,RM.z-2.2,1.7); K.pB1.face=false; K.pB1.g.lookAt(RM.x+5,RM.y+1.6,RM.z-2.2); }
+    if(T>=12.2){ const q=K.pB1.g.position; heroTo([q.x,RM.y+Math.sin(Math.min(1,(T-12.2)/0.5)*Math.PI)*0.8,q.z],dt,9); turnTo(q.x-2,q.z,dt,8); P.hs=6; if(Math.hypot(pl.p[0]-q.x,pl.p[2]-q.z)<0.5&&ev('in')){ K.hide=true; tjSfx('beam'); } }
+    if(T>=12.75&&ev('pb1x'))K.pB1.want=0;
+    return {ix:0,iz:0}; }
+  if(T<18){ // 5: back at the ruins: the hero comes out of a portal and fires exploding arrows at the Reaper, who escapes
+    if(ev('ruins')){ tjFade(); K.place='taj'; K.hide=true; vrPortalAt(K.pB2,cx+4.5,TJ.G+1.7,cz+34.6,1.8); K.pB2.face=false; K.pB2.g.lookAt(cx+4.5,TJ.G+1.7,cz+60); R.g.visible=true; g.set(cx-8,TJ.G+32,cz+20); R.eyeK=1; R.armHold=false; }
+    if(T>=13.3&&ev('stepout')){ K.hide=false; pl.p=[cx+4.5,TJ.G,cz+35.2]; tjSfx('hero'); } if(T>=13.6&&T<13.7)K.pB2.want=0;
+    if(!K.hide&&T<13.7){ pl.p[2]=Math.min(cz+37,pl.p[2]+dt*4); P.hs=4; }
+    const a=T*0.9; if(T<16.3){ K.vrFly=0.3; vrTo(R,[cx+Math.sin(a)*9,TJ.G+31+Math.sin(T*1.7)*2,cz+21+Math.cos(a)*4],dt,14); vrFace(R,pl.p[0],pl.p[2],dt,4); }
+    if(T>=13.8&&ev('bow')){ weapon='bow'; refreshWeapon(); K.bowGlow.visible=true; libFlash(K,pl.p[0],pl.p[1]+1.2,pl.p[2],2.5); sfx('zap'); }
+    if(T>=13.8&&T<17.6){ P.bowPose=true; libAim(g.x,g.y+1.6,g.z,dt); }
+    for(const [i,t] of [[0,14.3],[1,14.8],[2,15.3],[3,15.8]].values())if(T>=t&&ev('arrow'+i)){ const side=new THREE.Vector3(i%2?-1:1,0.25,0).normalize(), to=new THREE.Vector3(g.x,g.y+1.6,g.z).addScaledVector(side,i===2?1.4:2.8); vrArrowAt(K,to); K.dodge={v:side.clone().multiplyScalar(-16),t:0.32}; K.shotT=T; }
+    if(K.dodge&&K.dodge.t>0){ K.dodge.t-=dt; g.addScaledVector(K.dodge.v,dt); }
+    if(T>=16.3){ R.eyeK=2.2; vrFace(R,pl.p[0],pl.p[2],dt,8); }
+    if(T>=16.6&&ev('esc')){ const away=new THREE.Vector3(g.x-pl.p[0],0,g.z-pl.p[2]).normalize(); vrPortalAt(K.pE,g.x+away.x*5,g.y+2.5,g.z+away.z*5,5); K.pE.face=false; K.pE.g.lookAt(pl.p[0],pl.p[1]+2,pl.p[2]); }
+    if(T>=17.0&&R.g.visible){ const q=K.pE.g.position; K.vrFly=1; vrFace(R,q.x,q.z,dt,10); vrTo(R,[q.x,q.y-1.5,q.z],dt,26); const d=Math.hypot(g.x-q.x,g.z-q.z); R.g.scale.setScalar(1.35*Math.min(1,d/4)); if(d<0.8){ R.g.visible=false; snd(()=>tone('sine',400,60,0.6,0.15)); } }
+    if(T>=17.05&&ev('arrow4')){ const q=K.pE.g.position; vrArrowAt(K,new THREE.Vector3(q.x,q.y,q.z)); K.shotT=T; }
+    if(T>=17.35&&ev('close')){ K.pE.want=0; snd(()=>noise(500,0.5,0.15,'lowpass')); }
+    if(T>=17.6&&weapon==='bow'){ weapon='fists'; refreshWeapon(); K.bowGlow.visible=false; }
+    if(T>=17.6){ turnTo(cx,cz,dt,3); pitch*=0.9; }
+    return {ix:0,iz:0}; }
+  if(T<22){ // 6: rebuild-holo on the wrist computer
+    K.wristK=T<21.4?1:Math.max(0,1-(T-21.4)*3); turnTo(cx,cz,dt,3); pitch=-0.05;
+    if(T>=18.3){ const typed='rebuild-holo', n=Math.min(typed.length,Math.floor((T-18.4)/0.11)); if(n>=0&&n!==K.typed&&T<19.9){ K.typed=n; tjWrist(K,'> '+typed.slice(0,Math.max(0,n))+(n<typed.length?'_':''),''); if(n>0)tjSfx('key'); } }
+    if(T>=19.9&&ev('enter')){ tjWrist(K,'> rebuild-holo\n[ENTER]',''); tjSfx('enter'); }
+    if(T>=20.3&&ev('act')){ tjWrist(K,'HOLOGRAPHIC\nRECONSTRUCTION\nACTIVATED','ok'); tjSfx('rise'); }
+    if(T>=20.8&&ev('pulse')){ K.pulseT=0; K.pulse.visible=true; K.pulse.position.set(pl.p[0],TJ.G+1.2,pl.p[2]); tjPlan(K); snd(()=>tone('sine',200,900,0.8,0.12)); }
+    return {ix:0,iz:0}; }
+  if(T<27){ // 7: the Taj Mahal rebuilds itself at incredible speed
+    if(ev('build')){ K.place='taj'; }
+    const f=Math.min(1,(T-22)/4.5), want=Math.floor(K.plan.length*(0.25*f+0.75*f*f)); turnTo(cx,cz,dt,3); pitch=0.25; K.wristK=T<22.8?1:0;
+    if(K.junk.length){ const m=Math.min(K.junk.length,Math.ceil(K.junk.length*dt*3)); for(let i=0;i<m;i++){ const j=K.junk.pop(); world[j[0]]=0; markDirty(j[1],j[2]); if(i%3===0)sparkAdd(K.sparks,j[1]+0.5,j[3]+0.5,j[2]+0.5,0,2,0,0.4,0.85,1,0.5,0); } }
+    let n=0; while(K.built<want){ const c=K.plan[K.built++]; world[idx(c[0],c[1],c[2])]=c[3]; markDirty(c[0],c[2]); if(n%3===0)libSnap(K,c); if(n%5===0)sparkAdd(K.sparks,c[0]+0.5,c[1]+0.8,c[2]+0.5,(rand()-0.5)*3,2+rand()*3,(rand()-0.5)*3,0.4,0.9,1,0.5,0); n++; }
+    if(n){ K.holo.count=K.plan.length-K.built; K.plT=(K.plT||0)-dt; if(K.plT<=0){ K.plT=0.07; sfx('place'); } }
+    const ahead=Math.min(K.plan.length-1,K.built+Math.round(K.plan.length*0.05)); for(let k=0;k<3;k++){ const c=K.plan[Math.min(K.plan.length-1,ahead+k*7)]; if(c)tjFly(K,c,rand()<0.35?new THREE.Vector3(pl.p[0],pl.p[1]+1.3,pl.p[2]):new THREE.Vector3(c[0]+(rand()-0.5)*50,c[1]+20+rand()*20,c[2]+(rand()-0.5)*50)); }
+    if(T>=26.5&&ev('done')){ while(K.built<K.plan.length){ const c=K.plan[K.built++]; world[idx(c[0],c[1],c[2])]=c[3]; markDirty(c[0],c[2]); } K.holo.visible=false; for(let i=0;i<400;i++){ const c=K.plan[Math.floor(rand()*K.plan.length)]; if(c)sparkAdd(K.sparks,c[0]+0.5,c[1]+0.5,c[2]+0.5,(rand()-0.5)*6,rand()*6,(rand()-0.5)*6,1,0.92,0.6,0.9,0.5); } tjSfx('win'); }
+    return {ix:0,iz:0}; }
+  // 8: the room turns green; the hero admires the Taj; the wrist flashes purple: UNKNOWN WARP DETECTED
+  if(T<28.6){ if(ev('green')){ tjFade(); K.place='room'; tjDrawScreen(K,'fixed',0); K.hp.material.color.setHex(0x40ff90); K.ring.material.color.setHex(0x40ff90); snd(()=>tone('sine',523,784,0.4,0.1)); } K.hide=true; return {ix:0,iz:0}; }
+  if(ev('proud')){ tjFade(); K.place='taj'; K.hide=false; pl.p=[cx+0.5,TJ.G,cz+38]; yaw=Math.PI; }
+  yaw=T<29.0?Math.PI:yaw; pitch=0; if(T>=29.0){ K.wristK=Math.min(1,(T-29)*5); }
+  if(T>=29.2&&ev('warp')){ tjWrist(K,'UNKNOWN WARP\nDETECTED','purple'); tjSfx('warn'); libFlash(K,pl.p[0],pl.p[1]+1.3,pl.p[2],2); }
+  if(T>=29.75&&ev('black'))tjFade(true);
+  return {ix:0,iz:0}; }
+// the destruction: the dome bursts, the pavilions and the front blow out, the minarets fall
+function tjDestroy(K){ const cx=TJ.cx, cz=TJ.cz, T0=TJ.G+4, DY=T0+25; K.ruin=demo.st; tjSfx('hit'); DIR.ts=0.35; K.slowEnd=demo.st+1.1; dirShake(1.8,0.9);
+  libBlast(cx,DY+14,cz,7.5); libFlash(K,cx,DY+14,cz,46); libSmoke(K,cx,DY+12,cz,12,true);
+  const from=new THREE.Vector3(cx,DY+8,cz); for(let y=DY;y<H;y++)for(let x=-13;x<=13;x++)for(let z=-13;z<=13;z++){ if(Math.hypot(x,z)>12.5)continue; const X=cx+x, Z=cz+z, id=world[idx(X,y,Z)]; if(!id)continue; world[idx(X,y,Z)]=0; markDirty(X,Z); if(rand()<0.32)libDebris(K,[X,y,Z,id],from); }
+  const pop=(at,f)=>K.pops.push({at,f});
+  for(const [i,sx,sz] of [[0,-1,-1],[1,1,-1],[2,1,1],[3,-1,1]])pop(0.25+i*0.08,()=>libBlast(cx+sx*10,DY+4,cz+sz*10,4.2,i>0));
+  pop(0.45,()=>{ libBlast(cx,T0+10,cz+15,6); tjSfx('crack'); }); pop(0.7,()=>libBlast(cx-15,T0+12,cz,5,true)); pop(0.85,()=>libBlast(cx+15,T0+8,cz,5,true));
+  [[1,1,0.6],[-1,1,0.9],[-1,-1,1.25],[1,-1,1.5]].forEach(([sx,sz,t],i)=>pop(t,()=>tjMinaret(K,cx+sx*23,cz+sz*23,sx,sz,i))); }
+function tjMinaret(K,x0,z0,sx,sz,i){ const from=new THREE.Vector3(x0-sx*6,TJ.G+20,z0-sz*6); libBlast(x0,TJ.G+18,z0,3.4,i%2===1); tjSfx('crack');
+  for(let y=TJ.G+16;y<H;y++)for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){ const X=x0+x, Z=z0+z, id=get(X,y,Z); if(!id)continue; world[idx(X,y,Z)]=0; markDirty(X,Z); if(rand()<0.5){ libDebris(K,[X,y,Z,id],from); const d=K.debs.find(q=>q.on&&q.id===id&&Math.abs(q.p.y-y-0.5)<0.01); if(d){ d.v.set(sx*(2+(y-TJ.G)*0.18),-1-rand()*2,sz*(2+(y-TJ.G)*0.18)); } } } }
+// the plan for the rebuild: every block that is not as it was (missing pieces in the hologram; rubble to clear)
+function tjPlan(K){ const plan=[], junk=[], cx=TJ.cx, cz=TJ.cz; for(let y=TJ.G-2;y<H;y++)for(let z=12;z<D-4;z++)for(let x=16;x<W-16;x++){ const i=idx(x,y,z), o=K.orig[i], w=world[i]; if(o===w)continue; if(o)plan.push([x,y,z,o,Math.atan2(z-cz,x-cx)]); else junk.push([i,x,z,y]); }
+  plan.sort((a,b)=>a[1]-b[1]||a[4]-b[4]); K.plan=plan; K.junk=junk; K.built=0; vxHolo(K,plan,0x40c8ff); K.holo.material.opacity=0; }
+// --- every frame: effects, the Reaper, the lights and the sky, the room
+function tjTick(dt){ const K=shortK; if(!K||!K.taj)return; const T=demo.st*30/demo.sc.secs, Tm=performance.now()/1000;
+  libFxTick(K,dt); vrPortalTick(K,dt); vrBoltTick(K,dt); vrArrowTick(K,dt); tjFlyTick(K,dt); if(K.vr.g.visible){ vrPose(K.vr,dt,K.vrFly||0); if((K.vrFly||0)>0.5)vrTrail(K,K.vr); }
+  scene.fog.near=140; scene.fog.far=520; if(camera.far<900){ camera.far=900; camera.updateProjectionMatrix(); }
+  const dark=T<1.4?0:T<2.2?(T-1.4)/0.8:T<22?1:T<26?1-(T-22)/4:0; const bg=new THREE.Color(0x0c1434).lerp(new THREE.Color(0x24082e),dark); scene.background.copy(bg); scene.fog.color.copy(bg);
+  blockMat.color.setRGB(0.84-0.24*dark,0.82-0.26*dark,0.92-0.1*dark); hemi.intensity=0.55; sun.intensity=0.3; sun.color.setHex(0xb8c4ff); for(const L of K.warm)L.intensity=1.4-0.6*dark;
+  if(K.holo&&K.plan){ const on=T>=20.9&&T<26.6; K.holo.visible=on; K.holo.material.opacity=on?Math.min(0.3,(T-20.9)*0.5)*(0.85+0.15*Math.sin(Tm*7)):0; }
+  if(K.pulse.visible){ K.pulseT+=dt; const s=1+K.pulseT*60; K.pulse.scale.setScalar(s); K.pulse.material.opacity=Math.max(0,0.9-K.pulseT*0.8); if(K.pulseT>1.2)K.pulse.visible=false; }
+  if(K.place==='room'){ const red=K.scrMode==='alert'; if(red&&(Tm*4|0)!==K.scrF){ K.scrF=Tm*4|0; tjDrawScreen(K,'alert',Tm); } K.roomL.color.setHex(red?0xff3040:K.scrMode==='fixed'?0x40ff90:0x40a0ff); K.roomL.intensity=red?1.5+1.2*Math.sin(Tm*8):1.2;
+    K.hp.rotation.y+=dt*0.6; const pul=1+0.08*Math.sin(Tm*6); K.ring.scale.setScalar(pul); K.ring.material.opacity=0.6+0.4*Math.sin(Tm*6); K.hpM.opacity=red?0.55+0.45*Math.abs(Math.sin(Tm*5)):0.9; } else K.roomL.intensity=0;
+  const w=K.wristK||0; if(!demo.user&&w>0)tjWristPose(w); K.wrist.visible=true; tjWristScr(K);
+  if(K.bowGlow.visible)K.bowGlow.material.opacity=0.6+0.3*Math.sin(Tm*10);
+  if(demo.user&&pl.p[1]>120){ pl.p=[TJ.cx+4.5,TJ.G,TJ.cz+36.5]; K.hide=false; } }
+// --- the cameras
+function tjCam(dt){ const K=shortK; if(!K||!K.taj)return; dt=dirRealDt; const T=demo.st*30/demo.sc.secs, cx=TJ.cx+0.5, cz=TJ.cz+0.5, V=(x,y,z)=>new THREE.Vector3(x,y,z), RM=TJ.room, R=K.vr, g=R.g.position, rh=V(g.x,g.y+2.2,g.z), h=V(pl.p[0],pl.p[1]+1.3,pl.p[2]), G=TJ.G;
+  let p, l, key, snap=false; DIR.dutch=0;
+  const eyes=()=>{ const hp=V(), f=V(); R.head.getWorldPosition(hp); R.head.getWorldDirection(f); f.negate(); hp.addScaledVector(V(0,1,0).applyQuaternion(R.head.getWorldQuaternion(new THREE.Quaternion())),0.35); return [hp.clone().addScaledVector(f,2.4),hp]; };
+  const wrist=()=>{ if(!demo.user&&K.wristK>0)tjWristPose(K.wristK); const sp=V(); K.wrist.getWorldPosition(sp); const f=V(-Math.sin(yaw),0,-Math.cos(yaw)), rt=V(Math.cos(yaw),0,-Math.sin(yaw)); return [sp.clone().addScaledVector(f,0.95).addScaledVector(rt,-0.15).add(V(0,0.3,0)),sp]; };
+  if(T<1.6){ key='air'; const f=T/1.6; p=V(cx+6-6*f,G+72-18*f,cz+150-58*f); l=V(cx,G+30,cz); }
+  else if(T<2.5){ key='sky'; p=V(cx+8,G+12,cz+66); l=V(cx,G+62,cz+4); }
+  else if(T<3.3){ key='track'; const f=V(-Math.sin(R.g.rotation.y),0,-Math.cos(R.g.rotation.y)); p=rh.clone().addScaledVector(f,-6).add(V(2.5,1.5,0)); l=rh.clone().addScaledVector(f,8); DIR.dutch=0.1; }
+  else if(T<3.75){ key='eyes'; [p,l]=eyes(); snap=true; }
+  else if(T<4.05){ key='arm'; p=V(cx,G+3,cz+52); l=rh; }
+  else if(T<5.5){ key='low'; p=V(cx-12,G+2.5,cz+40); l=V(cx,G+34,cz); }
+  else if(T<7){ key='wide'; const f=(T-5.5)/1.5; p=V(cx+46-8*f,G+30+4*f,cz+84-6*f); l=V(cx-4,G+30,cz-6); }
+  else if(T<10){ key='screen'; const f=(T-7)/3; p=V(RM.x,RM.y+3.7,RM.z+3.4-1.4*f); l=V(RM.x,RM.y+3.7,RM.z-7.7); }
+  else if(T<11.2){ key='hero'; p=V(RM.x-3,RM.y+3,RM.z+6.5); l=V(RM.x+1.5,RM.y+2,RM.z-3); }
+  else if(T<11.8){ key='mission'; p=h.clone().add(V(1.2,1.3,3)); l=V(RM.x,RM.y+3.6,RM.z-7.7); }
+  else if(T<13){ key='jump'; p=V(RM.x+3.5,RM.y+2.6,RM.z+4.5); l=V(RM.x-2.5,RM.y+1.5,RM.z-2); }
+  else if(T<14.2){ key='arrive'; p=V(cx,G+2.5,cz+50); l=V(cx+2,G+7,cz+28); }
+  else if(T<17.6){ const since=T-(K.shotT||-9); const bk=V(g.x-pl.p[0],0,g.z-pl.p[2]).normalize(), rt=V(-bk.z,0,bk.x);
+    if(T>=16.25&&T<16.65){ key='eyes2'; [p,l]=eyes(); snap=true; }
+    else if(T>=16.65){ key='escape'; p=h.clone().addScaledVector(bk,-5).addScaledVector(rt,1.8).add(V(0,0.6,0)); l=rh.clone().lerp(V(K.pE.g.position.x,K.pE.g.position.y,K.pE.g.position.z),0.5); }
+    else if(since<0.5){ key='shot'+Math.floor(T*2); p=h.clone().addScaledVector(bk,-3.6).addScaledVector(rt,1.3).add(V(0,0.7,0)); l=rh; }
+    else { key='dodge'; p=rh.clone().add(V(9,-2,12)); l=rh; } }
+  else if(T<18.2){ key='lower'; p=h.clone().add(V(-2.5,0.6,-5.5)); l=h.clone().add(V(0,-0.2,0)); }
+  else if(T<20.7){ key='wrist'; [p,l]=wrist(); snap=true; }
+  else if(T<22){ key='holo'; const f=(T-20.7)/1.3; p=h.clone().add(V(2.2+2*f,1+4*f,4+8*f)); l=V(cx,G+16+14*f,cz); }
+  else if(T<22.7){ key='wrist2'; [p,l]=wrist(); p.add(V(0,0.4*(T-22),0.8*(T-22))); }
+  else if(T<24.4){ key='pull'; const f=(T-22.7)/1.7, e=f*(2-f); p=h.clone().add(V(1.5+3*e,0.8+10*e,3+14*e)); l=V(cx,G+12+22*e,cz); }
+  else if(T<27){ key='crane'; const f=(T-24.4)/2.6, e=f*f*(3-2*f); p=V(cx+18-12*e,G+20+52*e,cz+60+36*e); l=V(cx,G+28,cz-2); }
+  else if(T<28.6){ key='green'; p=V(RM.x,RM.y+3.7,RM.z+2.6); l=V(RM.x,RM.y+3.7,RM.z-7.7); }
+  else if(T<29.25){ key='proud'; p=V(cx+0.5,G+2.5,cz+58); l=V(cx,G+15,cz); }
+  else { key='warp'; [p,l]=wrist(); snap=true; }
+  const C=demo.cam&&demo.cam.k==='taj'?demo.cam:(demo.cam={k:'taj',key:'',p:p.clone(),l:l.clone()}); if(C.key!==key){ C.key=key; if(!['pull','crane'].includes(key)){ C.p.copy(p); C.l.copy(l); } }
+  const kk=snap?20:['air','wide','screen','crane','holo'].includes(key)?2.5:5; C.p.lerp(p,Math.min(1,dt*kk)); C.l.lerp(l,Math.min(1,dt*(kk+1)));
+  camera.position.copy(C.p); camera.lookAt(C.l); tjWristScr(K); DIR.fovT=key==='eyes'||key==='eyes2'?50:key.startsWith('wrist')||key==='warp'?55:key==='low'||key==='sky'?82:key.startsWith('shot')||key==='dodge'?58:72; dirCam(dt,C.l); model.visible=!K.hide; }
 // ================= SHORT #1: MOWER VS. EVERYTHING =================
 // The riding mower bursts out of the mansion's garage with you on it, mows the front lawn and drives through a portal. On the drag
 // strip it gets a flame makeover and beats a dragster (whose parachute pops at the start). Through another portal it lands in the
