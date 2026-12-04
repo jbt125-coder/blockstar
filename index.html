@@ -11,7 +11,7 @@
   html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#fff}
   canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
-  body.rec{background:#000} body.rec canvas#game{width:min(100vw,56.25vh);height:min(100vh,177.78vw);margin:auto} body.rec .ui:not(#dmFade){display:none!important}
+  body.rec,body.vert{background:#000} body.vert canvas#game,body.rec canvas#game{width:min(100vw,56.25vh);height:min(100vh,177.78vw);margin:auto} body.rec .ui:not(#dmFade){display:none!important}
   #shortCap{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:9;pointer-events:none;font:900 clamp(26px,5.2vh,56px)/1.1 Impact,'Arial Black',sans-serif;color:#fff;text-align:center;-webkit-text-stroke:2px #000;text-shadow:0 4px 0 #000;letter-spacing:.02em;white-space:pre-line;display:none}
   #shortTag{position:fixed;left:6%;top:6%;z-index:9;pointer-events:none;font:900 clamp(16px,2.6vh,28px)/1 Impact,'Arial Black',sans-serif;color:#ffe02a;-webkit-text-stroke:1px #000;letter-spacing:.12em;display:none}
   #recBadge{position:fixed;right:12px;top:12px;z-index:10;background:#c81a1a;color:#fff;font:800 14px system-ui,sans-serif;padding:6px 10px;border-radius:20px;display:none;pointer-events:none}
@@ -303,7 +303,7 @@ const inB=(x,y,z)=>x>=0&&y>=0&&z>=0&&x<W&&y<H&&z<D;
 
 // ================= TEXTURES =================
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
-const T=16, COLS=16, ROWS=8;
+const T=16, COLS=16, ROWS=10;
 const atlas=document.createElement('canvas'); atlas.width=COLS*T; atlas.height=ROWS*T;
 const actx=atlas.getContext('2d');
 const TILES={}; let tileCount=0;
@@ -462,6 +462,8 @@ makeTile('vn_glyph',183,(x,y,r)=>{ if(x<1||y<1||x>14||y>14)return nz([70,64,64],
 makeTile('vn_glow',184,(x,y,r)=>{ const d=Math.hypot(x-7.5,y-7.5), q=r(); if(q<0.12)return [220,255,250]; if(d<3)return nz([120,255,230],r,.1); return nz(((x+y)>>1)%3?[40,200,190]:[90,150,230],r,.18); });
 makeTile('vn_crystal',185,(x,y,r)=>{ const d=Math.abs(x-y), e=Math.abs(x+y-15); if(d<1||e<1)return [255,250,220]; if(d<3||e<3)return nz([255,196,90],r,.08); return nz((y>>2)%2?[240,150,60]:[220,120,50],r,.1); });
 makeTile('portal_vanthara',186,(x,y,r)=>{ if(x<1||y<1||x>14||y>14)return nz([96,84,76],r,.08); const d=Math.hypot(x-7.5,y-8.5); if(d<4.6)return y<8?[255,196,90]:nz([40,200,190],r,.1); if(y===2&&x>3&&x<12)return [255,220,150]; return r()<0.05?[255,255,255]:nz([164,146,122],r,.12); });
+// copper with a green patina (verdigris), in three shades, for the Statue of Liberty
+for(const [k,sd,c] of [['copper',187,[92,170,140]],['copper_dark',188,[60,128,104]],['copper_light',189,[132,200,170]]])makeTile(k,sd,(x,y,r)=>{ const q=r(); if(q<0.06)return nz([150,110,70],r,.1); if(q<0.2)return nz(c.map(v=>v*0.86),r,.06); return nz(c,r,.07); });
 { const furrow=(base,dk,r,x,y)=>{ let c=y%4<2?nz(base,r,.1):nz(dk,r,.1); if(r()<.05)c=mul(c,0.8); return c; };
   makeTile('farm_dry',111,(x,y,r)=>furrow([128,90,58],[100,68,44],r,x,y)); makeTile('farm_wet',112,(x,y,r)=>furrow([84,56,36],[64,42,28],r,x,y));
   makeTile('farm_rich',113,(x,y,r)=>{ const c=furrow([92,66,44],[70,50,34],r,x,y); return r()<.12?[40,30,22]:c; }); makeTile('farm_rich_wet',114,(x,y,r)=>{ const c=furrow([62,44,30],[46,32,22],r,x,y); return r()<.12?[28,20,14]:c; }); }
@@ -596,6 +598,9 @@ addBlock('vnglyph','Glyph Stone','Building','A carved block whose glyphs still g
 addBlock('vnglow','Glowcap','Plants','The cap of a giant glowing mushroom from Vanthara (made up). Real glowing mushrooms exist: some kinds shine green in dark forests. People once called the glow "foxfire".',{t:'vn_glow'},{glow:true,flammable:true});
 addBlock('vncrystal','Echo Crystal','Mineral','An amber crystal from Vanthara that hums when the wind blows (made up). The real Cave of the Crystals in Mexico has gypsum crystals over 11 meters long.',{t:'vn_crystal'},{glow:true});
 addBlock('portal_vanthara','Vanthara Portal','Portal','Place it and a doorway to Vanthara opens: the lost world of the Architects from Space Journey Chapter 7, with giant ruins, a deep canyon, waterfalls, glowing mushrooms and tunnels under the city. Real ruins can be huge: Angkor Wat in Cambodia is the largest religious monument on Earth.',{t:'portal_vanthara'},{portal:'vanthara'});
+addBlock('copper','Weathered Copper','Mineral','Copper turns green when air and rain slowly change its surface into a crust called patina (verdigris). The Statue of Liberty was copper-brown in 1886 and turned green over about 30 years; her copper skin is only about 2.4 mm thick, as thin as two coins.',{t:'copper'});
+addBlock('copper_dark','Dark Copper','Mineral','Copper patina in shadow.',{t:'copper_dark'},{hidden:true});
+addBlock('copper_light','Light Copper','Mineral','Copper patina in the sun.',{t:'copper_light'},{hidden:true});
 const isFlam=id=>id&&B[id].flammable;
 
 B.forEach(b=>{ if(!b)return; const id=b.side; const d=actx.getImageData((id%COLS)*T,Math.floor(id/COLS)*T,T,T).data;
@@ -647,7 +652,7 @@ function dirCam(dt,look){ let fov=DIR.fovT+DIR.kick; DIR.kick*=Math.max(0,1-dt*4
 // the part so it still ends on time. Turns real time (u) into story time and the world's speed
 function shortRamp(u,R){ if(!R)return {s:u,k:1}; const [A,B,k]=R, len=B-A, realW=len/k, c=(1-len)/(1-realW), ra=A/c, rb=ra+realW;
   if(u<ra)return {s:u*c,k:c}; if(u<rb)return {s:A+(u-ra)*k,k}; return {s:Math.min(1,B+(u-rb)*c),k:c}; }
-function resize(){ if(rec&&!rec.done){ renderer.setSize(rec.w||1080,rec.h||1920,false); camera.aspect=9/16; camera.updateProjectionMatrix(); return; } const w=window.innerWidth,h=window.innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+function resize(){ if(rec&&!rec.done){ renderer.setSize(rec.w||1080,rec.h||1920,false); camera.aspect=9/16; camera.updateProjectionMatrix(); return; } let w=window.innerWidth,h=window.innerHeight; if(document.body.classList.contains('vert')){ w=Math.min(w,h*0.5625); h=Math.min(h,w/0.5625); } renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
 window.addEventListener('resize',resize); resize();
 
 // ================= MESHING =================
@@ -2148,7 +2153,7 @@ function steerSeek(s,dt){ const sp=Math.hypot(s.v[0],s.v[1],s.v[2])||1;
   s.v[0]+=(dx/d*sp-s.v[0])*k; s.v[1]+=(dy/d*sp-s.v[1])*k; s.v[2]+=(dz/d*sp-s.v[2])*k; }
 function specialImpact(s,m,x,y,z,x0,y0,z0){
   if(s.sp==='fire'){ if(m){ if(!m.t.fireproof){ m.fireT=4; m.burnT=0; } } else { const fx=Math.floor(x0),fy=Math.floor(y0),fz=Math.floor(z0); if(get(fx,fy,fz)===0)tryIgnite(fx,fy,fz); } sfx('sizzle'); }
-  else if(s.sp==='explode') explodeAt(x,y,z,s.big); }
+  else if(s.sp==='explode'){ if(s.lib)libImpact(s,x,y,z); else explodeAt(x,y,z,s.big); } }
 function explodeAt(x,y,z,big){ sfx('boom'); const R2=big?big*big:3.2, Ri=big?Math.ceil(big):2; for(let k=0;k<(big?9:4);k++) burst(x-0.5+(rand()-.5)*2,y-0.5+(rand()-.5)*2,z-0.5+(rand()-.5)*2,new THREE.Color(1,0.35+rand()*0.4,0.05),12);
   for(const m of mobs.slice()){ const d=Math.hypot(m.p[0]-x,m.p[1]+m.h*0.5-y,m.p[2]-z); if(d<3.4&&mobs.includes(m)) damageMob(m,Math.round(2+9*(1-d/3.4)),m.p[0]-x,m.p[2]-z,9); }
   const pd=Math.hypot(pl.p[0]-x,pl.p[1]+0.9-y,pl.p[2]-z); if(pd<2.2){ const l=Math.hypot(pl.p[0]-x,pl.p[2]-z)||1; hurtPlayer(1,(pl.p[0]-x)/l,(pl.p[2]-z)/l,'Your own explosion'); }
@@ -2612,7 +2617,7 @@ function autoSing(beat){ if(Math.floor(beat/16)%4===3)return 0;
 // Line up scenes, pick a song and the game plays itself (great for recording a video). A scene is: what the hero does,
 // the time of day, the weather, the land, the camera, how many seconds it lasts and an optional caption.
 const DEMO_KEY='blockstar_demo';
-const DM_ACT={showcase:'🕺 Show off my character',explore:'🚶 Explore',build:'🏠 Build a house',wonder:'🏛️ Build a wonder',chop:'🪓 Chop down trees',city:'🏙️ City life',fight:'⚔️ Fight monsters',concert:'🎤 Night club concert',stadium:'🏟️ Outdoor concert (giant band)',fire:'🔥 Fire concert (burn a giant statue)',ride:'🐴 Horse ride (mountain ranch)',drag:'🏁 Drag race (Car World)',thanks:'🦃 Thanksgiving dinner (mansion)',petshop:'🐾 Pet shop: make a pet',petranch:'🐶 A day at the ranch with your dog',od1:'🏛️ Odyssey 1: The Fall of Troy',od2:'🏛️ Odyssey 2: The Great Voyage',od3:'🏛️ Odyssey 3: The Land of the Cyclops',od4:'🏛️ Odyssey 4: Circe and the Pigs',od5:'🏛️ Odyssey 5: The Sirens',od6:'🏛️ Odyssey 6: The Underworld',od7:'🏛️ Odyssey 7: Scylla and Charybdis',od8:'🏛️ Odyssey 8: The Island of the Sun God',od9:'🏛️ Odyssey 9: Calypso\'s Island',od10:'🏛️ Odyssey 10: The Return to Ithaca',mx1:'💊 Matrix 1: Follow the White Rabbit',mx2:'💊 Matrix 2: The Agents',mx3:'💊 Matrix 3: The Red Pill',mx4:'💊 Matrix 4: The Real World',mx5:'💊 Matrix 5: Training',mx6:'💊 Matrix 6: The Oracle',mx7:'💊 Matrix 7: The Trap',mx8:'💊 Matrix 8: The Rescue',mx9:'💊 Matrix 9: The One',mx10:'💊 Matrix 10: Free Your Mind',rk1:"🥊 Rocky 1: Rocky's Neighborhood",rk2:'🥊 Rocky 2: Adrian and Butkus',rk3:"🥊 Rocky 3: Mickey's Gym",rk4:'🥊 Rocky 4: The Ice Rink',rk5:"🥊 Rocky 5: The Champion's Challenge",rk6:'🥊 Rocky 6: The Meat Locker',rk7:'🥊 Rocky 7: The Training Montage',rk8:'🥊 Rocky 8: The Museum Steps',rk9:'🥊 Rocky 9: Fight Night',rk10:'🥊 Rocky 10: The Last Round',br1:'🌃 Blade Runner 1: The Eye of the Future',br2:'🌃 Blade Runner 2: The Blade Runner Returns',br3:'🌃 Blade Runner 3: The Tyrell Corporation',br4:'🌃 Blade Runner 4: The Hunt Through the City',br5:'🌃 Blade Runner 5: The Artificial Human',br6:'🌃 Blade Runner 6: The Strange World of J.F. Sebastian',br7:'🌃 Blade Runner 7: The Creator and His Creation',br8:'🌃 Blade Runner 8: The Final Hunt at the Bradbury',br9:'🌃 Blade Runner 9: The Rooftop and the Last Moments',br10:'🌃 Blade Runner 10: The Final Escape',el1:'🎄 Elf 1: The North Pole and the Mysterious Baby',el2:'🎄 Elf 2: Buddy Discovers the Truth',el3:'🎄 Elf 3: The Journey to New York',el4:'🎄 Elf 4: The Department Store',el5:'🎄 Elf 5: The Christmas Spaghetti',el6:'🎄 Elf 6: The Snowball Fight',el7:'🎄 Elf 7: The Mail Room and the Fake Santa',el8:'🎄 Elf 8: The Family Trouble',el9:"🎄 Elf 9: Santa's Sleigh Crashes",el10:'🎄 Elf 10: The Great Christmas Flight',wf1:'🛡️ Beowulf 1: The Kingdom of the Vikings',wf2:'🛡️ Beowulf 2: Grendel Attacks the Mead Hall',wf3:'🛡️ Beowulf 3: Beowulf Arrives',wf4:'🛡️ Beowulf 4: The Night of the Monster',wf5:'🛡️ Beowulf 5: The Defeat of Grendel',wf6:"🛡️ Beowulf 6: The Revenge of Grendel's Mother",wf7:'🛡️ Beowulf 7: The Underwater Monster Lair',wf8:'🛡️ Beowulf 8: The Return of the Hero',wf9:'🛡️ Beowulf 9: The Dragon Awakens',wf10:'🛡️ Beowulf 10: The Last Battle of Beowulf',rj1:'🌹 Romeo and Juliet 1: The City of Verona',rj2:'🌹 Romeo and Juliet 2: The Masked Ball',rj3:'🌹 Romeo and Juliet 3: The Balcony Scene',rj4:'🌹 Romeo and Juliet 4: The Secret Wedding',rj5:'🌹 Romeo and Juliet 5: The Street Fight',rj6:'🌹 Romeo and Juliet 6: The Night of Separation',rj7:'🌹 Romeo and Juliet 7: The Dangerous Plan',rj8:'🌹 Romeo and Juliet 8: The False Death',rj9:'🌹 Romeo and Juliet 9: The Tomb of the Capulets',rj10:'🌹 Romeo and Juliet 10: The End of the Feud',hw1:'🌺 Magnus PI 1: Arrival at the Palm Royale',hw2:'🌺 Magnus PI 2: The Chess Championship',hw3:'🌺 Magnus PI 3: The Murder at the Chess Tournament',hw4:'🌺 Magnus PI 4: The Surfing Detective',hw5:'🌺 Magnus PI 5: The Helicopter and the Volcano',hw6:'🌺 Magnus PI 6: The SunBlocka Show',hw7:'🌺 Magnus PI 7: The Secret of the Marina',hw8:'🌺 Magnus PI 8: Everyone Has a Secret',hw9:'🌺 Magnus PI 9: The Final Deduction',hw10:'🌺 Magnus PI 10: The Champion of Hawaii',fly:'🪽 Fly over the world',shortmow:'🚜 Short: Mower vs. Everything',cubemovies:'🧊 Short: One Cube. Nine Movies.',side:'🔭 Rock layers (side view)',flint:'🧔 Visit Flint\'s shop'};
+const DM_ACT={showcase:'🕺 Show off my character',explore:'🚶 Explore',build:'🏠 Build a house',wonder:'🏛️ Build a wonder',chop:'🪓 Chop down trees',city:'🏙️ City life',fight:'⚔️ Fight monsters',concert:'🎤 Night club concert',stadium:'🏟️ Outdoor concert (giant band)',fire:'🔥 Fire concert (burn a giant statue)',ride:'🐴 Horse ride (mountain ranch)',drag:'🏁 Drag race (Car World)',thanks:'🦃 Thanksgiving dinner (mansion)',petshop:'🐾 Pet shop: make a pet',petranch:'🐶 A day at the ranch with your dog',od1:'🏛️ Odyssey 1: The Fall of Troy',od2:'🏛️ Odyssey 2: The Great Voyage',od3:'🏛️ Odyssey 3: The Land of the Cyclops',od4:'🏛️ Odyssey 4: Circe and the Pigs',od5:'🏛️ Odyssey 5: The Sirens',od6:'🏛️ Odyssey 6: The Underworld',od7:'🏛️ Odyssey 7: Scylla and Charybdis',od8:'🏛️ Odyssey 8: The Island of the Sun God',od9:'🏛️ Odyssey 9: Calypso\'s Island',od10:'🏛️ Odyssey 10: The Return to Ithaca',mx1:'💊 Matrix 1: Follow the White Rabbit',mx2:'💊 Matrix 2: The Agents',mx3:'💊 Matrix 3: The Red Pill',mx4:'💊 Matrix 4: The Real World',mx5:'💊 Matrix 5: Training',mx6:'💊 Matrix 6: The Oracle',mx7:'💊 Matrix 7: The Trap',mx8:'💊 Matrix 8: The Rescue',mx9:'💊 Matrix 9: The One',mx10:'💊 Matrix 10: Free Your Mind',rk1:"🥊 Rocky 1: Rocky's Neighborhood",rk2:'🥊 Rocky 2: Adrian and Butkus',rk3:"🥊 Rocky 3: Mickey's Gym",rk4:'🥊 Rocky 4: The Ice Rink',rk5:"🥊 Rocky 5: The Champion's Challenge",rk6:'🥊 Rocky 6: The Meat Locker',rk7:'🥊 Rocky 7: The Training Montage',rk8:'🥊 Rocky 8: The Museum Steps',rk9:'🥊 Rocky 9: Fight Night',rk10:'🥊 Rocky 10: The Last Round',br1:'🌃 Blade Runner 1: The Eye of the Future',br2:'🌃 Blade Runner 2: The Blade Runner Returns',br3:'🌃 Blade Runner 3: The Tyrell Corporation',br4:'🌃 Blade Runner 4: The Hunt Through the City',br5:'🌃 Blade Runner 5: The Artificial Human',br6:'🌃 Blade Runner 6: The Strange World of J.F. Sebastian',br7:'🌃 Blade Runner 7: The Creator and His Creation',br8:'🌃 Blade Runner 8: The Final Hunt at the Bradbury',br9:'🌃 Blade Runner 9: The Rooftop and the Last Moments',br10:'🌃 Blade Runner 10: The Final Escape',el1:'🎄 Elf 1: The North Pole and the Mysterious Baby',el2:'🎄 Elf 2: Buddy Discovers the Truth',el3:'🎄 Elf 3: The Journey to New York',el4:'🎄 Elf 4: The Department Store',el5:'🎄 Elf 5: The Christmas Spaghetti',el6:'🎄 Elf 6: The Snowball Fight',el7:'🎄 Elf 7: The Mail Room and the Fake Santa',el8:'🎄 Elf 8: The Family Trouble',el9:"🎄 Elf 9: Santa's Sleigh Crashes",el10:'🎄 Elf 10: The Great Christmas Flight',wf1:'🛡️ Beowulf 1: The Kingdom of the Vikings',wf2:'🛡️ Beowulf 2: Grendel Attacks the Mead Hall',wf3:'🛡️ Beowulf 3: Beowulf Arrives',wf4:'🛡️ Beowulf 4: The Night of the Monster',wf5:'🛡️ Beowulf 5: The Defeat of Grendel',wf6:"🛡️ Beowulf 6: The Revenge of Grendel's Mother",wf7:'🛡️ Beowulf 7: The Underwater Monster Lair',wf8:'🛡️ Beowulf 8: The Return of the Hero',wf9:'🛡️ Beowulf 9: The Dragon Awakens',wf10:'🛡️ Beowulf 10: The Last Battle of Beowulf',rj1:'🌹 Romeo and Juliet 1: The City of Verona',rj2:'🌹 Romeo and Juliet 2: The Masked Ball',rj3:'🌹 Romeo and Juliet 3: The Balcony Scene',rj4:'🌹 Romeo and Juliet 4: The Secret Wedding',rj5:'🌹 Romeo and Juliet 5: The Street Fight',rj6:'🌹 Romeo and Juliet 6: The Night of Separation',rj7:'🌹 Romeo and Juliet 7: The Dangerous Plan',rj8:'🌹 Romeo and Juliet 8: The False Death',rj9:'🌹 Romeo and Juliet 9: The Tomb of the Capulets',rj10:'🌹 Romeo and Juliet 10: The End of the Feud',hw1:'🌺 Magnus PI 1: Arrival at the Palm Royale',hw2:'🌺 Magnus PI 2: The Chess Championship',hw3:'🌺 Magnus PI 3: The Murder at the Chess Tournament',hw4:'🌺 Magnus PI 4: The Surfing Detective',hw5:'🌺 Magnus PI 5: The Helicopter and the Volcano',hw6:'🌺 Magnus PI 6: The SunBlocka Show',hw7:'🌺 Magnus PI 7: The Secret of the Marina',hw8:'🌺 Magnus PI 8: Everyone Has a Secret',hw9:'🌺 Magnus PI 9: The Final Deduction',hw10:'🌺 Magnus PI 10: The Champion of Hawaii',fly:'🪽 Fly over the world',shortmow:'🚜 Short: Mower vs. Everything',cubemovies:'🧊 Short: One Cube. Nine Movies.',liberty:'🗽 Liberty Blockbuster (build it, fly it, blow it up)',side:'🔭 Rock layers (side view)',flint:'🧔 Visit Flint\'s shop'};
 const DM_TIME={day:'☀️ Day',sunset:'🌅 Sunset',night:'🌙 Night'};
 const DM_WX={clear:'Clear',rain:'🌧️ Rain',snow:'❄️ Snow'};
 const DM_LAND={normal:'🌳 Green',snowy:'⛄ Snowy',desert:'🏜️ Desert'};
@@ -2663,7 +2668,7 @@ const DIR_WEAPONS={fists:'👊 Fists (the story\'s own weapons)',sword:'⚔️ S
 const DIR_GAME_WP={sword:'diamond',axe:'quartz',spear:'quartz',bow:'bow',hammer:'granite',blaster:'blaster'}; // the game weapon used in the hero's hand in other scenes
 function cleanCostumes(o){ const out={}; if(o&&typeof o==='object')for(const k in MOVIE_KEYS){ const v=o[k]; if(v&&typeof v==='object'&&v.look)out[k]={look:cleanLook(v.look),weapon:DIR_WEAPONS[v.weapon]?v.weapon:'fists'}; } return out; }
 function readDemo(){ let c=null; try{ c=JSON.parse(localStorage.getItem(DEMO_KEY)||'null'); }catch(e){} if(!c||!Array.isArray(c.scenes))c=JSON.parse(JSON.stringify(DEMO0));
-  return {scenes:c.scenes.slice(0,30).map(cleanScene),loop:c.loop!==false,fades:c.fades!==false,world:c.world==='mine'?'mine':'demo',seed:Math.abs(+c.seed|0)||2026,fx:DM_FX[c.fx]?c.fx:'normal',costumes:cleanCostumes(c.costumes),dirWeapon:DIR_WEAPONS[c.dirWeapon]?c.dirWeapon:'fists'}; }
+  return {scenes:c.scenes.slice(0,30).map(cleanScene),loop:c.loop!==false,fades:c.fades!==false,world:c.world==='mine'?'mine':'demo',seed:Math.abs(+c.seed|0)||2026,fx:DM_FX[c.fx]?c.fx:'normal',costumes:cleanCostumes(c.costumes),vert:!!c.vert,dirWeapon:DIR_WEAPONS[c.dirWeapon]?c.dirWeapon:'fists'}; }
 let dmCfg=readDemo();
 function saveDemo(){ dirPrune(); try{ localStorage.setItem(DEMO_KEY,JSON.stringify(dmCfg)); }catch(e){} }
 const dmEl=document.createElement('div'); dmEl.innerHTML='<div id="dmFade" class="ui dm"></div><div id="dmCap" class="ui dm"></div><button id="dmStop" class="ui dm">■ Stop demo</button>';
@@ -2735,7 +2740,7 @@ function openDemo(){ if(document.pointerLockElement)document.exitPointerLock(); 
       s.act==='ride'?'<label>Story'+sel(DM_RSTORY,'rstory',i,s.rstory)+'</label><label>Horse'+sel(DM_HORSE,'horse',i,s.horse)+'</label><label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label>':
       s.act==='city'?'<label>City'+sel(Object.assign({},DM_CITY,...CITY_PLACES.map(k=>({[k]:PLACES[k].icon+' '+PLACES[k].name}))),'dcity',i,s.dcity)+'</label><label>Which city'+sel(DM_DSRC,'dsrc',i,s.dsrc)+'</label>':
       (s.act==='wonder'?'<label>Wonder'+sel(DM_WON,'wonder',i,s.wonder)+'</label><label>Monsters'+sel(DM_WMON,'wmon',i,s.wmon)+'</label>':'')+'<label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label><label>Land'+sel(DM_LAND,'land',i,s.land)+'</label>')+
-    (s.act==='stadium'||s.act==='fire'||s.act==='ride'||s.act==='drag'||s.act==='thanks'||isFilm(s)||s.act==='petshop'||s.act==='petranch'?'':'<label>Camera'+sel(DM_CAM,'cam',i,s.cam)+'</label>')+'<label>Color look'+sel(DM_FXS,'fx',i,s.fx)+'</label><label>Seconds<input type="number" min="3" max="300" data-i="'+i+'" data-k="secs" value="'+s.secs+'"></label></div>'+
+    (s.act==='stadium'||s.act==='fire'||s.act==='ride'||s.act==='drag'||s.act==='thanks'||isFilm(s)||s.act==='petshop'||s.act==='petranch'||s.act==='liberty'?'':'<label>Camera'+sel(DM_CAM,'cam',i,s.cam)+'</label>')+'<label>Color look'+sel(DM_FXS,'fx',i,s.fx)+'</label><label>Seconds<input type="number" min="3" max="300" data-i="'+i+'" data-k="secs" value="'+s.secs+'"></label></div>'+
     '<label class="dmCapL">Caption (leave blank for none)<input maxlength="80" data-i="'+i+'" data-k="cap" value="'+esc(s.cap)+'" placeholder="Words that fade in at the bottom"></label></div>'; });
   h+='<div class="row"><button class="mbtn gray" id="dmAdd">＋ Add a scene</button><button class="mbtn gray" id="dmReset">↺ Example scenes</button></div><div class="row"><button class="mbtn gold" id="dmOdyssey">🏛️ Load the whole Odyssey (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMatrix">💊 Load the whole Matrix (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRocky">🥊 Load the whole Rocky (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBlade">🌃 Load the whole Blade Runner (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmElf">🎄 Load the whole Elf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBeowulf">🛡️ Load the whole Beowulf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRomeo">🌹 Load the whole Romeo and Juliet (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMagnus">🌺 Load the whole Magnus PI (10 chapters)</button></div>';
   h+='<h3>🎵 Song</h3><div class="chips">'+[['none','🔇 No music'],['tune','🎹 Built-in tune'],['mp3','📁 My song file'],['yt','▶️ YouTube link']].map(([k,l])=>'<div class="chip'+(mus.src===k?' on':'')+'" data-src="'+k+'">'+l+'</div>').join('')+'</div>';
@@ -2753,6 +2758,7 @@ function openDemo(){ if(document.pointerLockElement)document.exitPointerLock(); 
     '<div class="item"><div class="ic">🎮</div><div class="tx"><b>Singing with a controller</b><div class="fx">In a 🎤, 🏟️ or 🔥 concert, hold any button on a game controller (Xbox, PlayStation or Switch, over Bluetooth) or any key on a keyboard to open your hero\'s mouth, so you never touch the screen while you record. The L and R shoulder buttons (or the P key) set off the pyro. Press a controller button once before you start, so the browser knows it\'s there. Esc stops the demo.</div></div></div>'+
     '<div class="item"><div class="ic">🔁</div><div class="tx"><b>Repeat</b><div class="fx">'+(dmCfg.loop?'Start again from scene 1 after the last scene.':'Go back to the main menu after the last scene.')+'</div></div><button class="ibtn'+(dmCfg.loop?'':' gray')+'" id="dmLoop">'+(dmCfg.loop?'ON':'OFF')+'</button></div>'+
     '<div class="item"><div class="ic">🌗</div><div class="tx"><b>Fade between scenes</b><div class="fx">A quick fade to black between scenes.</div></div><button class="ibtn'+(dmCfg.fades?'':' gray')+'" id="dmFades">'+(dmCfg.fades?'ON':'OFF')+'</button></div>'+
+    '<div class="item"><div class="ic">📱</div><div class="tx"><b>Vertical 9:16 frame</b><div class="fx">Shows Demo Mode in a tall phone-shaped frame, like a YouTube Short (full screen on a phone held upright).</div></div><button class="ibtn'+(dmCfg.vert?'':' gray')+'" id="dmVert">'+(dmCfg.vert?'ON':'OFF')+'</button></div>'+
     '<div class="row"><button class="mbtn gold" id="dmPlay">▶ Play demo</button><button class="mbtn gray" id="dmBack">Back</button></div>';
   $('mbox').innerHTML=h; $('mbox').classList.add('wide'); $('modal').style.display='flex';
   const box2=$('mbox'), redraw=()=>{ const y=box2.scrollTop; openDemo(); box2.scrollTop=y; };
@@ -2762,7 +2768,7 @@ function openDemo(){ if(document.pointerLockElement)document.exitPointerLock(); 
   box2.querySelectorAll('[data-sout]').forEach(el=>onClick(el,()=>{ shortOutfit=el.dataset.sout; try{ localStorage.setItem('blockstar_short_outfit',shortOutfit); }catch(e){} redraw(); }));
   onClick($('shWatch'),()=>shortRun(false)); onClick($('shRec'),()=>shortRun(true));
   box2.querySelectorAll('[data-i]').forEach(el=>{ const ev=el.tagName==='SELECT'?'change':'input'; el.addEventListener(ev,()=>{ const s=dmCfg.scenes[+el.dataset.i]; s[el.dataset.k]=el.dataset.k==='secs'?el.value:el.value;
-    dmCfg.scenes[+el.dataset.i]=cleanScene(s); if(el.dataset.k==='secs')dmCfg.scenes[+el.dataset.i].secs=Math.max(3,+el.value||0)||3; if(el.dataset.k==='act'||el.dataset.k==='mstory'){ const sc2=dmCfg.scenes[+el.dataset.i], want=sc2.act==='thanks'?(sc2.mstory==='tour'?80:sc2.mstory==='bowl'?60:sc2.mstory==='hunt'?82:sc2.mstory==='mow'?46:95):sc2.act==='shortmow'||sc2.act==='cubemovies'?60:sc2.act==='drag'?75:isFilm(sc2)?OD_CH[sc2.act].secs:sc2.act==='petshop'?25:sc2.act==='petranch'?32:0; if(want&&sc2.secs<want)sc2.secs=want; } // long enough for the whole story
+    dmCfg.scenes[+el.dataset.i]=cleanScene(s); if(el.dataset.k==='secs')dmCfg.scenes[+el.dataset.i].secs=Math.max(3,+el.value||0)||3; if(el.dataset.k==='act'||el.dataset.k==='mstory'){ const sc2=dmCfg.scenes[+el.dataset.i], want=sc2.act==='thanks'?(sc2.mstory==='tour'?80:sc2.mstory==='bowl'?60:sc2.mstory==='hunt'?82:sc2.mstory==='mow'?46:95):sc2.act==='shortmow'||sc2.act==='cubemovies'?60:sc2.act==='liberty'?40:sc2.act==='drag'?75:isFilm(sc2)?OD_CH[sc2.act].secs:sc2.act==='petshop'?25:sc2.act==='petranch'?32:0; if(want&&sc2.secs<want)sc2.secs=want; } // long enough for the whole story
     saveDemo(); if(el.dataset.k==='act'||el.dataset.k==='mstory'){ redraw(); return; } const t2=box2.querySelector('.dmTot'); if(t2)t2.textContent='total '+dmTime(dmCfg.scenes.reduce((a,s2)=>a+s2.secs,0)); }); });
   box2.querySelectorAll('[data-mv]').forEach(el=>onClick(el,()=>{ const i=+el.dataset.mv, j=i+(+el.dataset.d); if(j<0||j>=dmCfg.scenes.length)return; const a=dmCfg.scenes; [a[i],a[j]]=[a[j],a[i]]; saveDemo(); redraw(); }));
   box2.querySelectorAll('[data-dup]').forEach(el=>onClick(el,()=>{ if(dmCfg.scenes.length>=30)return; const i=+el.dataset.dup; dmCfg.scenes.splice(i+1,0,cleanScene(dmCfg.scenes[i])); saveDemo(); redraw(); }));
@@ -2787,7 +2793,7 @@ function openDemo(){ if(document.pointerLockElement)document.exitPointerLock(); 
   $('dmFx').addEventListener('change',()=>{ dmCfg.fx=DM_FX[$('dmFx').value]?$('dmFx').value:'normal'; saveDemo(); });
   onClick($('dmWorld'),()=>{ dmCfg.world=dmCfg.world==='demo'?'mine':'demo'; saveDemo(); redraw(); });
   if($('dmSeed'))$('dmSeed').addEventListener('input',()=>{ dmCfg.seed=Math.abs(+$('dmSeed').value|0)||1; saveDemo(); });
-  onClick($('dmLoop'),()=>{ dmCfg.loop=!dmCfg.loop; saveDemo(); redraw(); }); onClick($('dmFades'),()=>{ dmCfg.fades=!dmCfg.fades; saveDemo(); redraw(); });
+  onClick($('dmLoop'),()=>{ dmCfg.loop=!dmCfg.loop; saveDemo(); redraw(); }); onClick($('dmFades'),()=>{ dmCfg.fades=!dmCfg.fades; saveDemo(); redraw(); }); onClick($('dmVert'),()=>{ dmCfg.vert=!dmCfg.vert; saveDemo(); redraw(); });
   dirBind(openDemo); onClick($('dmPlayTop'),()=>$('dmPlay').click()); // the quick start at the top does the same as Play at the bottom
   onClick($('dmPlay'),()=>{ if(!dmCfg.scenes.length){ toast('Add a scene first.'); return; } if(mus.src==='yt'&&!ytParse(mus.yt)){ toast('🎵 Paste a YouTube link first, or pick another song.'); return; } demoStart(); });
   onClick($('dmBack'),()=>{ musicStop(); $('mbox').classList.remove('wide'); $('modal').style.display='none'; if(!titleOn)closeMenu(); }); }
@@ -2830,10 +2836,10 @@ function demoStart(){ if(document.pointerLockElement)document.exitPointerLock();
   demo={i:-1,t:0,st:0,user:false,idle:0,lookT:0,sc:null,phase:'',fade:0,was:{mobsOn,weapon},cam:null,pil:{}}; // demo is set first so nothing it does gets saved
   if(drive)exitVehicle(true,true); if(titleOn)hideTitle(); mobsOn=false; clearEntities(); clearCityLife(); clearInteriorLife();
   if(dmCfg.world==='demo'){ placed.clear(); setWorldSize(96,48,96); generate(dmCfg.seed); rebuildAll(); refreshPortals(); }
-  applyMode(); paused=false; document.body.classList.add('demo'); $('dmCap').classList.remove('on');
+  applyMode(); paused=false; document.body.classList.add('demo'); document.body.classList.toggle('vert',!!dmCfg.vert); resize(); $('dmCap').classList.remove('on');
   if(mus.src!=='none')musicPlay(); demoNext(true); }
 function demoStop(){ if(!demo)return; dirBackClear(); shortEnd(); if(drive)exitVehicle(true,true); mobsOn=demo.was.mobsOn; demo=null; document.body.classList.remove('duser','dconc'); clearFallen(); if(clubK)clubK.micHand.visible=false; if(document.pointerLockElement)document.exitPointerLock(); demoUp=demoDown=false; club.visible=false; arena.visible=false; camp.visible=false; if(campK){ campK.mic.visible=false; campK.gl=null; } canvas.style.transform=''; fxSet('normal'); singKeys.clear(); setMouth(rig,0); model.rotation.z=0; for(const b of brickPool){ b.on=false; b.m.visible=false; } viewF=-1; musicStop(); mxRainOff(); setTime('day'); setLand('normal'); setWeather('clear');
-  document.body.classList.remove('demo'); $('dmFade').style.opacity=0; $('dmCap').classList.remove('on'); $('dmStop').classList.remove('on');
+  document.body.classList.remove('demo','vert'); resize(); $('dmFade').style.opacity=0; $('dmCap').classList.remove('on'); $('dmStop').classList.remove('on');
   for(const m of mobs.slice())removeMob(m); hadSave=loadCurrent(); if(!hadSave)startSurvival(); showTitle(); }
 function demoNext(first){ let i=demo.i+1; if(i>=dmCfg.scenes.length){ if(!dmCfg.loop){ demoStop(); return; } i=0; if(dmCfg.world==='demo'){ placed.clear(); clearEntities(); generate(dmCfg.seed); rebuildAll(); demo.odyWorld=demo.mxWorld=demo.brWorld=demo.elWorld=demo.wfWorld=demo.rjWorld=demo.rkWorld=demo.ranchWorld=demo.dragWorld=demo.mansionWorld=demo.petWorld=false; } }
   if(demo.bak){ world.set(demo.bak.w); meta.set(demo.bak.m); lavaSet.clear(); for(const q of demo.bak.lava)lavaSet.add(q); lavaArr=null; demo.bak=null; // put the land back after a wonder
@@ -2845,16 +2851,17 @@ function groundY(x,z){ const s=surfaceAt(Math.floor(x),Math.floor(z)); return s.
 function landSpot(cx,cz,r){ for(let k=0;k<40;k++){ const a=Math.random()*Math.PI*2, d=Math.random()*r, x=Math.floor(cx+Math.cos(a)*d), z=Math.floor(cz+Math.sin(a)*d);
   if(x<3||z<3||x>=W-3||z>=D-3)continue; const s=surfaceAt(x,z); if(s.y<0||s.id===ID.water||s.id===ID.lava||s.id===ID.leaves||!B[s.id].solid)continue; return [x+0.5,s.y+1,z+0.5]; } return [CX+0.5,groundY(CX,CZ+2),CZ+2.5]; }
 function demoSetup(sc){ dirBackClear(); if(isFilm(sc)){ if(musOnNow==='tune'){ tuneStop(); musOnNow=''; demo.tunePaused=true; } } else if(demo.tunePaused){ demo.tunePaused=false; musicPlay(); } // the stories bring their own soundtrack
-  if(drive)exitVehicle(true,true); petsClear(); storyReset(); if(riding())dismount(true); if((demo.cityWorld&&sc.act!=='city')||(demo.ranchWorld&&sc.act!=='ride')||(demo.dragWorld&&sc.act!=='drag')||(demo.mansionWorld&&sc.act!=='thanks')||(demo.odyWorld&&!isOdy(sc))||(demo.mxWorld&&!isMx(sc))||(demo.rkWorld&&!isRk(sc))||(demo.brWorld&&!isBr(sc))||(demo.elWorld&&!isElf(sc))||(demo.wfWorld&&!isWf(sc))||(demo.rjWorld&&!isRj(sc))||(demo.hwWorld&&!isHw(sc))||(demo.petWorld&&sc.act!=='petshop'))demoBaseWorld(); dressHero(); setTime(sc.time); setLand(sc.land); setWeather(sc.wx);
+  if(drive)exitVehicle(true,true); petsClear(); storyReset(); if(riding())dismount(true); if((demo.cityWorld&&sc.act!=='city')||(demo.ranchWorld&&sc.act!=='ride')||(demo.dragWorld&&sc.act!=='drag')||(demo.mansionWorld&&sc.act!=='thanks')||(demo.odyWorld&&!isOdy(sc))||(demo.mxWorld&&!isMx(sc))||(demo.rkWorld&&!isRk(sc))||(demo.brWorld&&!isBr(sc))||(demo.elWorld&&!isElf(sc))||(demo.wfWorld&&!isWf(sc))||(demo.rjWorld&&!isRj(sc))||(demo.hwWorld&&!isHw(sc))||(demo.petWorld&&sc.act!=='petshop')||(demo.libWorld&&sc.act!=='liberty'))demoBaseWorld(); dressHero(); setTime(sc.time); setLand(sc.land); setWeather(sc.wx);
   for(const m of mobs.slice())removeMob(m); for(const c of drops)scene.remove(c.m); drops.length=0; if(boom){ scene.remove(boom.mesh); boom=null; }
   hp=MAXHP; dead=false; burning=0; clearWeb(false); setFly(false,false); pl.v=[0,0,0]; pl.kb=[0,0,0]; pitch=-0.1;
-  weapon=!isFilm(sc)&&dmCfg.dirWeapon&&dmCfg.dirWeapon!=='fists'&&!isConc(sc)&&!['chop','thanks','shortmow','cubemovies'].includes(sc.act)?DIR_GAME_WP[dmCfg.dirWeapon]:sc.act==='fight'?'diamond':isConc(sc)||sc.act==='chop'||sc.act==='thanks'||sc.act==='shortmow'||sc.act==='cubemovies'?'fists':demo.was.weapon; refreshWeapon(); camMode=sc.cam==='first'&&sc.act!=='stadium'&&sc.act!=='fire'?1:3;
+  weapon=!isFilm(sc)&&dmCfg.dirWeapon&&dmCfg.dirWeapon!=='fists'&&!isConc(sc)&&!['chop','thanks','shortmow','cubemovies','liberty'].includes(sc.act)?DIR_GAME_WP[dmCfg.dirWeapon]:sc.act==='fight'?'diamond':isConc(sc)||sc.act==='chop'||sc.act==='thanks'||sc.act==='shortmow'||sc.act==='cubemovies'||sc.act==='liberty'?'fists':demo.was.weapon; refreshWeapon(); camMode=sc.cam==='first'&&sc.act!=='stadium'&&sc.act!=='fire'?1:3;
   const P=demo.pil={t:0,d:1e9,up:0,side:0,n:0,wp:null,wpT:0,jT:2+Math.random()*2};
   demo.puppet=false; club.visible=false; merchant.g.visible=sc.act==='flint'; /* Flint only appears in his own scene */ model.rotation.z=0; setMouth(rig,0); viewF=-1; for(const b of brickPool){ b.on=false; b.m.visible=false; }
   if(sc.act==='fight'||sc.act==='wonder')arrows.explode=999; // bomb arrows for the show (nothing the demo does is saved)
   clearFallen(); if(clubK)clubK.micHand.visible=false; document.body.classList.toggle('dconc',isConc(sc)); arena.visible=false; camp.visible=false; if(campK)campK.mic.visible=false; canvas.style.transform=''; for(const c of clouds)c.visible=true;
   if(sc.act==='shortmow'){ shortSetup(sc,P); return; }
   if(sc.act==='cubemovies'){ cbSetup(sc,P); return; }
+  if(sc.act==='liberty'){ libSetup(sc,P); return; }
   if(sc.act==='city'){ demoCitySetup(sc,P); return; }
   if(sc.act==='concert'){ concertSetup(sc,P); return; }
   if(sc.act==='stadium'){ stadiumSetup(sc,P); return; }
@@ -2895,6 +2902,7 @@ function walkTo(tx,tz,dt,P){ const d=turnTo(tx,tz,dt,3), dist=Math.hypot(tx-pl.p
 function demoPilot(dt){ const sc=demo.sc, P=demo.pil; demoUp=demoDown=false; if(!sc||demo.t<0.05)return {ix:0,iz:0};
   if(sc.act==='shortmow')return shortPilot(dt,P);
   if(sc.act==='cubemovies')return cbPilot(dt,P);
+  if(sc.act==='liberty')return libPilot(dt,P);
   if(sc.act==='city')return demoCityPilot(dt,P);
   if(sc.act==='drag'){ dragPilot(dt,P); return {ix:0,iz:0}; }
   if(sc.act==='thanks')return mansionPilot(dt,P);
@@ -2921,7 +2929,7 @@ function demoPilot(dt){ const sc=demo.sc, P=demo.pil; demoUp=demoDown=false; if(
     turnTo(pl.p[0]-5,pl.p[2],dt,2); P.wave=true; return {ix:0,iz:0}; } // done: turn round and wave, with the house behind
   return {ix:0,iz:0}; }
 // the camera: smooth moves around the hero. Cinematic sways from side to side behind them (in front for show-off scenes)
-function demoCamera(dt){ if(isFilm(demo.sc)){ odyCam(dt); return; } if(demo.sc.act==='petshop'||demo.sc.act==='petranch'){ petDemoCam(dt); return; } if(demo.sc.act==='drag'){ dragDemoCam(dt); return; } if(demo.sc.act==='thanks'){ mansionDemoCam(dt); return; } if(demo.sc.act==='shortmow'){ shortCam(dt); return; } if(demo.sc.act==='cubemovies'){ cbCam(dt); return; } if(demo.sc.act==='concert'){ concertCam(dt); return; } if(demo.sc.act==='stadium'){ stadiumCam(dt); return; } if(demo.sc.act==='fire'){ fireCam(dt); return; } if(demo.sc.act==='ride'){ const P=demo.pil; if(P.story&&!riding())storyCam(dt,P); else if(P.view>0)vistaCam(dt,P); else rideDemoCam(dt); return; } if(demo.sc.act==='wonder'&&demo.sc.cam!=='follow'&&demo.pil.phase!=='fight'){ wonderCam(dt); return; } // in the fight, the camera follows the hero
+function demoCamera(dt){ if(isFilm(demo.sc)){ odyCam(dt); return; } if(demo.sc.act==='petshop'||demo.sc.act==='petranch'){ petDemoCam(dt); return; } if(demo.sc.act==='drag'){ dragDemoCam(dt); return; } if(demo.sc.act==='thanks'){ mansionDemoCam(dt); return; } if(demo.sc.act==='shortmow'){ shortCam(dt); return; } if(demo.sc.act==='cubemovies'){ cbCam(dt); return; } if(demo.sc.act==='liberty'){ libCam(dt); return; } if(demo.sc.act==='concert'){ concertCam(dt); return; } if(demo.sc.act==='stadium'){ stadiumCam(dt); return; } if(demo.sc.act==='fire'){ fireCam(dt); return; } if(demo.sc.act==='ride'){ const P=demo.pil; if(P.story&&!riding())storyCam(dt,P); else if(P.view>0)vistaCam(dt,P); else rideDemoCam(dt); return; } if(demo.sc.act==='wonder'&&demo.sc.cam!=='follow'&&demo.pil.phase!=='fight'){ wonderCam(dt); return; } // in the fight, the camera follows the hero
   const sc=demo.sc, T=demo.t, k=sc.cam, front=sc.act==='showcase'||(sc.act==='flint'&&demo.pil.wave)||(sc.act==='build'&&demo.pil.k>=demo.pil.plan.length);
   const tgt=new THREE.Vector3(pl.p[0],pl.p[1]+1.15,pl.p[2]); const base=yaw+(front?Math.PI:0);
   if(!demo.cam)demo.cam={a:base,p:null,l:tgt.clone(),orb:base};
@@ -2942,6 +2950,7 @@ function demoTick(dt){ if(!demo||!demo.sc)return; fxTick(dt); demo.t+=dt; if(!de
   if(sc.act==='city')demoCityDance();
   if(sc.act==='showcase'&&!demo.user){ const b=musBeat(); head.rotation.x=0.05-0.22*(0.5+0.5*Math.cos(b*2*Math.PI)); model.position.y+=Math.abs(Math.sin(b*Math.PI))*0.04; } // bobbing to the music
   if(sc.act==='concert')concertTick(dt);
+  if(sc.act==='liberty')libTick(dt);
   if(sc.act==='stadium')stadiumTick(dt);
   if(sc.act==='fire')fireConcertTick(dt);
   if(sc.act==='ride'&&P.story){ storyGrow(dt,P); if(!riding()&&!demo.user)storyPose(dt,P); }
@@ -4353,7 +4362,7 @@ function demoCitySetup(sc,P){ if(demo.ranchWorld){ clearRanchLife(); clearApples
   activeW.clear(); activeL.clear(); fires.clear(); rebuildAll(); refreshPortals(); buildCityLife(); applyPlaceSky(); citySpawn(); yaw=0; pitch=-0.05;
   Object.assign(P,{c:{mode:'pick',t:0,last:''}}); }
 // leave a city scene: put back the demo's usual world for the next scene
-function demoBaseWorld(){ if(drive)exitVehicle(true,true); if(demo.ranchWorld){ clearRanchLife(); clearApples(); demo.ranchWorld=false; } if(demo.dragWorld){ clearDragLife(); demo.dragWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mansionWorld){ clearMansionLife(); demo.mansionWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.odyWorld){ odStageClear(); clearOdyLife(); demo.odyWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.petWorld){ clearPetShopLife(); demo.petWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mxWorld){ clearMxLife(); demo.mxWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.rkWorld){ clearRkLife(); demo.rkWorld=false; demo.vplace=null; } if(demo.brWorld){ clearBrLife(); demo.brWorld=false; demo.vplace=null; } if(demo.elWorld){ clearElfLife(); demo.elWorld=false; demo.vplace=null; } if(demo.wfWorld){ clearWfLife(); demo.wfWorld=false; demo.vplace=null; } if(demo.rjWorld){ clearRjLife(); demo.rjWorld=false; demo.vplace=null; } if(demo.hwWorld){ hwFilmClear(); clearHwLife(); demo.hwWorld=false; demo.vplace=null; } clearCityLife(); clearInteriorLife(); demo.cityKey=null; demo.vplace=null; demo.inKind=null; demo.stack=[]; demo.cityWorld=false;
+function demoBaseWorld(){ if(drive)exitVehicle(true,true); if(demo.ranchWorld){ clearRanchLife(); clearApples(); demo.ranchWorld=false; } if(demo.dragWorld){ clearDragLife(); demo.dragWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mansionWorld){ clearMansionLife(); demo.mansionWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.odyWorld){ odStageClear(); clearOdyLife(); demo.odyWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.petWorld){ clearPetShopLife(); demo.petWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mxWorld){ clearMxLife(); demo.mxWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.rkWorld){ clearRkLife(); demo.rkWorld=false; demo.vplace=null; } if(demo.brWorld){ clearBrLife(); demo.brWorld=false; demo.vplace=null; } if(demo.elWorld){ clearElfLife(); demo.elWorld=false; demo.vplace=null; } if(demo.wfWorld){ clearWfLife(); demo.wfWorld=false; demo.vplace=null; } if(demo.rjWorld){ clearRjLife(); demo.rjWorld=false; demo.vplace=null; } if(demo.hwWorld){ hwFilmClear(); clearHwLife(); demo.hwWorld=false; demo.vplace=null; } if(demo.libWorld){ libEnd(); demo.vplace=null; applyPlaceSky(); } clearCityLife(); clearInteriorLife(); demo.cityKey=null; demo.vplace=null; demo.inKind=null; demo.stack=[]; demo.cityWorld=false;
   let ok=false; if(dmCfg.world==='mine')try{ const s=JSON.parse(localStorage.getItem(PLACES[place].key)||'null'); if(s&&rleOK(s.w)){ const dm=s.dims||[96,48,96]; setWorldSize(dm[0],dm[1],dm[2]); world=rleDecode(s.w); meta=rleDecode(s.m); ok=true; } }catch(e){}
   if(!ok){ setWorldSize(96,48,96); generate(dmCfg.seed); } rebuildAll(); refreshPortals(); }
 // --- going in and out of buildings (the city or hallway waits, exactly as it was)
@@ -7295,9 +7304,10 @@ function weedAction(){ if(!weedHeld||demo||riding())return null; const c=bedAim(
 // frame, with the captions, fades and flashes (which are page elements, not part of the 3D view) painted on top of it.
 let shortQ='smooth'; try{ if(localStorage.getItem('blockstar_short_q')==='sharp')shortQ='sharp'; }catch(e){}
 const SHORT_Q={smooth:{n:'🏃 Smooth (720p)',w:720,h:1280,bits:6e6},sharp:{n:'✨ Sharp (1080p)',w:1080,h:1920,bits:12e6}};
+const SHORTS_KEYS=['mower','cube','liberty'];
 let shortLen=60, shortSaved=null, shortK=null, shortOutfit='current', shortPick='mower';
-try{ const k=localStorage.getItem('blockstar_short_pick'); if(k==='mower'||k==='cube')shortPick=k; }catch(e){}
-const SHORTS={mower:{n:'🚜 Mower vs. Everything',file:'mower-vs-everything',act:'shortmow',d:'The riding mower breaks out of the garage, races a dragster and a whale, and comes home.'},cube:{n:'🧊 One Cube. Nine Movies.',file:'one-cube-nine-movies',act:'cubemovies',d:'A glowing cube throws the hero through sci-fi, fantasy, western, horror, pirates, space, action, a monster movie and Christmas, and back again.'}};
+try{ const k=localStorage.getItem('blockstar_short_pick'); if(SHORTS_KEYS.includes(k))shortPick=k; }catch(e){}
+const SHORTS={mower:{n:'🚜 Mower vs. Everything',file:'mower-vs-everything',act:'shortmow',d:'The riding mower breaks out of the garage, races a dragster and a whale, and comes home.'},cube:{n:'🧊 One Cube. Nine Movies.',file:'one-cube-nine-movies',act:'cubemovies',d:'A glowing cube throws the hero through sci-fi, fantasy, western, horror, pirates, space, action, a monster movie and Christmas, and back again.'},liberty:{n:'🗽 Liberty Blockbuster',file:'liberty-blockbuster',act:'liberty',d:'A superhero builds the Statue of Liberty block by block in New York Harbor, flies round it, then blows it apart with explosive arrows.'}};
 try{ const o=localStorage.getItem('blockstar_short_outfit'); if(['current','random','standard'].includes(o))shortOutfit=o; }catch(e){}
 const SHORT_OUTFITS={current:'🎽 What I\'m wearing',random:'🎲 A random outfit',standard:'👕 White tee, jeans & sneakers'};
 function shortLook(){ const keep={skin:look.skin,eyes:look.eyes,hair:look.hair,hairC:look.hairC,beard:look.beard}; // always the same face and hair
@@ -7331,6 +7341,250 @@ function recDone(){ const R=rec; if(!R)return; R.done=true; renderer.setPixelRat
   $('modal').style.display='flex'; onClick($('recSave'),()=>{ const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); toast('💾 Saved '+name); });
   if($('recShare'))onClick($('recShare'),()=>{ const file=new File([blob],name,{type}); if(navigator.canShare({files:[file]}))navigator.share({files:[file],title:'Blockstar Short'}).catch(()=>{}); else toast('📤 This device can\'t share video files. Use 💾 Save video.'); });
   onClick($('recClose'),()=>{ closeMenu(); URL.revokeObjectURL(url); }); }
+// ================= LIBERTY BLOCKBUSTER =================
+// A Short (and a Demo Mode scene): New York Harbor. The hero drops onto empty Liberty Island, a hologram of the Statue of Liberty
+// appears, and the hero flies round it building the whole statue block by block (real blocks, the same ones you can place).
+// The camera rises from the pedestal to the torch, then the hero takes out a glowing bow, flies round the statue and blows
+// it apart with explosive arrows: the pedestal, the robe, the torch arm, the crown (in slow motion) and a final chain
+// reaction. Real blocks are removed; pieces fly off, land on the island as rubble or splash into the harbor.
+// The harbor world is 128 x 96 x 128 with the island in the middle; the skyline, bridge, boats and gulls are scenery around it.
+const LB={cx:64,cz:64,sea:8};
+// --- the statue, block by block: the star-shaped fort is part of the island; the pedestal and the statue are built
+function libCells(){ const M=new Map(), cx=LB.cx, cz=LB.cz, put=(x,y,z,id)=>{ const X=cx+x, Z=cz+z; if(inB(X,y,Z))M.set(idx(X,y,Z),[X,y,Z,id]); };
+  const G=ID.granite, SS=ID.sandstone, LS=ID.limestone, DK=ID.basalt, CU=ID.copper, CD=ID.copper_dark, CL=ID.copper_light, AU=ID.gold, YL=ID.paint_yellow;
+  const ring=(y,hs,id,th)=>{ for(let x=-hs;x<=hs;x++)for(let z=-hs;z<=hs;z++)if(Math.max(Math.abs(x),Math.abs(z))>hs-(th||2))put(x,y,z,typeof id==='function'?id(x,z):id); };
+  const slab=(y,hs,id)=>{ for(let x=-hs;x<=hs;x++)for(let z=-hs;z<=hs;z++)put(x,y,z,id); };
+  // the pedestal: granite steps, a sandstone shaft with columns, arched windows and a loggia, a cornice, and a parapet on top
+  ring(14,12,G,3); ring(15,11,G,3); ring(16,10,LS,3);
+  const face=(x,z,y)=>{ const ax=Math.abs(x), az=Math.abs(z); if(ax===9&&az===9)return y%2?LS:SS; if(ax<9&&az<9)return SS;
+    const u=ax===9?z:x, au=Math.abs(u); if(y===17||y===30)return LS;
+    if(y>=20&&y<=25&&au<=5){ if(au===1||au===4)return LS; return y===25?LS:DK; } // arched windows between columns
+    if(y>=27&&y<=28&&au<=7)return au%2===0?LS:DK; // the loggia
+    return SS; };
+  for(let y=17;y<=30;y++){ ring(y,9,(x,z)=>face(x,z,y)); for(const u of [-7,7])for(const s of [-10,10]){ if(y>=18&&y<=29){ put(u,y,s,LS); put(s,y,u,LS); } } } // pilasters stand out
+  ring(31,10,LS,2); ring(32,8,(x,z)=>(Math.abs(x)===8?z:x)%4===0?DK:SS,2); ring(33,8,SS,2); ring(34,8,LS,2); slab(35,8,SS);
+  for(let x=-8;x<=8;x++)for(let z=-8;z<=8;z++)if(Math.max(Math.abs(x),Math.abs(z))===8&&(x+z)%2===0)put(x,36,z,LS); // the balcony railing
+  // the robe: an ellipse that narrows to the waist and widens to the shoulders, hollow inside, with folds shaded light and dark
+  const rxA=s=>s<2?7.4:s<14?7.4-(s-2)*2.2/12:s<24?5.2+(s-14)*0.12:6.4, rzA=s=>s<2?6:s<14?6-(s-2)*1.8/12:s<24?4.2-(s-14)*0.04:3.8;
+  for(let s=0;s<=26;s++){ const Y=36+s, rx=rxA(s), rz=rzA(s), R=Math.ceil(rx)+2;
+    for(let x=-R;x<=R;x++)for(let z=-R;z<=R;z++){ const a=Math.atan2(z/rz,x/rx), fold=s<16?Math.sin(a*10+s*0.12):Math.sin(a*6+s*0.35)*0.7, m=1+0.07*fold;
+      if(Math.hypot(x/rx,z/rz)/m>1)continue; if(s>0&&s<26&&Math.hypot(x/(rx-2),z/(rz-2))/m<1)continue;
+      let id=fold<-0.35?CD:fold>0.45?CL:CU; if(z>0&&s>8&&Math.abs((x/rx)*8-(s-18))<1.3)id=CL; put(x,Y,z,id); } } // a draped stola across the chest
+  for(let x=1;x<=3;x++){ put(x,36,6,CL); put(x,36,7,CL); } put(-2,36,-7,CD); put(-2,37,-7,CD); put(-3,37,-7,CD); // a foot stepping forward, a heel raised behind
+  for(const [x,z] of [[-5,7],[-4,8],[-6,8],[4,8],[5,7]])put(x,36,z,DK); // broken chains
+  // the neck and the head: eyes, a nose, lips, hair tied back
+  for(let s=27;s<=28;s++)for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)if(Math.hypot(x,z)<=2.2)put(x,36+s,z,CU);
+  for(let s=28;s<=34;s++)for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){ if((s===28||s===34)&&Math.abs(x)===2&&Math.abs(z)===2)continue; if(s===28&&Math.abs(x)===2)continue; put(x,36+s,z,CU); }
+  put(-1,68,2,CD); put(1,68,2,CD); for(let x=-1;x<=1;x++)put(x,69,2,CL); put(0,67,3,CU); put(0,65,2,CD);
+  for(let s=30;s<=33;s++)for(let x=-1;x<=1;x++)put(x,36+s,-3,CD); put(0,67,-4,CD);
+  // the crown: a band with little windows, and seven separate rays
+  for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++)if(Math.max(Math.abs(x),Math.abs(z))===3){ put(x,69,z,CL); if(z>=1)put(x,70,z,z===3&&x%2?CD:CL); }
+  for(let k=-3;k<=3;k++){ const th=k*0.42, e=0.45, sx=Math.sin(th), cz2=Math.cos(th);
+    for(let t=0;t<=7;t+=0.5){ const x=Math.round(sx*(3.2+t*Math.cos(e))), y=Math.round(70.5+t*Math.sin(e)), z=Math.round(cz2*(3.2+t*Math.cos(e))); put(x,y,z,t>6?CU:CL); if(t<2.5)put(x,y+1,z,CL); } }
+  // the arms: tubes along a shoulder, an elbow and a hand (the raised right arm is on her right, which is -x)
+  const tube=(pts,rads,shade)=>{ for(let i=0;i<pts.length-1;i++){ const [a,b]=[pts[i],pts[i+1]]; for(let t=0;t<=1;t+=0.2){ const p=a.map((v,j)=>v+(b[j]-v)*t), r=rads[i]+(rads[i+1]-rads[i])*t, R=Math.ceil(r);
+      for(let dx=-R;dx<=R;dx++)for(let dy=-R;dy<=R;dy++)for(let dz=-R;dz<=R;dz++)if(Math.hypot(dx,dy,dz)<=r+0.35)put(Math.round(p[0]+dx),Math.round(p[1]+dy),Math.round(p[2]+dz),shade(dx,dy,dz)); } } };
+  tube([[-6,60,0],[-7.5,68,0.6],[-7.8,76,1.2]],[2.0,1.4,1.1],(dx,dy)=>dy>0.6?CL:dx>0.5?CD:CU);
+  tube([[6,59,0],[7,53,1.2],[5.6,50,3.8]],[1.8,1.3,1.1],(dx,dy)=>dy>0.6?CL:dx<-0.5?CD:CU);
+  // the torch: a handle, a golden balcony, and the flame
+  for(let y=77;y<=81;y++)put(-8,y,1,CD);
+  for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){ const d=Math.hypot(x,z); if(d<=2.4)put(-8+x,82,1+z,AU); if(d>1.6&&d<=2.6)put(-8+x,83,1+z,AU); }
+  for(let y=84;y<=90;y++){ const r=1.9*Math.pow(1-(y-84)/7,0.8); for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)if(Math.hypot(x,z)<=r+0.2)put(-8+x,y,1+z,y<87?AU:YL); }
+  // the tablet in her left hand, inscribed JULY IV MDCCLXXVI (the writing is drawn on it)
+  for(let x=3;x<=8;x++)for(let y=45;y<=55;y++){ put(x,y,4,CU); put(x,y,5,x===3||x===8||y===45||y===55?CU:CL); }
+  return [...M.values()].sort((a,b)=>a[1]-b[1]||Math.atan2(a[2]-cz,a[0]-cx)-Math.atan2(b[2]-cz,b[0]-cx)); }
+// --- the harbor: water, Liberty Island with its star-shaped fort, paths, a few trees, and a pier
+function libWorldGen(){ setWorldSize(128,96,128); world=new Uint8Array(N); meta=new Uint8Array(N); activeW.clear(); activeL.clear(); lavaSet.clear(); fires.clear(); lavaArr=null; placed.clear();
+  const cx=LB.cx, cz=LB.cz, S=LB.sea, r=mulberry32(77), put=(x,y,z,id)=>{ if(inB(x,y,z))world[idx(x,y,z)]=id; };
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){ const dx=x+0.5-cx, dz=z+0.5-cz, d=Math.hypot(dx,dz), th=Math.atan2(dz,dx), tri=1-Math.abs(((th/(Math.PI*2)*11)%1+1)%1*2-1), star=18+5*tri;
+    put(x,0,z,ID.basalt); for(let y=1;y<=3;y++)put(x,y,z,ID.sand); for(let y=4;y<S;y++)put(x,y,z,ID.water);
+    if(d<33){ const top=d<29?9:8; for(let y=4;y<=top;y++)put(x,y,z,y===top?(d<29?(Math.abs(d-26.5)<0.8?ID.limestone:ID.grass):ID.sand):y>top-3&&d<29?ID.dirt:ID.granite); }
+    if(d<star){ const wall=d>star-1.6; for(let y=10;y<=13;y++)put(x,y,z,wall?ID.granite:y===13?ID.grass:ID.dirt); } }
+  for(let z=cz+29;z<=cz+46;z++)for(let x=cx-2;x<=cx+2;x++){ put(x,S,z,ID.planks); if((x===cx-2||x===cx+2)&&(z-cz)%4===0)for(let y=4;y<S;y++)put(x,y,z,ID.log); } // the pier
+  for(let z=cz+42;z<=cz+46;z++)for(let x=cx-6;x<=cx+6;x++)put(x,S,z,ID.planks);
+  for(let k=0;k<9;k++){ const a=r()*Math.PI*2, d=24+r()*3, x=Math.round(cx+Math.cos(a)*d), z=Math.round(cz+Math.sin(a)*d); if(Math.abs(x-cx)<5&&z>cz)continue; // trees round the edge of the island
+    for(let y=10;y<15;y++)put(x,y,z,ID.log); for(let dy=-2;dy<=1;dy++){ const rr=dy>=0?1:2; for(let a2=-rr;a2<=rr;a2++)for(let b2=-rr;b2<=rr;b2++)if(!(Math.abs(a2)===rr&&Math.abs(b2)===rr&&r()<0.5)&&!world[idx(x+a2,14+dy,z+b2)])put(x+a2,14+dy,z+b2,ID.leaves); } }
+  rebuildAll(); refreshPortals(); }
+// --- scenery past the edge: the water going on, Manhattan's skyline (the Empire State Building, One World Trade Center),
+// the Brooklyn Bridge, ferries and boats, seagulls and high clouds
+function winTex(base,lit){ const c=document.createElement('canvas'); c.width=16; c.height=32; const x=c.getContext('2d'), r=mulberry32(base);
+  x.fillStyle='#'+new THREE.Color(base).getHexString(); x.fillRect(0,0,16,32); for(let j=1;j<32;j+=3)for(let i=1;i<16;i+=3){ x.fillStyle=r()<0.35?lit:'rgba(20,30,45,0.85)'; x.fillRect(i,j,2,2); }
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.magFilter=THREE.NearestFilter; return t; }
+function libScenery(K){ const G=K.root, add=(m,x,y,z)=>{ m.position.set(x,y,z); G.add(m); return m; }, r=mulberry32(9);
+  const wt=document.createElement('canvas'); wt.width=wt.height=64; { const x=wt.getContext('2d'); x.fillStyle='#2f78c8'; x.fillRect(0,0,64,64); for(let i=0;i<120;i++){ x.fillStyle=r()<0.5?'rgba(120,190,255,0.5)':'rgba(20,70,150,0.5)'; x.fillRect(r()*64,r()*64,4+r()*8,1); } }
+  K.waterTex=new THREE.CanvasTexture(wt); K.waterTex.wrapS=K.waterTex.wrapT=THREE.RepeatWrapping; K.waterTex.repeat.set(80,80);
+  const sea=add(new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshBasicMaterial({map:K.waterTex,color:0xbfd8ff})),64,LB.sea-0.12,64); sea.rotation.x=-Math.PI/2; sea.renderOrder=-1;
+  add(new THREE.Mesh(new THREE.BoxGeometry(520,6,170),lm(0x5d6770,{fog:false})),80,LB.sea-2,-255); // Manhattan
+  const mats=[0x6f7f92,0x8a8f9a,0x5f6b78,0xa49a8a,0x7d8a96].map((c,i)=>{ const t=winTex(c,i%2?'#ffe6a0':'#d8ecff'); return new THREE.MeshLambertMaterial({map:t,fog:false}); });
+  for(let i=0;i<70;i++){ const x=-170+r()*480, z=-200-r()*110, w=8+r()*12, d=8+r()*12, h=18+Math.pow(r(),1.8)*62+(Math.abs(x-60)<90?20:0), m=mats[i%5].clone(); m.map=m.map.clone(); m.map.repeat.set(Math.max(1,w/8),Math.max(1,h/16)); m.map.needsUpdate=true;
+    const b=add(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m),x,LB.sea+h/2,z); b.userData.own=true; }
+  const stone=lm(0xc9c0ae,{fog:false}), dark=lm(0x8d877c,{fog:false}), glassB=new THREE.MeshLambertMaterial({map:winTex(0x6f8fb4,'#e8f4ff'),fog:false});
+  { const ex=20, ez=-215; [[22,44],[16,30],[11,24],[7,14]].reduce((y,[w,h])=>{ add(new THREE.Mesh(new THREE.BoxGeometry(w,h,w),stone),ex,y+h/2,ez); return y+h; },LB.sea); // the Empire State Building
+    add(new THREE.Mesh(new THREE.CylinderGeometry(1.6,2.6,14,8),dark),ex,LB.sea+112+7,ez); add(new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.5,18,6),dark),ex,LB.sea+126+9,ez); }
+  { const wx=105, wz=-235, t=new THREE.Mesh(new THREE.CylinderGeometry(6,13,132,4,1),glassB); t.rotation.y=Math.PI/4; add(t,wx,LB.sea+66,wz); // One World Trade Center
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.6,34,6),lm(0xe8eef4,{fog:false})),wx,LB.sea+132+17,wz); }
+  { const bz=-150, y0=LB.sea, tw=lm(0xb79e7e,{fog:false}), deck=lm(0x6a6258,{fog:false}), cable=new THREE.LineBasicMaterial({color:0x5a5248}); // the Brooklyn Bridge, far off to the east
+    add(new THREE.Mesh(new THREE.BoxGeometry(220,2.4,10),deck),300,y0+20,bz);
+    for(const tx of [250,350]){ add(new THREE.Mesh(new THREE.BoxGeometry(14,46,12),tw),tx,y0+23,bz); for(const ax of [-3.2,3.2])add(new THREE.Mesh(new THREE.BoxGeometry(3.6,14,12.4),lm(0x2a3a4a,{fog:false})),tx+ax,y0+28,bz); add(new THREE.Mesh(new THREE.BoxGeometry(15,4,13),tw),tx,y0+46,bz); }
+    for(const sz of [-4.5,4.5])for(const [a,b] of [[190,250],[250,350],[350,410]]){ const pts=[]; for(let i=0;i<=20;i++){ const t=i/20, x=a+(b-a)*t, sag=(b-a>70?1:0.5)*Math.sin(t*Math.PI)*-18; pts.push(new THREE.Vector3(x,y0+(a===190?20+26*t:b===410?46-26*t:46+sag),bz+sz)); }
+      G.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),cable)); } }
+  // boats: the orange Staten Island ferry, a tugboat and two sailboats
+  const boat=(hull,top,len)=>{ const b=new THREE.Group(); const h=new THREE.Mesh(new THREE.BoxGeometry(len,1.6,len*0.32),lm(hull)); h.position.y=0.8; b.add(h); const c=new THREE.Mesh(new THREE.BoxGeometry(len*0.55,1.6,len*0.26),lm(top)); c.position.y=2.4; b.add(c); G.add(b); return b; };
+  K.boats=[{m:boat(0xe8731e,0xf4f2ea,16),a:0,R:95,sp:0.035,y:LB.sea},{m:boat(0xc0282e,0x2a2a30,7),a:2,R:70,sp:-0.05,y:LB.sea}];
+  for(let i=0;i<2;i++){ const g=new THREE.Group(), h=new THREE.Mesh(new THREE.BoxGeometry(5,0.8,1.6),lm(0xf4f2ea)); h.position.y=0.4; g.add(h);
+    const sail=new THREE.Mesh(new THREE.ConeGeometry(1.8,6,3),lm(0xffffff)); sail.position.y=3.6; sail.scale.z=0.15; g.add(sail); G.add(g); K.boats.push({m:g,a:i*3+1,R:50+i*14,sp:0.07*(i?1:-1),y:LB.sea}); }
+  // seagulls
+  K.gulls=[]; const gw=lm(0xf2f2ee), gg=lm(0x8a8f96); for(let i=0;i<12;i++){ const g=new THREE.Group(), bd=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.25,0.9),gw); g.add(bd);
+    const wl=new THREE.Group(), wr=new THREE.Group(); for(const [w,s] of [[wl,-1],[wr,1]]){ const m=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.05,0.4),gg); m.position.x=s*0.6; w.add(m); g.add(w); }
+    G.add(g); K.gulls.push({g,wl,wr,a:r()*6.28,R:22+r()*40,y:16+r()*36,sp:(0.25+r()*0.2)*(r()<0.5?1:-1),ph:r()*6}); }
+  // clouds, high above the statue
+  K.clouds=[]; const cm3=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.9,fog:false}); for(let i=0;i<14;i++){ const c=new THREE.Group(); for(let k=0;k<3;k++){ const b=box(14+r()*18,3+r()*3,10+r()*12,cm3); b.position.set((k-1)*12,(r()-0.5)*2,(r()-0.5)*8); c.add(b); }
+    c.position.set(-150+r()*420,118+r()*24,-220+r()*380); G.add(c); K.clouds.push(c); } }
+// --- effects: the hologram, glowing snaps as blocks go in, flying debris that lands as rubble or splashes, smoke, flashes,
+// energy trails, and the inscription on the tablet
+function libFx(K){ const G=K.root, tex=glowTex();
+  const n=K.cells.length; K.holo=new THREE.InstancedMesh(new THREE.BoxGeometry(1.02,1.02,1.02),new THREE.MeshBasicMaterial({color:0x40e8ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),n); K.holo.frustumCulled=false;
+  const o=new THREE.Object3D(); K.cells.forEach((c,i)=>{ o.position.set(c[0]+0.5,c[1]+0.5,c[2]+0.5); o.updateMatrix(); K.holo.setMatrixAt(n-1-i,o.matrix); }); G.add(K.holo); // (in reverse, so drawing fewer instances hides the ones already built)
+  K.snaps=[]; for(let i=0;i<28;i++){ const m=new THREE.Mesh(new THREE.BoxGeometry(1.08,1.08,1.08),new THREE.MeshBasicMaterial({color:0x9ff6ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false})); m.visible=false; G.add(m); K.snaps.push({m,t:0}); }
+  K.deb=new THREE.InstancedMesh(new THREE.BoxGeometry(0.82,0.82,0.82),new THREE.MeshLambertMaterial(),700); K.deb.frustumCulled=false; K.debs=[]; const c0=new THREE.Color(1,1,1);
+  for(let i=0;i<700;i++){ K.debs.push({on:false,p:new THREE.Vector3(),v:new THREE.Vector3(),r:new THREE.Euler(),rv:new THREE.Vector3(),id:0}); o.scale.setScalar(0); o.updateMatrix(); K.deb.setMatrixAt(i,o.matrix); K.deb.setColorAt(i,c0); } o.scale.setScalar(1); G.add(K.deb);
+  K.sparks=sparkSys(G,1600,0.5,tex); K.trail=sparkSys(G,900,0.7,tex);
+  const st=document.createElement('canvas'); st.width=st.height=64; { const x=st.getContext('2d'), g=x.createRadialGradient(32,32,2,32,32,32); g.addColorStop(0,'rgba(90,90,96,0.9)'); g.addColorStop(1,'rgba(90,90,96,0)'); x.fillStyle=g; x.fillRect(0,0,64,64); }
+  const smT=new THREE.CanvasTexture(st); K.smoke=[]; for(let i=0;i<54;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smT,transparent:true,opacity:0,depthWrite:false})); s.visible=false; G.add(s); K.smoke.push({s,t:0,life:0,v:new THREE.Vector3()}); }
+  K.flashes=[]; for(let i=0;i<6;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:0xffd090,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0})); s.visible=false; G.add(s); K.flashes.push({s,t:0}); }
+  K.flashL=new THREE.PointLight(0xffa050,0,70); G.add(K.flashL);
+  K.torch=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:0xffd04a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})); K.torch.scale.setScalar(9); K.torch.position.set(LB.cx-8+0.5,88,LB.cz+1.5); K.torch.visible=false; G.add(K.torch);
+  K.torchL=new THREE.PointLight(0xffc060,0,40); K.torchL.position.copy(K.torch.position); G.add(K.torchL);
+  const ic=document.createElement('canvas'); ic.width=96; ic.height=176; { const x=ic.getContext('2d'); x.fillStyle='#2f5f4f'; x.font='bold 22px Georgia,serif'; x.textAlign='center'; ['JULY','IV','MDCC','LXXVI'].forEach((l,i)=>x.fillText(l,48,48+i*36)); }
+  K.ins=new THREE.Mesh(new THREE.PlaneGeometry(4.2,8),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(ic),transparent:true})); K.ins.position.set(LB.cx+6,50.5,LB.cz+6.03); K.ins.visible=false; G.add(K.ins);
+  K.tool=new THREE.Group(); { const h=box(0.12,0.12,0.5,lm(0x30343c)); h.position.z=-0.1; K.tool.add(h); const core=box(0.2,0.2,0.2,new THREE.MeshBasicMaterial({color:0x7ff4ff})); core.position.z=-0.42; K.tool.add(core);
+    const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:0x60f0ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})); gl.scale.setScalar(1.1); gl.position.z=-0.42; K.tool.add(gl); }
+  K.tool.position.set(0,-0.66,-0.08); K.tool.visible=false; rig.armR.add(K.tool);
+  K.bowGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:0x40c8ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.8})); K.bowGlow.scale.setScalar(1.4); K.bowGlow.position.set(0,-0.62,-0.1); K.bowGlow.visible=false; rig.armL.add(K.bowGlow); }
+function libSnap(K,c){ const s=K.snaps[K.snapI=(K.snapI||0)%K.snaps.length]; K.snapI++; s.m.position.set(c[0]+0.5,c[1]+0.5,c[2]+0.5); s.t=0.35; s.m.visible=true; }
+function libSmoke(K,x,y,z,n,big){ for(let i=0;i<n;i++){ const q=K.smoke[K.smI=(K.smI||0)%K.smoke.length]; K.smI++; q.s.position.set(x+(rand()-0.5)*2,y+(rand()-0.5)*2,z+(rand()-0.5)*2); q.life=q.t=2+rand()*1.5;
+  q.v.set((rand()-0.5)*1.5,1.2+rand()*1.5,(rand()-0.5)*1.5); q.s.scale.setScalar((big?4:2.5)+rand()*2); q.s.visible=true; } }
+function libFlash(K,x,y,z,size){ const f=K.flashes[K.flI=(K.flI||0)%K.flashes.length]; K.flI++; f.s.position.set(x,y,z); f.s.scale.setScalar(size); f.t=0.35; f.s.visible=true; K.flashL.position.set(x,y,z); K.flashL.intensity=5; }
+function libDebris(K,c,from){ const d=K.debs.find(q=>!q.on); if(!d)return; d.on=true; d.id=c[3]; d.p.set(c[0]+0.5,c[1]+0.5,c[2]+0.5); const dir=d.p.clone().sub(from); dir.y=Math.max(0.2,dir.y); dir.normalize();
+  d.v.copy(dir).multiplyScalar(6+rand()*10); d.v.y+=4+rand()*6; d.rv.set((rand()-0.5)*10,(rand()-0.5)*10,(rand()-0.5)*10); d.r.set(0,0,0); K.deb.setColorAt(K.debs.indexOf(d),B[c[3]].avg); K.deb.instanceColor.needsUpdate=true; }
+// a blast: real blocks are removed, a share of them fly off as debris, with a flash, smoke, sparks and a boom
+function libBlast(x,y,z,R,quiet){ const K=shortK; if(!K||!K.lib)return; const from=new THREE.Vector3(x,y,z), Ri=Math.ceil(R); let flew=0;
+  for(let dx=-Ri;dx<=Ri;dx++)for(let dy=-Ri;dy<=Ri;dy++)for(let dz=-Ri;dz<=Ri;dz++){ if(dx*dx+dy*dy+dz*dz>R*R)continue; const bx=Math.floor(x)+dx, by=Math.floor(y)+dy, bz=Math.floor(z)+dz; if(by<=LB.sea+1||!inB(bx,by,bz))continue;
+    const id=get(bx,by,bz); if(!id||B[id].fluid)continue; setBlock(bx,by,bz,0); if(flew<46&&rand()<0.55){ libDebris(K,[bx,by,bz,id],from); flew++; } }
+  libFlash(K,x,y,z,R*3.2); libSmoke(K,x,y,z,Math.min(10,4+Math.round(R)),R>3); for(let i=0;i<60;i++){ const u=rand()*2-1, a=rand()*6.28, s=Math.sqrt(1-u*u), sp=6+rand()*10; sparkAdd(K.sparks,x,y,z,s*Math.cos(a)*sp,u*sp,s*Math.sin(a)*sp,1,0.55+rand()*0.4,0.15,0.5+rand()*0.6,1); }
+  burst(x-0.5,y-0.5,z-0.5,new THREE.Color(0.85,0.8,0.7),12); dirShake(Math.min(1.6,0.35+R*0.22),0.5); if(!quiet){ sfx('boom'); snd(()=>tone('sine',90,32,0.7,0.35)); } }
+function libFxTick(K,dt){ const o=new THREE.Object3D(), T=performance.now()/1000;
+  for(const s of K.snaps){ if(s.t<=0){ if(s.m.visible)s.m.visible=false; continue; } s.t-=dt; const f=Math.max(0,s.t/0.35); s.m.scale.setScalar(1+0.3*f); s.m.material.opacity=0.9*f; }
+  let any=false; K.debs.forEach((d,i)=>{ if(!d.on)return; any=true; d.v.y-=24*dt; d.p.addScaledVector(d.v,dt); d.r.x+=d.rv.x*dt; d.r.y+=d.rv.y*dt; d.r.z+=d.rv.z*dt;
+    const bx=Math.floor(d.p.x), by=Math.floor(d.p.y-0.42), bz=Math.floor(d.p.z), under=get(bx,by,bz);
+    if(d.p.y<LB.sea+0.3&&(!under||B[under].fluid)){ d.on=false; for(let k=0;k<10;k++)sparkAdd(K.sparks,d.p.x,LB.sea+0.2,d.p.z,(rand()-0.5)*3,3+rand()*4,(rand()-0.5)*3,0.8,0.92,1,0.5+rand()*0.4,0); if(rand()<0.3)snd(()=>noise(1200,0.15,0.05,'lowpass')); } // a splash
+    else if(d.v.y<0&&under&&B[under].solid&&!B[under].fluid){ d.on=false; if((K.rubble||0)<170&&inB(bx,by+1,bz)&&!get(bx,by+1,bz)){ setBlock(bx,by+1,bz,d.id); K.rubble=(K.rubble||0)+1; } } // lands as rubble
+    else if(d.p.y<-5||Math.abs(d.p.x-64)>120||Math.abs(d.p.z-64)>120)d.on=false;
+    if(d.on){ o.position.copy(d.p); o.rotation.copy(d.r); o.scale.setScalar(1); } else o.scale.setScalar(0); o.updateMatrix(); K.deb.setMatrixAt(i,o.matrix); });
+  if(any||K.debAny){ K.deb.instanceMatrix.needsUpdate=true; } K.debAny=any;
+  for(const q of K.smoke){ if(q.t<=0)continue; q.t-=dt; const f=q.t/q.life; q.s.position.addScaledVector(q.v,dt); q.s.scale.multiplyScalar(1+dt*0.35); q.s.material.opacity=0.55*Math.min(1,f*2)*Math.min(1,(1-f)*6); if(q.t<=0)q.s.visible=false; }
+  for(const f of K.flashes){ if(f.t<=0)continue; f.t-=dt; f.s.material.opacity=Math.max(0,f.t/0.35); if(f.t<=0)f.s.visible=false; } K.flashL.intensity=Math.max(0,K.flashL.intensity-dt*14);
+  sparkTick(K.sparks,dt,T); sparkTick(K.trail,dt,T);
+  for(const s of shots)if(s.lib){ for(let k=0;k<3;k++)sparkAdd(K.trail,s.p[0],s.p[1],s.p[2],(rand()-0.5)*0.6,(rand()-0.5)*0.6,(rand()-0.5)*0.6,1,0.45+rand()*0.3,0.1,0.35+rand()*0.25,0); } // glowing arrow trails
+  const flame=get(LB.cx-8,86,LB.cz+1); K.torch.visible=!!flame; K.torchL.intensity=flame?1.6+0.4*Math.sin(T*9):0; if(flame)K.torch.scale.setScalar(8.5+Math.sin(T*7)*0.8);
+  K.ins.visible=K.built>0&&get(LB.cx+5,50,LB.cz+5)===ID.copper_light&&get(LB.cx+6,52,LB.cz+5)===ID.copper_light;
+  K.waterTex.offset.x+=dt*0.004; K.waterTex.offset.y+=dt*0.002;
+  for(const b of K.boats){ b.a+=dt*b.sp; b.m.position.set(64+Math.cos(b.a)*b.R,b.y,64+Math.sin(b.a)*b.R*0.9); b.m.rotation.y=-b.a+(b.sp>0?Math.PI:0); b.m.position.y=b.y+Math.sin(T*1.3+b.R)*0.12; }
+  for(const g of K.gulls){ g.a+=dt*g.sp; g.g.position.set(64+Math.cos(g.a)*g.R,g.y+Math.sin(T*0.6+g.ph)*2,64+Math.sin(g.a)*g.R); g.g.rotation.y=Math.atan2(Math.sin(g.a)*g.sp,-Math.cos(g.a)*g.sp); const fl=Math.sin(T*8+g.ph)*0.6; g.wl.rotation.z=fl; g.wr.rotation.z=-fl; }
+  for(const c of K.clouds){ c.position.x+=dt*1.2; if(c.position.x>280)c.position.x=-160; } }
+// --- the scene: setup, the hero's script (as fractions of the scene's length), the effects each frame, and the cameras
+// 0 drop in, 0.07 hologram, 0.10 build, 0.46 reveal, 0.58 fly, 0.68 arrows, 0.90 fly back and the title
+const LB_SHOTS=[{t:0.685,from:[10,26,34],at:[0.5,23,10.4],R:4.6},{t:0.73,from:[20,46,28],at:[5,44,6.5],R:4},{t:0.775,from:[-24,66,22],at:[-7.5,67,1],R:3,arm:1},
+  {t:0.815,from:[6,74,30],at:[0,71.5,3.6],R:2.6,crown:1},{t:0.862,from:[4,60,38],at:[0,56,5],R:4.6,chain:1}];
+const LB_FLY=[[12,62,20],[3,68,10],[-3,80,6],[-13,86,4],[-9,74,-14],[12,54,-12],[18,36,8],[8,26,24]];
+function libSetup(sc,P){ if(drive)exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); petsClear();
+  clearCityLife(); clearInteriorLife(); clearApples(); demo.cityKey=null; demo.vplace='liberty'; demo.libWorld=true; libWorldGen();
+  if(shortK&&shortK.lib){ const sv=shortSaved; shortSaved=null; shortEnd(); shortSaved=sv; }
+  const K=shortK={lib:1,cap:'',capT:0,root:new THREE.Group(),built:0,rubble:0,pops:[],fired:0,cam0:-1}; scene.add(K.root);
+  K.cells=libCells(); libScenery(K); libFx(K); for(const c of clouds)c.visible=false; K.fog=[scene.fog.near,scene.fog.far,camera.far];
+  K.curve=new THREE.CatmullRomCurve3(LB_FLY.map(p=>new THREE.Vector3(LB.cx+p[0],p[1],LB.cz+p[2])));
+  K.cleanup=()=>{ rig.armR.remove(K.tool); rig.armL.remove(K.bowGlow); for(const c of clouds)c.visible=true; for(const s of shots.slice())if(s.lib)freeShot(s); DIR.ts=1;
+    scene.fog.near=K.fog[0]; scene.fog.far=K.fog[1]; camera.far=K.fog[2]; camera.updateProjectionMatrix(); };
+  pl.p=[LB.cx+0.5,84,LB.cz+15.5]; yaw=0; pitch=-0.2; Object.assign(P,{hs:0,ph:'drop'}); demo.puppet=true; setFly(true,false); demo.cam=null; shortCap(''); }
+function libEnd(){ if(shortK&&shortK.lib)shortEnd(); demo.libWorld=false; }
+function libCap(t,secs){ shortCap(t); if(shortK)shortK.capT=secs||2.4; }
+function libAim(x,y,z,dt){ turnTo(x,z,dt,7); pitch=Math.max(-1.3,Math.min(1.3,Math.atan2(y-(pl.p[1]+EYE),Math.max(0.5,Math.hypot(x-pl.p[0],z-pl.p[2]))))); }
+function libFire(K,S){ const o=new THREE.Vector3(pl.p[0],pl.p[1]+EYE-0.1,pl.p[2]), t=new THREE.Vector3(LB.cx+S.at[0],S.at[1],LB.cz+S.at[2]), d=t.clone().sub(o).normalize();
+  arrows.explode=999; fireSpecial('explode',o,d,WP.bow); const s=shots[shots.length-1]; s.lib=S; s.big=S.R; s.grav=0; s.life=8; const sp=S.crown?55:42; s.v=[d.x*sp,d.y*sp,d.z*sp]; s.mesh.scale.setScalar(1.8);
+  K.arrow=s; K.arrowT=0; libFlash(K,o.x+d.x,o.y+d.y,o.z+d.z,2.5); snd(()=>tone('sawtooth',880,220,0.25,0.08)); }
+// what an arrow does when it hits: a blast, and for some arrows more (the torch arm breaks off, the crown's rays pop, the chain reaction)
+function libImpact(s,x,y,z){ const K=shortK, S=s.lib; if(!K||!K.lib)return; libBlast(x,y,z,S.R); K.arrow=null; K.hitT=performance.now()/1000;
+  if(S.arm){ const from=new THREE.Vector3(LB.cx-7,66,LB.cz+1); for(const c of K.cells){ if(c[0]-LB.cx>-4||c[1]<69)continue; const id=get(c[0],c[1],c[2]); if(!id)continue; world[idx(c[0],c[1],c[2])]=0; markDirty(c[0],c[2]); libDebris(K,[c[0],c[1],c[2],id],from); } }
+  if(S.crown){ for(let k=-3;k<=3;k++){ const th=k*0.42, e=0.45, r=3.2+6*Math.cos(e); K.pops.push({at:0.22+(k+3)*0.13,p:[LB.cx+Math.sin(th)*r,70.5+6*Math.sin(e),LB.cz+Math.cos(th)*r],R:2.1}); } K.slowEnd=demo.st+1.1; }
+  if(S.chain){ let at=0.15; for(let y=90;y>=24;y-=4){ for(let n=0;n<2;n++){ const c=K.cells.filter(q=>q[1]>=y-2&&q[1]<=y+1&&get(q[0],q[1],q[2])); if(!c.length)continue; const q=c[Math.floor(rand()*c.length)]; K.pops.push({at,p:[q[0]+0.5,q[1]+0.5,q[2]+0.5],R:4.4,loud:n===0,band:y>=37&&n===0?y:0}); at+=0.09; } } } }
+// one slice of the statue falls apart in the chain reaction (the pedestal mostly stays, with holes blown in it)
+function libSlice(K,y){ const from=new THREE.Vector3(LB.cx,y,LB.cz); for(const c of K.cells){ if(c[1]<Math.max(37,y-2)||c[1]>y+1)continue; const id=get(c[0],c[1],c[2]); if(!id)continue; world[idx(c[0],c[1],c[2])]=0; markDirty(c[0],c[2]); if(rand()<0.3)libDebris(K,[c[0],c[1],c[2],id],from); } }
+function libPilot(dt,P){ const K=shortK; if(!K||!K.lib)return {ix:0,iz:0}; const S=demo.sc.secs, T=demo.st, u=T/S, cx=LB.cx, cz=LB.cz;
+  if(K.capT>0){ K.capT-=dirRealDt; K.capAge=(K.capAge||0)+dirRealDt; if(K.capT<=0)shortCap(''); }
+  for(const q of K.pops.slice()){ q.at-=dt; if(q.at<=0){ K.pops.splice(K.pops.indexOf(q),1); libBlast(q.p[0],q.p[1],q.p[2],q.R,q.loud===false); if(q.band)libSlice(K,q.band); } }
+  if(K.slowEnd&&T>K.slowEnd){ K.slowEnd=0; DIR.ts=1; }
+  P.hs=0; P.bowPose=false;
+  if(u<0.07){ // the drop from the sky onto the island
+    const f=Math.min(1,u/0.06); pl.p=[cx+0.5,84-70*f*f,cz+15.5]; yaw=0; pitch=-0.1; if(f>=1&&!K.landed){ K.landed=1; setFly(false,false); dirShake(1.2,0.45); sfx('boom'); for(let i=0;i<70;i++){ const a=rand()*6.28; sparkAdd(K.sparks,pl.p[0],14.2,pl.p[2],Math.cos(a)*9,1+rand()*2,Math.sin(a)*9,0.6,0.9,1,0.6,0); } burst(pl.p[0]-0.5,13.6,pl.p[2]-0.5,new THREE.Color(0.5,0.45,0.35),14); }
+    return {ix:0,iz:0}; }
+  if(u<0.10){ if(!K.holoOn){ K.holoOn=1; libCap('NEW YORK CITY\nBUILD SOMETHING\nLEGENDARY!',3.4); snd(()=>{ tone('sine',220,880,0.9,0.12); tone('triangle',440,1320,0.9,0.08,0.1); }); } libAim(cx,40,cz,dt); armR.rotation.x=0; return {ix:0,iz:0}; }
+  if(u<0.46){ // building: layer by layer, round each layer, faster and faster
+    if(!fly)setFly(true,false); const f=Math.min(1,(u-0.10)/0.355), want=Math.min(K.cells.length,Math.floor(K.cells.length*(0.3*f+0.7*f*f))+(f>=1?K.cells.length:0));
+    let n=0; while(K.built<want){ const c=K.cells[K.built++]; world[idx(c[0],c[1],c[2])]=c[3]; markDirty(c[0],c[2]); if(n++%3===0)libSnap(K,c); if(n%4===0)sparkAdd(K.sparks,c[0]+0.5,c[1]+0.8,c[2]+0.5,(rand()-0.5)*3,2+rand()*3,(rand()-0.5)*3,0.4,0.95,1,0.5,0); }
+    if(n){ K.holo.count=K.cells.length-K.built; K.swT=(K.swT||0)-dt; if(K.swT<=0){ K.swT=0.16; sfx('place'); } }
+    const c=K.cells[Math.min(K.built,K.cells.length-1)]; K.ha=(K.ha===undefined?Math.PI/2:K.ha)+dt*1.5; const rr=c[1]<37?17:13; // circling round the outside, rising with the statue
+    P.hs=heroTo([cx+Math.cos(K.ha)*rr,c[1]+2.5,cz+Math.sin(K.ha)*rr],dt,40); libAim(c[0]+0.5,c[1]+0.5,c[2]+0.5,dt);
+    K.brT=(K.brT||0)-dt; if(K.brT<=0){ K.brT=0.06; const a=K.cells[Math.min(K.cells.length-1,K.built+6)]; flyBrick(new THREE.Vector3(pl.p[0],pl.p[1]+1.2,pl.p[2]),new THREE.Vector3(a[0]+0.5,a[1]+0.5,a[2]+0.5),B[a[3]].avg); }
+    return {ix:0,iz:0}; }
+  if(!K.done){ K.done=1; while(K.built<K.cells.length){ const c=K.cells[K.built++]; world[idx(c[0],c[1],c[2])]=c[3]; markDirty(c[0],c[2]); } K.holo.visible=false; // the last block: a burst of light all over the statue
+    for(let i=0;i<500;i++){ const c=K.cells[Math.floor(rand()*K.cells.length)]; sparkAdd(K.sparks,c[0]+0.5,c[1]+0.5,c[2]+0.5,(rand()-0.5)*6,rand()*6,(rand()-0.5)*6,1,0.9,0.5,0.8+rand()*0.6,0.5); }
+    sfx('boom'); snd(()=>{ tone('triangle',523,523,0.5,0.12); tone('triangle',659,659,0.5,0.1,0.12); tone('triangle',784,784,0.9,0.12,0.24); tone('triangle',1047,1047,1.2,0.1,0.36); }); dirShake(0.6,0.4); }
+  if(u<0.58){ if(u>0.475&&!K.capDone){ K.capDone=1; libCap('BUILD COMPLETE!',2.6); } // the reveal: the hero hovers by the torch, then takes out the bow
+    P.hs=heroTo([cx+14,78,cz+14],dt,20); libAim(cx-8,84,cz+1,dt);
+    if(u>0.545&&!K.bow){ K.bow=1; weapon='bow'; refreshWeapon(); K.bowGlow.visible=true; libFlash(K,pl.p[0],pl.p[1]+1,pl.p[2],3); sfx('zap'); snd(()=>tone('sawtooth',110,660,0.5,0.1)); }
+    if(K.bow)P.bowPose=true; return {ix:0,iz:0}; }
+  if(u<0.68){ // superhero flight round the statue, with energy trails
+    const f=(u-0.58)/0.10, e=f*f*(3-2*f), p=K.curve.getPointAt(e), q=K.curve.getPointAt(Math.min(1,e+0.01)); if(!K.flyIn){ K.flyIn=1; sfx('whoosh'); }
+    P.hs=heroTo([p.x,p.y,p.z],dt,90); if(q.distanceTo(p)>0.01)turnTo(q.x,q.z,dt,9); pitch=Math.max(-0.8,Math.min(0.8,(q.y-p.y)*2)); return {ix:0,iz:0}; }
+  if(u<0.90){ // the explosive arrows
+    const next=LB_SHOTS[Math.min(K.fired,LB_SHOTS.length-1)], cur=LB_SHOTS[Math.max(0,K.fired-1)], S2=K.fired<LB_SHOTS.length&&u>next.t-0.035?next:cur;
+    P.hs=heroTo([cx+S2.from[0],S2.from[1],cz+S2.from[2]],dt,40); libAim(cx+S2.at[0],S2.at[1],cz+S2.at[2],dt); P.bowPose=true;
+    if(K.fired<LB_SHOTS.length&&u>=next.t){ libFire(K,next); K.fired++; }
+    if(K.arrow&&K.arrow.lib.crown&&!K.slowEnd){ const a=K.arrow.p, d=Math.hypot(a[0]-cx,a[1]-71,a[2]-cz-3.6); if(d<9&&DIR.ts>0.25){ DIR.ts=0.2; snd(()=>tone('sine',300,80,1.4,0.12)); } }
+    return {ix:0,iz:0}; }
+  // the end: fly backwards, away from the ruins, as the title comes up
+  if(!K.title){ K.title=1; libCap('BLOCKSTAR\nBUILD IT. FLY IT.\nBLOW IT UP!',99); DIR.ts=1; }
+  const f=Math.min(1,(u-0.90)/0.10); P.hs=heroTo([cx+2,58+16*f,cz+34+34*f],dt,22); libAim(cx,45,cz,dt); P.bowPose=true; return {ix:0,iz:0}; }
+// effects and poses every frame (also while you're playing)
+function libTick(dt){ const K=shortK; if(!K||!K.lib)return; const T=performance.now()/1000, u=demo.st/demo.sc.secs;
+  scene.fog.near=150; scene.fog.far=560; if(camera.far<900){ camera.far=900; camera.updateProjectionMatrix(); }
+  const ho=K.holo.material; ho.opacity=u<0.07?0:Math.min(0.13,(u-0.07)*5)*(0.85+0.15*Math.sin(T*6)); K.holo.visible=!K.done&&ho.opacity>0.01;
+  libFxTick(K,dt); const building=!demo.user&&u>=0.10&&u<0.46; K.tool.visible=building;
+  if(!demo.user&&building){ armR.rotation.x=1.3+0.25*Math.sin(T*16); armR.rotation.z=-0.1; }
+  K.bowGlow.visible=weapon==='bow'&&!!K.bow; K.bowGlow.material.opacity=0.6+0.3*Math.sin(T*10);
+  if(fly&&(P_hs(demo.pil)>4||(u>0.58&&u<0.68))){ for(let k=0;k<3;k++){ const s=k-1; sparkAdd(K.trail,pl.p[0]+(rand()-0.5)*0.5+Math.cos(yaw)*s*0.3,pl.p[1]+0.9+(rand()-0.5)*0.5,pl.p[2]+(rand()-0.5)*0.5-Math.sin(yaw)*s*0.3,0,0,0,0.3,0.85,1,0.6,0); } } }
+function P_hs(P){ return P&&P.hs||0; }
+// the cameras: a tall frame (it works in 9:16 and on a wide screen)
+function libCam(dt){ const K=shortK; if(!K||!K.lib)return; dt=dirRealDt; const S=demo.sc.secs, T=demo.st, u=T/S, cx=LB.cx+0.5, cz=LB.cz+0.5, V=(x,y,z)=>new THREE.Vector3(x,y,z), h=V(pl.p[0],pl.p[1]+1.2,pl.p[2]);
+  let p, l, snap=false, key='';
+  if(u<0.07){ key='drop'; p=V(cx+3,Math.max(16,h.y-3),cz+33); l=h; }
+  else if(u<0.10){ key='holo'; const f=(u-0.07)/0.03; p=V(cx+6-4*f,18+10*f,cz+44+4*f); l=V(cx,30+10*f,cz); }
+  else if(u<0.46){ const f=(u-0.10)/0.36, k=Math.floor(f*8)%4, top=Math.max(18,K.cells[Math.min(K.built,K.cells.length-1)][1]); key='b'+Math.floor(f*8);
+    if(k===0){ const a=T*0.35; p=V(cx+Math.sin(a)*46,top+8,cz+Math.cos(a)*46); l=V(cx,top-6,cz); }
+    else if(k===1){ const out=V(h.x-cx,0,h.z-cz).normalize(); p=h.clone().addScaledVector(out,7).add(V(0,2.5,0)); l=V(cx,top-1,cz); }
+    else if(k===2){ p=V(cx+3,24,cz+36); l=V(cx,top,cz); }
+    else { const a=T*-0.4; p=V(cx+Math.sin(a)*34,top+12,cz+Math.cos(a)*34); l=V(cx,top-3,cz); } }
+  else if(u<0.58){ const f=(u-0.46)/0.12; key='rev';
+    if(f<0.55){ const g=f/0.55, e=g*g*(3-2*g); p=V(cx+5,17+e*72,cz+28-e*8); l=V(cx-2*e,20+e*66,cz); } // the crane: from the pedestal to the torch
+    else { const g=(f-0.55)/0.45, e=1-Math.pow(1-g,2); key='pull'; p=V(cx+10+14*e,60+10*e,cz+36+60*e); l=V(cx,52+6*e,cz-40*e); } } // pull back: the statue against the skyline
+  else if(u<0.68){ key='fly'; const bk=V(-Math.sin(yaw),0,-Math.cos(yaw)), rt=V(Math.cos(yaw),0,-Math.sin(yaw)); p=h.clone().addScaledVector(bk,-6.5).addScaledVector(rt,1.6).add(V(0,1.4,0)); l=h.clone().addScaledVector(bk,8); DIR.dutch=0.12*Math.sin(T*1.3); }
+  else if(u<0.90){ const a=K.arrow; DIR.dutch=0;
+    if(a&&K.arrowT<(a.lib.crown?9:0.5)){ K.arrowT+=dt; key='arrow'+K.fired; const v=V(...a.v).normalize(); p=V(...a.p).addScaledVector(v,-3.2).add(V(0.6,0.7,0)); l=V(...a.p).addScaledVector(v,6); snap=true; }
+    else { const S2=LB_SHOTS[Math.max(0,K.fired-1)]; key='hit'+K.fired; const at=V(cx+S2.at[0],S2.at[1],cz+S2.at[2]); p=at.clone().add(V(22,6,30)); if(S2.chain)p=V(cx+30,48,cz+70); l=at.clone().lerp(V(cx,S2.chain?42:S2.at[1],cz),0.4); } }
+  else { const f=(u-0.90)/0.10; key='end'; p=V(cx+6+8*f,60+14*f,cz+44+60*f); l=V(cx,40+6*f,cz-10*f); }
+  const C=demo.cam&&demo.cam.k==='lib'?demo.cam:(demo.cam={k:'lib',key:'',p:p.clone(),l:l.clone()}); if(C.key!==key){ C.key=key; if(!['pull','end'].includes(key)||snap){ C.p.copy(p); C.l.copy(l); } }
+  const kk=snap?14:key==='fly'?6:3; C.p.lerp(p,Math.min(1,dt*kk)); C.l.lerp(l,Math.min(1,dt*(kk+1))); if(C.p.y<LB.sea+1)C.p.y=LB.sea+1;
+  camera.position.copy(C.p); camera.lookAt(C.l); DIR.fovT=key==='fly'?88:key==='pull'||key==='end'?62:72; dirCam(dt,C.l); model.visible=true; }
 // ================= SHORT #1: MOWER VS. EVERYTHING =================
 // The riding mower bursts out of the mansion's garage with you on it, mows the front lawn and drives through a portal. On the drag
 // strip it gets a flame makeover and beats a dragster (whose parachute pops at the start). Through another portal it lands in the
