@@ -1759,6 +1759,9 @@ function die(src){
 const keys={}; const joy={x:0,y:0,id:null,ox:0,oy:0};
 let lookId=null, lx=0, ly=0, upHeld=false, downHeld=false;
 const SENS_T=0.0055, SENS_M=0.0025;
+// how fast the mouse turns the view (⚙️ Settings, 1–10; 5 is normal)
+const AIM_KEY='blockstar_aim'; let aimSpeed=5; try{ aimSpeed=Math.max(1,Math.min(10,Math.round(+localStorage.getItem(AIM_KEY)||5))); }catch(e){}
+const aimK=()=>aimSpeed/5;
 const touchEl=$('touch');
 touchEl.addEventListener('touchstart',e=>{
   e.preventDefault(); audioInit(); if(demo){ demoPoke(); demoTake(); } // touching the screen during a demo takes over
@@ -1841,10 +1844,23 @@ window.addEventListener('blur',()=>singKeys.clear());
 if(!IS_TOUCH){
   touchEl.addEventListener('click',e=>{ audioInit(); if(demo){ demoPoke(); demoTake(); } if(document.pointerLockElement!==touchEl){ try{ const r=touchEl.requestPointerLock(); if(r&&r.catch)r.catch(()=>{}); }catch(e){} } });
   document.addEventListener('mousemove',e=>{ if(document.pointerLockElement!==touchEl||paused)return; if(demo)demoTake(true);
-    yaw-=e.movementX*SENS_M; pitch-=e.movementY*SENS_M; pitch=Math.max(-1.55,Math.min(1.55,pitch)); });
+    yaw-=e.movementX*SENS_M*aimK(); pitch-=e.movementY*SENS_M*aimK(); pitch=Math.max(-1.55,Math.min(1.55,pitch)); });
   touchEl.addEventListener('mousedown',e=>{ if(document.pointerLockElement!==touchEl||paused)return; if(e.button===0)doHit(); if(e.button===2&&!demo)placeAction(); });
   touchEl.addEventListener('contextmenu',e=>e.preventDefault());
   window.addEventListener('wheel',e=>{ if(document.pointerLockElement!==touchEl)return; const l=order(); let i=l.indexOf(sel); i=(i+(e.deltaY>0?1:-1)+l.length)%l.length; select(l[i]); },{passive:true});
+}
+// touchscreen laptops: hold a mouse button and drag to aim. A quick click hits; a quick right click places.
+// The touch controls stay as they are: pointer events tell a real mouse apart from a finger.
+if(IS_TOUCH){ let md=null, told=false;
+  touchEl.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse'||paused)return; audioInit(); if(demo){ demoPoke(); demoTake(); }
+    md={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,b:e.button,moved:false}; try{ touchEl.setPointerCapture(e.pointerId); }catch(_){} touchEl.style.cursor='grabbing'; e.preventDefault();
+    if(!told){ told=true; toast('🖱️ Hold the mouse button and drag to look around. A quick click hits.'); } });
+  touchEl.addEventListener('pointermove',e=>{ if(!md||e.pointerType!=='mouse')return; const dx=e.clientX-md.lx, dy=e.clientY-md.ly; md.lx=e.clientX; md.ly=e.clientY;
+    if(!md.moved&&Math.hypot(e.clientX-md.x,e.clientY-md.y)>5)md.moved=true; if(!md.moved||paused)return;
+    const k=0.0045*aimK(); yaw-=dx*k; pitch-=dy*k; pitch=Math.max(-1.55,Math.min(1.55,pitch)); });
+  touchEl.addEventListener('pointerup',e=>{ if(!md||e.pointerType!=='mouse')return; const m=md; md=null; touchEl.style.cursor=''; if(m.moved||paused)return; if(m.b===0)doHit(); else if(m.b===2&&!demo)placeAction(); });
+  touchEl.addEventListener('pointercancel',()=>{ md=null; touchEl.style.cursor=''; });
+  touchEl.addEventListener('contextmenu',e=>e.preventDefault());
 }
 
 // ================= UI =================
@@ -1886,11 +1902,12 @@ const SFX_KEY='blockstar_sfx'; let sfxOn=true; try{ sfxOn=localStorage.getItem(S
 function tapUp(el,fn){ el.addEventListener('touchend',e=>{ e.preventDefault(); e.stopPropagation(); audioInit(); fn(); },{passive:false}); el.addEventListener('click',fn); } // runs when the finger lifts
 function openSettings(){ if(document.pointerLockElement)document.exitPointerLock(); paused=true;
   $('mbox').innerHTML='<h2>⚙️ Settings</h2>'+
+    '<div class="item"><div class="ic">🖱️</div><div class="tx"><b>Mouse aim speed</b><div class="fx">How fast the view turns when you aim with the mouse.</div><input type="range" id="gAim" min="1" max="10" step="1" value="'+aimSpeed+'" style="width:100%;margin-top:6px"></div><div id="gAimV" style="font-weight:900;font-size:18px;min-width:28px;text-align:center">'+aimSpeed+'</div></div>'+
     '<div class="item"><div class="ic">'+(sfxOn?'🔔':'🔕')+'</div><div class="tx"><b>Sound effects</b><div class="fx">Game sounds like digging, splashes, arrows and pops.</div></div><button class="ibtn'+(sfxOn?'':' gray')+'" id="gSfx">'+(sfxOn?'ON':'OFF')+'</button></div>'+
     '<div class="item"><div class="ic">🎵</div><div class="tx"><b>Music while you play</b><div class="fx">Plays the song picked in 🎬 Demo Mode'+(mus.src==='none'?' (none is picked yet)':'')+'.</div></div><button class="ibtn'+(mus.game?'':' gray')+'" id="gMus">'+(mus.game?'ON':'OFF')+'</button></div>'+
     (titleOn?'':'<div class="item"><div class="ic">🛍️</div><div class="tx"><b>Flint\'s Shop</b><div class="fx">Buy and equip weapons, special arrows and healing, from any world. Tip: tap the weapon button to switch weapons you own.</div></div><button class="ibtn" id="gShop">Open</button></div>')+
     '<div class="row"><button class="mbtn" id="gBack">'+(titleOn?'Back':'Back to the game')+'</button></div>';
-  $('modal').style.display='flex'; if($('gShop'))tap($('gShop'),openShop);
+  $('modal').style.display='flex'; if($('gShop'))tap($('gShop'),openShop); if($('gAim'))$('gAim').addEventListener('input',e=>{ aimSpeed=+e.target.value; $('gAimV').textContent=aimSpeed; try{ localStorage.setItem(AIM_KEY,aimSpeed); }catch(_){} }); 
   tap($('gBack'),()=>{ if(titleOn)$('modal').style.display='none'; else closeMenu(); });
   tapUp($('gMus'),()=>{ mus.game=!mus.game; saveMus(); if(!titleOn){ if(mus.game&&mus.src!=='none')musicPlay(); else musicStop(); } openSettings(); });
   tapUp($('gSfx'),()=>{ sfxOn=!sfxOn; try{ localStorage.setItem(SFX_KEY,sfxOn?'1':'0'); }catch(e){} openSettings(); if(sfxOn){ audioInit(); sfx('coin'); } }); }
