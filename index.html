@@ -7493,7 +7493,7 @@ function libFxTick(K,dt){ const o=new THREE.Object3D(), T=performance.now()/1000
   for(const g of K.gulls){ g.a+=dt*g.sp; g.g.position.set(64+Math.cos(g.a)*g.R,g.y+Math.sin(T*0.6+g.ph)*2,64+Math.sin(g.a)*g.R); g.g.rotation.y=Math.atan2(Math.sin(g.a)*g.sp,-Math.cos(g.a)*g.sp); const fl=Math.sin(T*8+g.ph)*0.6; g.wl.rotation.z=fl; g.wr.rotation.z=-fl; }
   for(const c of K.clouds){ c.position.x+=dt*1.2; if(c.position.x>280)c.position.x=-160; } }
 // --- the scene: setup, the hero's script (as fractions of the scene's length), the effects each frame, and the cameras
-// 0 drop in, 0.07 hologram, 0.10 build, 0.46 reveal, 0.58 fly, 0.68 arrows, 0.90 fly back and the title
+// 0 drop in, 0.07 hologram, 0.10 build, 0.46 reveal, 0.58 fly, 0.68 arrows, 0.90 fly back
 const LB_SHOTS=[{t:0.685,from:[10,26,34],at:[0.5,23,10.4],R:4.6},{t:0.73,from:[20,46,28],at:[5,44,6.5],R:4},{t:0.775,from:[-24,66,22],at:[-7.5,67,1],R:3,arm:1},
   {t:0.815,from:[6,74,30],at:[0,71.5,3.6],R:2.6,crown:1},{t:0.862,from:[4,60,38],at:[0,56,5],R:4.6,chain:1}];
 const LB_FLY=[[12,62,20],[3,68,10],[-3,80,6],[-13,86,4],[-9,74,-14],[12,54,-12],[18,36,8],[8,26,24]];
@@ -7552,8 +7552,8 @@ function libPilot(dt,P){ const K=shortK; if(!K||!K.lib)return {ix:0,iz:0}; const
     if(K.fired<LB_SHOTS.length&&u>=next.t){ libFire(K,next); K.fired++; }
     if(K.arrow&&K.arrow.lib.crown&&!K.slowEnd){ const a=K.arrow.p, d=Math.hypot(a[0]-cx,a[1]-71,a[2]-cz-3.6); if(d<9&&DIR.ts>0.25){ DIR.ts=0.2; snd(()=>tone('sine',300,80,1.4,0.12)); } }
     return {ix:0,iz:0}; }
-  // the end: fly backwards, away from the ruins, as the title comes up
-  if(!K.title){ K.title=1; libCap('BLOCKSTAR\nBUILD IT. FLY IT.\nBLOW IT UP!',99); DIR.ts=1; }
+  // the end: fly backwards, away from the ruins
+  if(!K.title){ K.title=1; DIR.ts=1; }
   const f=Math.min(1,(u-0.90)/0.10); P.hs=heroTo([cx+2,58+16*f,cz+34+34*f],dt,22); libAim(cx,45,cz,dt); P.bowPose=true; return {ix:0,iz:0}; }
 // effects and poses every frame (also while you're playing)
 function libTick(dt){ const K=shortK; if(!K||!K.lib)return; const T=performance.now()/1000, u=demo.st/demo.sc.secs;
