@@ -901,15 +901,24 @@ const placed=new Set(); // blocks the player built (troll rocks can smash these)
 
 // ================= SAVE =================
 let place='survival'; // which world you're in (see PLACES)
-function rleEncode(a){ const out=[]; let v=a[0],n=1; for(let i=1;i<a.length;i++){ if(a[i]===v&&n<65535)n++; else {out.push(v,n);v=a[i];n=1;} } out.push(v,n); return out; }
-function rleDecode(r){ const a=new Uint8Array(N); let p=0; for(let i=0;i<r.length;i+=2){ a.fill(r[i],p,p+r[i+1]); p+=r[i+1]; } return a; }
+// A world is saved as runs of [block, count]. Saves are packed into a short text code (a byte for the block, then the count in as few bytes as it needs, in base64): a plain list of
+// numbers took about twice the room, and browsers only give a site ~5 MB, so with many worlds the saves stopped fitting. Old list saves still load.
+function rleRuns(a){ const out=[]; let v=a[0],n=1; for(let i=1;i<a.length;i++){ if(a[i]===v&&n<65535)n++; else {out.push(v,n);v=a[i];n=1;} } out.push(v,n); return out; }
+function rlePack(r){ const by=[]; for(let i=0;i<r.length;i+=2){ let n=r[i+1]; by.push(r[i]&255); while(n>127){ by.push(128|(n&127)); n>>=7; } by.push(n); } let bin=''; for(let i=0;i<by.length;i+=8192)bin+=String.fromCharCode.apply(null,by.slice(i,i+8192)); return 'z'+btoa(bin); }
+function rleEncode(a){ return rlePack(rleRuns(a)); }
+function rleList(r){ if(Array.isArray(r))return r; const bin=atob(r.slice(1)), out=[]; for(let i=0;i<bin.length;){ out.push(bin.charCodeAt(i++)); let n=0, sh=0, c; do{ c=bin.charCodeAt(i++); n|=(c&127)<<sh; sh+=7; }while(c&128); out.push(n); } return out; }
+function rleOK(r){ return Array.isArray(r)||(typeof r==='string'&&r[0]==='z'); }
+function rleDecode(r){ r=rleList(r); const a=new Uint8Array(N); let p=0; for(let i=0;i<r.length;i+=2){ a.fill(r[i],p,p+r[i+1]); p+=r[i+1]; } return a; }
 let saveTimer=null;
 const KIT_KEY='blockstar_kit'; // survival coins + weapons carry over between survival worlds
 function snapshot(){ return {v:3,mode,place,cityVer:CITY_VER,intVer:INT_VER,dims:[W,H,D],seed,w:rleEncode(world),m:rleEncode(meta),p:[pl.p[0],pl.p[1],pl.p[2],yaw,pitch],sel,fly,cam:camMode,hp,coins,owned,weapon,mobsOn,arrows,arrowSel,
   apples:appleTrees.map(t=>({x:t.x,ty:t.ty,z:t.z,c:t.cand,g:Math.round(t.grow),s:t.slots.map(sl=>[sl.c,sl.st,Math.round(sl.t)])})),ranch:place==='ranch'&&ranchK?ranchSave():undefined,drag:place==='drag'&&dragK?dragSave():undefined,mansion:place==='mansion'&&mansionK?mansionSave():undefined,weed:weedSaveList(),fish:fishes.length?fishSaveList():undefined}; }
-function saveNow(){ if(demo)return; try{ localStorage.setItem(PLACES[place].key,JSON.stringify(snapshot())); localStorage.setItem(PLACE_KEY,place); localStorage.setItem(KIT_KEY,JSON.stringify({coins,owned,weapon,arrows})); }catch(e){} }
+// The place you're in is written first, so "Continue" always goes back there even if the world itself can't be saved.
+let saveFullWarned=false;
+function saveNow(){ if(demo)return; try{ localStorage.setItem(PLACE_KEY,place); localStorage.setItem(KIT_KEY,JSON.stringify({coins,owned,weapon,arrows})); }catch(e){}
+  try{ localStorage.setItem(PLACES[place].key,JSON.stringify(snapshot())); }catch(e){ if(!saveFullWarned){ saveFullWarned=true; toast('⚠️ This device is out of save space, so this world\'s blocks could not be saved. Delete old save slots in ☰ → Saves to make room.'); } } }
 function queueSave(){ clearTimeout(saveTimer); saveTimer=setTimeout(saveNow,1000); }
-function validSave(s){ return !!s&&(!s.mode||s.mode==='survival')&&(s.v===2||s.v===3)&&Array.isArray(s.w)&&Array.isArray(s.m)&&Array.isArray(s.p); }
+function validSave(s){ return !!s&&(!s.mode||s.mode==='survival')&&(s.v===2||s.v===3)&&rleOK(s.w)&&rleOK(s.m)&&Array.isArray(s.p); }
 function cleanArrows(a){ const o={explode:0,fire:0,split:0,seek:0}; if(a&&typeof a==='object') for(const k of ARROW_KEYS)o[k]=Math.max(0,a[k]|0); return o; }
 function cleanOwned(o){ o=Array.isArray(o)?o:['fists']; o=[...new Set(o.map(w=>w==='flint'||w==='slingshot'?'boomerang':w))].filter(w=>WEAPON_IDS.includes(w)); if(!o.includes('fists'))o.unshift('fists'); return o; }
 function applySnapshot(s){
@@ -929,7 +938,14 @@ function applySnapshot(s){
   select(sel,false); refreshWeapon(); updateHUD(); updateWebHUD();
   $('bCam').textContent=camMode===1?'👁 1st':'👁 3rd'; $('bCam').classList.toggle('on',camMode===3);
 }
-function loadCurrent(){ let k='survival'; try{ const q=localStorage.getItem(PLACE_KEY); if(ensurePlace(q))k=q; }catch(e){} return loadPlace(k)||(k!=='survival'&&loadPlace('survival')); } // back to wherever you were last
+// back to wherever you were last. If that world's blocks were never saved (the device was full), build it fresh there:
+// story worlds keep their progress in their own small saves, so you still land where you left off.
+function loadCurrent(){ compactSaves(); let k='survival'; try{ const q=localStorage.getItem(PLACE_KEY); if(ensurePlace(q))k=q; }catch(e){}
+  if(loadPlace(k))return true; if(k!=='survival'&&!PLACES[k].interior&&PLACES[k].key){ try{ place=k; newPlace(k,'survival'); const kit=loadKit(); if(kit){ coins=kit.coins; owned=kit.owned; weapon=kit.weapon; arrows=kit.arrows; refreshWeapon(); updateHUD(); } return true; }catch(e){ place='survival'; } } return k!=='survival'&&loadPlace('survival'); }
+// saves written before the packed format are rewritten once in it, which roughly halves the space they take
+function compactSaves(){ let keys=[]; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('blockstar_'))keys.push(k); } }catch(e){ return; }
+  for(const k of keys){ try{ const t=localStorage.getItem(k); if(!t||t.length<2000||t.indexOf('"w":[')<0)continue; const o=JSON.parse(t), d=o&&o.data&&o.data.w?o.data:o;
+    if(!d||!Array.isArray(d.w)||!Array.isArray(d.m))continue; d.w=rlePack(d.w); d.m=rlePack(d.m); localStorage.setItem(k,JSON.stringify(o)); }catch(e){} } }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden)saveNow(); });
 window.addEventListener('pagehide',saveNow);
 
@@ -4297,13 +4313,13 @@ function ringProject(r,x,z){ const w=r[2]-r[0], h=r[3]-r[1], c=[[Math.max(0,Math
 function demoCitySetup(sc,P){ if(demo.ranchWorld){ clearRanchLife(); clearApples(); demo.ranchWorld=false; } if(demo.dragWorld){ clearDragLife(); demo.dragWorld=false; } if(demo.mansionWorld){ clearMansionLife(); demo.mansionWorld=false; } if(demo.odyWorld){ odStageClear(); clearOdyLife(); demo.odyWorld=false; } const keys=CITY_PLACES, k=sc.dcity==='random'||!PLACES[sc.dcity]?keys[Math.floor(Math.random()*keys.length)]:sc.dcity;
   demo.cityPlace=k; demo.vplace=k; demo.cityKey=PLACES[k].city; demo.inKind=null; demo.stack=[]; demo.cityWorld=true;
   clearCityLife(); clearInteriorLife(); setWorldSize(...PLACES[k].dims); let mine=false;
-  if(sc.dsrc==='mine')try{ const s=JSON.parse(localStorage.getItem(PLACES[k].key)||'null'); if(s&&Array.isArray(s.w)&&s.cityVer===CITY_VER){ world=rleDecode(s.w); meta=rleDecode(s.m); mine=true; } }catch(e){}
+  if(sc.dsrc==='mine')try{ const s=JSON.parse(localStorage.getItem(PLACES[k].key)||'null'); if(s&&rleOK(s.w)&&s.cityVer===CITY_VER){ world=rleDecode(s.w); meta=rleDecode(s.m); mine=true; } }catch(e){}
   if(!mine){ generateCity(dmCfg.seed+7); cityExtras(demo.cityKey); }
   activeW.clear(); activeL.clear(); fires.clear(); rebuildAll(); refreshPortals(); buildCityLife(); applyPlaceSky(); citySpawn(); yaw=0; pitch=-0.05;
   Object.assign(P,{c:{mode:'pick',t:0,last:''}}); }
 // leave a city scene: put back the demo's usual world for the next scene
 function demoBaseWorld(){ if(drive)exitVehicle(true,true); if(demo.ranchWorld){ clearRanchLife(); clearApples(); demo.ranchWorld=false; } if(demo.dragWorld){ clearDragLife(); demo.dragWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mansionWorld){ clearMansionLife(); demo.mansionWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.odyWorld){ odStageClear(); clearOdyLife(); demo.odyWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.petWorld){ clearPetShopLife(); demo.petWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mxWorld){ clearMxLife(); demo.mxWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.rkWorld){ clearRkLife(); demo.rkWorld=false; demo.vplace=null; } if(demo.brWorld){ clearBrLife(); demo.brWorld=false; demo.vplace=null; } if(demo.elWorld){ clearElfLife(); demo.elWorld=false; demo.vplace=null; } if(demo.wfWorld){ clearWfLife(); demo.wfWorld=false; demo.vplace=null; } if(demo.rjWorld){ clearRjLife(); demo.rjWorld=false; demo.vplace=null; } if(demo.hwWorld){ hwFilmClear(); clearHwLife(); demo.hwWorld=false; demo.vplace=null; } clearCityLife(); clearInteriorLife(); demo.cityKey=null; demo.vplace=null; demo.inKind=null; demo.stack=[]; demo.cityWorld=false;
-  let ok=false; if(dmCfg.world==='mine')try{ const s=JSON.parse(localStorage.getItem(PLACES[place].key)||'null'); if(s&&Array.isArray(s.w)){ const dm=s.dims||[96,48,96]; setWorldSize(dm[0],dm[1],dm[2]); world=rleDecode(s.w); meta=rleDecode(s.m); ok=true; } }catch(e){}
+  let ok=false; if(dmCfg.world==='mine')try{ const s=JSON.parse(localStorage.getItem(PLACES[place].key)||'null'); if(s&&rleOK(s.w)){ const dm=s.dims||[96,48,96]; setWorldSize(dm[0],dm[1],dm[2]); world=rleDecode(s.w); meta=rleDecode(s.m); ok=true; } }catch(e){}
   if(!ok){ setWorldSize(96,48,96); generate(dmCfg.seed); } rebuildAll(); refreshPortals(); }
 // --- going in and out of buildings (the city or hallway waits, exactly as it was)
 function demoEnter(kind,withCar){ const carry=withCar&&drive?{type:drive.type,dmg:drive.dmg||0}:null; if(drive){ const dv=drive; exitVehicle(true,true); removeVehicle(dv); }
