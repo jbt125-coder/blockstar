@@ -19854,7 +19854,13 @@ const WW_PEOPLE={
   ruby:{n:'Ruby Ames',r:'stationmaster',L:{skin:'#8a5a3a',eyes:'#1a1a1a',hair:'bun',hairC:'#141010',top:'jacket',topC:'#1a2a5a',bottom:'pants',bottomC:'#1a2a5a',shoes:'boots',shoeC:'#0a0a0a',hat:'cap',hatC:'#1a2a5a'}},
   hollis:{n:'Hank Hollister',r:'rancher',L:{skin:'#d8a070',eyes:'#3a2a1a',hair:'short',hairC:'#8a6a4a',beard:'short',top:'flannel',topC:'#b8282e',bottom:'jeans',bottomC:'#3a5a9a',shoes:'cowboy',shoeC:'#7a4a26',hat:'cowboy',hatC:'#d8b888'}}};
 const WW_FOLKN=['Cora Bell','Eli Whitfield','Gideon Sloane','Martha Quigley','Silas Dunn','Nell Parker','Amos Crane','Lottie Fern','Jeb Calloway','Rosa Delgado','Walt Harper','Ivy Monroe'];
-function wwFolkLook(i){ const p=a=>a[i%a.length], q=a=>a[(i*7+3)%a.length];
+// a townsperson's look from a number; with a name, women get no beard and men no dress or skirt
+const WW_FEM=new Set(['Cora','Martha','Nell','Lottie','Rosa','Ivy','Agnes','Clara','Daisy','Josephine','Lila','Mae','Hattie','Opal','Prudence','Rosalind','Winnie','Grandma','Mrs.','Miss','Ma']);
+function wwFolkLook(i,nm){ const L=wwFolkLook0(i); if(!nm)return L; const w=nm.split(' '), f=WW_FEM.has(w[0])||(w[0]==='Mayor'&&WW_FEM.has(w[1]));
+  if(f){ L.beard='none'; if(L.hair==='short'||L.hair==='bald')L.hair=['bun','long','ponytail','braids'][i%4]; }
+  else { if(L.bottom==='dress'||L.bottom==='skirt')L.bottom=i%2?'jeans':'pants'; if(L.hair==='bun'||L.hair==='braids'||L.hair==='ponytail')L.hair=i%2?'short':'curly'; if(L.beard==='none'&&i%3===1)L.beard='stubble'; }
+  return L; }
+function wwFolkLook0(i){ const p=a=>a[i%a.length], q=a=>a[(i*7+3)%a.length];
   return {skin:p(['#f0d0b0','#c8946a','#e4bc98','#8a5a3a','#f4d8c4','#b8845a']),eyes:q(['#2a4a8a','#3a2a1a','#2a5a3a','#1a1a1a']),hair:p(['bun','short','long','ponytail','short','braids','curly']),hairC:q(['#3a2a1a','#8a4a1a','#141010','#e0c070','#a8a8a0','#5a3a1a']),
     top:p(['flannel','long','vest','jacket','flannel','long','duster']),topC:q(['#b8282e','#2a5a9a','#3a6a3a','#e8dcc0','#7a4a26','#5a3a7a','#c87a2a']),bottom:p(['jeans','dress','pants','skirt','jeans','pants']),bottomC:q(['#3a5a9a','#e8dcc0','#4a3a2a','#2a2a2e','#7a2a3a']),
     shoes:p(['cowboy','boots','cowboy','shoes']),shoeC:q(['#7a4a26','#3a2414','#1a1a1a']),hat:i%3===2?'none':'cowboy',hatC:q(['#8a5a32','#2a1e16','#d8b888','#f2ead8','#6a6a6e']),beard:i%4===1?'mustache':i%6===3?'short':'none',neck:i%3===0?'bandana':'none',neckC:q(['#c8202a','#2a4ab0','#e8a020']),belt:i%2?'buckle':'belt'}; }
@@ -19865,20 +19871,27 @@ function wwEyesOn(a,on){ if(a&&a.eyes)for(const e of a.eyes)e.visible=!!on; }
 const wwMats={}; function wM(c){ return wwMats[c]||(wwMats[c]=new THREE.MeshLambertMaterial({color:c})); } function wG(c){ return wwMats['g'+c]||(wwMats['g'+c]=new THREE.MeshBasicMaterial({color:c})); }
 function wwSign(par,lines,x,y,z,ry,w,h,bg,fg){ return hwPlane(par,hwSignTex(lines,bg||'#3a2414',fg||'#f2d8a0',Math.max(96,Math.round(w*80)),Math.max(48,Math.round(h*80))),x,y,z,ry,w,h); }
 function wwRail(par,x0,z0,x1,z1,y,m){ const l=Math.hypot(x1-x0,z1-z0), b=mb(par,l,0.12,0.1,m,(x0+x1)/2,y,(z0+z1)/2); b.rotation.y=-Math.atan2(z1-z0,x1-x0); return b; }
-function wwFence(par,pts,o){ const G=WWC.G, m=wM((o&&o.c)||0x8a6440); for(let i=0;i<pts.length-1;i++){ const [x0,z0]=pts[i], [x1,z1]=pts[i+1], l=Math.hypot(x1-x0,z1-z0), n=Math.max(1,Math.round(l/3));
+// --- things you can't walk through: furniture, cactus, wagons, fences, the stagecoach. While the town is built, each piece adds a box to WWCOL
+// (center, half sizes, turn, bottom and top), and wwPush moves you (or your horse) back out of any box you walk into.
+let WWCOL=null;
+function wwCol(x,z,hx,hz,ry,y0,h){ if(WWCOL){ const o={x,z,c:Math.cos(ry||0),s:Math.sin(ry||0),hx,hz,y0,y1:y0+h}; WWCOL.push(o); return o; } return null; }
+function wwPush(K,p,r){ for(const o of K.cols){ if(p[1]>=o.y1-0.05||p[1]+1.7<=o.y0)continue; const dx=p[0]-o.x, dz=p[2]-o.z, m=o.hx+o.hz+r; if(dx>m||dx<-m||dz>m||dz<-m)continue;
+    const lx=o.c*dx-o.s*dz, lz=o.s*dx+o.c*dz, px=o.hx+r-Math.abs(lx), pz=o.hz+r-Math.abs(lz); if(px<=0||pz<=0)continue;
+    let nx=lx, nz=lz; if(px<pz)nx=(lx<0?-1:1)*(o.hx+r); else nz=(lz<0?-1:1)*(o.hz+r); p[0]=o.x+o.c*nx+o.s*nz; p[2]=o.z-o.s*nx+o.c*nz; } }
+function wwFence(par,pts,o){ const G=WWC.G, m=wM((o&&o.c)||0x8a6440); for(let i=0;i<pts.length-1;i++){ const [x0,z0]=pts[i], [x1,z1]=pts[i+1], l=Math.hypot(x1-x0,z1-z0), n=Math.max(1,Math.round(l/3)); wwCol((x0+x1)/2,(z0+z1)/2,l/2+0.1,0.12,Math.atan2(z1-z0,x1-x0),G,1.2); // low enough to jump
     for(let k=0;k<n;k++)mb(par,0.18,1.3,0.18,m,x0+(x1-x0)*k/n,G+0.65,z0+(z1-z0)*k/n); wwRail(par,x0,z0,x1,z1,G+0.55,m); wwRail(par,x0,z0,x1,z1,G+1.05,m); } const e=pts[pts.length-1]; mb(par,0.18,1.3,0.18,m,e[0],G+0.65,e[1]); }
-function wwCactus(par,x,z,h,ry){ const g=grp(par,x,WWC.G,z,ry), m=wM(0x3e7a3a), d=wM(0x2e5e2c); mb(g,0.55,h,0.55,m,0,h/2,0); mb(g,0.6,0.08,0.6,d,0,h*0.3,0);
+function wwCactus(par,x,z,h,ry){ wwCol(x,z,h>2.2?0.6:0.32,h>2.2?0.6:0.32,ry,WWC.G,h); const g=grp(par,x,WWC.G,z,ry), m=wM(0x3e7a3a), d=wM(0x2e5e2c); mb(g,0.55,h,0.55,m,0,h/2,0); mb(g,0.6,0.08,0.6,d,0,h*0.3,0);
   if(h>2.2){ mb(g,0.75,0.36,0.36,m,0.5,h*0.42,0); mb(g,0.36,h*0.36,0.36,m,0.78,h*0.42+h*0.17,0); }
   if(h>3){ mb(g,0.7,0.34,0.34,m,-0.48,h*0.58,0); mb(g,0.34,h*0.25,0.34,m,-0.74,h*0.58+h*0.12,0); } if(h>2.6)msph(g,0.12,wM(0xf2a8c8),0,h+0.06,0); return g; }
 function wwLantern(par,x,y,z){ const g=grp(par,x,y,z); mb(g,0.12,2.6,0.12,wM(0x3a2a1a),0,1.3,0); mb(g,0.6,0.08,0.08,wM(0x3a2a1a),0.25,2.55,0); mb(g,0.22,0.3,0.22,wM(0x2a2a2a),0.5,2.3,0); mb(g,0.16,0.2,0.16,wG(0xffd87a),0.5,2.3,0); return g; }
-function wwHitch(par,x,z,ry){ const g=grp(par,x,WWC.G,z,ry), m=wM(0x6a4a2a); mb(g,0.16,1.1,0.16,m,-1.1,0.55,0); mb(g,0.16,1.1,0.16,m,1.1,0.55,0); mb(g,2.5,0.12,0.12,m,0,1.0,0); return g; }
-function wwTrough(par,x,z,ry){ const g=grp(par,x,WWC.G,z,ry); mb(g,2.2,0.6,0.8,wM(0x6a4a2a),0,0.3,0); const w=mb(g,2,0.04,0.6,wM(0x4a8ac0),0,0.56,0); return g; }
-function wwChair(par,x,y,z,ry){ const g=grp(par,x,y,z,ry), m=wM(0x7a5030); mb(g,0.5,0.06,0.5,m,0,0.45,0); mb(g,0.5,0.6,0.06,m,0,0.75,0.22); for(const [a,b] of [[-0.2,-0.2],[0.2,-0.2],[-0.2,0.2],[0.2,0.2]])mb(g,0.06,0.45,0.06,m,a,0.22,b); return g; }
-function wwTable(par,x,y,z,cloth){ const g=grp(par,x,y,z); mb(g,1.2,0.08,1.2,wM(cloth||0x6a4426),0,0.78,0); mcyl(g,0.08,0.14,0.76,wM(0x4a2e18),0,0.38,0,8); return g; }
-function wwRocker(par,x,z,ry){ const g=grp(par,x,WWC.G,z,ry), m=wM(0x6a4426); mb(g,0.55,0.06,0.55,m,0,0.45,0); mb(g,0.55,0.7,0.06,m,0,0.8,0.25); for(const s of [-1,1]){ const r=mb(g,0.05,0.06,0.9,m,s*0.24,0.05,0); mb(g,0.05,0.45,0.05,m,s*0.24,0.25,-0.18); mb(g,0.05,0.45,0.05,m,s*0.24,0.25,0.2); } return g; }
-function wwWagon(par,x,z,ry){ const g=grp(par,x,WWC.G,z,ry), w=wM(0x7a5030), d=wM(0x3a2414); mb(g,1.8,0.6,3.4,w,0,1.1,0); mb(g,1.6,0.5,3.2,d,0,1.2,0); for(const [a,b] of [[-1,-1.1],[1,-1.1],[-1,1.1],[1,1.1]]){ const wh=mcyl(g,0.6,0.6,0.1,d,a*0.98,0.6,b,12); wh.rotation.z=Math.PI/2; }
+function wwHitch(par,x,z,ry){ wwCol(x,z,1.25,0.12,ry,WWC.G,1.1); const g=grp(par,x,WWC.G,z,ry), m=wM(0x6a4a2a); mb(g,0.16,1.1,0.16,m,-1.1,0.55,0); mb(g,0.16,1.1,0.16,m,1.1,0.55,0); mb(g,2.5,0.12,0.12,m,0,1.0,0); return g; }
+function wwTrough(par,x,z,ry){ wwCol(x,z,1.1,0.42,ry,WWC.G,0.6); const g=grp(par,x,WWC.G,z,ry); mb(g,2.2,0.6,0.8,wM(0x6a4a2a),0,0.3,0); const w=mb(g,2,0.04,0.6,wM(0x4a8ac0),0,0.56,0); return g; }
+function wwChair(par,x,y,z,ry){ wwCol(x,z,0.26,0.26,ry,y<WWC.G-1?WWC.G+y:y,1.05); const g=grp(par,x,y,z,ry), m=wM(0x7a5030); mb(g,0.5,0.06,0.5,m,0,0.45,0); mb(g,0.5,0.6,0.06,m,0,0.75,0.22); for(const [a,b] of [[-0.2,-0.2],[0.2,-0.2],[-0.2,0.2],[0.2,0.2]])mb(g,0.06,0.45,0.06,m,a,0.22,b); return g; }
+function wwTable(par,x,y,z,cloth){ wwCol(x,z,0.6,0.6,0,y<WWC.G-1?WWC.G+y:y,0.82); const g=grp(par,x,y,z); mb(g,1.2,0.08,1.2,wM(cloth||0x6a4426),0,0.78,0); mcyl(g,0.08,0.14,0.76,wM(0x4a2e18),0,0.38,0,8); return g; }
+function wwRocker(par,x,z,ry){ wwCol(x,z,0.3,0.45,ry,WWC.G,1.1); const g=grp(par,x,WWC.G,z,ry), m=wM(0x6a4426); mb(g,0.55,0.06,0.55,m,0,0.45,0); mb(g,0.55,0.7,0.06,m,0,0.8,0.25); for(const s of [-1,1]){ const r=mb(g,0.05,0.06,0.9,m,s*0.24,0.05,0); mb(g,0.05,0.45,0.05,m,s*0.24,0.25,-0.18); mb(g,0.05,0.45,0.05,m,s*0.24,0.25,0.2); } return g; }
+function wwWagon(par,x,z,ry){ wwCol(x,z,1.0,1.75,ry,WWC.G,2.4); wwCol(x+Math.sin(ry)*-2.4,z+Math.cos(ry)*-2.4,0.12,0.8,ry,WWC.G,1.1); const g=grp(par,x,WWC.G,z,ry), w=wM(0x7a5030), d=wM(0x3a2414); mb(g,1.8,0.6,3.4,w,0,1.1,0); mb(g,1.6,0.5,3.2,d,0,1.2,0); for(const [a,b] of [[-1,-1.1],[1,-1.1],[-1,1.1],[1,1.1]]){ const wh=mcyl(g,0.6,0.6,0.1,d,a*0.98,0.6,b,12); wh.rotation.z=Math.PI/2; }
   const cov=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.0,3.2,12,1,true,-Math.PI/2,Math.PI),wM(0xf2ead8)); cov.material.side=THREE.DoubleSide; cov.rotation.x=Math.PI/2; cov.position.y=1.4; g.add(cov); mb(g,0.1,0.1,1.6,d,0,0.9,-2.4); return g; }
-function wwBarrelPile(par,x,z){ const g=grp(par,x,WWC.G,z); for(const [a,b,c] of [[0,0,0],[0.7,0,0.1],[0.35,0.86,0.05]])mcyl(g,0.34,0.34,0.84,wM(0x7a4a26),a,0.42+b,c,10); return g; }
+function wwBarrelPile(par,x,z){ wwCol(x+0.35,z+0.05,0.72,0.38,0,WWC.G,1.7); const g=grp(par,x,WWC.G,z); for(const [a,b,c] of [[0,0,0],[0.7,0,0.1],[0.35,0.86,0.05]])mcyl(g,0.34,0.34,0.84,wM(0x7a4a26),a,0.42+b,c,10); return g; }
 // --- the train: a steam locomotive, its tender, two passenger cars and a red caboose. Built from its nose (x=0) along +x: it travels west
 function wwTrain(root){ const g=grp(root,0,WWC.G,WWC.trZ), T={g,wheels:[],rods:[]}, blk=wM(0x232022), red=wM(0x9a1e1a), gold=wM(0xd8a830), grn=wM(0x2a5a3a), stl=wM(0xb8bcc4);
   const wheel=(par,x,r,s)=>{ const w=mcyl(par,r,r,0.14,red,x,r,s*1.08,14); w.rotation.x=Math.PI/2; T.wheels.push(w); mcyl(par,r*0.3,r*0.3,0.16,gold,x,r,s*1.1,8).rotation.x=Math.PI/2; };
@@ -19897,7 +19910,30 @@ function wwTrain(root){ const g=grp(root,0,WWC.G,WWC.trZ), T={g,wheels:[],rods:[
   T.pi=0; return T; }
 function wwPuff(K,big){ const T=K.train, P=T.puffs[T.pi++%T.puffs.length], x=T.g.position.x+T.stack[0]; P.m.position.set(x+(Math.random()-0.5)*0.3,WWC.G+T.stack[1],WWC.trZ+(Math.random()-0.5)*0.3); P.life=big?2.6:1.8; P.max=P.life; P.big=big?1.8:1; P.m.visible=true; }
 // --- the town's meshes: signs, furniture, the train and track, the stagecoach, animals, the far mountains
-function wwBuildTown(K){ const root=K.root, G=WWC.G, wood=wM(0x6a4426), dk=wM(0x3a2414), gold=wM(0xd8a830);
+// a tumbleweed: a lopsided, squashed tangle of dry stems (one merged mesh), with a few long stray stems poking out and a flat side
+function wwWeed(seed){ const r=mulberry32(seed), pos=[], nor=[], col=[], cols=[[0.62,0.48,0.27],[0.52,0.39,0.21],[0.7,0.56,0.33],[0.44,0.33,0.18],[0.76,0.64,0.42]], box=new THREE.BoxGeometry(1,1,1).toNonIndexed(), M=new THREE.Matrix4(), Q=new THREE.Quaternion(), V=new THREE.Vector3(), Sc=new THREE.Vector3();
+  const lump=[0,1,2,3].map(()=>[r()*6.28,r()*6.28,0.15+r()*0.2]), rad=(a,b)=>{ let k=0.55; for(const [p,q,w] of lump)k+=w*Math.cos(a-p)*Math.sin(b+q)*0.5; return k*(b>2.2?0.72:1); }; // lumps, and a flattened bottom
+  const add=(x,y,z,len,th,c)=>{ Q.setFromUnitVectors(new THREE.Vector3(0,0,1),V.set(r()-0.5,r()-0.5,r()-0.5).normalize()); M.compose(new THREE.Vector3(x,y,z),Q,Sc.set(th,th,len)); const g=box.clone().applyMatrix4(M);
+    const P=g.attributes.position.array, Nn=g.attributes.normal.array; for(let i=0;i<P.length;i++){ pos.push(P[i]); nor.push(Nn[i]); } for(let i=0;i<P.length/3;i++)col.push(...c); g.dispose(); };
+  for(let i=0;i<150;i++){ const a=r()*6.28, b=Math.acos(r()*2-1), k=rad(a,b)*(0.45+r()*0.6); add(k*Math.sin(b)*Math.cos(a)*1.1,k*Math.cos(b)*0.8,k*Math.sin(b)*Math.sin(a)*0.9,0.25+r()*0.55,0.028,cols[i%5]); }
+  for(let i=0;i<7;i++){ const a=r()*6.28, b=0.3+r()*2.5, k=0.55+r()*0.2; add(k*Math.sin(b)*Math.cos(a),k*Math.cos(b)*0.8,k*Math.sin(b)*Math.sin(a),0.8+r()*0.5,0.03,cols[3]); } // long stray stems
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); box.dispose();
+  const m=new THREE.MeshLambertMaterial({vertexColors:true}); m.userData.own=true; const o=new THREE.Mesh(g,m), h=new THREE.Group(); h.add(o); h.scale.setScalar(0.85+r()*0.35); return h; }
+function wwBuildTown(K){ const root=K.root, G=WWC.G, wood=wM(0x6a4426), dk=wM(0x3a2414), gold=wM(0xd8a830); WWCOL=K.cols=[];
+  // furniture and props built from plain boxes: x, z, half sizes, turn, bottom (above the ground), height
+  for(const [x,z,hx,hz,y,h] of [
+    ...[60,68,76,84,92,100].flatMap(x=>[[x,126,0.15,0.15,1,3.4],[x,130.5,0.15,0.15,1,3.4]]), [64,127.5,1.2,0.35,1,1.2],[96,127.5,1.2,0.35,1,1.2],
+    [76,116,1.5,0.4,0,1.2],[84,116,1.5,0.4,0,1.2],[76,120,1.5,0.4,0,1.2],[84,120,1.5,0.4,0,1.2], ...[[-1.6,-1.6],[1.6,-1.6],[-1.6,1.6],[1.6,1.6]].map(([a,b])=>[107+a,126+b,0.2,0.2,1,7]), [62,126.8,0.8,1.2,1,1.4],
+    [26.6,36.8,0.12,0.12,0,4],[31.4,36.8,0.12,0.12,0,4], ...[[75.4,90],[75.4,60],[84.6,98],[84.6,68],[75.4,36],[84.6,108]].map(([x,z])=>[x,z,0.1,0.1,0,2.6]),
+    ...[[71,66,79],[71,26,35],[89,90,103],[89,60,70]].flatMap(([x,z0,z1])=>[[x+(x<80?3:-2),z0,0.1,0.1,0,4.2],[x+(x<80?3:-2),z1+1,0.1,0.1,0,4.2]]),
+    [68.6,86.1,0.5,0.85,0,0.65],[67.4,85.6,0.5,0.35,0,0.65], [50.5,100.4,1.0,1.6,6,1.0],[49.45,93.5,0.42,1.2,6,3.3],[49.5,97.5,0.35,0.6,6,1.1],
+    [62,67.2,5,0.3,0,2.4],[62,78.8,5,0.3,0,2.4],[66.5,68,0.4,0.4,0,0.9],[61.4,75.35,0.7,0.3,0,0.7],[68.5,77.5,0.15,0.15,0,2],
+    [57.5,51.6,0.25,0.25,0,0.7],[61.5,51.6,0.25,0.25,0,0.7],[67.5,51.6,0.55,0.55,0,0.9],[53.6,57,0.6,1.2,1,1.4],
+    [104.5,93.5,0.6,1.1,0,0.6],[104.5,99.5,0.6,1.1,0,0.6],[91.6,101.8,0.45,0.45,0,1.6],[93,76,1.2,0.35,0,1.1],[93,84,1.2,0.35,0,1.1],
+    [93.6,61.6,1.1,0.4,0,1.6],[93,68.6,1.2,0.5,0,0.9],[96,51.5,0.28,0.55,0,0.85],[93,55.5,0.4,0.4,0,0.8],
+    [62,34,0.4,0.3,0,0.6],[72.6,36.6,0.1,1.0,0,2.4], [WWC.brush[0],WWC.brush[1],0.3,0.25,0,0.5],[WWC.pump[0],WWC.pump[1],0.22,0.22,0,1.3],
+    ...[[-0.9,-0.9],[0.9,-0.9],[-0.9,0.9],[0.9,0.9]].map(([a,b])=>[WWC.mill[0]+a,WWC.mill[1]+b,0.15,0.15,0,10]), [24,72,1.25,0.9,0,1.5]])wwCol(x,z,hx,hz,0,G+y,h);
+  for(const [x,z] of WW_FEED)wwCol(x,z,0.8,0.25,0,G,1);
   // the ground beyond the map and the far hills: snowy Frostpeak to the north, red mesas east and south
   { const pm=new THREE.MeshLambertMaterial({color:0xd8c08a}); pm.userData.own=true; for(const [cx,cz,w,d] of [[80,-1000,4000,2000],[80,1160,4000,2000],[-1000,80,2000,160],[1160,80,2000,160]]){ const pg=new THREE.Mesh(new THREE.PlaneGeometry(w,d),pm); pg.rotation.x=-Math.PI/2; pg.position.set(cx,G-0.08,cz); root.add(pg); } // only around the map, so it never covers the creek
     const far=(c)=>{ const m=new THREE.MeshBasicMaterial({color:c,fog:false}); m.userData.own=true; return m; }, rock=far(0x9aa4c4), snow=far(0xf4f6fb), mesa=far(0xc89a8a), mesaD=far(0xb08478);
@@ -19974,11 +20010,11 @@ function wwBuildTown(K){ const root=K.root, G=WWC.G, wood=wM(0x6a4426), dk=wM(0x
     { const p=grp(St,WWC.pump[0],0,WWC.pump[1]); mcyl(p,0.18,0.22,1.3,wM(0x3a5a4a),0,0.65,0,8); mb(p,0.12,0.12,0.6,wM(0x3a5a4a),0,1.25,-0.3); const h=mb(p,0.08,0.08,0.8,wM(0x2a2a2a),0,1.4,0.35); h.rotation.x=-0.5; K.pumpH=h; }
     K.trough=wwTrough(St,WWC.trough[0],WWC.trough[1],Math.PI/2); K.trough.children[1].visible=false; wwHitch(St,WWC.hitch[0],WWC.hitch[1]+0.9,Math.PI/2);
     { const b=grp(St,WWC.brush[0],0,WWC.brush[1]); mb(b,0.6,0.4,0.5,wM(0x6a4a2a),0,0.2,0); mb(b,0.35,0.08,0.15,wM(0xc8a060),0,0.45,0); }
-    wwFence(St,[[134,26],[152,26],[152,52],[134,52],[134,44]]); wwFence(St,[[134,34],[134,26]]); }
+    wwFence(root,[[134,26],[152,26],[152,52],[134,52],[134,44]]); wwFence(root,[[134,34],[134,26]]); }
   // the ranch: a windmill, cattle pens, a haystack
   { const R=grp(root,0,G,0), m=grp(R,WWC.mill[0],0,WWC.mill[1]); for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const l=mb(m,0.18,10,0.18,wM(0x8a8c94),a*0.9,5,b*0.9); l.rotation.z=a*0.08; l.rotation.x=-b*0.08; }
     mb(m,1.2,0.8,1.2,wM(0x6a6a70),0,10.3,0); K.mill=grp(m,0,10.4,-0.8); for(let i=0;i<12;i++){ const pv=grp(K.mill,0,0,0); pv.rotation.z=i*Math.PI/6; mb(pv,0.35,2.4,0.05,wM(0xd8d8d0),0,1.3,0); }
-    const tail=mb(m,0.05,1.2,1.8,wM(0xc8282a),0,10.4,1.3); wwFence(R,[[2,62],[28,62],[28,82],[2,82],[2,62]]); wwFence(R,[[22,44],[28,44],[28,58]]); mb(R,2.5,1.5,1.8,wM(0xe0c060),24,0.75,72);
+    const tail=mb(m,0.05,1.2,1.8,wM(0xc8282a),0,10.4,1.3); wwFence(root,[[2,62],[28,62],[28,82],[2,82],[2,62]]); wwFence(root,[[22,44],[28,44],[28,58]]); mb(R,2.5,1.5,1.8,wM(0xe0c060),24,0.75,72);
     K.cows=[0,1,2,3,4].map(i=>{ const M=animalModel('steer',['hereford','angus','longhorn','highland','hereford'][i]); R.add(M.g); return {M,x:6+i*4.5,z:66+(i%2)*8,hd:i,t:0,ph:0}; }); }
   // cactus, boulders and scrub across the desert (never on roads, buildings or the tracks)
   { const r=mulberry32(77); for(let n=0;n<90;n++){ const x=36+r()*122, z=2+r()*156; if(z>120&&z<143)continue; if(get(Math.floor(x),G-1,Math.floor(z))!==ID.sand||get(Math.floor(x),G,Math.floor(z))||get(Math.floor(x),G+1,Math.floor(z)))continue;
@@ -19989,12 +20025,11 @@ function wwBuildTown(K){ const root=K.root, G=WWC.G, wood=wM(0x6a4426), dk=wM(0x
       for(let k=0;k<3+Math.floor(r()*4);k++){ const h=1.0+r()*1.1, px=(r()-0.5)*0.7, pz=(r()-0.5)*0.7, b=mb(g,0.05,h,0.05,r()<0.5?st:st2,px,h/2,pz); b.rotation.z=(r()-0.5)*0.25; b.rotation.x=(r()-0.5)*0.25;
         if(r()<0.45)mb(g,0.11,0.32,0.11,hd,px+b.rotation.z*-h*0.5,h-0.05,pz+b.rotation.x*h*0.5); } } }
   // the stagecoach that drives up and down Main Street
-  { const c=K.coach={g:grp(root,80.5,G,104),z:104,dir:-1,turn:0,ph:0}, b=grp(c.g,0,0,1.6); mb(b,2,1.8,3.2,wM(0x6a1a14),0,1.9,0); mb(b,2.1,0.15,3.3,wM(0x2a1a10),0,2.85,0); mb(b,1.6,0.5,0.7,wM(0x2a1a10),0,2.2,-1.9);
+  { const c=K.coach={g:grp(root,80.5,G,104),z:104,dir:-1,turn:0,ph:0,col:wwCol(80.5,104,1.15,3.4,0,G,3.2)}, b=grp(c.g,0,0,1.6); mb(b,2,1.8,3.2,wM(0x6a1a14),0,1.9,0); mb(b,2.1,0.15,3.3,wM(0x2a1a10),0,2.85,0); mb(b,1.6,0.5,0.7,wM(0x2a1a10),0,2.2,-1.9);
     for(const s of [-1,1]){ mb(b,0.04,0.7,0.9,wG(0x2a2a30),s*1.01,2.2,0); for(const z of [-1.1,1.2]){ const w=mcyl(b,0.75,0.75,0.12,wM(0xd8a830),s*1.08,0.75,z,14); w.rotation.z=Math.PI/2; } } mb(b,0.1,0.1,2.4,dk,0,0.7,-3);
     c.horses=[-0.6,0.6].map(s=>{ const M=animalModel('horse',s<0?'bay':'chestnut'); M.g.position.set(s,0,-2.4); c.g.add(M.g); return M; }); c.driver=odPerson(b,0,2.4,-1.9,0,mxLook(wwFolkLook(11))); odSit(c.driver); }
   // tumbleweeds, and hawks circling over town
-  K.weeds=[0,1,2].map(i=>{ const m=new THREE.Mesh(new THREE.IcosahedronGeometry(0.5,1),new THREE.MeshLambertMaterial({color:0xa07a44,wireframe:true})); m.material.userData.own=true; root.add(m); return {m,x:-10,z:0,v:0,y:0,vy:0,t:i*7}; });
-  K.birds=[0,1].map(i=>{ const g=grp(root,80,G+30,70); for(const s of [-1,1]){ const w=mb(g,1.2,0.06,0.35,wM(0x3a2a1a),s*0.6,0,0); w.rotation.z=-s*0.25; } mb(g,0.2,0.15,0.6,wM(0x3a2a1a),0,0,0); return {g,a:i*3,r:24+i*10}; });
+  K.weeds=[0,1,2].map(i=>{ const m=wwWeed(i*31+5); root.add(m); return {m,x:-10,z:0,v:0,y:0,vy:0,t:i*7,ax:new THREE.Vector3(1,0,0),q:0,g:0,gt:0,sx:0}; });
   // mailboxes for the Mail Rider job
   K.mbox={}; for(const k in WW_MAIL){ const [n,[x,z]]=WW_MAIL[k]; const g=grp(root,x,G,z); mb(g,0.1,1.0,0.1,dk,0,0.5,0); mb(g,0.3,0.25,0.45,wM(0x2a4a8a),0,1.1,0); const fl=mb(g,0.04,0.2,0.04,wM(0xd8202a),0.17,1.2,0.1); const env=mb(g,0.5,0.32,0.04,wG(0xfff2c0),0,1.9,0); env.visible=false; K.mbox[k]={g,env}; } }
 // --- data
@@ -20017,7 +20052,7 @@ const WW_MAIL={hotel:['the Silver Creek Hotel',[71.6,95.6]],store:['Hutch\'s Gen
 const WW_ODD=[['odd_penny','👁️ The hotel clerk\'s eyes flashed blue.'],['odd_clock','🕰️ The town clock ran backwards.'],['odd_plink','🎹 The piano player knows exactly 4,096 songs.'],['odd_folk','🤖 A townsperson froze and said "bzzt".'],['odd_hum','🔊 A machine hums under the Hollister Ranch.']];
 const WW_STEPS=[['c1_arrive','Arrive in Silver Creek'],['c1_checkin','Check in at the hotel and get your room key'],['c1_room','Find Room 3 upstairs'],['c1_outfit','Pick a cowboy outfit at the wardrobe'],['c1_store','Visit the General Store'],
   ['c1_street','Walk up Main Street to the town clock'],['c1_saloon','Order a soda at the Dusty Spur'],['c1_sheriff','Meet the sheriff'],['c1_horse','Rent a horse at the Livery Stable'],['c1_ride','Ride out to the Hollister Ranch windmill'],['ch1','Tell the sheriff about your day']];
-const WW_CHAT=['Howdy, stranger! Lovely day for it.','The sarsaparilla at the Dusty Spur is the best in the territory.','Watch out for tumbleweeds. One knocked my hat clean off last Tuesday.','They say the old mine at Golden Gulch goes right through the mountain.',
+const WW_CHAT=['Howdy, stranger! Lovely day for it.','These mice! They chewed a hole clean through my good Sunday hat.','Mice in the flour, mice in the boots... I swear this town has more mice than people.','Mind the rattlers out past the bank. Hear a buzz, back away slow.','Gopher snakes are friends: they eat the mice. Rattlesnakes are NOT friends.','Did you meet Scout? Sits outside Hutch\'s every day. Best dog in the territory.','Hear that hooting at night? That\'s the barn owl. Best mouser in Silver Creek, after Tumbleweed.','The sarsaparilla at the Dusty Spur is the best in the territory.','Watch out for tumbleweeds. One knocked my hat clean off last Tuesday.','They say the old mine at Golden Gulch goes right through the mountain.',
   'The train only comes through a few times a day. Rockslide up the line.','Have you tried Mabel\'s rock candy? Mind your teeth!','My cousin swears she saw lights moving out in the desert last night.','Sheriff Boone\'s a good man. Grumpy before breakfast.',
   'Clem at the stable can calm any horse in the West.','The town clock\'s been a bit... odd lately.','Welcome to Silver Creek! Population 212 and a half. The half is a very small fellow.','Big Otto made the bell for the town hall. It goes "dong". He wanted "ding".'];
 // --- saving
@@ -20291,8 +20326,8 @@ function buildWwLife(){ clearWwLife(); const root=new THREE.Group(); scene.add(r
   for(const k of ['plink'])K.ppl[k].sit=1; for(const k of ['penny','fenwick','mabel','ruby','quill','jo'])K.ppl[k].tr=3.6;
   if(!D.c1_arrive&&!demo){ const b=K.ppl.barnaby; b.g.position.set(83.6,G+1,125.6); }
   // townsfolk: walkers on the boardwalks and streets (one is a robot), and folks resting in the rocking chairs
-  WW_FOLK.forEach((path,i)=>{ const a=odPerson(root,path[0][0],G,path[0][1],0,mxLook(wwFolkLook(i))); a.nm=WW_FOLKN[i]; a.path=path; a.wi=1; a.chat=i*3; a.walk=1; if(i===4){ a.robot=1; wwEyes(a,0xff4a3a); a.gl=14; } K.folk.push(a); K.speak.push(a); });
-  WW_FOLKSIT.forEach(([x,z,ry,pf],i)=>{ const a=odPerson(root,x,G+(pf?1:0)-0.27,z,ry,mxLook(wwFolkLook(7+i))); odSit(a); a.nm=WW_FOLKN[7+i]; a.chat=i*5+1; a.sit=1; K.folk.push(a); K.speak.push(a); });
+  WW_FOLK.forEach((path,i)=>{ const a=odPerson(root,path[0][0],G,path[0][1],0,mxLook(wwFolkLook(i,WW_FOLKN[i]))); a.nm=WW_FOLKN[i]; a.path=path; a.wi=1; a.chat=i*3; a.walk=1; if(i===4){ a.robot=1; wwEyes(a,0xff4a3a); a.gl=14; } K.folk.push(a); K.speak.push(a); });
+  WW_FOLKSIT.forEach(([x,z,ry,pf],i)=>{ const a=odPerson(root,x,G+(pf?1:0)-0.27,z,ry,mxLook(wwFolkLook(7+i,WW_FOLKN[7+i]))); odSit(a); a.nm=WW_FOLKN[7+i]; a.chat=i*5+1; a.sit=1; K.folk.push(a); K.speak.push(a); });
   // the saloon's customers (three always there; all six during a Soda Jerk shift)
   K.cust=WW_SEATS.map(([x,z,ry],i)=>{ const st=i>=4; if(!st)wwChair(root,x,G,z,ry); const a=odPerson(root,x,G+(st?0:-0.27),z,ry,mxLook(wwFolkLook(i+3))); odSit(a); a.nm='Customer'; a.g.visible=i<3; K.speak.push(a); return a; });
   // the corral horses for rent
@@ -20332,11 +20367,17 @@ function wwPeopleTick(K,dt){ const me=pl.p, b=K.ppl.barnaby;
   K.cust.forEach((a,i)=>{ if(a.g.visible)a.R.head.rotation.y=Math.sin(K.t*0.5+i)*0.3; }); }
 function wwTick(dt){ const K=wwK; K.t+=dt; const t=K.t, play=!demo&&onWestern(), me=pl.p, D=K.done, G=WWC.G;
   if(K.cine)wwCineTick(K,dt); if(!wwK)return; wwTrainTick(K,dt);
-  wwCoachTick(K,dt);
+  wwCoachTick(K,dt); if(play&&K.cols&&!K.cine&&!fly){ if(K.ride){ const a=K.ride, x=a.p[0], z=a.p[2]; wwPush(K,a.p,0.65); pl.p[0]+=a.p[0]-x; pl.p[2]+=a.p[2]-z; } else wwPush(K,pl.p,0.3); }
   // tumbleweeds blowing down Main Street
-  for(const w of K.weeds){ if(w.x<0){ w.t-=dt; if(w.t<=0){ w.x=77+Math.random()*7; w.z=20; w.v=2.5+Math.random()*2; w.y=0; w.vy=0; } w.m.visible=false; continue; } w.m.visible=true; w.z+=w.v*dt; w.vy-=14*dt; w.y+=w.vy*dt; if(w.y<0){ w.y=0; w.vy=2+Math.random()*2.5; }
-    w.m.position.set(w.x,G+0.5+w.y,w.z); w.m.rotation.x+=w.v*dt*2; if(w.z>112){ w.x=-10; w.t=6+Math.random()*10; } }
-  K.mill.rotation.z+=dt*1.6; for(const b of K.birds){ b.a+=dt*0.15; b.g.position.set(80+Math.cos(b.a)*b.r,G+28+Math.sin(b.a*0.7)*2,70+Math.sin(b.a)*b.r); b.g.rotation.y=-b.a; b.g.rotation.z=Math.sin(t*2+b.r)*0.15; }
+  // tumbleweeds: pushed along in gusts, they stall, lurch, hop unevenly and wobble round a tilted axis because they're lopsided
+  for(const w of K.weeds){ if(w.x<0){ w.t-=dt; if(w.t<=0){ w.x=77+Math.random()*7; w.z=20; w.v=1.5; w.y=0; w.vy=0; w.gt=0; } w.m.visible=false; continue; } w.m.visible=true;
+    w.gt-=dt; if(w.gt<=0){ w.gt=0.6+Math.random()*2.2; w.g=Math.random()<0.2?0.3:2+Math.random()*4.5; w.sx=(Math.random()-0.5)*1.6; } // a new gust (sometimes almost nothing)
+    const lop=0.55+0.45*Math.sin(w.q*1.7)+0.25*Math.sin(w.q*3.1+1); w.v+=(w.g*lop-w.v)*Math.min(1,dt*1.8); // it catches on its flat side, then tips over and rolls fast
+    w.z+=w.v*dt; w.x+=(w.sx*w.v*0.3+Math.sin(w.q*0.9)*0.4)*dt; w.x=Math.max(75.5,Math.min(84.5,w.x));
+    w.vy-=14*dt; w.y+=w.vy*dt; if(w.y<0){ w.y=0; w.vy=w.v>2.5&&Math.random()<0.7?0.8+Math.random()*w.v*0.9:0; }
+    w.q+=w.v*dt*1.6; w.ax.set(1,Math.sin(w.q*0.7)*0.5,Math.sin(w.q*0.43)*0.6+w.sx*0.3).normalize(); w.m.rotateOnWorldAxis(w.ax,w.v*dt*1.9);
+    w.m.position.set(w.x,G+0.48+w.y,w.z); if(w.z>112){ w.x=-10; w.t=6+Math.random()*10; } }
+  K.mill.rotation.z+=dt*1.6;
   K.flag.rotation.y=Math.sin(t*2.2)*0.25; if(K.clockBack>0){ K.clockBack-=dt; K.cOff-=dt*7; } const ct=(K.clock||0)+K.cOff; K.hands[0].rotation.z=-(ct/720)*Math.PI*2; K.hands[1].rotation.z=-(ct/60)*Math.PI*2;
   for(const s of K.swing){ const near=Math.hypot(me[0]-70.2,me[2]-54.5)<1.9&&me[1]<G+3; s.a=(s.a||0)+((near?1.25:0)-(s.a||0))*Math.min(1,dt*6); s.pv.rotation.y=(s.s?-1:1)*(s.a+(near?0:Math.sin(t*6)*0.05*Math.exp(-((t*1)%3)))); }
   K.rockers.forEach((r,i)=>r.rotation.x=Math.sin(t*1.4+i)*0.07); if(K.pumpT>0){ K.pumpT-=dt; K.pumpH.rotation.x=-0.5+Math.sin(t*14)*0.4; }
@@ -20347,7 +20388,7 @@ function wwTick(dt){ const K=wwK; K.t+=dt; const t=K.t, play=!demo&&onWestern(),
   for(const k in K.mbox){ const e=K.mbox[k].env; if(e.visible){ e.rotation.y+=dt*2; e.position.y=1.9+Math.sin(t*3)*0.1; } }
   // Professor Plink plays the piano when you're in the saloon
   if(play&&wwIn('saloon')){ K.pianoT=(K.pianoT||0)-dt; if(K.pianoT<=0){ const M=[523,587,659,784,880,784,659,587,523,659,784,1047], n=(K.pn=(K.pn||0)+1); K.pianoT=0.32; const f=M[n%M.length]; snd(()=>{ tone('triangle',f,f,0.3,0.03); if(n%4===0)tone('triangle',f/2,f/2,0.6,0.025); }); } }
-  wwPeopleTick(K,dt); wwFolkTick(K,dt,play); wwWorkTick(K,dt); wwAnimalsTick(K,dt); wwVisitTick(K,dt);
+  wwPeopleTick(K,dt); wwFolkTick(K,dt,play); wwWorkTick(K,dt); wwAnimalsTick(K,dt); wwWildTick(K,dt); wwVisitTick(K,dt);
   if(play&&!K.cine){ K.clock=(K.clock||0)+dt;
     if(D.c1_checkin&&!D.c1_room&&wwIn('hotel')&&me[1]>G+4&&me[0]<55&&me[2]>87){ wwRoom(K); }
     if(D.c1_store&&!D.c1_street&&Math.hypot(me[0]-WWC.clock[0],me[2]-WWC.clock[1])<5&&me[1]<G+3)wwClockArrive(K);
@@ -20374,6 +20415,7 @@ function wwAction(){ const K=wwK; if(!K||!onWestern()||demo)return null; if(hwCv
   if(me[1]<G+3&&near(80.5,21.6,2.4))return {label:'🕰️ Read the clock\'s plaque',fn:()=>wwClockRead(K)};
   if(K.hz&&!K.ride&&near(K.hz.p[0],K.hz.p[2],2.3)&&Math.abs(K.hz.p[1]-me[1])<2)return {label:'🐴 Get on '+WW_HORSES[K.horse.k].n,fn:()=>{ if(K.bag.carrot>0)wwHorseMenu(K); else wwMount(K); }};
   if(K.hz&&near(WWC.brush[0],WWC.brush[1],1.8)&&Math.hypot(K.hz.p[0]-WWC.hitch[0],K.hz.p[2]-WWC.hitch[1])<4)return {label:'🪮 Brush '+WW_HORSES[K.horse.k].n,fn:()=>{ const k=K.horse.k; if(K.t-(K.brushT||-99)<20){ toast('🪮 '+WW_HORSES[k].n+' is already shiny! Try again in a little while.'); return; } K.brushT=K.t; K.bond[k]=Math.min(10,(K.bond[k]||0)+0.5); wwSave(); const a=K.hz; burst(a.p[0]-0.5,a.p[1]+1.4,a.p[2]-0.5,new THREE.Color(0xfff2a0),10); sfx('place'); toast('🪮 Brush brush brush. '+WW_HORSES[k].n+' leans into it happily. (+½ ❤️)'); }};
+  if(K.dog&&near(K.dog.x,K.dog.z,2)&&me[1]<G+3)return {label:'🐶 Pet Scout',fn:()=>{ const d=K.dog; d.wag=6; d.bark=0.3; burst(d.x-0.5,G+0.8,d.z-0.5,new THREE.Color(1,0.85,0.4),8); if(!K.found.scout){ K.found.scout=1; wwSave(); hwConvo([[null,'🐶 Scout thumps his tail on the boardwalk and leans his whole shaggy head into your hand.'],[null,'Everybody in Silver Creek knows Scout. He sits outside Hutch\'s store every day, hoping for scraps. Folks say he has the best nose in the territory... and that he\'d follow anyone to the ends of the earth for a good steak.']]); } else toast('🐶 Woof! Scout\'s tail is going a mile a minute.'); }};
   if(K.cat&&near(K.cat.x,K.cat.z,1.9)&&me[1]<G+3)return {label:'🐱 Pet Tumbleweed the barn cat',fn:()=>{ const c=K.cat; c.pause=Math.max(c.pause,5); burst(c.x-0.5,G+0.6,c.z-0.5,new THREE.Color(1,0.4,0.55),8); snd(()=>{ for(let i=0;i<6;i++)noise(120,0.25,0.05,'lowpass'); }); if(!K.found.cat){ K.found.cat=1; wwSave(); hwNote('🐱 Tumbleweed, the barn cat, purrs and bumps your hand. She belongs to everybody in Silver Creek, and nobody, and she likes it that way.'); } else toast('🐱 Purrrrr...'); }};
   let best=null, bd=1e9; for(const a of all){ const d=dist(a); if(d<(a.tr||3.2)&&d<bd){ bd=d; best=a; } }
   if(best)return {label:'💬 Talk to '+(best.nm==='Customer'?'the customer':best.nm),fn:()=>wwPersonTalk(K,best)};
@@ -20410,8 +20452,8 @@ const WW_WORKERS=[
   ['Rufus Bell',10,76.2,18.4,-0.27,0,'read',['Waiting to see the mayor about my fence. Been waiting since Tuesday.','The newspaper says it\'ll be sunny. It\'s always sunny. Great newspaper.'],2,'paper'],
   ['Opal Whitaker',13,59,99,-0.27,-Math.PI/2,'eat',['The hotel\'s flapjacks are the best in the territory!','I came for a week. That was three years ago.'],2],
   ['Horace Lindqvist',16,65.5,101.5,-0.27,Math.PI/2,'eat',['A traveling salesman. I sell buttons. Need any buttons?','Penny at the desk remembered my name before I said it. Odd.'],2],
-  ['Daisy Ruiz',{skin:'#c8946a',eyes:'#2a1a10',hair:'bun',hairC:'#141010',top:'long',topC:'#3a5a8a',bottom:'dress',bottomC:'#e8e2d8',shoes:'shoes',shoeC:'#1a1a1a'},64,95.5,0,0,'sweep',['Swept this lobby three times today. The desert keeps coming in!','Mind the dust bunnies. They\'re the only bunnies in Silver Creek.'],0,'broom',[[63,95.5],[66.5,95.5],[66.5,98],[63,98]]],
-  ['Ezra Cole',17,64,68.6,0,0,'browse',['Just looking, thanks! Do you think this hat makes me look taller?','They\'re out of pickles again. A tragedy.'],0,null,[[60.5,68.6],[65.5,68.6],[65.5,77.4],[60.5,77.4]]],
+  ['Daisy Ruiz',{skin:'#c8946a',eyes:'#2a1a10',hair:'bun',hairC:'#141010',top:'long',topC:'#3a5a8a',bottom:'dress',bottomC:'#e8e2d8',shoes:'shoes',shoeC:'#1a1a1a'},64,95.5,0,0,'sweep',['Swept this lobby three times today. The desert keeps coming in!','Mind the dust bunnies. They\'re the only bunnies in Silver Creek.','A mouse ran right over my broom this morning! I screamed so loud the train whistled back.'],0,'broom',[[63,95.5],[66.5,95.5],[66.5,98],[63,98]]],
+  ['Ezra Cole',17,64,68.6,0,0,'browse',['Just looking, thanks! Do you think this hat makes me look taller?','They\'re out of pickles again. A tragedy.','Mabel says mice got into the cracker barrel. I am not buying crackers this week.'],0,null,[[60.5,68.6],[65.5,68.6],[65.5,77.4],[60.5,77.4]]],
   ['Lefty McGraw',18,66.4,51.6,-0.27,-Math.PI/2,'think',['Shh! I\'m thinking. Checkers is a very serious game.','I\'ve been losing to Grandma Vee for forty years.'],1],
   ['Grandma Vee',{skin:'#d8a880',eyes:'#3a2a1a',hair:'bun',hairC:'#e8e8e0',top:'long',topC:'#7a3a5a',bottom:'dress',bottomC:'#3a2a3a',shoes:'shoes',shoeC:'#1a1a1a',glasses:'round'},68.6,51.6,-0.27,Math.PI/2,'think',['King me, Lefty. KING ME.','Forty years, never lost. I don\'t intend to start now.'],1],
   ['Clara Nichols',19,66.2,28.2,0,Math.PI/2,'wait',['Sending a telegram to my sister in Golden Gulch. Ten words or less!','Mr. Quill says the telegraph clicks at night with nobody sending. Spooky!'],0],
@@ -20421,8 +20463,8 @@ const WW_WORKERS=[
   ['Jasper Finch',21,93,63,0,0,'carry',['Jasper Finch, Roz\'s apprentice. These crates say ENERGY CELLS. They hum a little.','Roz says the blasters are totally harmless. They only zap targets and machines.'],0,'crate',[[93,63],[95.5,67.6]]],
   ['Mr. & Mrs. Pennywhistle',22,76,116,-0.27,0,'read',['Waiting for the next train. We\'re off to see the ocean!','The stationmaster says the train is always on time. Mostly.'],2,'paper'],
   ['Lucas Moreno',23,84,120,-0.27,0,'wait',['I missed the last train. I was buying rock candy. Worth it.'],2],
-  ['Sam Hollister',24,12.5,54.5,0,Math.PI/2,'fork',['Sam Hollister. I pitch the hay, Pa fixes the fences, Ma runs everything.','Something knocked over the feed bins last night. Weren\'t no coyote. Coyotes don\'t leave bolts behind.'],0,'fork'],
-  ['Mae Hollister',{skin:'#e0b090',eyes:'#3a2a1a',hair:'braids',hairC:'#8a4a1a',top:'long',topC:'#c87a2a',bottom:'dress',bottomC:'#e8dcc0',shoes:'boots',shoeC:'#3a2414'},9.2,21.6,0,Math.PI/2,'cook',['Mae Hollister. Stew\'s on! Wipe your boots.','Hank won\'t stop talking about that hum under the ranch. I\'m more worried about the missing steers.'],0,'spoon']];
+  ['Sam Hollister',24,12.5,54.5,0,Math.PI/2,'fork',['Sam Hollister. I pitch the hay, Pa fixes the fences, Ma runs everything.','Something knocked over the feed bins last night. Weren\'t no coyote. Coyotes don\'t leave bolts behind.','Mice in the grain bin again! Tumbleweed gets a few, and that barn owl gets more, but there\'s always another.'],0,'fork'],
+  ['Mae Hollister',{skin:'#e0b090',eyes:'#3a2a1a',hair:'braids',hairC:'#8a4a1a',top:'long',topC:'#c87a2a',bottom:'dress',bottomC:'#e8dcc0',shoes:'boots',shoeC:'#3a2414'},9.2,21.6,0,Math.PI/2,'cook',['Mae Hollister. Stew\'s on! Wipe your boots.','Hank won\'t stop talking about that hum under the ranch. I\'m more worried about the missing steers.','See a mouse in my kitchen, holler. See a gopher snake, leave it be: it eats the mice. See a rattler, RUN.'],0,'spoon']];
 const WW_VISIT=[['Bartholomew Quince','a traveling salesman','Fine afternoon! I sell the finest buttons west of anywhere.'],['Josephine Starr','a tourist from back East','My first time in the West! Is it always this dusty?'],['Cyrus Wainwright','a mining engineer','Off to Golden Gulch soon. They say the old mine goes right through the mountain.'],['Lila Brightwater','a photographer','I take pictures for the newspaper. Smile! ...Hold still for ten seconds.'],
   ['Ned Okonkwo','a cattle buyer','Here to buy steers from the Hollister Ranch. Though I hear they\'ve gone missing...'],['Prudence Gale','a schoolteacher','Visiting my cousin. Silver Creek is lovely! A bit... quiet.'],['Augustus Pike','Barnaby\'s uncle','Barnaby Pike\'s uncle! Has he dropped anyone\'s bags today?'],['Rosalind Vane','a traveling singer','I\'m singing at the Dusty Spur tonight, if Professor Plink knows my song.']];
 const WW_DOORS=[[[71.5,92.5],[67,92.5]],[[71.5,54.5],[68,54.5]],[[71.5,72],[67.5,72]],[[88.5,80],[92,80]],[[88.5,96],[92,96]],[[80,111.4],[80,114.5]],[[71.5,31],[68,31]]]; // outside, inside
@@ -20436,20 +20478,22 @@ function wwWorkersBuild(K){ const root=K.root, G=WWC.G, wood=wM(0x6a4426), dk=wM
     for(let i=0;i<3;i++){ mb(T,0.7,1.5,0.6,wM(0x6a6a64),73.5,0.75,10.2+i*0.75); for(let j=0;j<3;j++)msph(T,0.04,gold,73.86,0.4+j*0.45,10.2+i*0.75); }
     { const b=grp(T,77,0,18.6); mb(b,3,0.1,0.6,wood,0,0.45,0); mb(b,3,0.6,0.1,wood,0,0.8,0.28); } { const b=grp(T,84.5,0,18.6); mb(b,3,0.1,0.6,wood,0,0.45,0); mb(b,3,0.6,0.1,wood,0,0.8,0.28); }
     wwSign(T,['SILVER CREEK','TOWN MAP · EST. 1871'],80.5,3.1,9.04,0,3.6,1.6,'#e8d8b0','#5a2a10'); wwSign(T,['TOWN NOTICES','Fence permits Tuesdays','Lost: one steer (ask Hank)'],86.96,2.2,15,-Math.PI/2,2.2,1.1,'#f2ead8','#3a1a0a'); }
+  for(const [x,z,hx,hz,h] of [[80.5,11.6,1.5,0.62,0.95],[75.5,13.6,0.8,0.5,1.1],[85.5,13.6,0.8,0.5,0.85],[73.5,10.95,0.35,1.1,1.5],[77,18.6,1.5,0.32,1.1],[84.5,18.6,1.5,0.32,1.1],[7.9,21.6,0.5,0.5,1.3]])wwCol(x,z,hx,hz,0,G,h);
   // the farmhouse: a stove with a pot, a table and chairs, a rug
   { const F=grp(root,0,G,0); mb(F,1,1,1,wM(0x2a2a2e),7.9,0.5,21.6); mcyl(F,0.06,0.06,2.4,wM(0x2a2a2e),7.9,2.2,21.6,6); mcyl(F,0.3,0.26,0.3,wM(0x4a4a50),8.1,1.15,21.6,10); K.pot=mcyl(F,0.27,0.27,0.03,wM(0xa0602a),8.1,1.31,21.6,10);
     wwTable(F,12.5,0,25,0xe8dcc0); for(const [dx,ry] of [[-1,-Math.PI/2],[1,Math.PI/2]])wwChair(F,12.5+dx,0,25,ry); mb(F,3,0.02,2,wM(0x8a2a2a),12.5,0.01,25); }
   // the barn: a pitchfork pile of hay is already there; a cart of hay outside
   wwWagon(root,20,33,Math.PI/2);
   // the people at work
-  K.work=WW_WORKERS.map(([n,lk,x,z,yo,ry,work,lines,sit,prop,path],i)=>{ const L=typeof lk==='number'?wwFolkLook(lk):Object.assign({},wwFolkLook(i),lk), a=odPerson(root,x,G+yo,z,ry,mxLook(L)); a.nm=n; a.lines=lines; a.work=work; a.sit=sit; a.wp=path||null; a.wi=1; a.pz=0; a.home=[x,G+yo,z,ry];
+  K.work=WW_WORKERS.map(([n,lk,x,z,yo,ry,work,lines,sit,prop,path],i)=>{ const L=typeof lk==='number'?wwFolkLook(lk,n):Object.assign({},wwFolkLook(i,n),lk), a=odPerson(root,x,G+yo,z,ry,mxLook(L)); a.nm=n; a.lines=lines; a.work=work; a.sit=sit; a.wp=path||null; a.wi=1; a.pz=0; a.home=[x,G+yo,z,ry];
     if(sit){ odSit(a); if(sit===1&&work!=='sulk')wwChair(root,x,G,z,ry); } if(prop)a.prop=wwProp(a,prop); K.speak.push(a); return a; });
   // chickens in the yard by the barn, and the barn cat
   K.hens=[0,1,2,3,4,5].map(i=>{ const M=animalModel('chicken',i%3?'white':'brown'); root.add(M.g); return {M,x:23+(i%3)*2,z:46+i*1.8,hd:i*1.3,t:i*0.7,go:false,ph:0,peck:0}; });
   { const M=petMesh({kind:'cat',breed:'mixed',size:1,col:['#d8883a','#f2e2c8','#1a1a1a'],pat:'belly',coat:'short',seed:7}); M.mat.userData.own=true; root.add(M.g); M.by=M.body.position.y;
     K.cat={M,x:73.8,z:96,wi:0,pause:3,sit:false,path:[[73.8,100],[73.8,46],[78,44],[88.4,44.5],[100,43],[108.5,43.2],[100,43],[88.4,46],[88.4,100],[84,105],[76,105]]}; M.g.position.set(73.8,G,96); }
+  wwWildBuild(K);
   // the stagecoach starts at the station stop
-  const c=K.coach; c.i=3; c.x=86; c.z=108.6; c.ry=Math.PI/2; c.wait=6; c.hid=0; c.g.position.set(c.x,G,c.z); c.g.rotation.y=c.ry; K.vis=[]; }
+  const c=K.coach; c.i=3; c.x=86; c.z=108.6; c.ry=Math.PI/2; c.wait=6; c.hid=0; c.g.position.set(c.x,G,c.z); c.g.rotation.y=c.ry; K.vis=[]; WWCOL=null; }
 function wwProp(a,k){ const g=new THREE.Group(); a.R.armR.add(g); g.position.set(0,-0.68,-0.1); const m=wM;
   if(k==='pen')mb(g,0.03,0.03,0.25,m(0x1a1a1a),0,0,-0.05); if(k==='stamp'){ mb(g,0.12,0.14,0.12,m(0x5a2e14),0,0,0); mb(g,0.16,0.04,0.16,m(0x8a1a14),0,-0.08,0); }
   if(k==='paper'){ g.position.set(0.2,-0.66,-0.18); mb(g,0.6,0.42,0.02,m(0xf2ead8),0,0.05,0); }
@@ -20493,13 +20537,14 @@ function wwAnimalsTick(K,dt){ const G=WWC.G, t=K.t, me=pl.p;
     if(h.go){ const nx=h.x-Math.sin(h.hd)*1.1*dt, nz=h.z-Math.cos(h.hd)*1.1*dt; if(nx>22.6&&nx<27.6&&nz>44.6&&nz<57.6){ h.x=nx; h.z=nz; h.ph+=dt*9; } else h.hd+=Math.PI*dt*2; }
     const M=h.M; M.g.position.set(h.x,G,h.z); M.g.rotation.y=h.hd; M.legs.forEach((l,i)=>l.rotation.x=h.go?(i?-1:1)*Math.sin(h.ph)*0.6:0); if(M.neck)M.neck.rotation.x=M.n0-(h.peck&&Math.sin(t*8+h.x)>0?0.9:0); }
   const c=K.cat; if(!c)return; const M=c.M;
+  if(wwCatHunt(K,c,dt)){ M.g.position.set(c.x,G,c.z); return; }
   if(c.pause>0){ c.pause-=dt; if(!c.sit&&c.pause>1.5){ c.sit=true; petSitPose(M); } M.legs.forEach(l=>l.rotation.x=0); if(M.tail)M.tail.rotation.y=Math.sin(t*2)*0.4; if(c.pause<=0&&c.sit){ c.sit=false; M.body.rotation.x=0; M.body.position.y=M.by; } }
   else { const w=c.path[c.wi], dx=w[0]-c.x, dz=w[1]-c.z, d=Math.hypot(dx,dz); if(d<0.2){ c.wi=(c.wi+1)%c.path.length; if(Math.random()<0.4)c.pause=3+Math.random()*6; }
     else { const s=Math.min(d,1.5*dt); c.x+=dx/d*s; c.z+=dz/d*s; const ry=Math.atan2(-dx,-dz); M.g.rotation.y+=(((ry-M.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*6); c.ph=(c.ph||0)+dt*10; M.legs.forEach((l,i)=>l.rotation.x=(i===0||i===3?1:-1)*Math.sin(c.ph)*0.5); } }
   M.g.position.set(c.x,G,c.z); }
 // the stagecoach drives its route; it waits for anyone in its way, drops visitors off at the station and picks up folks who are leaving
 function wwCoachTick(K,dt){ const c=K.coach, G=WWC.G, me=pl.p, R=WW_ROUTE;
-  if(c.hid>0){ c.hid-=dt; c.g.visible=false; if(c.hid<=0){ c.i=1; c.x=R[0][0]; c.z=R[0][1]; c.ry=Math.PI/2; } return; }
+  if(c.hid>0){ c.hid-=dt; c.g.visible=false; if(c.col)c.col.y0=c.col.y1=-99; if(c.hid<=0){ c.i=1; c.x=R[0][0]; c.z=R[0][1]; c.ry=Math.PI/2; } return; }
   c.g.visible=true; let v=0;
   if(c.wait>0){ c.wait-=dt; const w=R[c.i-1]&&R[c.i-1][2]; if(w==='pick'&&K.vis.some(q=>q.st==='board')&&c.wait<0.2)c.wait=0.2; }
   else { const w=R[c.i], dx=w[0]-c.x, dz=w[1]-c.z, d=Math.hypot(dx,dz), fx=-Math.sin(c.ry), fz=-Math.cos(c.ry);
@@ -20507,13 +20552,13 @@ function wwCoachTick(K,dt){ const c=K.coach, G=WWC.G, me=pl.p, R=WW_ROUTE;
     const blocked=(!demo&&inWay(me))||K.vis.some(q=>inWay([q.a.g.position.x,q.a.g.position.y,q.a.g.position.z]));
     v=blocked?0:c.x>110||c.x<0?9:4; if(d<0.4){ c.i++; if(w[2])wwCoachStop(K,w[2]); if(c.i>=R.length){ c.hid=25+Math.random()*35; for(const q of K.vis)if(q.st==='ride'){ q.st='gone'; } return; } }
     else { const s=Math.min(d,v*dt); c.x+=dx/d*s; c.z+=dz/d*s; const ry=Math.atan2(-dx,-dz); c.ry+=(((ry-c.ry+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*3.2); } }
-  c.g.position.set(c.x,G,c.z); c.g.rotation.y=c.ry; c.ph+=dt*v*1.6; for(const M of c.horses)M.legs.forEach((l,i)=>l.rotation.x=(i===0||i===3?1:-1)*Math.sin(c.ph)*(v?0.5:0));
+  c.g.position.set(c.x,G,c.z); c.g.rotation.y=c.ry; if(c.col){ const o=c.col; o.c=Math.cos(c.ry); o.s=Math.sin(c.ry); o.x=c.x+Math.sin(c.ry)*-0.1; o.z=c.z+Math.cos(c.ry)*-0.1; o.y0=G; o.y1=G+3.2; } c.ph+=dt*v*1.6; for(const M of c.horses)M.legs.forEach((l,i)=>l.rotation.x=(i===0||i===3?1:-1)*Math.sin(c.ph)*(v?0.5:0));
   if(v>0&&Math.hypot(c.x-me[0],c.z-me[2])<25){ const st=Math.floor(c.ph/Math.PI); if(st!==c.clop){ c.clop=st; snd(()=>noise(800,0.04,0.035,'bandpass')); } } }
 function wwCoachStop(K,k){ const c=K.coach;
   if(k==='drop'){ c.wait=6; const n=K.vis.filter(q=>q.st!=='gone').length; if(n<4&&Math.random()<0.75)for(let j=0,m=1+(Math.random()<0.4?1:0);j<m;j++)wwVisitor(K,'in',j); }
   if(k==='ranch'){ c.wait=4; if(K.vis.filter(q=>q.st!=='gone').length<5&&Math.random()<0.6)wwVisitor(K,'out',0); }
   if(k==='pick'){ c.wait=K.vis.some(q=>q.st==='board'||q.st==='walk'&&q.dir==='out')?12:3; } }
-function wwVisitor(K,dir,j){ const G=WWC.G, V=WW_VISIT[Math.floor(Math.random()*WW_VISIT.length)], D=WW_DOORS[Math.floor(Math.random()*WW_DOORS.length)], L=wwFolkLook(25+Math.floor(Math.random()*40));
+function wwVisitor(K,dir,j){ const G=WWC.G, V=WW_VISIT[Math.floor(Math.random()*WW_VISIT.length)], D=WW_DOORS[Math.floor(Math.random()*WW_DOORS.length)], L=wwFolkLook(25+Math.floor(Math.random()*40),V[0]);
   let path, start; if(dir==='in'){ start=[85+j*1.2,110.6]; path=[[86,106.5],[D[0][0]<80?74.2:85.8,105.5],[D[0][0]<80?74.2:85.8,D[0][1]],D[0],D[1]]; if(D[0][1]>110)path=[D[0],D[1]]; }
   else { start=D[1]; path=[D[0],[D[0][0]<80?74.2:85.8,D[0][1]],[D[0][0]<80?74.2:85.8,105.5],[92,110.6]]; if(D[0][1]>110)path=[D[0],[92,110.6]]; }
   const a=odPerson(K.root,start[0],G,start[1],0,mxLook(L)); a.nm=V[0]; a.lines=[V[2],dir==='in'?'Just got off the stagecoach. Long, bumpy ride!':'Heading out on the stagecoach. So long, Silver Creek!']; a.role=V[1]; a.prop=wwProp(a,'suitcase'); K.speak.push(a);
@@ -20524,6 +20569,117 @@ function wwVisitTick(K,dt){ const c=K.coach;
     else if(q.st==='board'){ odWalk(a,dt,false); const atStop=c.g.visible&&c.wait>0&&Math.hypot(c.x-92,c.z-108.6)<1; if(atStop){ q.st='ride'; } } }
   for(const q of K.vis)if(q.st==='gone'||q.st==='ride'){ if(q.a.g.parent){ const i=K.speak.indexOf(q.a); if(i>=0)K.speak.splice(i,1); K.root.remove(q.a.g); odFree(q.a.g); } }
   K.vis=K.vis.filter(q=>q.a.g.parent); }
+
+// --- wildlife: a barn owl over town, hawks out in the wild, mice, snakes (rattlesnakes bite; gopher snakes are harmless), and Scout the town dog.
+// Hunters (the owl, the hawks, Tumbleweed the cat) catch prey (mice and gopher snakes); caught prey comes back later somewhere in its zone.
+// Scout sits outside Hutch's store. A later chapter's quest: buy him a steak, and he joins you to find a lost boy and becomes the town hero.
+const WW_WILD={
+  mice:[[21.5,44.5,28,58],[115,29,131,45],[86.2,44,89.6,60],[42,46,51,80],[72,2,88,7],[86.2,62,89.6,72]], // zones x0,z0,x1,z1 (hen yard, stable, the east boardwalk, behind the saloon, behind the town hall)
+  gopher:[[20,2,27,30],[98,24,112,37],[40,4,58,22],[118,92,150,110]],
+  rattle:[[118,60,150,90],[120,95,150,110],[40,2,56,18]],
+  hawks:[[132,84,15],[46,14,13]], // circle centers and sizes, out over the desert
+  roost:[12,9.3,51]}; // the owl's perch on the barn roof (x, height above the ground, z)
+function wwWildBuild(K){ const root=K.root, G=WWC.G, r=Math.random;
+  const rnd=z=>[z[0]+r()*(z[2]-z[0]),z[1]+r()*(z[3]-z[1])];
+  // mice: a gray body, pink ears, a long tail
+  K.prey=[]; K.mice=[];
+  WW_WILD.mice.forEach((z,zi)=>{ for(let k=0;k<(zi<3?2:1);k++){ const g=grp(root,0,G,0), c=[0x8a8478,0x6a5a4a,0x9a8a70][(zi+k)%3]; mb(g,0.14,0.11,0.24,wM(c),0,0.07,0); mb(g,0.1,0.09,0.1,wM(c),0,0.09,-0.15);
+      for(const s of [-1,1])mb(g,0.05,0.05,0.015,wM(0xe8a0a8),s*0.04,0.15,-0.13); mb(g,0.02,0.02,0.02,wM(0x1a1a1a),0,0.08,-0.21); const tail=mb(g,0.015,0.015,0.26,wM(0xc8a0a0),0,0.05,0.24);
+      const [x,zz]=rnd(z), m={kind:'mouse',g,tail,x,z:zz,zone:z,hd:r()*6,t:r()*2,go:false,alive:true,back:0}; K.mice.push(m); K.prey.push(m); } });
+  // snakes: a chain of segments; rattlesnakes are tan with dark bands and a rattle, gopher snakes yellow with brown blotches
+  const snake=(kind,z)=>{ const g=grp(root,0,G,0), rat=kind==='rattle', a=wM(rat?0xb89a6a:0xd8b860), b=wM(rat?0x5a3e22:0x7a5a2a), segs=[];
+    for(let i=0;i<12;i++){ const w=0.13-Math.max(0,i-7)*0.018; segs.push(mb(g,w,0.1,0.22,i%3===1?b:a,0,0.05,0)); }
+    const head=grp(g,0,0,0); mb(head,0.15,0.08,0.2,a,0,0.05,-0.04); if(rat){ mb(head,0.17,0.06,0.08,b,0,0.07,0.02); } for(const s of [-1,1])mb(head,0.025,0.025,0.025,wM(0x101010),s*0.06,0.09,-0.08);
+    const tongue=mb(head,0.015,0.01,0.12,wM(0xd8202a),0,0.04,-0.18); let rattle=null; if(rat){ rattle=grp(g,0,0,0); for(let i=0;i<3;i++)mb(rattle,0.05-i*0.008,0.06-i*0.01,0.05,wM(0xe0d0a8),0,0.06,i*0.05); }
+    const [x,zz]=rnd(z), s={kind:kind==='rattle'?'rattle':'snake',g,segs,head,tongue,rattle,x,z:zz,zone:z,hd:r()*6,t:r()*3,go:false,ph:r()*6,alive:true,back:0,coil:0,cd:0,trail:[]};
+    for(let i=0;i<40;i++)s.trail.push([x,zz]); return s; };
+  K.snakes=[]; WW_WILD.gopher.forEach(z=>{ const s=snake('gopher',z); K.snakes.push(s); K.prey.push(s); }); WW_WILD.rattle.forEach(z=>K.snakes.push(snake('rattle',z)));
+  // hawks out in the wild, and the barn owl over town
+  const bird=(owl)=>{ const g=grp(root,0,G+20,0), sc=1; g.rotation.order='YXZ'; const back=wM(owl?0xd8a860:0x6a4a2a), belly=wM(owl?0xf6f0e4:0xd8c8a8), wings=[];
+    const b=mb(g,0.34*sc,0.3*sc,0.7*sc,back,0,0,0); mb(g,0.3*sc,0.2*sc,0.5*sc,belly,0,-0.08*sc,-0.05*sc);
+    const hd=grp(g,0,0.18*sc,-0.38*sc); mb(hd,0.3*sc,0.28*sc,0.28*sc,owl?wM(0xf6f0e4):back,0,0,0); if(owl){ mb(hd,0.26*sc,0.24*sc,0.03*sc,wM(0xfffaf0),0,0,-0.15*sc); for(const s of [-1,1])mb(hd,0.06*sc,0.06*sc,0.02*sc,wM(0x141010),s*0.07*sc,0.02*sc,-0.17*sc); }
+    else { for(const s of [-1,1])mb(hd,0.04,0.04,0.02,wM(0x141010),s*0.08,0.04,-0.15); } const bk=mb(hd,0.07*sc,0.08*sc,0.12*sc,wM(owl?0xe8d8b8:0xe8b830),0,-0.05*sc,-0.18*sc); bk.rotation.x=0.4;
+    mb(g,0.3*sc,0.06*sc,0.4*sc,back,0,0,0.5*sc); for(const s of [-1,1]){ const pv=grp(g,s*0.16*sc,0.05,0); const w=mb(pv,1.1*sc,0.05,0.42*sc,back,s*0.55*sc,0,0); mb(pv,0.9*sc,0.03,0.3*sc,belly,s*0.5*sc,-0.03,0.02); pv.userData.s=s; wings.push(pv); }
+    const feet=grp(g,0,-0.2*sc,0); for(const s of [-1,1])mb(feet,0.05,0.15,0.05,wM(0xc8a030),s*0.07,0,0); feet.visible=false; return {g,wings,feet,hd}; };
+  K.birds=[]; K.hawks=WW_WILD.hawks.map(([cx,cz,rr],i)=>Object.assign(bird(false),{cx,cz,r:rr,a:i*2,st:'soar',h:G+20+i*3,cd:12+r()*15,prey:null,x:cx,y:G+20,z:cz}));
+  K.owl=Object.assign(bird(true),{st:'perch',t:8,x:WW_WILD.roost[0],y:G+WW_WILD.roost[1],z:WW_WILD.roost[2],a:0,cd:20,prey:null,hoot:5});
+  // Scout, the town dog: he sits on the boardwalk outside Hutch's store and watches everyone go by
+  { const M=petMesh({kind:'dog',breed:'mixed',size:1.05,col:['#a8743a','#f2e2c8','#2a1a10'],pat:'belly',coat:'shaggy',ears:'flop',seed:11}); M.mat.userData.own=true; root.add(M.g); M.g.position.set(71.7,G,75.6); M.g.rotation.y=-Math.PI/2; petSitPose(M); M.by=M.body.position.y;
+    const n=mb(M.head,0.42,0.06,0.42,wM(0xc8202a),0,-0.2,-0.1); K.dog={M,x:71.7,z:75.6,wag:0,bark:6,look:0}; } }
+
+function wwWildTick(K,dt){ if(!K.prey)return; const G=WWC.G, t=K.t, me=pl.p, far=(x,z,d)=>Math.abs(x-me[0])>d||Math.abs(z-me[2])>d, play=!demo&&onWestern();
+  const respawn=p=>{ p.alive=false; p.g.visible=false; p.back=40+Math.random()*50; }, inZ=(z,x,zz)=>x>z[0]&&x<z[2]&&zz>z[1]&&zz<z[3];
+  // mice scurry in short dashes, freeze, and run from you
+  for(const m of K.mice){ if(!m.alive){ m.back-=dt; if(m.back<=0){ m.alive=true; m.g.visible=true; m.x=m.zone[0]+Math.random()*(m.zone[2]-m.zone[0]); m.z=m.zone[1]+Math.random()*(m.zone[3]-m.zone[1]); } continue; }
+    if(m.held)continue; const dm=Math.hypot(m.x-me[0],m.z-me[2]); m.t-=dt; if(dm<2.5&&play){ m.go=true; m.hd=Math.atan2(-(m.x-me[0]),-(m.z-me[2]))+Math.PI; m.t=Math.max(m.t,0.4); m.fast=1; }
+    else if(m.t<=0){ m.go=!m.go; m.t=m.go?0.2+Math.random()*0.7:0.6+Math.random()*2.5; if(m.go)m.hd+=(Math.random()-0.5)*3; m.fast=0; }
+    if(m.go){ const sp=m.fast?4.5:2.6, nx=m.x-Math.sin(m.hd)*sp*dt, nz=m.z-Math.cos(m.hd)*sp*dt; if(inZ(m.zone,nx,nz)){ m.x=nx; m.z=nz; } else { m.hd+=Math.PI*0.7; } }
+    m.g.position.set(m.x,G+(m.zone===WW_WILD.mice[1]?0:0),m.z); m.g.rotation.y=m.hd; m.tail.rotation.y=Math.sin(t*(m.go?20:3)+m.x)*0.4; }
+  // snakes slither along a trail; rattlesnakes coil, rattle and strike if you come too close
+  for(const s of K.snakes){ if(!s.alive){ s.back-=dt; if(s.back<=0){ s.alive=true; s.g.visible=true; s.x=s.zone[0]+Math.random()*(s.zone[2]-s.zone[0]); s.z=s.zone[1]+Math.random()*(s.zone[3]-s.zone[1]); s.trail.forEach(q=>{ q[0]=s.x; q[1]=s.z; }); } continue; }
+    if(s.held)continue; const ds=Math.hypot(s.x-me[0],s.z-me[2]), rat=s.kind==='rattle', riding=!!K.ride, low=me[1]<G+1.5;
+    if(far(s.x,s.z,60)){ continue; }
+    s.cd-=dt; let sp=0;
+    if(rat&&play&&low&&!riding&&ds<4.5){ // warning: coil up, face you, rattle
+      s.coil=Math.min(1,s.coil+dt*3); s.hd=Math.atan2(-(me[0]-s.x),-(me[2]-s.z)); if(!K.found.rattle){ K.found.rattle=1; wwSave(); hwNote('🐍 Bzzzzzzt! A rattlesnake, coiled and rattling its tail. That buzz means "back away slowly." Rattlesnakes are poisonous; give them plenty of room.'); }
+      s.rt=(s.rt||0)-dt; if(s.rt<=0){ s.rt=0.09; snd(()=>noise(5200,0.07,0.035*Math.max(0.2,1-ds/5),'highpass')); }
+      if(ds<1.6&&s.cd<=0){ s.cd=1.8; s.strike=0.35; snd(()=>noise(900,0.12,0.08,'bandpass')); if(ds<1.75){ const k=1/Math.max(0.3,ds); hurtPlayer(2,(me[0]-s.x)*k,(me[2]-s.z)*k,'a rattlesnake bite'); toast('🐍 Ouch! A rattlesnake bite! Back away!'); } } }
+    else { s.coil=Math.max(0,s.coil-dt*1.5); s.t-=dt; if(!rat&&ds<3&&play){ s.go=true; s.hd=Math.atan2(-(s.x-me[0]),-(s.z-me[2]))+Math.PI; s.t=Math.max(s.t,1); }
+      else if(s.t<=0){ s.go=Math.random()<0.5; s.t=s.go?2+Math.random()*4:3+Math.random()*6; s.hd+=(Math.random()-0.5)*2; }
+      if(s.go&&s.coil<0.05){ sp=rat?0.5:0.9; const hw=s.hd+Math.sin(s.ph*0.5)*0.7, nx=s.x-Math.sin(hw)*sp*dt, nz=s.z-Math.cos(hw)*sp*dt; if(inZ(s.zone,nx,nz)&&!get(Math.floor(nx),G,Math.floor(nz))){ s.x=nx; s.z=nz; } else s.hd+=Math.PI*dt*1.5; } }
+    if(sp>0){ s.ph+=dt*sp*4; for(let k=0;k<20;k++){ const l=s.trail[0], d=Math.hypot(s.x-l[0],s.z-l[1]); if(d<0.06)break; s.trail.unshift([l[0]+(s.x-l[0])/d*0.06,l[1]+(s.z-l[1])/d*0.06]); s.trail.pop(); } } // the body follows the path the head took, one step every 0.06
+    wwSnakePose(s,t,dt); }
+  // the hawks circle high over the desert, then dive on a mouse or a gopher snake and carry it off
+  for(const h of K.hawks){ if(far(h.cx,h.cz,140)){ continue; } h.cd-=dt; const flap=s=>h.wings.forEach(w=>w.rotation.z=w.userData.s*s);
+    if(h.st==='soar'){ h.a+=dt*0.35; const tx=h.cx+Math.cos(h.a)*h.r, tz=h.cz+Math.sin(h.a)*h.r; h.x+=(tx-h.x)*Math.min(1,dt*2); h.z+=(tz-h.z)*Math.min(1,dt*2); h.y+=(h.h-h.y)*Math.min(1,dt*0.8); h.g.rotation.set(0,-h.a,0.35); flap(Math.sin(t*2+h.cx)*0.08-0.05);
+      if(h.cd<=0){ h.cd=6; const p=K.prey.filter(q=>q.alive&&!q.held&&Math.hypot(q.x-h.cx,q.z-h.cz)<h.r+14).sort(()=>Math.random()-0.5)[0]; if(p){ h.prey=p; h.st='dive'; snd(()=>{ tone('sawtooth',1800,1200,0.5,0.025); }); } } }
+    else if(h.st==='dive'){ const p=h.prey; if(!p.alive||p.held&&p.held!==h){ h.st='climb'; continue; } const dx=p.x-h.x, dy=G+0.25-h.y, dz=p.z-h.z, d=Math.hypot(dx,dy,dz), sp=16; h.feet.visible=d<5;
+      if(d<0.5){ p.held=h; h.st='climb'; h.feet.visible=true; } else { h.x+=dx/d*Math.min(d,sp*dt); h.y+=dy/d*Math.min(d,sp*dt); h.z+=dz/d*Math.min(d,sp*dt); } h.g.rotation.set(Math.atan2(-dy,Math.hypot(dx,dz))*-0.9,Math.atan2(-dx,-dz),0); flap(d<4?-0.9:0.5); }
+    else if(h.st==='climb'){ h.y+=dt*4; h.z+=(h.cz-h.z)*dt*0.3; h.x+=(h.cx+h.r-h.x)*dt*0.3; h.g.rotation.set(0.25,h.g.rotation.y,0); flap(Math.sin(t*12)*0.7); if(h.prey&&h.prey.held===h){ h.prey.g.position.set(h.x,h.y-0.35,h.z); }
+      if(h.y>=h.h){ if(h.prey&&h.prey.held===h){ h.prey.held=null; respawn(h.prey); } h.prey=null; h.feet.visible=false; h.st='soar'; h.cd=25+Math.random()*30; h.a=Math.atan2(h.z-h.cz,h.x-h.cx); } }
+    h.g.position.set(h.x,h.y,h.z); }
+  // the barn owl: rests on the barn roof, then glides in big loops over town and swoops on mice
+  { const o=K.owl, flap=s=>o.wings.forEach(w=>w.rotation.z=w.userData.s*s); o.cd-=dt; o.hoot-=dt;
+    if(o.hoot<=0){ o.hoot=14+Math.random()*16; if(!far(o.x,o.z,40))snd(()=>{ tone('sine',420,400,0.35,0.05); tone('sine',400,360,0.5,0.045,0.45); }); }
+    if(o.st==='perch'){ o.t-=dt; o.x=WW_WILD.roost[0]; o.y=G+WW_WILD.roost[1]+0.15; o.z=WW_WILD.roost[2]; o.g.rotation.set(1.15,Math.PI/2+Math.sin(t*0.4)*0.3,0); o.hd.rotation.x=-1.15; o.hd.rotation.y=Math.sin(t*0.7)*1.3; flap(-1.4); o.feet.visible=false; /* sitting up on the ridge, head swiveling */ if(o.t<=0){ o.st='fly'; o.a=Math.PI; } }
+    else if(o.st==='fly'){ o.a+=dt*0.16; const tx=68+Math.cos(o.a)*42, tz=62+Math.sin(o.a)*38, ty=G+17+Math.sin(o.a*2)*2; o.x+=(tx-o.x)*Math.min(1,dt*1.2); o.y+=(ty-o.y)*Math.min(1,dt*1.2); o.z+=(tz-o.z)*Math.min(1,dt*1.2);
+      o.g.rotation.set(0,Math.atan2(-(tx-o.x),-(tz-o.z)),0.2); o.hd.rotation.set(0,0,0); flap(Math.sin(t*3.5)*0.35);
+      if(o.cd<=0){ o.cd=8; const p=K.mice.filter(q=>q.alive&&!q.held&&Math.hypot(q.x-o.x,q.z-o.z)<22).sort(()=>Math.random()-0.5)[0]; if(p){ o.prey=p; o.st='dive'; } }
+      if(o.a>Math.PI*3.2){ o.st='home'; } }
+    else if(o.st==='dive'){ const p=o.prey; if(!p.alive||p.held&&p.held!==o){ o.st='fly'; } else { const dx=p.x-o.x, dy=G+0.25-o.y, dz=p.z-o.z, d=Math.hypot(dx,dy,dz); o.feet.visible=d<4;
+        if(d<0.45){ p.held=o; o.st='home'; } else { const s=Math.min(d,11*dt); o.x+=dx/d*s; o.y+=dy/d*s; o.z+=dz/d*s; } o.g.rotation.set(0.5,Math.atan2(-dx,-dz),0); flap(d<3?-1:0.2); } }
+    else if(o.st==='home'){ const [rx,ry,rz]=WW_WILD.roost, dx=rx-o.x, dy=G+ry-o.y, dz=rz-o.z, d=Math.hypot(dx,dy,dz); if(o.prey&&o.prey.held===o)o.prey.g.position.set(o.x,o.y-0.3,o.z);
+      if(d<0.4){ if(o.prey&&o.prey.held===o){ o.prey.held=null; respawn(o.prey); } o.prey=null; o.feet.visible=false; o.st='perch'; o.t=20+Math.random()*30; o.cd=30; }
+      else { const s=Math.min(d,7*dt); o.x+=dx/d*s; o.y+=dy/d*s; o.z+=dz/d*s; o.g.rotation.set(0,Math.atan2(-dx,-dz),0); flap(Math.sin(t*9)*0.6); } }
+    o.g.position.set(o.x,o.y,o.z); }
+  // Scout wags when you come close, looks your way, and gives a happy woof now and then
+  { const d=K.dog, M=d.M, dd=Math.hypot(d.x-me[0],d.z-me[2]); d.wag=Math.max(0,d.wag-dt); const happy=dd<5||d.wag>0;
+    if(M.tail)M.tail.rotation.y=Math.sin(t*(happy?16:3))*(happy?0.7:0.25); const want=dd<7?Math.atan2(-(me[0]-d.x),-(me[2]-d.z))-M.g.rotation.y:Math.sin(t*0.3)*0.6;
+    M.head.rotation.y+=(Math.max(-1,Math.min(1,((want+Math.PI*3)%(Math.PI*2))-Math.PI))-M.head.rotation.y)*Math.min(1,dt*4); d.bark-=dt;
+    if(d.bark<=0){ d.bark=12+Math.random()*20; if(dd<14)snd(()=>{ tone('square',320,220,0.09,0.05); tone('square',340,230,0.09,0.05,0.18); }); } } }
+
+function wwSnakePose(s,t,dt){ const G=WWC.G, c=s.coil, n=s.segs.length;
+  if(s.strike>0)s.strike-=dt;
+  for(let i=0;i<n;i++){ const seg=s.segs[i]; let x,z,y=0.05,ry;
+    // along the trail, with a side-to-side wave, or wound into a coil
+    const q=s.trail[Math.min(s.trail.length-1,i*3)], q2=s.trail[Math.min(s.trail.length-1,i*3+3)];
+    const tx=q[0], tz=q[1], dir=Math.atan2(-(q[0]-q2[0]),-(q[1]-q2[1]))||s.hd;
+    const a=i*0.75, rr=0.06+i*0.028, cx=s.x+Math.sin(s.hd)*0.25, cz=s.z+Math.cos(s.hd)*0.25, kx=cx+Math.cos(a)*rr, kz=cz+Math.sin(a)*rr;
+    x=tx*(1-c)+kx*c; z=tz*(1-c)+kz*c; y=0.05+(c>0.5&&i<3?0.12*(3-i)*c:0); ry=dir*(1-c)+(-a)*c;
+    seg.position.set(x-s.x,y,z-s.z); seg.rotation.y=ry; }
+  const lunge=s.strike>0?Math.sin((0.35-s.strike)/0.35*Math.PI)*0.6:0;
+  s.head.position.set(-Math.sin(s.hd)*(0.18+lunge),0.02+c*0.4,-Math.cos(s.hd)*(0.18+lunge)); s.head.rotation.y=s.hd; s.tongue.visible=Math.sin(t*7+s.ph)>0.6;
+  if(s.rattle){ const L=s.segs[n-1].position; s.rattle.position.set(L.x,L.y+c*0.35,L.z); s.rattle.rotation.set(-c*1.2+(c>0.3?Math.sin(t*60)*0.15:0),s.segs[n-1].rotation.y,0); }
+  s.g.position.set(s.x,G,s.z); }
+
+// the cat hunts too: a mouse or a gopher snake close by gets stalked, chased and pounced on
+function wwCatHunt(K,c,dt){ if(!K.prey)return false; const M=c.M;
+  if(!c.hunt){ c.hc=(c.hc||0)-dt; if(c.hc>0)return false; c.hc=1.5; const p=K.prey.find(q=>q.alive&&!q.held&&Math.hypot(q.x-c.x,q.z-c.z)<7&&Math.abs(q.g.position.y-WWC.G)<0.5); if(!p)return false; c.hunt=p; c.ht=10; if(c.sit){ c.sit=false; M.body.rotation.x=0; M.body.position.y=M.by; } c.pause=0; }
+  const p=c.hunt; c.ht-=dt; if(!p.alive||p.held||c.ht<=0){ c.hunt=null; c.hc=8; return false; }
+  const dx=p.x-c.x, dz=p.z-c.z, d=Math.hypot(dx,dz), sp=d>3?1.2:4.2; // creep up, then rush
+  if(d<0.35){ p.held=c; p.alive=false; p.g.visible=false; p.held=null; p.back=40+Math.random()*50; c.hunt=null; c.hc=25; c.pause=6; burst(c.x-0.5,WWC.G+0.4,c.z-0.5,new THREE.Color(0.9,0.85,0.7),5); return false; }
+  const s=Math.min(d,sp*dt); c.x+=dx/d*s; c.z+=dz/d*s; M.g.rotation.y=Math.atan2(-dx,-dz); c.ph=(c.ph||0)+dt*(sp>2?18:6); M.legs.forEach((l,i)=>l.rotation.x=(i===0||i===3?1:-1)*Math.sin(c.ph)*0.6); M.body.position.y=M.by-(sp<2?0.06:0);
+  return true; }
 
 // ================= PETS =================
 // Make a cat or a dog at the Pet Shop and it follows you everywhere, through portals too (one at a time). Tap it to say Sit,
