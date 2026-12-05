@@ -4531,7 +4531,7 @@ const PLACES={survival:{name:'Survival world',icon:'🌳',key:'blockstar_v2',dim
   aurelia:{name:'planet Aurelia-9',icon:'🌏',key:'blockstar_aurelia_world',dims:[160,64,160],col:[110,210,190],aurelia:true,blurb:'Space Journey, Chapter 2: a living world in the Corvane Reach, with floating rocks, lantern trees, a river that glows, wild hoplings and drifters, and the crystal village of the Auralith, who speak in light and song.'},
   vanthara:{name:'planet Vanthara',icon:'🏛️',key:'blockstar_vanthara_world',dims:[160,64,160],col:[255,196,90],vanthara:true,blurb:'Space Journey, Chapter 7: the lost world of the Architects. Giant ruins, floating stones, a deep canyon with waterfalls, glowing mushroom forests, strange animals and ancient tunnels under the city.'},
   heart:{name:'the Heart of the Network',icon:'💠',key:'blockstar_heart_world',dims:[96,48,128],col:[127,240,255],heart:true,blurb:'Space Journey, Chapter 9: the floating control center of the Meridian Network, at the edge of a vast gravitational anomaly. A gravity bridge, the Hall of Gates, abandoned ships, a gravity lift and the domed chamber of the Architect.'},
-  western:{name:'Western World: Silver Creek',icon:'🤠',key:'blockstar_western_world',dims:[160,48,160],col:[214,150,80],western:true,blurb:'Chapter 1, Check In, Cowboy! A vacation in a frontier town: ride the train in, check in at the hotel, dress up, ride a horse, work jobs like Soda Jerk and Ranch Hand, and notice that something in Silver Creek isn\'t quite right.'},
+  western:{name:'Western World: Silver Creek',icon:'🤠',key:'blockstar_western_world2',dims:[160,48,160],col:[214,150,80],western:true,blurb:'Chapter 1, Check In, Cowboy! A vacation in a frontier town: ride the train in, check in at the hotel, dress up, ride a horse, work jobs like Soda Jerk and Ranch Hand, and notice that something in Silver Creek isn\'t quite right.'},
   drag:{name:'Drag Strip',icon:'🏁',key:'blockstar_drag',dims:[96,40,880],col:[255,200,60],drag:true,blurb:'A quarter-mile drag strip at night, high above a big city. Pick any car, truck or motorcycle in the pits and race!'}};
 const CITY_PLACES=['city','newyork','sanfran','orlando','philly'];
 const DESTS=['survival','city','newyork','sanfran','orlando','out','in_house1','in_house2','in_house3','in_house4','in_dealer','in_school','in_chem','in_english','in_math','in_history','in_club','ranch','drag','mansion','odyssey','petshop','matrix','philly','la','elf','viking','verona','hawaii','hawaii2','wayfinder','aurelia','vanthara','heart','western']; // a portal's meta is (index in this list)*2 + which way it faces. Only ever add to the end
@@ -19752,15 +19752,39 @@ const WW_BLDS=[['hotel','🏨 Silver Creek Hotel',48,82,70,103],['store','🛒 H
   ['sheriff','⭐ Sheriff\'s Office',90,90,106,103],['bank','🏦 Savings & Trust',90,73,108,87],['gun','🔧 Barrow\'s Gunsmith',90,60,104,70],['smith','⚒️ Otto\'s Forge',90,46,102,57],
   ['hall','🕰️ Town Hall',72,8,88,20],['stable','🐴 Livery Stable',114,28,132,46],['station','🚉 Silver Creek Station',66,112,94,123],['barn','🌾 Hollister barn',4,44,20,58],['farm','🏠 Hollister farmhouse',6,18,18,30]];
 function wwIn(k){ const b=WW_BLDS.find(q=>q[0]===k), p=pl.p; return !!b&&p[0]>b[2]+0.9&&p[0]<b[4]+0.1&&p[2]>b[3]+0.9&&p[2]<b[5]+0.1&&p[1]<WWC.G+12; }
-function wwWhere(){ for(const b of WW_BLDS)if(wwIn(b[0]))return b[1]; const p=pl.p; if(p[0]<29)return '🌾 The Hollister Ranch'; if(p[0]<36&&p[2]>36&&p[2]<44)return '🌉 The creek bridge'; if(p[2]>123&&p[0]>55&&p[0]<105)return '🚉 The station platform';
+function wwWhere(){ for(const b of WW_BLDS)if(wwIn(b[0]))return b[1]; const p=pl.p; if(p[0]<29)return '🌾 The Hollister Ranch'; if(p[0]<36&&p[2]>36&&p[2]<44)return '🌉 The creek bridge'; { const c=wwCreek(Math.max(0,Math.floor(p[2]))); if(p[0]>c[0]-1.5&&p[0]<c[1]+2.5&&p[2]<132)return '🏞️ Silver Creek'; } if(p[2]>123&&p[0]>55&&p[0]<105)return '🚉 The station platform';
   if(p[0]>=70&&p[0]<=90&&p[2]>20&&p[2]<104)return '🛣️ Main Street'; if(p[2]>=103&&p[2]<=112&&p[0]>55&&p[0]<105)return '🏜️ The plaza'; if(p[0]>132&&p[2]<54)return '🐎 The corral'; return '🌵 The open desert'; }
+// where Silver Creek's water runs at row z: [west edge, east edge]. It winds between the ranch fence (x 28) and the desert, straight under the bridge.
+function wwCreek(z){ if(z>=35&&z<=45)return [30,34]; const c=32.8+1.6*Math.sin(z*0.075+0.6)+0.6*Math.sin(z*0.21), hw=2.4+0.9*Math.sin(z*0.12+1.3)+0.3*Math.sin(z*0.37);
+  return [Math.max(30,Math.round(c-hw)),Math.min(38,Math.round(c+hw))]; }
 function generateWestern(s){ seed=s; world=new Uint8Array(N); meta=new Uint8Array(N); activeW.clear(); activeL.clear(); lavaSet.clear(); fires.clear(); lavaArr=null;
   const G=WWC.G, I=ID, r=mulberry32(s|0), P=(x,y,z,id)=>{ if(inB(x,y,z))world[idx(x,y,z)]=id; },
     F=(x0,y0,z0,x1,y1,z1,id)=>{ for(let x=Math.max(0,x0);x<=Math.min(W-1,x1);x++)for(let y=Math.max(0,y0);y<=Math.min(H-1,y1);y++)for(let z=Math.max(0,z0);z<=Math.min(D-1,z1);z++)P(x,y,z,id); };
   // the ground: desert sand over sandstone, and grass on the ranch side of the creek
   for(let x=0;x<W;x++)for(let z=0;z<D;z++){ P(x,0,z,I.basalt); for(let y=1;y<G-2;y++)P(x,y,z,I.sandstone); const gr=x<30; P(x,G-2,z,gr?I.dirt:I.sand); P(x,G-1,z,gr?I.grass:I.sand); }
-  // Silver Creek itself, running north to south, one block below the banks
-  F(30,G-4,0,34,G-4,D-1,I.sand); F(30,G-3,0,34,G-1,D-1,0); F(30,G-3,0,34,G-2,D-1,I.water);
+  // Silver Creek itself, winding north to south (wwCreek), one block below the banks: a deep middle and shallow edges, pebble beaches,
+  // clay and red-rock cutbanks, boulders, and stepping stones at the south end. Straight and narrow under the bridge.
+  for(let z=0;z<D;z++){ const [x0,x1]=wwCreek(z), br=z>=35&&z<=45, h=(a)=>{ const v=Math.sin(a*12.9898+z*78.233)*43758.5453; return v-Math.floor(v); };
+    for(let x=x0;x<=x1;x++){ const edge=x===x0||x===x1, n=h(x);
+      P(x,G-4,z,n<0.25?I.conglomerate:n<0.4?I.clay:I.sand); for(let y=G-3;y<G;y++)P(x,y,z,0);
+      if(edge&&!br){ P(x,G-3,z,n<0.5?I.wetsand:I.conglomerate); P(x,G-2,z,I.water); } else { P(x,G-3,z,I.water); P(x,G-2,z,I.water); } }
+    if(br)continue;
+    // the banks: a stretch is a pebble beach (one step down to the water), a cutbank (bare clay or red rock showing), or plain
+    const kind=(side)=>{ const v=Math.sin(Math.floor((z+side*5)/7)*91.7+side*3.1)*1000; const f=v-Math.floor(v); return f<0.35?'beach':f<0.7?'cut':'plain'; };
+    for(const side of [-1,1]){ const bx=side<0?x0-1:x1+1, west=side<0, k=kind(side);
+      if(k==='beach'){ for(let d=0;d<2;d++){ const x=bx+side*d; if(x<29||x>39)continue; if(d===1&&h(x+7)<0.4)continue;
+          P(x,G-1,z,0); P(x,G-2,z,h(x+1)<0.45?I.conglomerate:west?I.clay:I.wetsand); } }
+      else if(k==='cut'){ P(bx,G-2,z,west?I.clay:I.red_sandstone); P(bx,G-3,z,west?I.clay:I.red_sandstone); if(!west&&h(bx+2)<0.5)P(bx,G-1,z,I.red_sandstone); }
+      else if(!west)P(bx,G-1,z,I.wetsand);
+      // a boulder now and then on the bank
+      if(h(bx+11)<0.05&&z>2&&z<130){ P(bx+side,G,z,I.limestone); if(h(bx+12)<0.5)P(bx+side,G,z+1,I.limestone); } }
+    // rocks sticking out of the water
+    if(h(5)<0.045&&z<130){ const x=x0+1+Math.floor(h(6)*Math.max(1,x1-x0-1)); P(x,G-3,z,I.basalt); P(x,G-2,z,I.basalt); if(h(7)<0.5)P(x,G-1,z,I.basalt); } }
+  // stepping stones across the creek near the station end
+  { const z=112, [x0,x1]=wwCreek(z); for(let x=x0;x<=x1;x+=2){ P(x,G-3,z,I.basalt); P(x,G-2,z,I.basalt); P(x,G-1,z,I.basalt); } }
+  // a few cottonwoods along the water
+  for(const [x,z,hh] of [[26,8,5],[40,24,6],[25,96,5],[41,90,5],[26,118,6]]){ F(x,G,z,x,G+hh-1,z,I.log);
+    for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=-1;dy<=1;dy++){ if(Math.abs(dx)+Math.abs(dz)+Math.abs(dy)*1.5>3.2)continue; const X=x+dx,Y=G+hh+dy,Z=z+dz; if(inB(X,Y,Z)&&!world[idx(X,Y,Z)])P(X,Y,Z,I.leaves); } }
   // roads: Main Street, the plaza, the cross street (to the stable and the ranch), the station road; boardwalks along Main Street
   const road=(x0,z0,x1,z1)=>{ for(let x=x0;x<=x1;x++)if(x<30||x>34)F(x,G-1,z0,x,G-1,z1,I.dirt); };
   road(75,18,85,111); road(56,104,104,111); road(0,38,113,42); road(76,112,84,113);
@@ -19875,7 +19899,7 @@ function wwPuff(K,big){ const T=K.train, P=T.puffs[T.pi++%T.puffs.length], x=T.g
 // --- the town's meshes: signs, furniture, the train and track, the stagecoach, animals, the far mountains
 function wwBuildTown(K){ const root=K.root, G=WWC.G, wood=wM(0x6a4426), dk=wM(0x3a2414), gold=wM(0xd8a830);
   // the ground beyond the map and the far hills: snowy Frostpeak to the north, red mesas east and south
-  { const pm=new THREE.MeshLambertMaterial({color:0xd8c08a}); pm.userData.own=true; const pg=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),pm); pg.rotation.x=-Math.PI/2; pg.position.set(80,G-0.08,80); root.add(pg);
+  { const pm=new THREE.MeshLambertMaterial({color:0xd8c08a}); pm.userData.own=true; for(const [cx,cz,w,d] of [[80,-1000,4000,2000],[80,1160,4000,2000],[-1000,80,2000,160],[1160,80,2000,160]]){ const pg=new THREE.Mesh(new THREE.PlaneGeometry(w,d),pm); pg.rotation.x=-Math.PI/2; pg.position.set(cx,G-0.08,cz); root.add(pg); } // only around the map, so it never covers the creek
     const far=(c)=>{ const m=new THREE.MeshBasicMaterial({color:c,fog:false}); m.userData.own=true; return m; }, rock=far(0x9aa4c4), snow=far(0xf4f6fb), mesa=far(0xc89a8a), mesaD=far(0xb08478);
     for(const [x,z,rr,h] of [[-120,-520,260,300],[150,-600,300,380],[420,-500,240,260],[-380,-380,200,200],[620,-300,180,160]]){ const c=new THREE.Mesh(new THREE.ConeGeometry(rr,h,7),rock); c.position.set(x,G+h/2-30,z); root.add(c); const s=new THREE.Mesh(new THREE.ConeGeometry(rr*0.36,h*0.36,7),snow); s.position.set(x,G+h-30-h*0.18+1,z); root.add(s); }
     for(const [x,z,rr,h] of [[700,120,120,70],[560,520,160,60],[140,720,140,80],[-340,560,120,55],[-560,160,90,90],[820,-80,80,110]]){ const c=new THREE.Mesh(new THREE.CylinderGeometry(rr*0.85,rr,h,9),mesa); c.position.set(x,G+h/2-4,z); root.add(c); const t=new THREE.Mesh(new THREE.CylinderGeometry(rr*0.86,rr*0.86,h*0.12,9),mesaD); t.position.set(x,G+h*0.9-4,z); root.add(t); } }
@@ -19959,6 +19983,11 @@ function wwBuildTown(K){ const root=K.root, G=WWC.G, wood=wM(0x6a4426), dk=wM(0x
   // cactus, boulders and scrub across the desert (never on roads, buildings or the tracks)
   { const r=mulberry32(77); for(let n=0;n<90;n++){ const x=36+r()*122, z=2+r()*156; if(z>120&&z<143)continue; if(get(Math.floor(x),G-1,Math.floor(z))!==ID.sand||get(Math.floor(x),G,Math.floor(z))||get(Math.floor(x),G+1,Math.floor(z)))continue;
       if(x>66&&x<110&&z>20&&z<114)continue; if(x>108&&x<155&&z>22&&z<56)continue; if(n%3)wwCactus(root,x,z,1.4+r()*2.6,r()*6); else { const s=grp(root,x,G,z,r()*6); for(let k=0;k<4;k++)msph(s,0.35+r()*0.2,wM(0x8a8a4a),(r()-0.5)*0.8,0.25,(r()-0.5)*0.8); } } }
+  // reeds and cattails in the shallows of the creek
+  { const r=mulberry32(31), st=wM(0x5a7a32), st2=wM(0x7a8a3a), hd=wM(0x5a3a1e); for(let z=1;z<131;z++){ if(z>=34&&z<=46||r()>0.42)continue; const [x0,x1]=wwCreek(z), x=(r()<0.6?x0:x1)+0.5;
+      if(get(Math.floor(x),G-2,z)!==ID.water||get(Math.floor(x),G-3,z)===ID.water)continue; const g=grp(root,x,G-2,z+0.5);
+      for(let k=0;k<3+Math.floor(r()*4);k++){ const h=1.0+r()*1.1, px=(r()-0.5)*0.7, pz=(r()-0.5)*0.7, b=mb(g,0.05,h,0.05,r()<0.5?st:st2,px,h/2,pz); b.rotation.z=(r()-0.5)*0.25; b.rotation.x=(r()-0.5)*0.25;
+        if(r()<0.45)mb(g,0.11,0.32,0.11,hd,px+b.rotation.z*-h*0.5,h-0.05,pz+b.rotation.x*h*0.5); } } }
   // the stagecoach that drives up and down Main Street
   { const c=K.coach={g:grp(root,80.5,G,104),z:104,dir:-1,turn:0,ph:0}, b=grp(c.g,0,0,1.6); mb(b,2,1.8,3.2,wM(0x6a1a14),0,1.9,0); mb(b,2.1,0.15,3.3,wM(0x2a1a10),0,2.85,0); mb(b,1.6,0.5,0.7,wM(0x2a1a10),0,2.2,-1.9);
     for(const s of [-1,1]){ mb(b,0.04,0.7,0.9,wG(0x2a2a30),s*1.01,2.2,0); for(const z of [-1.1,1.2]){ const w=mcyl(b,0.75,0.75,0.12,wM(0xd8a830),s*1.08,0.75,z,14); w.rotation.z=Math.PI/2; } } mb(b,0.1,0.1,2.4,dk,0,0.7,-3);
@@ -20212,7 +20241,7 @@ function wwRideUpdate(K,dt){ const a=K.ride, H=WW_HORSES[K.horse.k], bond=Math.m
   if(jump&&!K.jumpWas&&a.onGround&&K.jumpCD<=0){ K.jumpCD=0.6; if([0.25,0.7,1.2,1.8].some(d=>aheadBlock(a,a.hw+d,0)||aheadBlock(a,a.hw+d,1))){ a.v[1]=11.6; a.spd=Math.max(a.spd,5); } else K.boost=2.4; sfx('whoosh'); }
   K.jumpWas=jump; const top=(K.boost>0?14:9.5)*H.sp*(1+bond*0.02), want=thr>0?thr*top:thr*3; a.spd+=(want-a.spd)*Math.min(1,dt*(want>a.spd?2.2:3.5));
   const was=a.p.slice(); moveAnimal(a,dt,a.spd); if(a.wall&&a.onGround&&a.spd>3)a.spd*=0.7;
-  if(a.p[1]<WWC.G-0.6&&a.p[0]>29&&a.p[0]<36&&thr>0&&a.wall&&a.v[1]<3){ a.v[1]=10.5; a.spd=Math.max(a.spd,4); } // out of the creek: a leap back up the bank
+  if(a.p[1]<WWC.G-0.6&&a.p[0]>28&&a.p[0]<40&&thr>0&&a.wall&&a.v[1]<3){ a.v[1]=10.5; a.spd=Math.max(a.spd,4); } // out of the creek: a leap back up the bank
   const b=wwBldAt(a.p[0],a.p[2]); if(b&&b!=='stable'&&b!=='barn'&&!wwBldAt(was[0],was[2])){ a.p=was; a.spd=0; if(!K.said){ K.said=1; toast('🐴 Horses wait outside! Press E to get off and walk in.'); } }
   if(a.onGround&&Math.abs(a.spd)>2){ const st=Math.floor(a.ph/Math.PI); if(st!==K.clop){ K.clop=st; snd(()=>noise(900,0.05,0.05,'bandpass')); } }
   if(Math.abs(a.spd)>2&&K.bond[K.horse.k]<10)K.bond[K.horse.k]=Math.min(10,(K.bond[K.horse.k]||0)+dt*0.006);
