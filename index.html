@@ -19898,7 +19898,7 @@ function wwBuildTown(K){ const root=K.root, G=WWC.G, wood=wM(0x6a4426), dk=wM(0x
   wwSign(root,['LIVERY & STABLE'],113.92,G+8.2,37,-Math.PI/2,8,1.3,'#3a1a0a','#f2d8a0'); wwSign(root,['TOWN HALL'],80.5,G+6.2,21.06,0,5,0.9); wwSign(root,['HOLLISTER RANCH'],29,G+3.5,36.8,0,5,1,'#3a1a0a','#f2d8a0'); for(const x of [26.6,31.4])mb(root,0.18,4,0.18,dk,x,G+2,36.8);
   for(const [x,z0,z1] of [[71,66,79],[71,26,35],[89,90,103],[89,60,70]]){ mb(root,3,0.15,z1-z0+1,wM(0x8a5a3a),x+(x<80?1.5:-1.5)+0.5,G+4.2,(z0+z1+1)/2); for(const z of [z0,z1+1])mb(root,0.15,4.2,0.15,dk,x+(x<80?3:-2),G+2.1,z); }
   for(const [x,z] of [[75.4,90],[75.4,60],[84.6,98],[84.6,68],[75.4,36],[84.6,108]])wwLantern(root,x,G,z);
-  wwHitch(root,76.2,85,Math.PI/2); wwHitch(root,76.2,58,Math.PI/2); wwHitch(root,83.8,82,Math.PI/2); wwTrough(root,76.3,79,Math.PI/2); wwTrough(root,83.7,93,Math.PI/2); wwWagon(root,77.4,70,0.15); wwBarrelPile(root,86.4,58);
+  wwHitch(root,76.2,85,Math.PI/2); wwHitch(root,76.2,58,Math.PI/2); wwHitch(root,83.8,82,Math.PI/2); wwTrough(root,76.3,79,Math.PI/2); wwTrough(root,83.7,93,Math.PI/2); wwWagon(root,76.6,70,0.15); wwBarrelPile(root,86.4,58);
   for(const [x,z,ry] of [[72.6,84.6,-Math.PI/2],[72.6,100.6,-Math.PI/2],[72.6,89,-Math.PI/2]])K.rockers.push(wwRocker(root,x,z,ry));
   // the hotel: front desk things, the key rack, the dining room, luggage, the stair rail; upstairs the doors, and Room 3
   { const H=grp(root,0,G,0); msph(H,0.14,gold,56.5,1.06,89.5); mb(H,0.6,0.06,0.45,wM(0xf2ead8),56.5,1.03,92.5); mb(H,0.12,0.5,3.2,wood,49.06,2.2,91.5); for(let i=0;i<6;i++){ mb(H,0.04,0.12,0.06,gold,49.16,2.2+(i%2)*0.3,90.4+i*0.45); }
@@ -20179,7 +20179,7 @@ function wwPostTalk(K){ const q=K.ppl.quill; if(!K.done.c1_checkin){ wwTalkTo(K,
 // --- the world's life: people, the horse, the train, the stagecoach; every frame; the HUD and the gold arrow
 let wwK=null, wwHudEl=null, wwJBtn=null;
 function onWestern(){ return !!wwK&&curPlace()==='western'; }
-const WW_FOLK=[[[73.3,28],[73.3,100]],[[87.6,48],[87.6,102]],[[78.5,30],[78.5,106],[64,109.5],[78.5,106]],[[60,109.5],[100,109.5]],[[82.5,26],[82.5,100]],[[72,40],[38,40]],[[90,40.5],[108,40.5]]];
+const WW_FOLK=[[[73.3,28],[73.3,100]],[[87.6,48],[87.6,102]],[[88.6,102],[88.6,47]],[[60,110.6],[100,110.6]],[[62,105],[100,105]],[[72,42.8],[38,42.8]],[[90,42.8],[108,42.8]]]; // off the stagecoach's lanes
 const WW_FOLKSIT=[[72.6,84.6,-Math.PI/2,0],[72.6,100.6,-Math.PI/2,0],[64,127.5,0,1]]; // x, z, facing, on the platform
 const WW_LINES={barnaby:['Your bags are up in Room 3! I only dropped them twice.','The hotel has stood here since 1871. The stairs have creaked since 1872.','Need anything? Ask Penny at the desk. She never forgets ANYTHING. It\'s a bit spooky, honestly.'],
   penny:['The Silver Creek Hotel thanks you for your stay.','Breakfast is served from seven until nine. I have counted every pancake.','Is there anything else? I am always here. Always.'],
@@ -20237,6 +20237,7 @@ function wwRideArrive(K){ K.done.c1_ride=true; K.found.odd_hum=1; wwSave(); snd(
 function wwPlinkTalk(K){ const a=K.ppl.plink, first=!K.found.odd_plink; wwTalkTo(K,a,first?['Ah, a listener! Professor Plink, at your service. Any song you like.',[K.me,'How many songs do you know?'],'Exactly 4,096.',[null,'✨ His eyes flicker blue for a moment.',()=>{ wwEyesOn(a,true); setTimeout(()=>wwEyesOn(a,false),600); snd(()=>tone('square',1600,700,0.15,0.03)); }],[K.me,'Exactly?'],'Exactly. Not one more. Not one less. Ha. Ha. Ha.',[null,'(4,096 is two multiplied by itself twelve times. A very computery number. Noted in your 📓 Journal.)']]:[WW_LINES.plink[Math.floor(Math.random()*3)]],
     ()=>{ if(first){ K.found.odd_plink=1; wwSave(); } }); }
 function wwPersonTalk(K,a){ const k=a.key, D=K.done, pick=L=>L[Math.floor(Math.random()*L.length)];
+  if(!k&&a.lines){ wwTalkTo(K,a,[pick(a.lines)]); return; }
   if(!k){ wwTalkTo(K,a,[a.robot&&Math.random()<0.3?'Howdy, partner. Beep. I mean... howdy.':WW_CHAT[a.chat++%WW_CHAT.length]]); return; }
   if(k==='barnaby'){ if(!D.c1_arrive)wwArrive(K); else wwTalkTo(K,a,[pick(WW_LINES.barnaby)]); return; }
   if(k==='penny'){ if(D.c1_arrive&&!D.c1_checkin)wwCheckIn(K); else wwTalkTo(K,a,[pick(WW_LINES.penny)]); return; }
@@ -20267,6 +20268,7 @@ function buildWwLife(){ clearWwLife(); const root=new THREE.Group(); scene.add(r
   K.cust=WW_SEATS.map(([x,z,ry],i)=>{ const st=i>=4; if(!st)wwChair(root,x,G,z,ry); const a=odPerson(root,x,G+(st?0:-0.27),z,ry,mxLook(wwFolkLook(i+3))); odSit(a); a.nm='Customer'; a.g.visible=i<3; K.speak.push(a); return a; });
   // the corral horses for rent
   K.corral={}; for(const k in WW_CORRAL){ const [x,z,hd]=WW_CORRAL[k], M=animalModel('horse',WW_HORSES[k].breed); M.g.position.set(x,G,z); M.g.rotation.y=hd; root.add(M.g); K.corral[k]=M; }
+  wwWorkersBuild(K);
   wwCorralSync(K); wwHorseMake(K);
   // what you carry during a job: a soda, a bale of hay, a bucket of water
   { const g=new THREE.Group(); armR.add(g); g.position.set(0,-0.74,-0.14); const own=m=>{ m.userData.own=true; return m; }, m={};
@@ -20301,9 +20303,7 @@ function wwPeopleTick(K,dt){ const me=pl.p, b=K.ppl.barnaby;
   K.cust.forEach((a,i)=>{ if(a.g.visible)a.R.head.rotation.y=Math.sin(K.t*0.5+i)*0.3; }); }
 function wwTick(dt){ const K=wwK; K.t+=dt; const t=K.t, play=!demo&&onWestern(), me=pl.p, D=K.done, G=WWC.G;
   if(K.cine)wwCineTick(K,dt); if(!wwK)return; wwTrainTick(K,dt);
-  // the stagecoach rolls up and down Main Street (and waits if you're in its way)
-  { const c=K.coach, blocked=Math.abs(me[0]-80.5)<1.8&&(c.dir<0?me[2]<c.z&&me[2]>c.z-6:me[2]>c.z&&me[2]<c.z+6)&&me[1]<G+3; const v=blocked?0:3.6; c.z+=c.dir*v*dt;
-    if(c.z<26){ c.z=26; c.dir=1; } if(c.z>104){ c.z=104; c.dir=-1; } c.g.position.z=c.z; c.g.rotation.y+=(((c.dir<0?0:Math.PI)-c.g.rotation.y))*Math.min(1,dt*2); c.ph+=dt*v*1.6; for(const M of c.horses)M.legs.forEach((l,i)=>l.rotation.x=(i===0||i===3?1:-1)*Math.sin(c.ph)*(v?0.5:0)); }
+  wwCoachTick(K,dt);
   // tumbleweeds blowing down Main Street
   for(const w of K.weeds){ if(w.x<0){ w.t-=dt; if(w.t<=0){ w.x=77+Math.random()*7; w.z=20; w.v=2.5+Math.random()*2; w.y=0; w.vy=0; } w.m.visible=false; continue; } w.m.visible=true; w.z+=w.v*dt; w.vy-=14*dt; w.y+=w.vy*dt; if(w.y<0){ w.y=0; w.vy=2+Math.random()*2.5; }
     w.m.position.set(w.x,G+0.5+w.y,w.z); w.m.rotation.x+=w.v*dt*2; if(w.z>112){ w.x=-10; w.t=6+Math.random()*10; } }
@@ -20312,13 +20312,13 @@ function wwTick(dt){ const K=wwK; K.t+=dt; const t=K.t, play=!demo&&onWestern(),
   for(const s of K.swing){ const near=Math.hypot(me[0]-70.2,me[2]-54.5)<1.9&&me[1]<G+3; s.a=(s.a||0)+((near?1.25:0)-(s.a||0))*Math.min(1,dt*6); s.pv.rotation.y=(s.s?-1:1)*(s.a+(near?0:Math.sin(t*6)*0.05*Math.exp(-((t*1)%3)))); }
   K.rockers.forEach((r,i)=>r.rotation.x=Math.sin(t*1.4+i)*0.07); if(K.pumpT>0){ K.pumpT-=dt; K.pumpH.rotation.x=-0.5+Math.sin(t*14)*0.4; }
   for(const c of K.cows){ c.t-=dt; if(c.t<=0){ c.t=3+Math.random()*5; c.go=Math.random()<0.5; c.hd+=(Math.random()-0.5)*2; } if(c.go){ const nx=c.x-Math.sin(c.hd)*0.6*dt, nz=c.z-Math.cos(c.hd)*0.6*dt; if(nx>4&&nx<26&&nz>64&&nz<80){ c.x=nx; c.z=nz; c.ph+=dt*3; } else c.hd+=Math.PI*dt; }
-    c.M.g.position.set(c.x,G,c.z); c.M.g.rotation.y=c.hd; c.M.legs.forEach((l,i)=>l.rotation.x=c.go?(i===0||i===3?1:-1)*Math.sin(c.ph)*0.3:0); if(c.M.neck)c.M.neck.rotation.x=c.M.n0-(c.go?0:0.9); }
+    c.M.g.position.set(c.x,0,c.z); c.M.g.rotation.y=c.hd; c.M.legs.forEach((l,i)=>l.rotation.x=c.go?(i===0||i===3?1:-1)*Math.sin(c.ph)*0.3:0); if(c.M.neck)c.M.neck.rotation.x=c.M.n0-(c.go?0:0.9); }
   for(const k in K.corral){ const M=K.corral[k]; if(M.neck)M.neck.rotation.x=M.n0-(Math.sin(t*0.3+k.length)>0?1.2:0); if(M.tail)M.tail.rotation.z=Math.sin(t*2+k.length)*0.25; }
   if(K.hz&&K.hz!==K.ride)wwHorsePose(K.hz,dt,true);
   for(const k in K.mbox){ const e=K.mbox[k].env; if(e.visible){ e.rotation.y+=dt*2; e.position.y=1.9+Math.sin(t*3)*0.1; } }
   // Professor Plink plays the piano when you're in the saloon
   if(play&&wwIn('saloon')){ K.pianoT=(K.pianoT||0)-dt; if(K.pianoT<=0){ const M=[523,587,659,784,880,784,659,587,523,659,784,1047], n=(K.pn=(K.pn||0)+1); K.pianoT=0.32; const f=M[n%M.length]; snd(()=>{ tone('triangle',f,f,0.3,0.03); if(n%4===0)tone('triangle',f/2,f/2,0.6,0.025); }); } }
-  wwPeopleTick(K,dt); wwFolkTick(K,dt,play);
+  wwPeopleTick(K,dt); wwFolkTick(K,dt,play); wwWorkTick(K,dt); wwAnimalsTick(K,dt); wwVisitTick(K,dt);
   if(play&&!K.cine){ K.clock=(K.clock||0)+dt;
     if(D.c1_checkin&&!D.c1_room&&wwIn('hotel')&&me[1]>G+4&&me[0]<55&&me[2]>87){ wwRoom(K); }
     if(D.c1_store&&!D.c1_street&&Math.hypot(me[0]-WWC.clock[0],me[2]-WWC.clock[1])<5&&me[1]<G+3)wwClockArrive(K);
@@ -20339,12 +20339,13 @@ function wwAction(){ const K=wwK; if(!K||!onWestern()||demo)return null; if(hwCv
   if(K.job){ const r=wwJobAct(K); if(r)return r; }
   if(K.ride)return {label:'🐴 Get off '+WW_HORSES[K.horse.k].n,fn:()=>wwDismount(K)};
   // story people first, then things, then whoever is nearest
-  const all=Object.values(K.ppl).concat(K.folk).filter(a=>a.g.visible&&Math.abs(a.g.position.y-me[1])<2.5), dist=a=>Math.hypot(a.g.position.x-me[0],a.g.position.z-me[2]);
+  const all=Object.values(K.ppl).concat(K.folk,K.work||[],(K.vis||[]).map(q=>q.a)).filter(a=>a.g.visible&&a.g.parent&&Math.abs(a.g.position.y-me[1])<2.5), dist=a=>Math.hypot(a.g.position.x-me[0],a.g.position.z-me[2])+(a.key?0:0.8); // the town's main people win a close call
   const sw=wwStoryWho(K), sp=sw&&K.ppl[sw]; if(sp&&dist(sp)<(sp.tr||3.2)+0.4&&Math.abs(sp.g.position.y-me[1])<2.5&&!(K.job&&K.job.k==='soda'&&sw==='jo'))return {label:'💬 Talk to '+sp.nm,fn:()=>wwPersonTalk(K,sp)};
   if(D.c1_room&&wwIn('hotel')&&me[1]>G+4&&near(WWC.ward[0],WWC.ward[1],1.8))return {label:'🚪 Open the wardrobe',fn:()=>wwWardrobe(K)};
   if(me[1]<G+3&&near(80.5,21.6,2.4))return {label:'🕰️ Read the clock\'s plaque',fn:()=>wwClockRead(K)};
   if(K.hz&&!K.ride&&near(K.hz.p[0],K.hz.p[2],2.3)&&Math.abs(K.hz.p[1]-me[1])<2)return {label:'🐴 Get on '+WW_HORSES[K.horse.k].n,fn:()=>{ if(K.bag.carrot>0)wwHorseMenu(K); else wwMount(K); }};
   if(K.hz&&near(WWC.brush[0],WWC.brush[1],1.8)&&Math.hypot(K.hz.p[0]-WWC.hitch[0],K.hz.p[2]-WWC.hitch[1])<4)return {label:'🪮 Brush '+WW_HORSES[K.horse.k].n,fn:()=>{ const k=K.horse.k; if(K.t-(K.brushT||-99)<20){ toast('🪮 '+WW_HORSES[k].n+' is already shiny! Try again in a little while.'); return; } K.brushT=K.t; K.bond[k]=Math.min(10,(K.bond[k]||0)+0.5); wwSave(); const a=K.hz; burst(a.p[0]-0.5,a.p[1]+1.4,a.p[2]-0.5,new THREE.Color(0xfff2a0),10); sfx('place'); toast('🪮 Brush brush brush. '+WW_HORSES[k].n+' leans into it happily. (+½ ❤️)'); }};
+  if(K.cat&&near(K.cat.x,K.cat.z,1.9)&&me[1]<G+3)return {label:'🐱 Pet Tumbleweed the barn cat',fn:()=>{ const c=K.cat; c.pause=Math.max(c.pause,5); burst(c.x-0.5,G+0.6,c.z-0.5,new THREE.Color(1,0.4,0.55),8); snd(()=>{ for(let i=0;i<6;i++)noise(120,0.25,0.05,'lowpass'); }); if(!K.found.cat){ K.found.cat=1; wwSave(); hwNote('🐱 Tumbleweed, the barn cat, purrs and bumps your hand. She belongs to everybody in Silver Creek, and nobody, and she likes it that way.'); } else toast('🐱 Purrrrr...'); }};
   let best=null, bd=1e9; for(const a of all){ const d=dist(a); if(d<(a.tr||3.2)&&d<bd){ bd=d; best=a; } }
   if(best)return {label:'💬 Talk to '+(best.nm==='Customer'?'the customer':best.nm),fn:()=>wwPersonTalk(K,best)};
   if(K.hz&&!K.ride&&me[1]<G+3&&!wwBldAt(me[0],me[2])&&Math.hypot(K.hz.p[0]-me[0],K.hz.p[2]-me[2])>12)return {label:'😗 Whistle for '+WW_HORSES[K.horse.k].n,fn:()=>wwCallHorse(K)};
@@ -20370,6 +20371,130 @@ function wwHud(show){ if(!wwHudEl){ if(!show)return; wwHudEl=document.createElem
   const K=wwK, on=show&&!!K&&!K.cine; wwHudEl.style.display=on?'block':'none'; wwJBtn.style.display=on?'block':'none'; if(!on)return;
   const g=wwGoal(K), head='🤠 SILVER CREEK · '+wwWhere()+(K.ride?' · 🐴 '+WW_HORSES[K.horse.k].n:''), key=head+'|'+g.t;
   if(wwHudEl.dataset.k!==key){ wwHudEl.dataset.k=key; wwHudEl.innerHTML='<div style="white-space:nowrap">'+head+'</div><div style="font-weight:700;opacity:.95;margin-top:2px;color:#ffe08a">➜ '+g.t+'</div>'; } }
+
+// --- life inside the buildings: people at work (K.work), chickens by the barn, the barn cat, the stagecoach's route and its passengers
+// Workers: [name, look index or look, x, z, y offset, facing, what they do, lines, sitting, props, path]. a.work picks the animation in wwWorkTick.
+const WW_WORKERS=[
+  ['Mayor Hattie Grimsby',{skin:'#e8c4a0',eyes:'#3a2a1a',hair:'bun',hairC:'#a8a8a0',top:'jacket',topC:'#5a2a3a',bottom:'dress',bottomC:'#5a2a3a',shoes:'shoes',shoeC:'#1a1a1a',glasses:'round'},80.5,10,-0.27,Math.PI,'write',['Mayor Hattie Grimsby. Welcome to the Town Hall! Mind the paperwork. There\'s a LOT of paperwork.','The town council meets on Tuesdays. We mostly argue about the clock.','Silver Creek has a mayor, a sheriff and a very opinionated blacksmith. It works.'],2,'pen'],
+  ['Wendell Pratt',4,75.5,12.6,-0.27,Math.PI,'type',['Wendell Pratt, town clerk. Clack, clack, clack. Somebody has to write it all down.','I type sixty words a minute. Forty of them are "Silver Creek".'],2],
+  ['Agnes Fairweather',8,85.5,12.6,-0.27,Math.PI,'stamp',['APPROVED. Oh! Sorry. I stamp things. It\'s my whole job.','Land deeds, fence permits, a license for Old Man Pickett\'s counting mule... all stamped!'],2,'stamp'],
+  ['Rufus Bell',10,76.2,18.4,-0.27,0,'read',['Waiting to see the mayor about my fence. Been waiting since Tuesday.','The newspaper says it\'ll be sunny. It\'s always sunny. Great newspaper.'],2,'paper'],
+  ['Opal Whitaker',13,59,99,-0.27,-Math.PI/2,'eat',['The hotel\'s flapjacks are the best in the territory!','I came for a week. That was three years ago.'],2],
+  ['Horace Lindqvist',16,65.5,101.5,-0.27,Math.PI/2,'eat',['A traveling salesman. I sell buttons. Need any buttons?','Penny at the desk remembered my name before I said it. Odd.'],2],
+  ['Daisy Ruiz',{skin:'#c8946a',eyes:'#2a1a10',hair:'bun',hairC:'#141010',top:'long',topC:'#3a5a8a',bottom:'dress',bottomC:'#e8e2d8',shoes:'shoes',shoeC:'#1a1a1a'},64,95.5,0,0,'sweep',['Swept this lobby three times today. The desert keeps coming in!','Mind the dust bunnies. They\'re the only bunnies in Silver Creek.'],0,'broom',[[63,95.5],[66.5,95.5],[66.5,98],[63,98]]],
+  ['Ezra Cole',17,64,68.6,0,0,'browse',['Just looking, thanks! Do you think this hat makes me look taller?','They\'re out of pickles again. A tragedy.'],0,null,[[60.5,68.6],[65.5,68.6],[65.5,77.4],[60.5,77.4]]],
+  ['Lefty McGraw',18,66.4,51.6,-0.27,-Math.PI/2,'think',['Shh! I\'m thinking. Checkers is a very serious game.','I\'ve been losing to Grandma Vee for forty years.'],1],
+  ['Grandma Vee',{skin:'#d8a880',eyes:'#3a2a1a',hair:'bun',hairC:'#e8e8e0',top:'long',topC:'#7a3a5a',bottom:'dress',bottomC:'#3a2a3a',shoes:'shoes',shoeC:'#1a1a1a',glasses:'round'},68.6,51.6,-0.27,Math.PI/2,'think',['King me, Lefty. KING ME.','Forty years, never lost. I don\'t intend to start now.'],1],
+  ['Clara Nichols',19,66.2,28.2,0,Math.PI/2,'wait',['Sending a telegram to my sister in Golden Gulch. Ten words or less!','Mr. Quill says the telegraph clicks at night with nobody sending. Spooky!'],0],
+  ['Otis Crumb',{skin:'#e8c4a0',eyes:'#3a2a1a',hair:'short',hairC:'#c8642a',beard:'stubble',top:'tee',topC:'#e8e2d8',bottom:'pants',bottomC:'#6a6a70',shoes:'boots',shoeC:'#2a1a10'},104.4,93.5,-0.11,Math.PI/2,'sulk',['I\'m the Pie Bandit. Nine pies. NINE. Hardly any pies at all.','The sheriff says I can go home Thursday. If I say sorry to Mrs. Hutch. ...Fine. Sorry, Mrs. Hutch.','The pies were cooling on a windowsill. That\'s practically an invitation.'],1],
+  ['Bertram Hale',{skin:'#d8a878',eyes:'#2a2a2a',hair:'short',hairC:'#3a2a1a',beard:'mustache',top:'jacket',topC:'#2a2a3a',bottom:'pants',bottomC:'#2a2a3a',shoes:'boots',shoeC:'#0a0a0a',hat:'cap',hatC:'#2a2a3a'},91.6,77.4,0,Math.PI/2,'guard',['Bank guard. Nobody touches the vault on my watch.','Two tons of steel, that door. Takes three people to open it. Or one very strong blacksmith.'],0],
+  ['Winnie Shaw',20,97,77.2,0,-Math.PI/2,'wait',['Depositing my egg money. Two whole dollars!','Mr. Fenwick counts every coin twice. Then once more, for luck.'],0],
+  ['Jasper Finch',21,93,63,0,0,'carry',['Jasper Finch, Roz\'s apprentice. These crates say ENERGY CELLS. They hum a little.','Roz says the blasters are totally harmless. They only zap targets and machines.'],0,'crate',[[93,63],[95.5,67.6]]],
+  ['Mr. & Mrs. Pennywhistle',22,76,116,-0.27,0,'read',['Waiting for the next train. We\'re off to see the ocean!','The stationmaster says the train is always on time. Mostly.'],2,'paper'],
+  ['Lucas Moreno',23,84,120,-0.27,0,'wait',['I missed the last train. I was buying rock candy. Worth it.'],2],
+  ['Sam Hollister',24,12.5,54.5,0,Math.PI/2,'fork',['Sam Hollister. I pitch the hay, Pa fixes the fences, Ma runs everything.','Something knocked over the feed bins last night. Weren\'t no coyote. Coyotes don\'t leave bolts behind.'],0,'fork'],
+  ['Mae Hollister',{skin:'#e0b090',eyes:'#3a2a1a',hair:'braids',hairC:'#8a4a1a',top:'long',topC:'#c87a2a',bottom:'dress',bottomC:'#e8dcc0',shoes:'boots',shoeC:'#3a2414'},9.2,21.6,0,Math.PI/2,'cook',['Mae Hollister. Stew\'s on! Wipe your boots.','Hank won\'t stop talking about that hum under the ranch. I\'m more worried about the missing steers.'],0,'spoon']];
+const WW_VISIT=[['Bartholomew Quince','a traveling salesman','Fine afternoon! I sell the finest buttons west of anywhere.'],['Josephine Starr','a tourist from back East','My first time in the West! Is it always this dusty?'],['Cyrus Wainwright','a mining engineer','Off to Golden Gulch soon. They say the old mine goes right through the mountain.'],['Lila Brightwater','a photographer','I take pictures for the newspaper. Smile! ...Hold still for ten seconds.'],
+  ['Ned Okonkwo','a cattle buyer','Here to buy steers from the Hollister Ranch. Though I hear they\'ve gone missing...'],['Prudence Gale','a schoolteacher','Visiting my cousin. Silver Creek is lovely! A bit... quiet.'],['Augustus Pike','Barnaby\'s uncle','Barnaby Pike\'s uncle! Has he dropped anyone\'s bags today?'],['Rosalind Vane','a traveling singer','I\'m singing at the Dusty Spur tonight, if Professor Plink knows my song.']];
+const WW_DOORS=[[[71.5,92.5],[67,92.5]],[[71.5,54.5],[68,54.5]],[[71.5,72],[67.5,72]],[[88.5,80],[92,80]],[[88.5,96],[92,96]],[[80,111.4],[80,114.5]],[[71.5,31],[68,31]]]; // outside, inside
+// the stagecoach's route: in from the desert, the station stop, up Main Street, round the clock, out to the ranch, back, a pickup stop, and off into the desert
+const WW_ROUTE=[[420,118],[112,118],[102,108.6],[86,108.6,'drop'],[82.2,104],[82.2,30],[81.5,24.5],[79.5,24.5],[79,30],[79,37.6],[76,40.8],[40,40.8],[24,40.8,'ranch'],[14,41.2],[10,38],[14,34.6],[24,39.2],[74,39.2],[79,43],[79,104],[81,108.4],[92,108.6,'pick'],[102,108.6],[112,118],[420,118]];
+function wwWorkersBuild(K){ const root=K.root, G=WWC.G, wood=wM(0x6a4426), dk=wM(0x3a2414), gold=wM(0xd8a830), paper=wM(0xf2ead8);
+  // the town hall: the mayor's desk, two clerks' desks, flags, filing cabinets, a bench for visitors, the town map
+  { const T=grp(root,0,G,0); mb(T,3,0.9,1.2,wM(0x5a2e14),80.5,0.45,11.6); mb(T,3.1,0.06,1.3,wM(0x2a5a3a),80.5,0.92,11.6); wwChair(T,80.5,0,10,Math.PI); mb(T,0.4,0.05,0.3,paper,80.2,0.96,11.7); mcyl(T,0.05,0.05,0.2,wM(0x1a1a1a),81.4,1.05,11.6,6);
+    for(const x of [75.5,85.5]){ mb(T,1.6,0.8,1,wood,x,0.4,13.6); mb(T,0.5,0.06,0.35,paper,x+0.3,0.83,13.6); wwChair(T,x,0,12.6,Math.PI); } mb(T,0.5,0.3,0.4,wM(0x2a2a2a),75.5,0.95,13.6); mb(T,0.4,0.04,0.1,paper,75.5,1.15,13.8);
+    for(const x of [77.6,83.4]){ mb(T,0.08,2.4,0.08,gold,x,1.2,9.6); mb(T,0.9,0.6,0.03,wM(x<80?0xc8282a:0x2a4a8a),x+0.46,2.1,9.6); }
+    for(let i=0;i<3;i++){ mb(T,0.7,1.5,0.6,wM(0x6a6a64),73.5,0.75,10.2+i*0.75); for(let j=0;j<3;j++)msph(T,0.04,gold,73.86,0.4+j*0.45,10.2+i*0.75); }
+    { const b=grp(T,77,0,18.6); mb(b,3,0.1,0.6,wood,0,0.45,0); mb(b,3,0.6,0.1,wood,0,0.8,0.28); } { const b=grp(T,84.5,0,18.6); mb(b,3,0.1,0.6,wood,0,0.45,0); mb(b,3,0.6,0.1,wood,0,0.8,0.28); }
+    wwSign(T,['SILVER CREEK','TOWN MAP · EST. 1871'],80.5,3.1,9.04,0,3.6,1.6,'#e8d8b0','#5a2a10'); wwSign(T,['TOWN NOTICES','Fence permits Tuesdays','Lost: one steer (ask Hank)'],86.96,2.2,15,-Math.PI/2,2.2,1.1,'#f2ead8','#3a1a0a'); }
+  // the farmhouse: a stove with a pot, a table and chairs, a rug
+  { const F=grp(root,0,G,0); mb(F,1,1,1,wM(0x2a2a2e),7.9,0.5,21.6); mcyl(F,0.06,0.06,2.4,wM(0x2a2a2e),7.9,2.2,21.6,6); mcyl(F,0.3,0.26,0.3,wM(0x4a4a50),8.1,1.15,21.6,10); K.pot=mcyl(F,0.27,0.27,0.03,wM(0xa0602a),8.1,1.31,21.6,10);
+    wwTable(F,12.5,0,25,0xe8dcc0); for(const [dx,ry] of [[-1,-Math.PI/2],[1,Math.PI/2]])wwChair(F,12.5+dx,0,25,ry); mb(F,3,0.02,2,wM(0x8a2a2a),12.5,0.01,25); }
+  // the barn: a pitchfork pile of hay is already there; a cart of hay outside
+  wwWagon(root,20,33,Math.PI/2);
+  // the people at work
+  K.work=WW_WORKERS.map(([n,lk,x,z,yo,ry,work,lines,sit,prop,path],i)=>{ const L=typeof lk==='number'?wwFolkLook(lk):Object.assign({},wwFolkLook(i),lk), a=odPerson(root,x,G+yo,z,ry,mxLook(L)); a.nm=n; a.lines=lines; a.work=work; a.sit=sit; a.wp=path||null; a.wi=1; a.pz=0; a.home=[x,G+yo,z,ry];
+    if(sit){ odSit(a); if(sit===1&&work!=='sulk')wwChair(root,x,G,z,ry); } if(prop)a.prop=wwProp(a,prop); K.speak.push(a); return a; });
+  // chickens in the yard by the barn, and the barn cat
+  K.hens=[0,1,2,3,4,5].map(i=>{ const M=animalModel('chicken',i%3?'white':'brown'); root.add(M.g); return {M,x:23+(i%3)*2,z:46+i*1.8,hd:i*1.3,t:i*0.7,go:false,ph:0,peck:0}; });
+  { const M=petMesh({kind:'cat',breed:'mixed',size:1,col:['#d8883a','#f2e2c8','#1a1a1a'],pat:'belly',coat:'short',seed:7}); M.mat.userData.own=true; root.add(M.g); M.by=M.body.position.y;
+    K.cat={M,x:73.8,z:96,wi:0,pause:3,sit:false,path:[[73.8,100],[73.8,46],[78,44],[88.4,44.5],[100,43],[108.5,43.2],[100,43],[88.4,46],[88.4,100],[84,105],[76,105]]}; M.g.position.set(73.8,G,96); }
+  // the stagecoach starts at the station stop
+  const c=K.coach; c.i=3; c.x=86; c.z=108.6; c.ry=Math.PI/2; c.wait=6; c.hid=0; c.g.position.set(c.x,G,c.z); c.g.rotation.y=c.ry; K.vis=[]; }
+function wwProp(a,k){ const g=new THREE.Group(); a.R.armR.add(g); g.position.set(0,-0.68,-0.1); const m=wM;
+  if(k==='pen')mb(g,0.03,0.03,0.25,m(0x1a1a1a),0,0,-0.05); if(k==='stamp'){ mb(g,0.12,0.14,0.12,m(0x5a2e14),0,0,0); mb(g,0.16,0.04,0.16,m(0x8a1a14),0,-0.08,0); }
+  if(k==='paper'){ g.position.set(0.2,-0.66,-0.18); mb(g,0.6,0.42,0.02,m(0xf2ead8),0,0.05,0); }
+  if(k==='broom'){ mb(g,0.05,1.4,0.05,m(0x8a6440),0,-0.1,0); mb(g,0.3,0.25,0.12,m(0xd8b870),0,-0.85,0); }
+  if(k==='crate'){ g.position.set(0.2,-0.6,-0.3); mb(g,0.6,0.45,0.45,m(0x8a6a3a),0,0,0); }
+  if(k==='fork'){ mb(g,0.05,1.6,0.05,m(0x8a6440),0,0,0); for(const x of [-0.08,0,0.08])mb(g,0.02,0.3,0.02,m(0x8a8c94),x,-0.9,0); }
+  if(k==='spoon')mb(g,0.04,0.5,0.04,m(0x8a6440),0,-0.2,0);
+  if(k==='hammer'){ mb(g,0.05,0.45,0.05,m(0x6a4a2a),0,-0.1,0); mb(g,0.22,0.12,0.12,m(0x3a3a40),0,-0.32,0); } if(k==='suitcase'){ g.position.set(0,-0.8,0); mb(g,0.5,0.35,0.15,m(0x7a3a1a),0,-0.1,0); mb(g,0.52,0.03,0.16,gold0(),0,-0.02,0); }
+  return g; }
+function gold0(){ return wM(0xd8a830); }
+function wwWorkTick(K,dt){ const t=K.t, me=pl.p;
+  for(const a of K.work){ const R=a.R, s=Math.sin(t*6+a.home[0]);
+    if(a.wp&&!(a.bubT>9)){ const p=a.g.position, d=Math.hypot(p.x-me[0],p.z-me[2]); if(a.pz>0||d<1.4){ a.pz=Math.max(0,a.pz-dt); odWalk(a,dt,false); }
+      else { const w=a.wp[a.wi]; if(!auWalkTo(a,w[0],w[1],dt,a.work==='sweep'?0.8:1.3)){ a.wi=(a.wi+1)%a.wp.length; a.pz=a.work==='browse'?2+Math.random()*3:a.work==='carry'?1.2:0.4; } } }
+    else if(!a.sit)animRig(R,dt,0);
+    const near=Math.hypot(a.g.position.x-me[0],a.g.position.z-me[2])<4.5&&!a.sit&&!a.wp;
+    if(near){ const p=a.g.position, ry=Math.atan2(-(me[0]-p.x),-(me[2]-p.z)); a.g.rotation.y+=(((ry-a.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*4); }
+    else if(!a.wp)a.g.rotation.y+=(((a.home[3]-a.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*3);
+    const w=a.work;
+    if(w==='write'){ R.armR.rotation.x=0.95+s*0.08; R.armL.rotation.x=0.7; R.head.rotation.x=near?0:0.35; }
+    else if(w==='type'){ R.armR.rotation.x=0.95+Math.sin(t*16)*0.1; R.armL.rotation.x=0.95-Math.sin(t*16)*0.1; R.head.rotation.x=0.25; if(Math.hypot(a.g.position.x-me[0],a.g.position.z-me[2])<7&&Math.sin(t*16)>0.97)snd(()=>tone('square',2200,2200,0.015,0.012)); }
+    else if(w==='stamp'){ const u=(t*1.3)%1; R.armR.rotation.x=u<0.5?1.4:0.7; R.armL.rotation.x=0.8; if(u<0.5&&!a.st){ a.st=1; if(Math.hypot(a.g.position.x-me[0],a.g.position.z-me[2])<7)snd(()=>noise(300,0.05,0.06,'lowpass')); } if(u>=0.5)a.st=0; }
+    else if(w==='read'){ R.armR.rotation.x=R.armL.rotation.x=1.0; R.head.rotation.x=0.3; }
+    else if(w==='eat'){ R.armR.rotation.x=0.8+0.5*Math.max(0,Math.sin(t*2+a.home[2])); R.armL.rotation.x=0.8; }
+    else if(w==='sweep'&&a.prop){ a.prop.rotation.z=Math.sin(t*4)*0.4; R.armR.rotation.x=0.4; R.armL.rotation.x=0.4; }
+    else if(w==='think'){ R.armR.rotation.x=1.5; R.armL.rotation.x=0.8; R.head.rotation.z=Math.sin(t*0.7+a.home[0])*0.12; }
+    else if(w==='sulk'){ R.head.rotation.x=0.45; R.armL.rotation.x=R.armR.rotation.x=0.5; }
+    else if(w==='carry'){ R.armR.rotation.x=R.armL.rotation.x=1.2; }
+    else if(w==='fork'){ const u=Math.sin(t*2.5); R.armR.rotation.x=0.6+u*0.5; R.armL.rotation.x=0.6+u*0.5; if(a.prop)a.prop.rotation.x=-0.4-u*0.3; }
+    else if(w==='cook'){ R.armR.rotation.x=0.9; R.armR.rotation.z=Math.sin(t*3)*0.25; if(a.prop)a.prop.rotation.z=Math.cos(t*3)*0.3; }
+    else if(w==='guard'){ R.armL.rotation.x=R.armR.rotation.x=0.15; R.armL.rotation.z=0.25; R.armR.rotation.z=-0.25; } }
+  // Otto hammers at the anvil: sparks and a clang
+  { const o=K.ppl.otto; if(o){ if(!o.prop)o.prop=wwProp(o,'hammer'); const u=(t*1.4)%1; o.R.armR.rotation.x=u<0.7?1.9-u*0.6:1.9-(1-u)*4; if(u>0.88&&!o.hit){ o.hit=1; const d=Math.hypot(96-me[0],51.5-me[2]); if(d<30){ burst(95.5,WWC.G+0.9,51,new THREE.Color(0xffb040),6); if(d<16)snd(()=>{ tone('square',1300,1250,0.08,0.03*Math.max(0.2,1-d/16)); tone('sine',2600,2500,0.25,0.02*Math.max(0.2,1-d/16)); }); } } if(u<0.5)o.hit=0; } }
+  if(K.ppl.roz){ const r=K.ppl.roz.R; if(!(Math.hypot(K.ppl.roz.g.position.x-me[0],K.ppl.roz.g.position.z-me[2])<4.5)){ r.armR.rotation.x=1.0+Math.sin(t*7)*0.12; r.armL.rotation.x=0.9; r.head.rotation.x=0.35; } }
+  if(K.pot)K.pot.position.y=1.31+Math.sin(t*9)*0.01;
+  // the telegraph clicks while you're in the post office
+  if(wwIn('post')){ K.tgT=(K.tgT||0)-dt; if(K.tgT<=0){ K.tgT=Math.random()<0.2?1.5:0.12+Math.random()*0.25; snd(()=>tone('square',800,800,0.03,0.02)); } } }
+// chickens peck around their yard; the barn cat wanders the town and sits now and then
+function wwAnimalsTick(K,dt){ const G=WWC.G, t=K.t, me=pl.p;
+  for(const h of K.hens){ h.t-=dt; if(h.t<=0){ h.t=1+Math.random()*3; h.go=Math.random()<0.55; h.hd+=(Math.random()-0.5)*2.4; h.peck=h.go?0:1; if(!h.go&&Math.random()<0.25&&Math.hypot(h.x-me[0],h.z-me[2])<12)snd(()=>{ tone('triangle',700,900,0.08,0.03); tone('triangle',900,650,0.12,0.03,0.1); }); }
+    if(h.go){ const nx=h.x-Math.sin(h.hd)*1.1*dt, nz=h.z-Math.cos(h.hd)*1.1*dt; if(nx>22.6&&nx<27.6&&nz>44.6&&nz<57.6){ h.x=nx; h.z=nz; h.ph+=dt*9; } else h.hd+=Math.PI*dt*2; }
+    const M=h.M; M.g.position.set(h.x,G,h.z); M.g.rotation.y=h.hd; M.legs.forEach((l,i)=>l.rotation.x=h.go?(i?-1:1)*Math.sin(h.ph)*0.6:0); if(M.neck)M.neck.rotation.x=M.n0-(h.peck&&Math.sin(t*8+h.x)>0?0.9:0); }
+  const c=K.cat; if(!c)return; const M=c.M;
+  if(c.pause>0){ c.pause-=dt; if(!c.sit&&c.pause>1.5){ c.sit=true; petSitPose(M); } M.legs.forEach(l=>l.rotation.x=0); if(M.tail)M.tail.rotation.y=Math.sin(t*2)*0.4; if(c.pause<=0&&c.sit){ c.sit=false; M.body.rotation.x=0; M.body.position.y=M.by; } }
+  else { const w=c.path[c.wi], dx=w[0]-c.x, dz=w[1]-c.z, d=Math.hypot(dx,dz); if(d<0.2){ c.wi=(c.wi+1)%c.path.length; if(Math.random()<0.4)c.pause=3+Math.random()*6; }
+    else { const s=Math.min(d,1.5*dt); c.x+=dx/d*s; c.z+=dz/d*s; const ry=Math.atan2(-dx,-dz); M.g.rotation.y+=(((ry-M.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*6); c.ph=(c.ph||0)+dt*10; M.legs.forEach((l,i)=>l.rotation.x=(i===0||i===3?1:-1)*Math.sin(c.ph)*0.5); } }
+  M.g.position.set(c.x,G,c.z); }
+// the stagecoach drives its route; it waits for anyone in its way, drops visitors off at the station and picks up folks who are leaving
+function wwCoachTick(K,dt){ const c=K.coach, G=WWC.G, me=pl.p, R=WW_ROUTE;
+  if(c.hid>0){ c.hid-=dt; c.g.visible=false; if(c.hid<=0){ c.i=1; c.x=R[0][0]; c.z=R[0][1]; c.ry=Math.PI/2; } return; }
+  c.g.visible=true; let v=0;
+  if(c.wait>0){ c.wait-=dt; const w=R[c.i-1]&&R[c.i-1][2]; if(w==='pick'&&K.vis.some(q=>q.st==='board')&&c.wait<0.2)c.wait=0.2; }
+  else { const w=R[c.i], dx=w[0]-c.x, dz=w[1]-c.z, d=Math.hypot(dx,dz), fx=-Math.sin(c.ry), fz=-Math.cos(c.ry);
+    const inWay=p=>{ const ax=p[0]-c.x, az=p[2]-c.z, f=ax*fx+az*fz, sd=Math.abs(ax*fz-az*fx); return f>0&&f<5.5&&sd<1.7&&Math.abs(p[1]-G)<3; };
+    const blocked=(!demo&&inWay(me))||K.vis.some(q=>inWay([q.a.g.position.x,q.a.g.position.y,q.a.g.position.z]));
+    v=blocked?0:c.x>110||c.x<0?9:4; if(d<0.4){ c.i++; if(w[2])wwCoachStop(K,w[2]); if(c.i>=R.length){ c.hid=25+Math.random()*35; for(const q of K.vis)if(q.st==='ride'){ q.st='gone'; } return; } }
+    else { const s=Math.min(d,v*dt); c.x+=dx/d*s; c.z+=dz/d*s; const ry=Math.atan2(-dx,-dz); c.ry+=(((ry-c.ry+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*3.2); } }
+  c.g.position.set(c.x,G,c.z); c.g.rotation.y=c.ry; c.ph+=dt*v*1.6; for(const M of c.horses)M.legs.forEach((l,i)=>l.rotation.x=(i===0||i===3?1:-1)*Math.sin(c.ph)*(v?0.5:0));
+  if(v>0&&Math.hypot(c.x-me[0],c.z-me[2])<25){ const st=Math.floor(c.ph/Math.PI); if(st!==c.clop){ c.clop=st; snd(()=>noise(800,0.04,0.035,'bandpass')); } } }
+function wwCoachStop(K,k){ const c=K.coach;
+  if(k==='drop'){ c.wait=6; const n=K.vis.filter(q=>q.st!=='gone').length; if(n<4&&Math.random()<0.75)for(let j=0,m=1+(Math.random()<0.4?1:0);j<m;j++)wwVisitor(K,'in',j); }
+  if(k==='ranch'){ c.wait=4; if(K.vis.filter(q=>q.st!=='gone').length<5&&Math.random()<0.6)wwVisitor(K,'out',0); }
+  if(k==='pick'){ c.wait=K.vis.some(q=>q.st==='board'||q.st==='walk'&&q.dir==='out')?12:3; } }
+function wwVisitor(K,dir,j){ const G=WWC.G, V=WW_VISIT[Math.floor(Math.random()*WW_VISIT.length)], D=WW_DOORS[Math.floor(Math.random()*WW_DOORS.length)], L=wwFolkLook(25+Math.floor(Math.random()*40));
+  let path, start; if(dir==='in'){ start=[85+j*1.2,110.6]; path=[[86,106.5],[D[0][0]<80?74.2:85.8,105.5],[D[0][0]<80?74.2:85.8,D[0][1]],D[0],D[1]]; if(D[0][1]>110)path=[D[0],D[1]]; }
+  else { start=D[1]; path=[D[0],[D[0][0]<80?74.2:85.8,D[0][1]],[D[0][0]<80?74.2:85.8,105.5],[92,110.6]]; if(D[0][1]>110)path=[D[0],[92,110.6]]; }
+  const a=odPerson(K.root,start[0],G,start[1],0,mxLook(L)); a.nm=V[0]; a.lines=[V[2],dir==='in'?'Just got off the stagecoach. Long, bumpy ride!':'Heading out on the stagecoach. So long, Silver Creek!']; a.role=V[1]; a.prop=wwProp(a,'suitcase'); K.speak.push(a);
+  K.vis.push({a,path,dir,st:'walk',wi:0}); }
+function wwVisitTick(K,dt){ const c=K.coach;
+  for(const q of K.vis){ const a=q.a; if(q.st==='gone')continue;
+    if(q.st==='walk'){ if(a.bubT>9){ odWalk(a,dt,false); continue; } const w=q.path[q.wi]; if(!auWalkTo(a,w[0],w[1],dt,2.6)){ q.wi++; if(q.wi>=q.path.length){ if(q.dir==='in')q.st='gone'; else q.st='board'; } } a.R.armR.rotation.x=0; }
+    else if(q.st==='board'){ odWalk(a,dt,false); const atStop=c.g.visible&&c.wait>0&&Math.hypot(c.x-92,c.z-108.6)<1; if(atStop){ q.st='ride'; } } }
+  for(const q of K.vis)if(q.st==='gone'||q.st==='ride'){ if(q.a.g.parent){ const i=K.speak.indexOf(q.a); if(i>=0)K.speak.splice(i,1); K.root.remove(q.a.g); odFree(q.a.g); } }
+  K.vis=K.vis.filter(q=>q.a.g.parent); }
 
 // ================= PETS =================
 // Make a cat or a dog at the Pet Shop and it follows you everywhere, through portals too (one at a time). Tap it to say Sit,
