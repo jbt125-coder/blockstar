@@ -3749,6 +3749,7 @@ function demoTake(look){ if(!demo||!demo.sc)return; demo.idle=0; if(drive&&drive
   if(!demo.user){ demo.user=true; document.body.classList.add('duser'); if(demo.sc.act!=='concert')camMode=3; heroToPlay(); demoPoke(); } }
 // taking over from the demo: whatever the hero was doing (sitting, carrying hay, playing guitar...), they stand up and you're playing
 function heroToPlay(){ const sc=demo.sc, P=demo.pil; demo.puppet=false;
+  if(shortK&&shortK.lib&&shortK.hide){ shortK.hide=0; pl.p=[LB.cx+0.5,40,LB.cz+15.5]; setFly(false,false); } // the Liberty hero hasn't arrived yet: start on the island
   hayCarry.visible=false; lemonGlass.visible=false; if(heldGuitar.parent===model)heldGuitar.visible=false; model.rotation.x=0; model.rotation.z=0;
   for(const L of [legL,legR,armL,armR])L.rotation.z=0; legL.rotation.x=legR.rotation.x=0; setMouth(rig,0);
   if(ranchK&&ranchK.chair)ranchK.chair.rotation.x=0;
@@ -7317,7 +7318,7 @@ const SHORT_Q={smooth:{n:'🏃 Smooth (720p)',w:720,h:1280,bits:6e6},sharp:{n:'�
 const SHORTS_KEYS=['mower','cube','liberty','taj'];
 let shortLen=60, shortSaved=null, shortK=null, shortOutfit='current', shortPick='mower';
 try{ const k=localStorage.getItem('blockstar_short_pick'); if(SHORTS_KEYS.includes(k))shortPick=k; }catch(e){}
-const SHORTS={mower:{n:'🚜 Mower vs. Everything',file:'mower-vs-everything',act:'shortmow',d:'The riding mower breaks out of the garage, races a dragster and a whale, and comes home.'},cube:{n:'🧊 One Cube. Nine Movies.',file:'one-cube-nine-movies',act:'cubemovies',d:'A glowing cube throws the hero through sci-fi, fantasy, western, horror, pirates, space, action, a monster movie and Christmas, and back again.'},liberty:{n:'🗽 Liberty Blockbuster',file:'liberty-blockbuster',act:'liberty',d:'A superhero builds the Statue of Liberty block by block in New York Harbor and flies round it, then the Void Reaper bursts out of a portal and blows it apart.'},taj:{n:'🕌 Timeline Tragedy: Taj Mahal',file:'timeline-tragedy-taj-mahal',act:'tajmahal',d:'The Void Reaper destroys the Taj Mahal. The hero gets the alert, chases him off with exploding arrows, and rebuilds it with rebuild-holo.'}};
+const SHORTS={mower:{n:'🚜 Mower vs. Everything',file:'mower-vs-everything',act:'shortmow',d:'The riding mower breaks out of the garage, races a dragster and a whale, and comes home.'},cube:{n:'🧊 One Cube. Nine Movies.',file:'one-cube-nine-movies',act:'cubemovies',d:'A glowing cube throws the hero through sci-fi, fantasy, western, horror, pirates, space, action, a monster movie and Christmas, and back again.'},liberty:{n:'🗽 Liberty Blockbuster',file:'liberty-blockbuster',act:'liberty',d:'The Void Reaper bursts out of a portal and blows the Statue of Liberty apart, a superhero drops in and blasts him away, then rebuilds the statue block by block.'},taj:{n:'🕌 Timeline Tragedy: Taj Mahal',file:'timeline-tragedy-taj-mahal',act:'tajmahal',d:'The Void Reaper destroys the Taj Mahal. The hero gets the alert, chases him off with exploding arrows, and rebuilds it with rebuild-holo.'}};
 try{ const o=localStorage.getItem('blockstar_short_outfit'); if(['current','random','standard'].includes(o))shortOutfit=o; }catch(e){}
 const SHORT_OUTFITS={current:'🎽 What I\'m wearing',random:'🎲 A random outfit',standard:'👕 White tee, jeans & sneakers'};
 function shortLook(){ const keep={skin:look.skin,eyes:look.eyes,hair:look.hair,hairC:look.hairC,beard:look.beard}; // always the same face and hair
@@ -7422,13 +7423,13 @@ function vrAirBurst(K,x,y,z){ libFlash(K,x,y,z,7); for(let i=0;i<90;i++){ const 
 function vrArrowAt(K,to,blue){ const o=new THREE.Vector3(pl.p[0],pl.p[1]+EYE-0.1,pl.p[2]), d=to.clone().sub(o), L=d.length(); d.normalize(); arrows.explode=999; fireSpecial('explode',o,d,WP.bow);
   const s=shots[shots.length-1]; s.vx=1; s.vxBlue=blue!==false; s.grav=0; s.life=9; s.airT=L/48; s.v=[d.x*48,d.y*48,d.z*48]; s.mesh.scale.setScalar(1.8); s.air=to.clone(); s.vxHit=(s2,x,y,z)=>vrAirBurst(K,x,y,z); libFlash(K,o.x+d.x,o.y+d.y,o.z+d.z,2); return s; }
 // arrows that reach their spot burst there
-function vrArrowTick(K,dt){ for(const s of shots.slice())if(s.air){ s.airT-=dt; if(s.airT<=0){ vrAirBurst(K,s.p[0],s.p[1],s.p[2]); freeShot(s); } } }
+function vrArrowTick(K,dt){ for(const s of shots.slice())if(s.air){ s.airT-=dt; if(s.airT<=0){ vrAirBurst(K,s.p[0],s.p[1],s.p[2]); if(s.onAir)s.onAir(); freeShot(s); } } }
 // ================= LIBERTY BLOCKBUSTER =================
-// A Short (and a Demo Mode scene): New York Harbor. The hero drops onto empty Liberty Island, a hologram of the Statue of Liberty
-// appears, and the hero flies round it building the whole statue block by block (real blocks, the same ones you can place).
-// The camera rises from the pedestal to the torch, then the hero takes out a glowing bow, flies round the statue and blows
-// it apart with explosive arrows: the pedestal, the robe, the torch arm, the crown (in slow motion) and a final chain
-// reaction. Real blocks are removed; pieces fly off, land on the island as rubble or splash into the harbor.
+// A Short (and a Demo Mode scene): New York Harbor. The Statue of Liberty stands on Liberty Island; the Void Reaper bursts out
+// of a portal and blows it apart: the pedestal, the robe, the torch arm, the crown (in slow motion) and a final chain reaction.
+// Real blocks are removed; pieces fly off, land on the island as rubble or splash into the harbor. Then the hero drops in,
+// blasts him away with exploding arrows (they never break blocks) and he escapes through a portal. A hologram of the statue
+// appears and the hero flies round it rebuilding every missing block (libPlan compares the world with the statue as it stood).
 // The harbor world is 128 x 96 x 128 with the island in the middle; the skyline, bridge, boats and gulls are scenery around it.
 const LB={cx:64,cz:64,sea:8};
 // --- the statue, block by block: the star-shaped fort is part of the island; the pedestal and the statue are built
@@ -7578,25 +7579,27 @@ function libFxTick(K,dt){ const o=new THREE.Object3D(), T=performance.now()/1000
   if(K.lib)libSceneTick(K,dt,T); }
 function libSceneTick(K,dt,T){
   const flame=get(LB.cx-8,86,LB.cz+1); K.torch.visible=!!flame; K.torchL.intensity=flame?1.6+0.4*Math.sin(T*9):0; if(flame)K.torch.scale.setScalar(8.5+Math.sin(T*7)*0.8);
-  K.ins.visible=K.built>0&&get(LB.cx+5,50,LB.cz+5)===ID.copper_light&&get(LB.cx+6,52,LB.cz+5)===ID.copper_light;
+  K.ins.visible=get(LB.cx+5,50,LB.cz+5)===ID.copper_light&&get(LB.cx+6,52,LB.cz+5)===ID.copper_light;
   K.waterTex.offset.x+=dt*0.004; K.waterTex.offset.y+=dt*0.002;
   for(const b of K.boats){ b.a+=dt*b.sp; b.m.position.set(64+Math.cos(b.a)*b.R,b.y,64+Math.sin(b.a)*b.R*0.9); b.m.rotation.y=-b.a+(b.sp>0?Math.PI:0); b.m.position.y=b.y+Math.sin(T*1.3+b.R)*0.12; }
   for(const g of K.gulls){ g.a+=dt*g.sp; g.g.position.set(64+Math.cos(g.a)*g.R,g.y+Math.sin(T*0.6+g.ph)*2,64+Math.sin(g.a)*g.R); g.g.rotation.y=Math.atan2(Math.sin(g.a)*g.sp,-Math.cos(g.a)*g.sp); const fl=Math.sin(T*8+g.ph)*0.6; g.wl.rotation.z=fl; g.wr.rotation.z=-fl; }
   for(const c of K.clouds){ c.position.x+=dt*1.2; if(c.position.x>280)c.position.x=-160; } }
-// --- the scene: setup, the hero's script (as fractions of the scene's length), the effects each frame, and the cameras
-// 0 drop in, 0.07 hologram, 0.10 build, 0.46 reveal, 0.58 fly, 0.68 arrows, 0.90 fly back
-const LB_SHOTS=[{t:0.685,from:[10,26,34],at:[0.5,23,10.4],R:4.6},{t:0.73,from:[20,46,28],at:[5,44,6.5],R:4},{t:0.775,from:[-24,66,22],at:[-7.5,67,1],R:3,arm:1},
-  {t:0.815,from:[6,74,30],at:[0,71.5,3.6],R:2.6,crown:1},{t:0.862,from:[4,60,38],at:[0,56,5],R:4.6,chain:1}];
-const LB_FLY=[[12,62,20],[3,68,10],[-3,80,6],[-13,86,4],[-9,74,-14],[12,54,-12],[18,36,8],[8,26,24]];
+// --- the scene: setup, the script (as fractions of the scene's length), the effects each frame, and the cameras
+// 0 the statue stands, 0.05 the portal opens and the Void Reaper blows it apart, 0.355 the hero drops in and blasts him away,
+// 0.55 the hologram, 0.57 the rebuild, 0.84 the statue is back
+const LB_U={portal:0.05,vrIn:0.065,drop:0.355,land:0.385,bow:0.39,flee:0.508,gone:0.538,holo:0.55,build:0.57,fixed:0.84};
+const LB_SHOTS=[{t:0.115,from:[10,26,34],at:[0.5,23,10.4],R:4.6},{t:0.155,from:[20,46,28],at:[5,44,6.5],R:4},{t:0.195,from:[-24,66,22],at:[-7.5,67,1],R:3,arm:1},
+  {t:0.235,from:[6,74,30],at:[0,71.5,3.6],R:2.6,crown:1},{t:0.275,from:[4,60,38],at:[0,56,5],R:4.6,chain:1}];
+const LB_HERO=[0.415,0.435,0.455,0.472,0.525], LB_HIT=3; // when the hero fires at him; the fourth arrow hits him
 function libSetup(sc,P){ if(drive)exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); petsClear();
   clearCityLife(); clearInteriorLife(); clearApples(); demo.cityKey=null; demo.vplace='liberty'; demo.libWorld=true; libWorldGen();
   if(shortK&&shortK.lib){ const sv=shortSaved; shortSaved=null; shortEnd(); shortSaved=sv; }
-  const K=shortK={lib:1,vx:1,floor:LB.sea+2,sea:LB.sea,cx:LB.cx,cz:LB.cz,cap:'',capT:0,root:new THREE.Group(),built:0,rubble:0,pops:[],fired:0,hFired:0,cam0:-1}; scene.add(K.root);
-  K.cells=libCells(); libScenery(K); libFx(K); K.vr=vrModel(); K.vr.g.visible=false; K.root.add(K.vr.g); K.p1=vrPortal(K); K.p2=vrPortal(K); for(const c of clouds)c.visible=false; K.fog=[scene.fog.near,scene.fog.far,camera.far];
-  K.curve=new THREE.CatmullRomCurve3(LB_FLY.map(p=>new THREE.Vector3(LB.cx+p[0],p[1],LB.cz+p[2])));
+  const K=shortK={lib:1,vx:1,floor:LB.sea+2,sea:LB.sea,cx:LB.cx,cz:LB.cz,cap:'',capT:0,root:new THREE.Group(),built:0,rubble:0,pops:[],fired:0,hFired:0,cam0:-1,hide:1}; scene.add(K.root);
+  K.cells=libCells(); const cols=new Set(); for(const c of K.cells){ world[idx(c[0],c[1],c[2])]=c[3]; cols.add(c[0]*W+c[2]); } for(const k of cols)markDirty(Math.floor(k/W),k%W); // the statue already stands
+  K.orig=world.slice(); libScenery(K); libFx(K); K.holo.visible=false; K.vr=vrModel(); K.vr.g.visible=false; K.root.add(K.vr.g); K.p1=vrPortal(K); K.p2=vrPortal(K); for(const c of clouds)c.visible=false; K.fog=[scene.fog.near,scene.fog.far,camera.far];
   K.cleanup=()=>{ rig.armR.remove(K.tool); rig.armL.remove(K.bowGlow); for(const c of clouds)c.visible=true; for(const s of shots.slice())if(s.vx)freeShot(s); DIR.ts=1;
     scene.fog.near=K.fog[0]; scene.fog.far=K.fog[1]; camera.far=K.fog[2]; camera.updateProjectionMatrix(); setTime(demo&&demo.sc?demo.sc.time:'day'); };
-  pl.p=[LB.cx+0.5,84,LB.cz+15.5]; yaw=0; pitch=-0.2; Object.assign(P,{hs:0,ph:'drop'}); demo.puppet=true; setFly(true,false); demo.cam=null; shortCap(''); }
+  pl.p=[LB.cx+0.5,92,LB.cz+70]; yaw=0; pitch=-0.2; Object.assign(P,{hs:0,ph:'wait'}); demo.puppet=true; setFly(true,false); demo.cam=null; shortCap(''); }
 function libEnd(){ if(shortK&&shortK.lib)shortEnd(); demo.libWorld=false; }
 function libCap(t,secs){ shortCap(t); if(shortK)shortK.capT=secs||2.4; }
 function libAim(x,y,z,dt){ turnTo(x,z,dt,7); pitch=Math.max(-1.3,Math.min(1.3,Math.atan2(y-(pl.p[1]+EYE),Math.max(0.5,Math.hypot(x-pl.p[0],z-pl.p[2]))))); }
@@ -7607,99 +7610,133 @@ function libImpact(s,x,y,z){ const K=shortK, S=s.lib; if(!K||!K.lib)return; libB
   if(S.chain){ let at=0.15; for(let y=90;y>=24;y-=4){ for(let n=0;n<2;n++){ const c=K.cells.filter(q=>q[1]>=y-2&&q[1]<=y+1&&get(q[0],q[1],q[2])); if(!c.length)continue; const q=c[Math.floor(rand()*c.length)]; K.pops.push({at,p:[q[0]+0.5,q[1]+0.5,q[2]+0.5],R:4.4,loud:n===0,band:y>=37&&n===0?y:0}); at+=0.09; } } } }
 // one slice of the statue falls apart in the chain reaction (the pedestal mostly stays, with holes blown in it)
 function libSlice(K,y){ const from=new THREE.Vector3(LB.cx,y,LB.cz); for(const c of K.cells){ if(c[1]<Math.max(37,y-2)||c[1]>y+1)continue; const id=get(c[0],c[1],c[2]); if(!id)continue; world[idx(c[0],c[1],c[2])]=0; markDirty(c[0],c[2]); if(rand()<0.3)libDebris(K,[c[0],c[1],c[2],id],from); } }
-function libPilot(dt,P){ const K=shortK; if(!K||!K.lib)return {ix:0,iz:0}; const S=demo.sc.secs, T=demo.st, u=T/S, cx=LB.cx, cz=LB.cz;
+// what the rebuild has to put back: every block that differs from the statue as it stood (K.plan, bottom up and round),
+// and the rubble and loose blocks that weren't there before (K.junk)
+function libPlan(K){ const plan=[], junk=[], cx=LB.cx, cz=LB.cz; for(let y=LB.sea-1;y<H;y++)for(let z=0;z<D;z++)for(let x=0;x<W;x++){ const i=idx(x,y,z), o=K.orig[i], w=world[i]; if(o===w)continue; if(o)plan.push([x,y,z,o,Math.atan2(z-cz,x-cx)]); else junk.push([i,x,z,y]); }
+  plan.sort((a,b)=>a[1]-b[1]||a[4]-b[4]); K.plan=plan; K.junk=junk; K.built=0; K.junk0=junk.length; vxHolo(K,plan,0x40e8ff); K.holo.material.opacity=0; K.holo.visible=false; }
+// the hero's part: hidden while the Reaper attacks, then drops in, fights, and rebuilds
+function libPilot(dt,P){ const K=shortK; if(!K||!K.lib)return {ix:0,iz:0}; const S=demo.sc.secs, T=demo.st, u=T/S, cx=LB.cx, cz=LB.cz, U=LB_U;
   if(K.capT>0){ K.capT-=dirRealDt; K.capAge=(K.capAge||0)+dirRealDt; if(K.capT<=0)shortCap(''); }
   for(const q of K.pops.slice()){ q.at-=dt; if(q.at<=0){ K.pops.splice(K.pops.indexOf(q),1); libBlast(q.p[0],q.p[1],q.p[2],q.R,q.loud===false); if(q.band)libSlice(K,q.band); } }
   if(K.slowEnd&&T>K.slowEnd){ K.slowEnd=0; DIR.ts=1; }
-  P.hs=0; P.bowPose=false;
-  if(u<0.07){ // the drop from the sky onto the island
-    const f=Math.min(1,u/0.06); pl.p=[cx+0.5,84-70*f*f,cz+15.5]; yaw=0; pitch=-0.1; if(f>=1&&!K.landed){ K.landed=1; setFly(false,false); dirShake(1.2,0.45); sfx('boom'); for(let i=0;i<70;i++){ const a=rand()*6.28; sparkAdd(K.sparks,pl.p[0],14.2,pl.p[2],Math.cos(a)*9,1+rand()*2,Math.sin(a)*9,0.6,0.9,1,0.6,0); } burst(pl.p[0]-0.5,13.6,pl.p[2]-0.5,new THREE.Color(0.5,0.45,0.35),14); }
+  if(u>=0.008&&!K.cap0){ K.cap0=1; libCap('NEW YORK CITY',2.6); }
+  libReaper(K,dt,u); P.hs=0; P.bowPose=false;
+  if(u<U.drop){ K.hide=1; pl.p=[cx+0.5,92,cz+70]; return {ix:0,iz:0}; }
+  if(u<U.bow){ // the hero streaks down out of the sky and lands on the island
+    K.hide=0; if(!K.dropY){ let y=60; while(y>LB.sea&&!(get(cx,y,cz+15)&&B[get(cx,y,cz+15)].solid))y--; K.dropY=y+1.05; sfx('whoosh'); }
+    const f=Math.min(1,(u-U.drop)/(U.land-U.drop)); pl.p=[cx+0.5,K.dropY+75*(1-f*f),cz+15.5]; yaw=0;
+    if(f<1)pitch=-0.1; else { const g=K.vr.g.position; libAim(g.x,g.y+1.6,g.z,dt); }
+    if(f>=1&&!K.landed){ K.landed=1; setFly(false,false); dirShake(1.2,0.45); sfx('boom'); for(let i=0;i<70;i++){ const a=rand()*6.28; sparkAdd(K.sparks,pl.p[0],K.dropY+0.2,pl.p[2],Math.cos(a)*9,1+rand()*2,Math.sin(a)*9,0.6,0.9,1,0.6,0); } burst(pl.p[0]-0.5,K.dropY-0.4,pl.p[2]-0.5,new THREE.Color(0.5,0.45,0.35),14); }
     return {ix:0,iz:0}; }
-  if(u<0.10){ if(!K.holoOn){ K.holoOn=1; libCap('NEW YORK CITY\nBUILD SOMETHING\nLEGENDARY!',3.4); snd(()=>{ tone('sine',220,880,0.9,0.12); tone('triangle',440,1320,0.9,0.08,0.1); }); } libAim(cx,40,cz,dt); armR.rotation.x=0; return {ix:0,iz:0}; }
-  if(u<0.46){ // building: layer by layer, round each layer, faster and faster
-    if(!fly)setFly(true,false); const f=Math.min(1,(u-0.10)/0.355), want=Math.min(K.cells.length,Math.floor(K.cells.length*(0.3*f+0.7*f*f))+(f>=1?K.cells.length:0));
-    let n=0; while(K.built<want){ const c=K.cells[K.built++]; world[idx(c[0],c[1],c[2])]=c[3]; markDirty(c[0],c[2]); if(n++%3===0)libSnap(K,c); if(n%4===0)sparkAdd(K.sparks,c[0]+0.5,c[1]+0.8,c[2]+0.5,(rand()-0.5)*3,2+rand()*3,(rand()-0.5)*3,0.4,0.95,1,0.5,0); }
-    if(n){ K.holo.count=K.cells.length-K.built; K.swT=(K.swT||0)-dt; if(K.swT<=0){ K.swT=0.16; sfx('place'); } }
-    const c=K.cells[Math.min(K.built,K.cells.length-1)]; K.ha=(K.ha===undefined?Math.PI/2:K.ha)+dt*1.5; const rr=c[1]<37?17:13; // circling round the outside, rising with the statue
+  if(u<U.gone){ // the bow comes out; he flies up across from the Reaper and fires
+    if(!K.bow){ K.bow=1; weapon='bow'; refreshWeapon(); K.bowGlow.visible=true; libFlash(K,pl.p[0],pl.p[1]+1,pl.p[2],3); sfx('zap'); snd(()=>tone('sawtooth',110,660,0.5,0.1)); }
+    P.bowPose=true; const R=K.vr, g=R.g.position;
+    if(u>0.395){ if(!fly)setFly(true,false); P.hs=heroTo([Math.max(cx-40,g.x-16),Math.max(26,Math.min(90,g.y+4)),Math.min(cz+50,Math.max(cz+18,g.z+12))],dt,30); }
+    if(R.g.visible)libAim(g.x,g.y+1.6,g.z,dt); else if(K.p2.want)libAim(K.p2.g.position.x,K.p2.g.position.y,K.p2.g.position.z,dt);
+    if(K.hFired<LB_HERO.length&&u>=LB_HERO[K.hFired]){ const n=K.hFired++, side=new THREE.Vector3(rand()<0.5?-1:1,0.3,0).normalize(), to=new THREE.Vector3(g.x,g.y+1.6,g.z);
+      if(n===LB_HIT){ const s=vrArrowAt(K,to); s.onAir=()=>libKnock(K); }
+      else { if(n===LB_HERO.length-1&&K.p2.want)to.copy(K.p2.g.position); else { to.addScaledVector(side,2.6); K.dodge={v:side.clone().multiplyScalar(-14),t:0.35}; } vrArrowAt(K,to); }
+      K.heroShot=demo.st; }
+    return {ix:0,iz:0}; }
+  if(u<U.build){ // he looks at the ruins; the hologram of the statue appears
+    if(weapon==='bow'){ weapon='fists'; refreshWeapon(); }
+    P.hs=heroTo([cx+4,52,cz+32],dt,16); libAim(cx,50,cz,dt);
+    if(u>=U.holo&&!K.plan){ libPlan(K); libCap('REBUILD THE STATUE!',2.6); snd(()=>{ tone('sine',220,880,0.9,0.12); tone('triangle',440,1320,0.9,0.08,0.1); }); }
+    return {ix:0,iz:0}; }
+  if(!K.plan)libPlan(K);
+  const L=K.plan.length;
+  if(u<U.fixed&&L){ // rebuilding: bottom up and round each layer, faster and faster; the rubble goes as he goes
+    const f=Math.min(1,(u-U.build)/(U.fixed-U.build-0.01)), want=Math.min(L,Math.floor(L*(0.3*f+0.7*f*f)));
+    let n=0; while(K.built<want){ const c=K.plan[K.built++]; world[idx(c[0],c[1],c[2])]=c[3]; markDirty(c[0],c[2]); if(n++%3===0)libSnap(K,c); if(n%4===0)sparkAdd(K.sparks,c[0]+0.5,c[1]+0.8,c[2]+0.5,(rand()-0.5)*3,2+rand()*3,(rand()-0.5)*3,0.4,0.95,1,0.5,0); }
+    const jw=Math.floor(K.junk0*(1-f)); while(K.junk.length>jw){ const j=K.junk.pop(); world[j[0]]=0; markDirty(j[1],j[2]); }
+    if(n){ K.holo.count=L-K.built; K.swT=(K.swT||0)-dt; if(K.swT<=0){ K.swT=0.16; sfx('place'); } }
+    if(!fly)setFly(true,false); const c=K.plan[Math.min(K.built,L-1)]; K.ha=(K.ha===undefined?Math.PI/2:K.ha)+dt*1.5; const rr=c[1]<37?17:13; // circling round the outside, rising with the statue
     P.hs=heroTo([cx+Math.cos(K.ha)*rr,c[1]+2.5,cz+Math.sin(K.ha)*rr],dt,40); libAim(c[0]+0.5,c[1]+0.5,c[2]+0.5,dt);
-    K.brT=(K.brT||0)-dt; if(K.brT<=0){ K.brT=0.06; const a=K.cells[Math.min(K.cells.length-1,K.built+6)]; flyBrick(new THREE.Vector3(pl.p[0],pl.p[1]+1.2,pl.p[2]),new THREE.Vector3(a[0]+0.5,a[1]+0.5,a[2]+0.5),B[a[3]].avg); }
+    K.brT=(K.brT||0)-dt; if(K.brT<=0){ K.brT=0.06; const a=K.plan[Math.min(L-1,K.built+6)]; flyBrick(new THREE.Vector3(pl.p[0],pl.p[1]+1.2,pl.p[2]),new THREE.Vector3(a[0]+0.5,a[1]+0.5,a[2]+0.5),B[a[3]].avg); }
     return {ix:0,iz:0}; }
-  if(!K.done){ K.done=1; while(K.built<K.cells.length){ const c=K.cells[K.built++]; world[idx(c[0],c[1],c[2])]=c[3]; markDirty(c[0],c[2]); } K.holo.visible=false; // the last block: a burst of light all over the statue
+  if(!K.fixed){ K.fixed=1; while(K.built<L){ const c=K.plan[K.built++]; world[idx(c[0],c[1],c[2])]=c[3]; markDirty(c[0],c[2]); } while(K.junk.length){ const j=K.junk.pop(); world[j[0]]=0; markDirty(j[1],j[2]); } K.holo.visible=false; // the last block: a burst of light all over the statue
     for(let i=0;i<500;i++){ const c=K.cells[Math.floor(rand()*K.cells.length)]; sparkAdd(K.sparks,c[0]+0.5,c[1]+0.5,c[2]+0.5,(rand()-0.5)*6,rand()*6,(rand()-0.5)*6,1,0.9,0.5,0.8+rand()*0.6,0.5); }
     sfx('boom'); snd(()=>{ tone('triangle',523,523,0.5,0.12); tone('triangle',659,659,0.5,0.1,0.12); tone('triangle',784,784,0.9,0.12,0.24); tone('triangle',1047,1047,1.2,0.1,0.36); }); dirShake(0.6,0.4); }
-  if(u<0.58){ if(u>0.475&&!K.capDone){ K.capDone=1; libCap('BUILD COMPLETE!',2.6); } // the reveal: the hero hovers by the torch, then takes out the bow
-    P.hs=heroTo([cx+14,78,cz+14],dt,20); libAim(cx-8,84,cz+1,dt);
-    if(u>0.545&&!K.bow){ K.bow=1; weapon='bow'; refreshWeapon(); K.bowGlow.visible=true; libFlash(K,pl.p[0],pl.p[1]+1,pl.p[2],3); sfx('zap'); snd(()=>tone('sawtooth',110,660,0.5,0.1)); }
-    if(K.bow)P.bowPose=true; return {ix:0,iz:0}; }
-  if(u<0.645){ // superhero flight round the statue, with energy trails
-    const f=(u-0.58)/0.065, e=f*f*(3-2*f), p=K.curve.getPointAt(e), q=K.curve.getPointAt(Math.min(1,e+0.01)); if(!K.flyIn){ K.flyIn=1; sfx('whoosh'); }
-    P.hs=heroTo([p.x,p.y,p.z],dt,90); if(q.distanceTo(p)>0.01)turnTo(q.x,q.z,dt,9); pitch=Math.max(-0.8,Math.min(0.8,(q.y-p.y)*2)); return {ix:0,iz:0}; }
-  return libReaperAct(K,P,dt,u); }
-// --- the Void Reaper comes through a portal and blows the statue apart; the hero's arrows chase him but he dodges them and escapes
-const LB_HERO=[0.684,0.715,0.755,0.795,0.838,0.869]; // when the hero fires at him
-function libReaperAct(K,P,dt,u){ const cx=LB.cx, cz=LB.cz, R=K.vr, g=R.g.position; P.bowPose=u<0.93;
-  if(u>=0.635&&!K.p1on){ K.p1on=1; vrPortalAt(K.p1,cx+18,86,cz-10,14); snd(()=>{ tone('sine',55,30,2.5,0.3); tone('sawtooth',62,40,2.2,0.08); }); }
-  if(u>=0.65&&!K.vrIn){ K.vrIn=1; R.g.visible=true; g.set(cx+18,84,cz-10); dirShake(0.8,0.6); snd(()=>tone('sine',70,25,1.2,0.35)); }
-  if(u>=0.695&&K.p1.want)K.p1.want=0;
-  // the hero hovers across from him, aiming; fires arrows that burst beside him as he dodges
-  const hx=g.x-16, hy=g.y+4, hz=g.z+12; if(u<0.88)P.hs=heroTo([Math.max(cx-40,hx),Math.max(26,Math.min(90,hy)),Math.min(cz+50,Math.max(cz+18,hz))],dt,30); else P.hs=heroTo([cx+10,62,cz+40],dt,20);
-  if(R.g.visible&&u<0.91)libAim(g.x,g.y+1.6,g.z,dt); else libAim(cx,45,cz,dt);
-  if(K.hFired<LB_HERO.length&&u>=LB_HERO[K.hFired]){ K.hFired++; const side=new THREE.Vector3(rand()<0.5?-1:1,0.3,0).normalize(), to=new THREE.Vector3(g.x,g.y+1.6,g.z).addScaledVector(side,2.6);
-    if(u>0.86&&K.p2.want)to.set(K.p2.g.position.x,K.p2.g.position.y,K.p2.g.position.z); vrArrowAt(K,to); K.heroShot=demo.st; K.dodge={v:side.clone().multiplyScalar(-14),t:0.35}; }
+  if(u>0.85&&!K.capDone){ K.capDone=1; libCap('BUILD COMPLETE!',2.6); } // the reveal: the hero hovers by the torch
+  if(u<0.93){ P.hs=heroTo([cx+14,78,cz+14],dt,20); libAim(cx-8,84,cz+1,dt); }
+  else { P.hs=heroTo([cx+8,74,cz+24],dt,8); libAim(cx-8,84,cz+1,dt); }
+  return {ix:0,iz:0}; }
+// the hero's arrow hits him: he's blasted backwards, tumbling
+function libKnock(K){ const g=K.vr.g.position, v=new THREE.Vector3(g.x-pl.p[0],0,g.z-pl.p[2]).normalize().multiplyScalar(40); v.y=8; K.knock={v,t:0.9,spin:(rand()<0.5?-1:1)*11}; K.knockAt=demo.st; K.dodge=null;
+  libFlash(K,g.x,g.y+1.6,g.z,9); dirShake(1,0.5); sfx('boom'); snd(()=>{ tone('sawtooth',90,30,0.9,0.2); tone('sine',600,120,0.6,0.1); }); for(let i=0;i<120;i++){ const a=rand()*6.28, b=rand()*2-1, s=Math.sqrt(1-b*b), sp=6+rand()*12; sparkAdd(K.sparks,g.x,g.y+1.6,g.z,s*Math.cos(a)*sp,b*sp,s*Math.sin(a)*sp,0.3+rand()*0.5,0.7,1,0.6+rand()*0.4,0.4); } }
+// --- the Void Reaper comes through a portal and blows the standing statue apart, waits over the ruins, fights the hero, and escapes
+function libReaper(K,dt,u){ const cx=LB.cx, cz=LB.cz, R=K.vr, g=R.g.position, U=LB_U;
+  if(u>=U.portal&&!K.p1on){ K.p1on=1; vrPortalAt(K.p1,cx+18,86,cz-10,14); snd(()=>{ tone('sine',55,30,2.5,0.3); tone('sawtooth',62,40,2.2,0.08); }); }
+  if(u>=U.vrIn&&!K.vrIn){ K.vrIn=1; R.g.visible=true; g.set(cx+18,84,cz-10); dirShake(0.8,0.6); snd(()=>tone('sine',70,25,1.2,0.35)); }
+  if(u>=0.105&&K.p1.want)K.p1.want=0;
+  if(K.bolt&&K.bolt.S&&K.bolt.S.crown&&!K.slowEnd){ const a=K.bolt.m.position, d=Math.hypot(a.x-cx,a.y-71,a.z-cz-3.6); if(d<9&&DIR.ts>0.25){ DIR.ts=0.2; snd(()=>tone('sine',300,80,1.4,0.12)); } }
+  if(!K.vrIn||K.vrOut)return;
   if(K.dodge&&K.dodge.t>0){ K.dodge.t-=dt; g.addScaledVector(K.dodge.v,dt); }
-  // his blasts: he flies to each spot, raises his arm and fires
-  if(u<0.875){ const next=LB_SHOTS[Math.min(K.fired,LB_SHOTS.length-1)];
-    if(u<0.668){ K.vrFly=1; vrTo(R,[cx+10,80,cz+16],dt,30); vrFace(R,cx+10,cz+16,dt); } else if(u<0.686){ K.vrFly=0; vrTo(R,[cx+10,80,cz+16],dt,10); vrFace(R,pl.p[0],pl.p[2],dt,6); R.eyeK=1.6; }
+  const kn=K.knock&&K.knock.t>0; if(kn){ K.knock.t-=dt; g.addScaledVector(K.knock.v,dt); K.knock.v.multiplyScalar(Math.max(0,1-dt*2.2)); R.g.rotation.z+=dt*K.knock.spin*Math.min(1,K.knock.t*2); if(K.knock.t<=0)K.hov=[g.x,g.y,g.z]; }
+  else R.g.rotation.z*=Math.max(0,1-dt*6);
+  if(u<0.29){ const next=LB_SHOTS[Math.min(K.fired,LB_SHOTS.length-1)]; // his blasts: he flies to each spot, raises his arm and fires
+    if(u<0.088){ K.vrFly=1; vrTo(R,[cx+10,80,cz+16],dt,30); vrFace(R,cx+10,cz+16,dt); } else if(u<0.108){ K.vrFly=0; vrTo(R,[cx+10,80,cz+16],dt,10); vrFace(R,cx+4,cz+40,dt,6); R.eyeK=1.6; }
     else { K.vrFly=0.25; vrTo(R,[cx+next.from[0]*0.8,next.from[1]+4,cz+next.from[2]*0.8],dt,26); vrFace(R,cx+next.at[0],cz+next.at[2],dt,6); R.armHold=u>next.t-0.012&&K.fired<LB_SHOTS.length; if(R.armHold)vrAim(R,cx+next.at[0],next.at[1],cz+next.at[2]); }
     if(K.fired<LB_SHOTS.length&&u>=next.t){ const S=next, from=new THREE.Vector3(); R.armR.localToWorld(from.set(0,-0.8,0)); K.fired++; libFlash(K,from.x,from.y,from.z,3);
-      K.bolt=vrBolt(K,from,new THREE.Vector3(cx+S.at[0],S.at[1],cz+S.at[2]),S.crown?34:60,p=>{ libImpact({lib:S},p.x,p.y,p.z); K.bolt=null; K.hitAt=demo.st; K.hitS=S; }); K.bolt.S=S; K.boltT=0; } }
-  else if(u<0.905){ // he turns to the hero, eyes blazing, and escapes through a portal
-    R.armHold=false; K.vrFly=u>0.888?1:0.2; R.eyeK=2; vrFace(R,pl.p[0],pl.p[2],dt,8);
-    if(!K.p2on){ K.p2on=1; const away=new THREE.Vector3(g.x-pl.p[0],0,g.z-pl.p[2]).normalize(); vrPortalAt(K.p2,g.x+away.x*5,g.y+2.5,g.z+away.z*5,4); K.p2.face=false; K.p2.g.lookAt(pl.p[0],pl.p[1]+2,pl.p[2]); }
-    if(u>0.888){ const q=K.p2.g.position; vrFace(R,q.x,q.z,dt,10); vrTo(R,[q.x,q.y-1.5,q.z],dt,24); const d=Math.hypot(g.x-q.x,g.z-q.z); R.g.scale.setScalar(1.35*Math.min(1,d/4)); if(d<0.8&&R.g.visible){ R.g.visible=false; snd(()=>tone('sine',400,60,0.6,0.15)); } } }
-  else { R.g.visible=false; if(K.p2.want){ K.p2.want=0; snd(()=>noise(500,0.5,0.15,'lowpass')); } }
-  if(K.bolt&&K.bolt.S.crown&&!K.slowEnd){ const a=K.bolt.m.position, d=Math.hypot(a.x-cx,a.y-71,a.z-cz-3.6); if(d<9&&DIR.ts>0.25){ DIR.ts=0.2; snd(()=>tone('sine',300,80,1.4,0.12)); } }
-  if(u>0.93&&weapon==='bow'){ weapon='fists'; refreshWeapon(); }
-  if(u>=0.93){ const f=Math.min(1,(u-0.93)/0.07); P.hs=heroTo([cx+2,58+12*f,cz+34+26*f],dt,22); libAim(cx,45,cz,dt); }
-  return {ix:0,iz:0}; }
+      K.bolt=vrBolt(K,from,new THREE.Vector3(cx+S.at[0],S.at[1],cz+S.at[2]),S.crown?34:60,p=>{ libImpact({lib:S},p.x,p.y,p.z); K.bolt=null; K.hitAt=demo.st; K.hitS=S; }); K.bolt.S=S; K.boltT=0; }
+    return; }
+  if(u<U.flee){ // he hangs over the ruins; when the hero lands he turns on him, fires back once, and gets blasted away
+    if(!K.hov)K.hov=[cx+12,58,cz+22]; K.vrFly=0.15; if(!kn)vrTo(R,K.hov,dt,12);
+    if(K.hide)vrFace(R,cx,cz,dt,4); else vrFace(R,pl.p[0],pl.p[2],dt,6); R.eyeK=K.hide?1.3:1.8;
+    const cb=u>=0.435&&u<0.447&&!K.cb; R.armHold=cb&&!kn; if(R.armHold)vrAim(R,pl.p[0],pl.p[1]+1,pl.p[2]);
+    if(u>=0.445&&!K.cb){ K.cb=1; const from=new THREE.Vector3(); R.armR.localToWorld(from.set(0,-0.8,0)); libFlash(K,from.x,from.y,from.z,3); const miss=new THREE.Vector3(pl.p[0],pl.p[1]+2.6,pl.p[2]).add(new THREE.Vector3(pl.p[0]-from.x,0,pl.p[2]-from.z).normalize().multiplyScalar(14)).add(new THREE.Vector3(0,3,0));
+      vrBolt(K,from,miss,55,p=>vrAirBurst(K,p.x,p.y,p.z)); }
+    return; }
+  // he gets up, eyes blazing, and escapes through a portal behind him
+  R.armHold=false; K.vrFly=u>0.52?1:0.2; R.eyeK=2.2;
+  if(!K.p2on){ K.p2on=1; const away=new THREE.Vector3(g.x-pl.p[0],0,g.z-pl.p[2]).normalize(); vrPortalAt(K.p2,g.x+away.x*5,g.y+2.5,g.z+away.z*5,4); K.p2.face=false; K.p2.g.lookAt(pl.p[0],pl.p[1]+2,pl.p[2]); }
+  if(u<=0.52)vrFace(R,pl.p[0],pl.p[2],dt,8);
+  else { const q=K.p2.g.position; vrFace(R,q.x,q.z,dt,10); vrTo(R,[q.x,q.y-1.5,q.z],dt,24); const d=Math.hypot(g.x-q.x,g.z-q.z); R.g.scale.setScalar(1.35*Math.min(1,d/4)); if(d<0.8){ R.g.visible=false; K.vrOut=1; snd(()=>tone('sine',400,60,0.6,0.15)); } }
+  if(u>U.gone-0.005&&K.p2.want){ K.p2.want=0; snd(()=>noise(500,0.5,0.15,'lowpass')); } }
 // effects and poses every frame (also while you're playing)
-function libTick(dt){ const K=shortK; if(!K||!K.lib)return; const T=performance.now()/1000, u=demo.st/demo.sc.secs;
+function libTick(dt){ const K=shortK; if(!K||!K.lib)return; const T=performance.now()/1000, u=demo.st/demo.sc.secs, U=LB_U;
   scene.fog.near=150; scene.fog.far=560; if(camera.far<900){ camera.far=900; camera.updateProjectionMatrix(); }
-  const ho=K.holo.material; ho.opacity=u<0.07?0:Math.min(0.13,(u-0.07)*5)*(0.85+0.15*Math.sin(T*6)); K.holo.visible=!K.done&&ho.opacity>0.01;
+  if(K.vrOut&&K.p2.want&&u>U.gone)K.p2.want=0;
+  const ho=K.holo.material, on=!!K.plan&&!K.fixed&&u>=U.holo; ho.opacity=on?Math.min(0.13,(u-U.holo)*5)*(0.85+0.15*Math.sin(T*6)):0; K.holo.visible=on&&ho.opacity>0.01;
   libFxTick(K,dt); vrPortalTick(K,dt); vrBoltTick(K,dt); vrArrowTick(K,dt); if(K.vr.g.visible){ vrPose(K.vr,dt,K.vrFly||0); if((K.vrFly||0)>0.5)vrTrail(K,K.vr); }
-  if(u>0.63){ const f=Math.min(1,(u-0.63)/0.05)*(u>0.92?Math.max(0.35,1-(u-0.92)/0.08):1); const S0=DM_SKY[demo.sc.time]||DM_SKY.day; scene.background.setHex(S0.bg).lerp(new THREE.Color(0x2a1a4a),f*0.85); scene.fog.color.copy(scene.background); blockMat.color.setRGB(S0.blk[0]*(1-0.3*f),S0.blk[1]*(1-0.32*f),S0.blk[2]*(1-0.12*f)); } // the sky darkens while he's here
-  const building=!demo.user&&u>=0.10&&u<0.46; K.tool.visible=building;
-  if(!demo.user&&building){ armR.rotation.x=1.3+0.25*Math.sin(T*16); armR.rotation.z=-0.1; }
+  { const f=u<0.045?0:u<0.08?(u-0.045)/0.035:u<U.flee?1:u<0.56?1-(u-U.flee)/0.06:0, S0=DM_SKY[demo.sc.time]||DM_SKY.day; // the sky darkens while he's here
+    scene.background.setHex(S0.bg).lerp(new THREE.Color(0x2a1a4a),f*0.85); scene.fog.color.copy(scene.background); blockMat.color.setRGB(S0.blk[0]*(1-0.3*f),S0.blk[1]*(1-0.32*f),S0.blk[2]*(1-0.12*f)); }
+  const building=!demo.user&&!!K.plan&&u>=U.build&&u<U.fixed; K.tool.visible=building;
+  if(building){ armR.rotation.x=1.3+0.25*Math.sin(T*16); armR.rotation.z=-0.1; }
   K.bowGlow.visible=weapon==='bow'&&!!K.bow; K.bowGlow.material.opacity=0.6+0.3*Math.sin(T*10);
-  if(fly&&(P_hs(demo.pil)>4||(u>0.58&&u<0.68))){ for(let k=0;k<3;k++){ const s=k-1; sparkAdd(K.trail,pl.p[0]+(rand()-0.5)*0.5+Math.cos(yaw)*s*0.3,pl.p[1]+0.9+(rand()-0.5)*0.5,pl.p[2]+(rand()-0.5)*0.5-Math.sin(yaw)*s*0.3,0,0,0,0.3,0.85,1,0.6,0); } } }
+  if(!K.hide&&fly&&(P_hs(demo.pil)>4||(u>U.drop&&u<U.land))){ for(let k=0;k<3;k++){ const s=k-1; sparkAdd(K.trail,pl.p[0]+(rand()-0.5)*0.5+Math.cos(yaw)*s*0.3,pl.p[1]+0.9+(rand()-0.5)*0.5,pl.p[2]+(rand()-0.5)*0.5-Math.sin(yaw)*s*0.3,0,0,0,0.3,0.85,1,0.6,0); } } }
 function P_hs(P){ return P&&P.hs||0; }
 // the cameras: a tall frame (it works in 9:16 and on a wide screen)
-function libCam(dt){ const K=shortK; if(!K||!K.lib)return; dt=dirRealDt; const S=demo.sc.secs, T=demo.st, u=T/S, cx=LB.cx+0.5, cz=LB.cz+0.5, V=(x,y,z)=>new THREE.Vector3(x,y,z), h=V(pl.p[0],pl.p[1]+1.2,pl.p[2]);
-  let p, l, snap=false, key='';
-  if(u<0.07){ key='drop'; p=V(cx+3,Math.max(16,h.y-3),cz+33); l=h; }
-  else if(u<0.10){ key='holo'; const f=(u-0.07)/0.03; p=V(cx+6-4*f,18+10*f,cz+44+4*f); l=V(cx,30+10*f,cz); }
-  else if(u<0.46){ const f=(u-0.10)/0.36, k=Math.floor(f*8)%4, top=Math.max(18,K.cells[Math.min(K.built,K.cells.length-1)][1]); key='b'+Math.floor(f*8);
+function libCam(dt){ const K=shortK; if(!K||!K.lib)return; dt=dirRealDt; const S=demo.sc.secs, T=demo.st, u=T/S, U=LB_U, cx=LB.cx+0.5, cz=LB.cz+0.5, V=(x,y,z)=>new THREE.Vector3(x,y,z), h=V(pl.p[0],pl.p[1]+1.2,pl.p[2]);
+  const R=K.vr, g=R.g.position, rh=V(g.x,g.y+2.2,g.z); let p, l, snap=false, key=''; DIR.dutch=0;
+  if(u<U.portal){ key='open'; const f=u/U.portal, a=-0.55+f*0.8; p=V(cx+Math.sin(a)*58,72-22*f,cz+Math.cos(a)*58); l=V(cx,60-10*f,cz); } // the statue in the harbor, all in one piece
+  else if(u<0.075){ key='portal'; p=V(cx+4,30,cz+36); l=V(cx+16,78,cz-6); } // looking up from the island as the portal opens and he comes out
+  else if(u<0.09){ key='track'; const f=V(-Math.sin(R.g.rotation.y),0,-Math.cos(R.g.rotation.y)); p=rh.clone().addScaledVector(f,-4.5).add(V(2,1.2,0)); l=rh.clone().addScaledVector(f,6); }
+  else if(u<0.108){ key='eyes'; const hp=V(), f=V(); R.head.getWorldPosition(hp); R.head.getWorldDirection(f); f.negate(); hp.addScaledVector(V(0,1,0).applyQuaternion(R.head.getWorldQuaternion(new THREE.Quaternion())),0.35); p=hp.clone().addScaledVector(f,2.4); l=hp; snap=true; }
+  else if(u<U.drop){ // his attack: ride the bolts, watch them land
+    if(K.bolt&&(K.bolt.S.crown||K.bolt.t<0.45)){ const b=K.bolt.m.position, v=K.bolt.to.clone().sub(b).normalize(); key='bolt'+K.fired; p=b.clone().addScaledVector(v,-3.4).add(V(0.7,0.8,0)); l=b.clone().addScaledVector(v,6); snap=true; }
+    else if(K.hitAt!==undefined&&demo.st-K.hitAt<1.3){ const S2=K.hitS; key='hit'+K.fired; const at=V(cx+S2.at[0],S2.at[1],cz+S2.at[2]); p=at.clone().add(V(22,6,30)); if(S2.chain)p=V(cx+30,48,cz+70); l=at.clone().lerp(V(cx,S2.chain?42:S2.at[1],cz),0.4); }
+    else if(K.fired>=LB_SHOTS.length){ key='ruin'; p=V(cx+30,48,cz+70); l=V(cx+4,46,cz+8); } // the ruins, with him hanging over them
+    else { key='watch'; const m=rh.clone().lerp(V(cx,40,cz),0.45); p=m.clone().add(V(14,4,44)); l=m; } }
+  else if(u<U.bow){ key='drop'; p=V(cx+3,Math.max((K.dropY||14)+2,h.y-3),cz+33); l=h; } // the hero drops in
+  else if(u<U.gone){ // the fight
+    if(K.knockAt!==undefined&&demo.st-K.knockAt<1.4){ key='knock'; const hd=V(rh.x-h.x,0,rh.z-h.z).normalize(), sd=V(-hd.z,0,hd.x); p=rh.clone().addScaledVector(sd,13).addScaledVector(hd,-5).add(V(0,2.5,0)); l=rh.clone().addScaledVector(hd,-2); }
+    else if(u>=U.flee){ key='escape'; const bk=V(g.x-pl.p[0],0,g.z-pl.p[2]).normalize(); if(!R.g.visible)bk.set(K.p2.g.position.x-pl.p[0],0,K.p2.g.position.z-pl.p[2]).normalize(); p=h.clone().addScaledVector(bk,-4.5).addScaledVector(V(-bk.z,0,bk.x),2.6).add(V(0,0.8,0)); l=R.g.visible?rh:K.p2.g.position.clone(); }
+    else if(u<0.405){ key='hero'; const fw=V(-Math.sin(yaw),0,-Math.cos(yaw)); p=h.clone().addScaledVector(fw,4).add(V(0.8,0.2,0)); l=h; } // the bow comes out: on the hero's face
+    else if(K.heroShot!==undefined&&demo.st-K.heroShot<0.7){ key='shot'+K.hFired; const bk=V(g.x-pl.p[0],0,g.z-pl.p[2]).normalize(), rt=V(-bk.z,0,bk.x); p=h.clone().addScaledVector(bk,-4).addScaledVector(rt,1.4).add(V(0,1,0)); l=rh; }
+    else { key='duel'; const m=rh.clone().lerp(h,0.5); p=m.clone().add(V(14,4,44)); l=m; } }
+  else if(u<U.build){ key='ruins'; p=V(cx+10,40,cz+58); l=V(cx,48,cz); } // what's left, and the hologram of what was there
+  else if(u<U.fixed){ const L=K.plan&&K.plan.length?K.plan:K.cells, f=(u-U.build)/(U.fixed-U.build), k=Math.floor(f*8)%4, top=Math.max(18,L[Math.min(K.built,L.length-1)][1]); key='b'+Math.floor(f*8);
     if(k===0){ const a=T*0.35; p=V(cx+Math.sin(a)*46,top+8,cz+Math.cos(a)*46); l=V(cx,top-6,cz); }
     else if(k===1){ const out=V(h.x-cx,0,h.z-cz).normalize(); p=h.clone().addScaledVector(out,7).add(V(0,2.5,0)); l=V(cx,top-1,cz); }
     else if(k===2){ p=V(cx+3,24,cz+36); l=V(cx,top,cz); }
     else { const a=T*-0.4; p=V(cx+Math.sin(a)*34,top+12,cz+Math.cos(a)*34); l=V(cx,top-3,cz); } }
-  else if(u<0.58){ const f=(u-0.46)/0.12; key='rev';
-    if(f<0.55){ const g=f/0.55, e=g*g*(3-2*g); p=V(cx+5,17+e*72,cz+28-e*8); l=V(cx-2*e,20+e*66,cz); } // the crane: from the pedestal to the torch
-    else { const g=(f-0.55)/0.45, e=1-Math.pow(1-g,2); key='pull'; p=V(cx+10+14*e,60+10*e,cz+36+60*e); l=V(cx,52+6*e,cz-40*e); } } // pull back: the statue against the skyline
-  else if(u<0.635){ key='fly'; const bk=V(-Math.sin(yaw),0,-Math.cos(yaw)), rt=V(Math.cos(yaw),0,-Math.sin(yaw)); p=h.clone().addScaledVector(bk,-6.5).addScaledVector(rt,1.6).add(V(0,1.4,0)); l=h.clone().addScaledVector(bk,8); DIR.dutch=0.12*Math.sin(T*1.3); }
-  else if(u<0.91){ const R=K.vr, g=R.g.position, rh=V(g.x,g.y+2.2,g.z); DIR.dutch=0;
-    if(u<0.665){ key='portal'; p=V(cx+4,30,cz+36); l=V(cx+16,78,cz-6); } // looking up from the island as the portal opens and he comes out
-    else if(u<0.674){ key='track'; const f=V(-Math.sin(R.g.rotation.y),0,-Math.cos(R.g.rotation.y)); p=rh.clone().addScaledVector(f,-4.5).add(V(2,1.2,0)); l=rh.clone().addScaledVector(f,6); }
-    else if(u<0.686){ key='eyes'; const hp=V(), f=V(); R.head.getWorldPosition(hp); R.head.getWorldDirection(f); f.negate(); hp.addScaledVector(V(0,1,0).applyQuaternion(R.head.getWorldQuaternion(new THREE.Quaternion())),0.35); p=hp.clone().addScaledVector(f,2.4); l=hp; snap=true; }
-    else if(u>=0.875){ key='escape'; const bk=V(g.x-pl.p[0],0,g.z-pl.p[2]).normalize(); p=h.clone().addScaledVector(bk,-4.5).add(V(1.5,0.8,0)); l=rh; }
-    else if(K.bolt&&(K.bolt.S.crown||K.bolt.t<0.45)){ const b=K.bolt.m.position, v=K.bolt.to.clone().sub(b).normalize(); key='bolt'+K.fired; p=b.clone().addScaledVector(v,-3.4).add(V(0.7,0.8,0)); l=b.clone().addScaledVector(v,6); snap=true; }
-    else if(K.hitAt!==undefined&&demo.st-K.hitAt<1.3){ const S2=K.hitS; key='hit'+K.fired; const at=V(cx+S2.at[0],S2.at[1],cz+S2.at[2]); p=at.clone().add(V(22,6,30)); if(S2.chain)p=V(cx+30,48,cz+70); l=at.clone().lerp(V(cx,S2.chain?42:S2.at[1],cz),0.4); }
-    else if(K.heroShot!==undefined&&demo.st-K.heroShot<0.7){ key='shot'+K.hFired; const bk=V(g.x-pl.p[0],0,g.z-pl.p[2]).normalize(), rt=V(-bk.z,0,bk.x); p=h.clone().addScaledVector(bk,-4).addScaledVector(rt,1.4).add(V(0,1,0)); l=rh; }
-    else { key='duel'; const m=rh.clone().lerp(V(cx,40,cz),0.45); p=m.clone().add(V(14,4,44)); l=m; } }
-  else { const f=(u-0.91)/0.09; key='end'; p=V(cx+6+8*f,60+14*f,cz+44+60*f); l=V(cx,40+6*f,cz-10*f); }
-  const C=demo.cam&&demo.cam.k==='lib'?demo.cam:(demo.cam={k:'lib',key:'',p:p.clone(),l:l.clone()}); if(C.key!==key){ C.key=key; if(!['pull','end'].includes(key)||snap){ C.p.copy(p); C.l.copy(l); } }
-  const kk=snap?14:key==='fly'?6:3; C.p.lerp(p,Math.min(1,dt*kk)); C.l.lerp(l,Math.min(1,dt*(kk+1))); if(C.p.y<LB.sea+1)C.p.y=LB.sea+1;
-  camera.position.copy(C.p); camera.lookAt(C.l); DIR.fovT=key==='fly'?88:key==='eyes'?50:key==='portal'?80:key==='pull'||key==='end'?62:72; dirCam(dt,C.l); model.visible=true; }
+  else { const f=(u-U.fixed)/(1-U.fixed); key='rev';
+    if(f<0.5){ const g2=f/0.5, e=g2*g2*(3-2*g2); p=V(cx+5,17+e*72,cz+28-e*8); l=V(cx-2*e,20+e*66,cz); } // the crane: from the pedestal to the torch
+    else { const g2=(f-0.5)/0.5, e=1-Math.pow(1-g2,2); key='pull'; p=V(cx+10+14*e,60+10*e,cz+36+60*e); l=V(cx,52+6*e,cz-40*e); } } // pull back: the statue against the skyline
+  const C=demo.cam&&demo.cam.k==='lib'?demo.cam:(demo.cam={k:'lib',key:'',p:p.clone(),l:l.clone()}); if(C.key!==key){ C.key=key; if(!['pull','open'].includes(key)||snap){ C.p.copy(p); C.l.copy(l); } }
+  const kk=snap?14:key==='drop'||key==='knock'?8:3; C.p.lerp(p,Math.min(1,dt*kk)); C.l.lerp(l,Math.min(1,dt*(kk+1))); if(C.p.y<LB.sea+1)C.p.y=LB.sea+1;
+  camera.position.copy(C.p); camera.lookAt(C.l); DIR.fovT=key==='eyes'?50:key==='portal'?80:key==='pull'||key==='open'?62:72; dirCam(dt,C.l); model.visible=!K.hide; }
 // ================= TIMELINE TRAGEDY: THE TAJ MAHAL =================
 // A 30-second Short (and a Demo Mode scene) with the Void Reaper. At night a portal opens over the Taj Mahal and he blasts it apart.
 // In the Timeline Control Room the screen flashes TIMELINE TRAGEDY ALERT; the hero arrives, takes the mission and jumps through a
