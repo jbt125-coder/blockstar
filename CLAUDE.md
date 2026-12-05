@@ -15,6 +15,8 @@ Also add the world to the New Game menu (the `data-newcity` buttons).
 
 ## Demo Mode
 
+Music: when the player picked their own song (a file or a YouTube link), it keeps playing through every scene, Shorts included. A new Short or movie calls `shortMusic()` in its setup (never `musicStop()`), and its own music checks `odUserSong()` and stays quiet then.
+
 Flint the shopkeeper must never appear in a demo scene, except the "Visit Flint's shop" scene (`act:'flint'`). The main update loop hides him during every other demo scene, so new scenes and movies get this automatically: don't set `merchant.g.visible=true` in a scene's setup.
 
 ## Magnus PI (the Hawaii story) and reusable pieces

@@ -2456,6 +2456,8 @@ function musicPlay(){ musicStop(); const s=mus.src; let ok=false; musFadeT=0;
   else if(s==='mp3')ok=mp3Play(); else if(s==='yt')ok=ytPlay();
   musOnNow=ok?s:''; return ok; }
 function musicStop(){ tuneStop(); mp3Stop(); ytStop(); musOnNow=''; musFadeT=0; }
+// a Short or movie starting: your own song file or YouTube link keeps playing (the story's own music stays quiet, see odUserSong); the built-in tune stops for the story's soundtrack
+function shortMusic(){ if(demo&&(mus.src==='mp3'||mus.src==='yt')){ if(musOnNow!==mus.src)musicPlay(); return; } if(demo&&musOnNow==='tune')demo.tunePaused=true; musicStop(); } // (the tune comes back in the next scene)
 function musicFade(){ if(musOnNow)musFadeT=2; }
 function musicTick(dt){ if(musFadeT<=0)return; musFadeT-=dt; const f=Math.max(0,musFadeT/2);
   try{ if(musOnNow==='tune'&&musGain)musGain.gain.value=mus.vol/100*0.55*f; else if(musOnNow==='mp3')songEl.volume=mus.vol/100*f; else if(musOnNow==='yt'&&ytReady)ytP.setVolume(mus.vol*f); }catch(e){}
@@ -7869,7 +7871,7 @@ function tjFly(K,c,from){ const f=K.fls.find(q=>!q.on); if(!f)return; f.on=true;
 function tjFlyTick(K,dt){ const o=new THREE.Object3D(); let any=false; K.fls.forEach((f,i)=>{ if(!f.on){ return; } any=true; f.t+=dt/0.4; if(f.t>=1){ f.on=false; o.scale.setScalar(0); } else { const e=f.t*f.t; o.position.lerpVectors(f.a,f.b,e); o.position.y+=Math.sin(f.t*Math.PI)*3; o.rotation.set(f.t*6,f.t*4,0); o.scale.setScalar(1-0.3*f.t); } o.updateMatrix(); K.fl.setMatrixAt(i,o.matrix); });
   if(any||K.flAny)K.fl.instanceMatrix.needsUpdate=true; K.flAny=any; }
 // --- setup
-function tjSetup(sc,P){ if(drive)exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); petsClear(); musicStop();
+function tjSetup(sc,P){ if(drive)exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); petsClear(); shortMusic();
   clearCityLife(); clearInteriorLife(); clearApples(); demo.cityKey=null; demo.vplace='taj'; demo.tjWorld=true;
   if(shortK&&(shortK.taj||shortK.lib)){ const sv=shortSaved; shortSaved=null; shortEnd(); shortSaved=sv; }
   tjWorldGen(); const K=shortK={taj:1,vx:1,floor:TJ.G,sea:-9,cx:TJ.cx,cz:TJ.cz+30,debN:900,flyCap:110,cap:'',capT:0,root:new THREE.Group(),rubble:0,pops:[],fired:0,ev:{}}; scene.add(K.root);
@@ -8227,7 +8229,7 @@ function edVoice(text,kind,secs){ if(!AC||!sfxOn)return; const syl=text.split(/\
       o1.connect(bp); o2.connect(bp); bp.connect(g); g.connect(AC.destination); o1.start(tt); o2.start(tt); o1.stop(tt+d+0.05); o2.stop(tt+d+0.05); }
     if(kind==='cmd'&&noiseBuf){ const s=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain(); s.buffer=noiseBuf; f.type='highpass'; f.frequency.value=3000; g.gain.setValueAtTime(0.02,t); g.gain.exponentialRampToValueAtTime(0.001,t+gap); s.connect(f); f.connect(g); g.connect(AC.destination); s.start(t); s.stop(t+gap); } } }
 // slow swelling chords for the music (tone() only fades out, these fade in)
-function edPad(fs,dur,vol,delay,type){ if(!AC||!sfxOn)return; const t=AC.currentTime+(delay||0); for(const f of fs){ const o=AC.createOscillator(), g=AC.createGain(), lp=AC.createBiquadFilter(); o.type=type||'sawtooth'; o.frequency.value=f; o.detune.value=(Math.random()-0.5)*14; lp.type='lowpass'; lp.frequency.setValueAtTime(300,t); lp.frequency.linearRampToValueAtTime(1400,t+dur*0.7);
+function edPad(fs,dur,vol,delay,type){ if(!AC||!sfxOn||odUserSong())return; const t=AC.currentTime+(delay||0); for(const f of fs){ const o=AC.createOscillator(), g=AC.createGain(), lp=AC.createBiquadFilter(); o.type=type||'sawtooth'; o.frequency.value=f; o.detune.value=(Math.random()-0.5)*14; lp.type='lowpass'; lp.frequency.setValueAtTime(300,t); lp.frequency.linearRampToValueAtTime(1400,t+dur*0.7);
     g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(vol,t+dur*0.6); g.gain.linearRampToValueAtTime(0.0001,t+dur); o.connect(lp); lp.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+0.05); } }
 function edSfx(k,S){ const s=S||1; snd(()=>{
   if(k==='space'){ tone('sine',41,38,6*s,0.18); tone('sawtooth',55,52,6*s,0.04); edPad([110,130.8,164.8],4.5*s,0.035,0.4); }
@@ -8250,7 +8252,7 @@ function edSfx(k,S){ const s=S||1; snd(()=>{
   else if(k==='lair'){ tone('sine',49,47,4*s,0.15); edPad([98,116.5,138.6],3.2*s,0.03,0.2); }
   else if(k==='end'){ tone('sine',55,30,3,0.5); edPad([55,65.4,82.4,110],3,0.08,0); tone('sawtooth',110,108,2.6,0.1); tone('sawtooth',164.8,162,2.6,0.07); noise(120,1.8,0.4,'lowpass'); } }); }
 // --- setup
-function edSetup(sc,P){ if(drive)exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); petsClear(); musicStop();
+function edSetup(sc,P){ if(drive)exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); petsClear(); shortMusic();
   clearCityLife(); clearInteriorLife(); clearApples(); demo.cityKey=null; demo.vplace='earthdec'; demo.edWorld=true;
   if(shortK&&(shortK.taj||shortK.lib||shortK.ed)){ const sv=shortSaved; shortSaved=null; shortEnd(); shortSaved=sv; }
   edWorldGen(); const K=shortK={ed:1,vx:1,floor:ED.G-2,sea:-9,cx:64,cz:52,debN:1100,flyCap:160,cap:'',capT:0,root:new THREE.Group(),rubble:0,pops:[],ev:{},place:'space'}; scene.add(K.root);
@@ -8429,7 +8431,7 @@ function shortAlong(pts,f){ let L=0; const seg=[]; for(let i=1;i<pts.length;i++)
   let d=Math.max(0,Math.min(1,f))*L; for(let i=0;i<seg.length;i++){ if(d<=seg[i]||i===seg.length-1){ const k=seg[i]?Math.min(1,d/seg[i]):0, a=pts[i], b=pts[i+1]; return {x:a[0]+(b[0]-a[0])*k,z:a[1]+(b[1]-a[1])*k,h:Math.atan2(-(b[0]-a[0]),-(b[1]-a[1])),L}; } d-=seg[i]; } }
 function shortDrive(v,x,y,z,h,dt){ const moved=Math.hypot(x-v.p[0],z-v.p[2]); v.spd=dt>0?moved/dt:0; let dh=h-v.h; while(dh>Math.PI)dh-=2*Math.PI; while(dh<-Math.PI)dh+=2*Math.PI; if(moved>0.001)v.h+=dh*Math.min(1,dt*10);
   v.p=[x,y,z]; v.wheel+=moved/(v.vm.wr||0.4); for(const w of v.vm.wheels)w.rotation.x=-v.wheel; vehPlace(v); if(drive===v)pl.p=v.p.slice(); }
-function shortSetup(sc,P){ musicStop();
+function shortSetup(sc,P){ shortMusic();
   const len=sc.secs, tpl=len<38?30:len<53?45:60, sg=SHORT_SEGS[tpl].map(t=>t*len/tpl); shortK={seg:sg,i:-1,cap:'',capT:0,root:null,world:'',look:shortLook(),broLook:cleanLook(Object.assign({},LOOK0,{skin:look.skin,eyes:look.eyes,hair:look.hair,hairC:look.hairC,beard:'none',top:'stripes',topC:'#d8502a',bottom:'shorts',bottomC:'#3a5a8a',shoes:'sneakers',shoeC:'#f2f2f2'}))}; dressHero(); Object.assign(P,{hs:0}); demo.puppet=true; setFly(false,false); shortCap(''); }
 function shortEnd(){ const K=shortK; if(!K)return; shortCap(''); cbTag(''); if(K.cleanup)K.cleanup(); if(K.root){ scene.remove(K.root); disposeG(K.root); } shortK=null; dressHero(); dirReset(); setFace(rig,''); if(rec&&!rec.done&&rec.mr&&rec.mr.state==='recording')rec.mr.stop();
   if(shortSaved){ dmCfg.scenes=shortSaved.scenes; dmCfg.loop=shortSaved.loop; dmCfg.fades=shortSaved.fades; shortSaved=null; } }
@@ -8440,7 +8442,7 @@ function shortEnd(){ const K=shortK; if(!K)return; shortCap(''); cbTag(''); if(K
 const MW_ROOT=[48,43,45,41], MW_CH=[[60,64,67],[55,59,62],[57,60,64],[53,57,60]],
   MW_A=[[76,79,84,79,81,79,76,74],[74,79,83,79,86,83,79,74],[72,76,81,76,83,81,76,72],[81,84,77,81,79,77,76,74]],
   MW_B=[[84,0,84,83,84,0,79,0],[83,0,83,81,83,0,79,0],[81,0,81,79,81,0,76,79],[77,79,81,0,79,0,0,0]];
-function mwMusic(K){ if(!AC||!sfxOn)return; const e=60/128/2, st=Math.floor(demo.st/e); if(st===K.mStep)return; K.mStep=st;
+function mwMusic(K){ if(!AC||!sfxOn||odUserSong())return; const e=60/128/2, st=Math.floor(demo.st/e); if(st===K.mStep)return; K.mStep=st;
   const b=st%8, bar=Math.floor(st/8), c=bar%4, ab=Math.floor(bar/4)%2, part=K.i, v=Math.max(0.2,(mus.vol||60)/100)*1.1, f=m=>midiF(m);
   try{ const note=(ab?MW_B:MW_A)[c][b]; if(note){ tone('square',f(note),f(note),0.17,0.045*v); if(part===2)tone('triangle',f(note+12),f(note+12),0.15,0.02*v,0.117); } // the lead (with an echo at sea)
     const r=MW_ROOT[c]+(b%2?12:0); tone('triangle',f(r),f(r),0.2,0.16*v); // the bass, bouncing octaves
@@ -8664,7 +8666,7 @@ function cbBoom(K,x,y,z){ for(let k=0;k<5;k++)burst(x-0.5+(Math.random()-0.5)*2,
 const CB_SEGS=[{k:'hook',d:3,in:[30,45,60]},{k:'scifi',d:6,in:[30,45,60]},{k:'fantasy',d:6,in:[30,45,60]},{k:'western',d:6,in:[30,45,60]},{k:'horror',d:6,in:[30,45,60]},
   {k:'pirates',d:6,in:[45,60]},{k:'under',d:2.5,in:[45,60]},{k:'space',d:3.5,in:[45,60]},{k:'action',d:6,in:[60]},{k:'monster',d:6,in:[45,60]},{k:'xmas',d:5.5,in:[30,45,60]},{k:'loop',d:3.5,in:[30,45,60]}];
 const CB_RAMP={hook:[0.55,0.75,0.5],action:[0.3,0.62,0.3],pirates:[0.74,0.88,0.4]};
-function cbSetup(sc,P){ musicStop();
+function cbSetup(sc,P){ shortMusic();
   if(drive)exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); petsClear();
   if(demo.mansionWorld){ clearMansionLife(); demo.mansionWorld=false; } if(demo.dragWorld){ clearDragLife(); demo.dragWorld=false; } if(demo.odyWorld){ odStageClear(); clearOdyLife(); demo.odyWorld=false; }
   clearCityLife(); clearInteriorLife(); clearApples(); demo.cityKey=null; demo.vplace='stage'; setWorldSize(320,48,64); generateStage(dmCfg.seed+57); rebuildAll(); refreshPortals();
@@ -8814,7 +8816,7 @@ const CB_MUS={
   monster:(b,bar,ch,r,v)=>{ if(b===0){ cbM('sawtooth',r-12,1.6,0.09*v); cbM('sawtooth',r-5,1.6,0.05*v); } if(b===0||b===3||b===4)tone('sine',90,40,0.45,0.45*v); },
   xmas:(b,bar,ch,r,v)=>{ noise(7000,0.05,0.06*v,'highpass'); if(b%2===0)cbM('triangle',ch[CB_MOT[b]]+24,0.35,0.11*v); if(b===0||b===4){ cbM('sine',r,0.4,0.16*v); cbKick(v*0.5); } }};
 CB_MUS.loop=CB_MUS.hook;
-function cbMusic(K){ if(!AC||!sfxOn||!K.segs[K.i])return; const st=Math.floor(demo.st/0.25); if(st===K.mStep)return; K.mStep=st; // every eighth note
+function cbMusic(K){ if(!AC||!sfxOn||odUserSong()||!K.segs[K.i])return; const st=Math.floor(demo.st/0.25); if(st===K.mStep)return; K.mStep=st; // every eighth note
   const b=st%8, bar=Math.floor(st/8)%4, v=Math.max(0.2,(mus.vol||60)/100)*1.1, g=CB_MUS[K.segs[K.i].k]; try{ g&&g(b,bar,CB_CH[bar],CB_ROOT[bar],v,st); }catch(e){} }
 function cbPilot(dt,P){ const K=shortK; if(!K)return {ix:0,iz:0}; const t=demo.st; let i=0; while(i<K.segs.length-1&&t>=K.segs[i+1].t0)i++;
   if(K.capT>0){ K.capT-=dt; K.capAge=(K.capAge||0)+dt; if(K.capT<=0)shortCap(''); }
