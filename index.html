@@ -471,6 +471,8 @@ makeTile('marble_inlay',190,(x,y,r)=>{ const d=Math.hypot(x-7.5,y-7.5); if(x===0
 makeTile('marble_shade',191,(x,y,r)=>{ const v=Math.abs(Math.sin(x*0.4+y*0.5)); return v<0.1?nz([150,150,160],r,.06):nz([206,206,214],r,.04); });
 makeTile('red_sandstone',192,(x,y,r)=>{ const b=Math.sin(y*1.1+Math.sin(x*0.4)); return nz(b>0.5?[160,70,52]:b<-0.6?[186,92,66]:[172,80,58],r,.07); });
 makeTile('portal_heart',193,(x,y,r)=>{ if(x<1||y<1||x>14||y>14)return nz([40,30,70],r,.08); const d=Math.hypot(x-7.5,(y-7.5)*1.6); if(d<2.4)return [0,0,0]; if(d<3.2)return [255,244,220]; if(d<5.6)return nz([255,140+Math.round((5.6-d)*30),70],r,.12); return r()<0.06?[255,255,255]:nz([12,8,28],r,.2); });
+for(const [k,c,sd] of [['neon_pink',[255,60,200],193],['neon_cyan',[40,230,255],194],['neon_yellow',[255,220,40],195],['neon_white',[235,245,255],196],['neon_orange',[255,120,30],197]])makeTile(k,sd,(x,y,r)=>{ const e=Math.min(x,y,15-x,15-y); return e<1?mul(c,0.55):e<3?c:[Math.min(255,c[0]+110),Math.min(255,c[1]+110),Math.min(255,c[2]+110)]; });
+makeTile('lit_window',198,(x,y,r)=>{ if(x%8<1||y%8<1)return nz([40,44,56],r,.1); const q=((x>>3)*7+(y>>3)*13)%5; return q===0?nz([36,54,84],r,.1):q===1?nz([255,238,196],r,.05):q===2?nz([190,225,255],r,.05):nz([255,206,136],r,.07); });
 { const furrow=(base,dk,r,x,y)=>{ let c=y%4<2?nz(base,r,.1):nz(dk,r,.1); if(r()<.05)c=mul(c,0.8); return c; };
   makeTile('farm_dry',111,(x,y,r)=>furrow([128,90,58],[100,68,44],r,x,y)); makeTile('farm_wet',112,(x,y,r)=>furrow([84,56,36],[64,42,28],r,x,y));
   makeTile('farm_rich',113,(x,y,r)=>{ const c=furrow([92,66,44],[70,50,34],r,x,y); return r()<.12?[40,30,22]:c; }); makeTile('farm_rich_wet',114,(x,y,r)=>{ const c=furrow([62,44,30],[46,32,22],r,x,y); return r()<.12?[28,20,14]:c; }); }
@@ -612,6 +614,8 @@ addBlock('marble_inlay','Inlaid Marble','Building','White marble with flowers ma
 addBlock('marble_shade','Shaded Marble','Building','Marble in shadow.',{t:'marble_shade'},{hidden:true});
 addBlock('red_sandstone','Red Sandstone','Sedimentary','Sandstone colored red by iron oxide (rust) in the grains. The Mughal emperors built with it: the Red Fort and the gateway of the Taj Mahal are made of it.',{t:'red_sandstone'});
 addBlock('portal_heart','Heart Portal','Portal','Place it and a doorway to the Heart of the Network opens: the floating control center of the Architects from Space Journey Chapter 9, at the edge of a vast gravitational anomaly (made up). Real fact: near a black hole, gravity is so strong that it bends light, so the stars behind it look stretched into rings and arcs.',{t:'portal_heart'},{portal:'heart'});
+for(const [k,n] of [['neon_pink','Pink'],['neon_cyan','Blue'],['neon_yellow','Yellow'],['neon_white','White'],['neon_orange','Orange']])addBlock(k,n+' Neon','Building','A neon sign. Neon gas glows red-orange when electricity flows through it; other colors come from other gases (argon, helium, mercury) or colored glass tubes.',{t:k},{hidden:true,glow:2});
+addBlock('lit_window','Lit Windows','Building','Office windows lit up at night. Tokyo is the biggest city in the world: about 37 million people live in and around it.',{t:'lit_window'},{hidden:true,glow:2});
 const isFlam=id=>id&&B[id].flammable;
 
 B.forEach(b=>{ if(!b)return; const id=b.side; const d=actx.getImageData((id%COLS)*T,Math.floor(id/COLS)*T,T,T).data;
@@ -690,7 +694,7 @@ function emitFace(buf,x,y,z,f,tile,topH,ao,bright){
       const s1=[0,0,0],s2=[0,0,0]; s1[ta[0]]=c[ta[0]]?1:-1; s2[ta[1]]=c[ta[1]]?1:-1;
       const o1=occ(px+s1[0],py+s1[1],pz+s1[2]), o2=occ(px+s2[0],py+s2[1],pz+s2[2]), oc=occ(px+s1[0]+s2[0],py+s1[1]+s2[1],pz+s1[2]+s2[2]);
       a=(o1&&o2)?0:3-(o1+o2+oc); }
-    aos.push(a); const v=bright?1:F.sh*AO[a]; buf.col.push(v,v,v);
+    aos.push(a); const v=bright?(bright===true?1:bright):F.sh*AO[a]; buf.col.push(v,v,v);
   }
   if(aos[0]+aos[3] > aos[1]+aos[2]) buf.ind.push(base,base+1,base+3, base,base+3,base+2);
   else buf.ind.push(base,base+1,base+2, base+2,base+1,base+3);
@@ -715,7 +719,7 @@ function buildChunk(cx,cz){
     for(let f=0;f<6;f++){
       const d=FACES[f].dir; const n=get(x+d[0],y+d[1],z+d[2]);
       if(n && (B[n].opaque || (n===id && id!==ID.leaves))) continue;
-      emitFace(S,x,y,z,f,f===3?bl.top:f===2?bl.bottom:bl.side,1,!bl.glow,!!bl.glow);
+      emitFace(S,x,y,z,f,f===3?bl.top:f===2?bl.bottom:bl.side,1,!bl.glow,bl.glow===2?2.4:!!bl.glow); // (glow 2: neon, bright even when a night world is tinted dark)
     }
   }
   const k=cx+cz*NCX;
@@ -2634,7 +2638,7 @@ function autoSing(beat){ if(Math.floor(beat/16)%4===3)return 0;
 // Line up scenes, pick a song and the game plays itself (great for recording a video). A scene is: what the hero does,
 // the time of day, the weather, the land, the camera, how many seconds it lasts and an optional caption.
 const DEMO_KEY='blockstar_demo';
-const DM_ACT={showcase:'🕺 Show off my character',explore:'🚶 Explore',build:'🏠 Build a house',wonder:'🏛️ Build a wonder',chop:'🪓 Chop down trees',city:'🏙️ City life',fight:'⚔️ Fight monsters',concert:'🎤 Night club concert',stadium:'🏟️ Outdoor concert (giant band)',fire:'🔥 Fire concert (burn a giant statue)',ride:'🐴 Horse ride (mountain ranch)',drag:'🏁 Drag race (Car World)',thanks:'🦃 Thanksgiving dinner (mansion)',petshop:'🐾 Pet shop: make a pet',petranch:'🐶 A day at the ranch with your dog',od1:'🏛️ Odyssey 1: The Fall of Troy',od2:'🏛️ Odyssey 2: The Great Voyage',od3:'🏛️ Odyssey 3: The Land of the Cyclops',od4:'🏛️ Odyssey 4: Circe and the Pigs',od5:'🏛️ Odyssey 5: The Sirens',od6:'🏛️ Odyssey 6: The Underworld',od7:'🏛️ Odyssey 7: Scylla and Charybdis',od8:'🏛️ Odyssey 8: The Island of the Sun God',od9:'🏛️ Odyssey 9: Calypso\'s Island',od10:'🏛️ Odyssey 10: The Return to Ithaca',mx1:'💊 Matrix 1: Follow the White Rabbit',mx2:'💊 Matrix 2: The Agents',mx3:'💊 Matrix 3: The Red Pill',mx4:'💊 Matrix 4: The Real World',mx5:'💊 Matrix 5: Training',mx6:'💊 Matrix 6: The Oracle',mx7:'💊 Matrix 7: The Trap',mx8:'💊 Matrix 8: The Rescue',mx9:'💊 Matrix 9: The One',mx10:'💊 Matrix 10: Free Your Mind',rk1:"🥊 Rocky 1: Rocky's Neighborhood",rk2:'🥊 Rocky 2: Adrian and Butkus',rk3:"🥊 Rocky 3: Mickey's Gym",rk4:'🥊 Rocky 4: The Ice Rink',rk5:"🥊 Rocky 5: The Champion's Challenge",rk6:'🥊 Rocky 6: The Meat Locker',rk7:'🥊 Rocky 7: The Training Montage',rk8:'🥊 Rocky 8: The Museum Steps',rk9:'🥊 Rocky 9: Fight Night',rk10:'🥊 Rocky 10: The Last Round',br1:'🌃 Blade Runner 1: The Eye of the Future',br2:'🌃 Blade Runner 2: The Blade Runner Returns',br3:'🌃 Blade Runner 3: The Tyrell Corporation',br4:'🌃 Blade Runner 4: The Hunt Through the City',br5:'🌃 Blade Runner 5: The Artificial Human',br6:'🌃 Blade Runner 6: The Strange World of J.F. Sebastian',br7:'🌃 Blade Runner 7: The Creator and His Creation',br8:'🌃 Blade Runner 8: The Final Hunt at the Bradbury',br9:'🌃 Blade Runner 9: The Rooftop and the Last Moments',br10:'🌃 Blade Runner 10: The Final Escape',el1:'🎄 Elf 1: The North Pole and the Mysterious Baby',el2:'🎄 Elf 2: Buddy Discovers the Truth',el3:'🎄 Elf 3: The Journey to New York',el4:'🎄 Elf 4: The Department Store',el5:'🎄 Elf 5: The Christmas Spaghetti',el6:'🎄 Elf 6: The Snowball Fight',el7:'🎄 Elf 7: The Mail Room and the Fake Santa',el8:'🎄 Elf 8: The Family Trouble',el9:"🎄 Elf 9: Santa's Sleigh Crashes",el10:'🎄 Elf 10: The Great Christmas Flight',wf1:'🛡️ Beowulf 1: The Kingdom of the Vikings',wf2:'🛡️ Beowulf 2: Grendel Attacks the Mead Hall',wf3:'🛡️ Beowulf 3: Beowulf Arrives',wf4:'🛡️ Beowulf 4: The Night of the Monster',wf5:'🛡️ Beowulf 5: The Defeat of Grendel',wf6:"🛡️ Beowulf 6: The Revenge of Grendel's Mother",wf7:'🛡️ Beowulf 7: The Underwater Monster Lair',wf8:'🛡️ Beowulf 8: The Return of the Hero',wf9:'🛡️ Beowulf 9: The Dragon Awakens',wf10:'🛡️ Beowulf 10: The Last Battle of Beowulf',rj1:'🌹 Romeo and Juliet 1: The City of Verona',rj2:'🌹 Romeo and Juliet 2: The Masked Ball',rj3:'🌹 Romeo and Juliet 3: The Balcony Scene',rj4:'🌹 Romeo and Juliet 4: The Secret Wedding',rj5:'🌹 Romeo and Juliet 5: The Street Fight',rj6:'🌹 Romeo and Juliet 6: The Night of Separation',rj7:'🌹 Romeo and Juliet 7: The Dangerous Plan',rj8:'🌹 Romeo and Juliet 8: The False Death',rj9:'🌹 Romeo and Juliet 9: The Tomb of the Capulets',rj10:'🌹 Romeo and Juliet 10: The End of the Feud',hw1:'🌺 Magnus PI 1: Arrival at the Palm Royale',hw2:'🌺 Magnus PI 2: The Chess Championship',hw3:'🌺 Magnus PI 3: The Murder at the Chess Tournament',hw4:'🌺 Magnus PI 4: The Surfing Detective',hw5:'🌺 Magnus PI 5: The Helicopter and the Volcano',hw6:'🌺 Magnus PI 6: The SunBlocka Show',hw7:'🌺 Magnus PI 7: The Secret of the Marina',hw8:'🌺 Magnus PI 8: Everyone Has a Secret',hw9:'🌺 Magnus PI 9: The Final Deduction',hw10:'🌺 Magnus PI 10: The Champion of Hawaii',fly:'🪽 Fly over the world',shortmow:'🚜 Short: Mower vs. Everything',cubemovies:'🧊 Short: One Cube. Nine Movies.',liberty:'🗽 Liberty Blockbuster (build it, fly it, blow it up)',tajmahal:'🕌 Timeline Tragedy: Taj Mahal (Void Reaper)',earthdec:'🌍 The Void Reaper: Earth Declared',side:'🔭 Rock layers (side view)',flint:'🧔 Visit Flint\'s shop'};
+const DM_ACT={showcase:'🕺 Show off my character',explore:'🚶 Explore',build:'🏠 Build a house',wonder:'🏛️ Build a wonder',chop:'🪓 Chop down trees',city:'🏙️ City life',fight:'⚔️ Fight monsters',concert:'🎤 Night club concert',stadium:'🏟️ Outdoor concert (giant band)',fire:'🔥 Fire concert (burn a giant statue)',ride:'🐴 Horse ride (mountain ranch)',drag:'🏁 Drag race (Car World)',thanks:'🦃 Thanksgiving dinner (mansion)',petshop:'🐾 Pet shop: make a pet',petranch:'🐶 A day at the ranch with your dog',od1:'🏛️ Odyssey 1: The Fall of Troy',od2:'🏛️ Odyssey 2: The Great Voyage',od3:'🏛️ Odyssey 3: The Land of the Cyclops',od4:'🏛️ Odyssey 4: Circe and the Pigs',od5:'🏛️ Odyssey 5: The Sirens',od6:'🏛️ Odyssey 6: The Underworld',od7:'🏛️ Odyssey 7: Scylla and Charybdis',od8:'🏛️ Odyssey 8: The Island of the Sun God',od9:'🏛️ Odyssey 9: Calypso\'s Island',od10:'🏛️ Odyssey 10: The Return to Ithaca',mx1:'💊 Matrix 1: Follow the White Rabbit',mx2:'💊 Matrix 2: The Agents',mx3:'💊 Matrix 3: The Red Pill',mx4:'💊 Matrix 4: The Real World',mx5:'💊 Matrix 5: Training',mx6:'💊 Matrix 6: The Oracle',mx7:'💊 Matrix 7: The Trap',mx8:'💊 Matrix 8: The Rescue',mx9:'💊 Matrix 9: The One',mx10:'💊 Matrix 10: Free Your Mind',rk1:"🥊 Rocky 1: Rocky's Neighborhood",rk2:'🥊 Rocky 2: Adrian and Butkus',rk3:"🥊 Rocky 3: Mickey's Gym",rk4:'🥊 Rocky 4: The Ice Rink',rk5:"🥊 Rocky 5: The Champion's Challenge",rk6:'🥊 Rocky 6: The Meat Locker',rk7:'🥊 Rocky 7: The Training Montage',rk8:'🥊 Rocky 8: The Museum Steps',rk9:'🥊 Rocky 9: Fight Night',rk10:'🥊 Rocky 10: The Last Round',br1:'🌃 Blade Runner 1: The Eye of the Future',br2:'🌃 Blade Runner 2: The Blade Runner Returns',br3:'🌃 Blade Runner 3: The Tyrell Corporation',br4:'🌃 Blade Runner 4: The Hunt Through the City',br5:'🌃 Blade Runner 5: The Artificial Human',br6:'🌃 Blade Runner 6: The Strange World of J.F. Sebastian',br7:'🌃 Blade Runner 7: The Creator and His Creation',br8:'🌃 Blade Runner 8: The Final Hunt at the Bradbury',br9:'🌃 Blade Runner 9: The Rooftop and the Last Moments',br10:'🌃 Blade Runner 10: The Final Escape',el1:'🎄 Elf 1: The North Pole and the Mysterious Baby',el2:'🎄 Elf 2: Buddy Discovers the Truth',el3:'🎄 Elf 3: The Journey to New York',el4:'🎄 Elf 4: The Department Store',el5:'🎄 Elf 5: The Christmas Spaghetti',el6:'🎄 Elf 6: The Snowball Fight',el7:'🎄 Elf 7: The Mail Room and the Fake Santa',el8:'🎄 Elf 8: The Family Trouble',el9:"🎄 Elf 9: Santa's Sleigh Crashes",el10:'🎄 Elf 10: The Great Christmas Flight',wf1:'🛡️ Beowulf 1: The Kingdom of the Vikings',wf2:'🛡️ Beowulf 2: Grendel Attacks the Mead Hall',wf3:'🛡️ Beowulf 3: Beowulf Arrives',wf4:'🛡️ Beowulf 4: The Night of the Monster',wf5:'🛡️ Beowulf 5: The Defeat of Grendel',wf6:"🛡️ Beowulf 6: The Revenge of Grendel's Mother",wf7:'🛡️ Beowulf 7: The Underwater Monster Lair',wf8:'🛡️ Beowulf 8: The Return of the Hero',wf9:'🛡️ Beowulf 9: The Dragon Awakens',wf10:'🛡️ Beowulf 10: The Last Battle of Beowulf',rj1:'🌹 Romeo and Juliet 1: The City of Verona',rj2:'🌹 Romeo and Juliet 2: The Masked Ball',rj3:'🌹 Romeo and Juliet 3: The Balcony Scene',rj4:'🌹 Romeo and Juliet 4: The Secret Wedding',rj5:'🌹 Romeo and Juliet 5: The Street Fight',rj6:'🌹 Romeo and Juliet 6: The Night of Separation',rj7:'🌹 Romeo and Juliet 7: The Dangerous Plan',rj8:'🌹 Romeo and Juliet 8: The False Death',rj9:'🌹 Romeo and Juliet 9: The Tomb of the Capulets',rj10:'🌹 Romeo and Juliet 10: The End of the Feud',hw1:'🌺 Magnus PI 1: Arrival at the Palm Royale',hw2:'🌺 Magnus PI 2: The Chess Championship',hw3:'🌺 Magnus PI 3: The Murder at the Chess Tournament',hw4:'🌺 Magnus PI 4: The Surfing Detective',hw5:'🌺 Magnus PI 5: The Helicopter and the Volcano',hw6:'🌺 Magnus PI 6: The SunBlocka Show',hw7:'🌺 Magnus PI 7: The Secret of the Marina',hw8:'🌺 Magnus PI 8: Everyone Has a Secret',hw9:'🌺 Magnus PI 9: The Final Deduction',hw10:'🌺 Magnus PI 10: The Champion of Hawaii',fly:'🪽 Fly over the world',shortmow:'🚜 Short: Mower vs. Everything',cubemovies:'🧊 Short: One Cube. Nine Movies.',liberty:'🗽 Liberty Blockbuster (build it, fly it, blow it up)',tajmahal:'🕌 Timeline Tragedy: Taj Mahal (Void Reaper)',earthdec:'🌍 The Void Reaper: Earth Declared',kaiju1:'🦖 Kaiju Protocol 1: Tokyo Under Attack',side:'🔭 Rock layers (side view)',flint:'🧔 Visit Flint\'s shop'};
 const DM_TIME={day:'☀️ Day',sunset:'🌅 Sunset',night:'🌙 Night'};
 const DM_WX={clear:'Clear',rain:'🌧️ Rain',snow:'❄️ Snow'};
 const DM_LAND={normal:'🌳 Green',snowy:'⛄ Snowy',desert:'🏜️ Desert'};
@@ -2757,7 +2761,7 @@ function openDemo(){ if(document.pointerLockElement)document.exitPointerLock(); 
       s.act==='ride'?'<label>Story'+sel(DM_RSTORY,'rstory',i,s.rstory)+'</label><label>Horse'+sel(DM_HORSE,'horse',i,s.horse)+'</label><label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label>':
       s.act==='city'?'<label>City'+sel(Object.assign({},DM_CITY,...CITY_PLACES.map(k=>({[k]:PLACES[k].icon+' '+PLACES[k].name}))),'dcity',i,s.dcity)+'</label><label>Which city'+sel(DM_DSRC,'dsrc',i,s.dsrc)+'</label>':
       (s.act==='wonder'?'<label>Wonder'+sel(DM_WON,'wonder',i,s.wonder)+'</label><label>Monsters'+sel(DM_WMON,'wmon',i,s.wmon)+'</label>':'')+'<label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label><label>Land'+sel(DM_LAND,'land',i,s.land)+'</label>')+
-    (s.act==='stadium'||s.act==='fire'||s.act==='ride'||s.act==='drag'||s.act==='thanks'||isFilm(s)||s.act==='petshop'||s.act==='petranch'||s.act==='liberty'||s.act==='tajmahal'||s.act==='earthdec'?'':'<label>Camera'+sel(DM_CAM,'cam',i,s.cam)+'</label>')+'<label>Color look'+sel(DM_FXS,'fx',i,s.fx)+'</label><label>Seconds<input type="number" min="3" max="300" data-i="'+i+'" data-k="secs" value="'+s.secs+'"></label></div>'+
+    (s.act==='stadium'||s.act==='fire'||s.act==='ride'||s.act==='drag'||s.act==='thanks'||isFilm(s)||s.act==='petshop'||s.act==='petranch'||s.act==='liberty'||s.act==='tajmahal'||s.act==='earthdec'||s.act==='kaiju1'?'':'<label>Camera'+sel(DM_CAM,'cam',i,s.cam)+'</label>')+'<label>Color look'+sel(DM_FXS,'fx',i,s.fx)+'</label><label>Seconds<input type="number" min="3" max="300" data-i="'+i+'" data-k="secs" value="'+s.secs+'"></label></div>'+
     '<label class="dmCapL">Caption (leave blank for none)<input maxlength="80" data-i="'+i+'" data-k="cap" value="'+esc(s.cap)+'" placeholder="Words that fade in at the bottom"></label></div>'; });
   h+='<div class="row"><button class="mbtn gray" id="dmAdd">＋ Add a scene</button><button class="mbtn gray" id="dmReset">↺ Example scenes</button></div><div class="row"><button class="mbtn gold" id="dmOdyssey">🏛️ Load the whole Odyssey (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMatrix">💊 Load the whole Matrix (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRocky">🥊 Load the whole Rocky (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBlade">🌃 Load the whole Blade Runner (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmElf">🎄 Load the whole Elf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBeowulf">🛡️ Load the whole Beowulf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRomeo">🌹 Load the whole Romeo and Juliet (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMagnus">🌺 Load the whole Magnus PI (10 chapters)</button></div>';
   h+='<h3>🎵 Song</h3><div class="chips">'+[['none','🔇 No music'],['tune','🎹 Built-in tune'],['mp3','📁 My song file'],['yt','▶️ YouTube link']].map(([k,l])=>'<div class="chip'+(mus.src===k?' on':'')+'" data-src="'+k+'">'+l+'</div>').join('')+'</div>';
@@ -2785,7 +2789,7 @@ function openDemo(){ if(document.pointerLockElement)document.exitPointerLock(); 
   box2.querySelectorAll('[data-sout]').forEach(el=>onClick(el,()=>{ shortOutfit=el.dataset.sout; try{ localStorage.setItem('blockstar_short_outfit',shortOutfit); }catch(e){} redraw(); }));
   onClick($('shWatch'),()=>shortRun(false)); onClick($('shRec'),()=>shortRun(true));
   box2.querySelectorAll('[data-i]').forEach(el=>{ const ev=el.tagName==='SELECT'?'change':'input'; el.addEventListener(ev,()=>{ const s=dmCfg.scenes[+el.dataset.i]; s[el.dataset.k]=el.dataset.k==='secs'?el.value:el.value;
-    dmCfg.scenes[+el.dataset.i]=cleanScene(s); if(el.dataset.k==='secs')dmCfg.scenes[+el.dataset.i].secs=Math.max(3,+el.value||0)||3; if(el.dataset.k==='act'||el.dataset.k==='mstory'){ const sc2=dmCfg.scenes[+el.dataset.i], want=sc2.act==='thanks'?(sc2.mstory==='tour'?80:sc2.mstory==='bowl'?60:sc2.mstory==='hunt'?82:sc2.mstory==='mow'?46:95):sc2.act==='shortmow'||sc2.act==='cubemovies'?60:sc2.act==='liberty'?40:sc2.act==='tajmahal'||sc2.act==='earthdec'?30:sc2.act==='drag'?75:isFilm(sc2)?OD_CH[sc2.act].secs:sc2.act==='petshop'?25:sc2.act==='petranch'?32:0; if(want&&sc2.secs<want)sc2.secs=want; } // long enough for the whole story
+    dmCfg.scenes[+el.dataset.i]=cleanScene(s); if(el.dataset.k==='secs')dmCfg.scenes[+el.dataset.i].secs=Math.max(3,+el.value||0)||3; if(el.dataset.k==='act'||el.dataset.k==='mstory'){ const sc2=dmCfg.scenes[+el.dataset.i], want=sc2.act==='thanks'?(sc2.mstory==='tour'?80:sc2.mstory==='bowl'?60:sc2.mstory==='hunt'?82:sc2.mstory==='mow'?46:95):sc2.act==='shortmow'||sc2.act==='cubemovies'?60:sc2.act==='liberty'?40:sc2.act==='kaiju1'?60:sc2.act==='tajmahal'||sc2.act==='earthdec'?30:sc2.act==='drag'?75:isFilm(sc2)?OD_CH[sc2.act].secs:sc2.act==='petshop'?25:sc2.act==='petranch'?32:0; if(want&&sc2.secs<want)sc2.secs=want; } // long enough for the whole story
     saveDemo(); if(el.dataset.k==='act'||el.dataset.k==='mstory'){ redraw(); return; } const t2=box2.querySelector('.dmTot'); if(t2)t2.textContent='total '+dmTime(dmCfg.scenes.reduce((a,s2)=>a+s2.secs,0)); }); });
   box2.querySelectorAll('[data-mv]').forEach(el=>onClick(el,()=>{ const i=+el.dataset.mv, j=i+(+el.dataset.d); if(j<0||j>=dmCfg.scenes.length)return; const a=dmCfg.scenes; [a[i],a[j]]=[a[j],a[i]]; saveDemo(); redraw(); }));
   box2.querySelectorAll('[data-dup]').forEach(el=>onClick(el,()=>{ if(dmCfg.scenes.length>=30)return; const i=+el.dataset.dup; dmCfg.scenes.splice(i+1,0,cleanScene(dmCfg.scenes[i])); saveDemo(); redraw(); }));
@@ -2868,10 +2872,10 @@ function groundY(x,z){ const s=surfaceAt(Math.floor(x),Math.floor(z)); return s.
 function landSpot(cx,cz,r){ for(let k=0;k<40;k++){ const a=Math.random()*Math.PI*2, d=Math.random()*r, x=Math.floor(cx+Math.cos(a)*d), z=Math.floor(cz+Math.sin(a)*d);
   if(x<3||z<3||x>=W-3||z>=D-3)continue; const s=surfaceAt(x,z); if(s.y<0||s.id===ID.water||s.id===ID.lava||s.id===ID.leaves||!B[s.id].solid)continue; return [x+0.5,s.y+1,z+0.5]; } return [CX+0.5,groundY(CX,CZ+2),CZ+2.5]; }
 function demoSetup(sc){ dirBackClear(); if(isFilm(sc)){ if(musOnNow==='tune'){ tuneStop(); musOnNow=''; demo.tunePaused=true; } } else if(demo.tunePaused){ demo.tunePaused=false; musicPlay(); } // the stories bring their own soundtrack
-  if(drive)exitVehicle(true,true); petsClear(); storyReset(); if(riding())dismount(true); if((demo.cityWorld&&sc.act!=='city')||(demo.ranchWorld&&sc.act!=='ride')||(demo.dragWorld&&sc.act!=='drag')||(demo.mansionWorld&&sc.act!=='thanks')||(demo.odyWorld&&!isOdy(sc))||(demo.mxWorld&&!isMx(sc))||(demo.rkWorld&&!isRk(sc))||(demo.brWorld&&!isBr(sc))||(demo.elWorld&&!isElf(sc))||(demo.wfWorld&&!isWf(sc))||(demo.rjWorld&&!isRj(sc))||(demo.hwWorld&&!isHw(sc))||(demo.petWorld&&sc.act!=='petshop')||(demo.libWorld&&sc.act!=='liberty')||(demo.tjWorld&&sc.act!=='tajmahal')||(demo.edWorld&&sc.act!=='earthdec'))demoBaseWorld(); dressHero(); setTime(sc.time); setLand(sc.land); setWeather(sc.wx);
+  if(drive)exitVehicle(true,true); petsClear(); storyReset(); if(riding())dismount(true); if((demo.cityWorld&&sc.act!=='city')||(demo.ranchWorld&&sc.act!=='ride')||(demo.dragWorld&&sc.act!=='drag')||(demo.mansionWorld&&sc.act!=='thanks')||(demo.odyWorld&&!isOdy(sc))||(demo.mxWorld&&!isMx(sc))||(demo.rkWorld&&!isRk(sc))||(demo.brWorld&&!isBr(sc))||(demo.elWorld&&!isElf(sc))||(demo.wfWorld&&!isWf(sc))||(demo.rjWorld&&!isRj(sc))||(demo.hwWorld&&!isHw(sc))||(demo.petWorld&&sc.act!=='petshop')||(demo.libWorld&&sc.act!=='liberty')||(demo.tjWorld&&sc.act!=='tajmahal')||(demo.edWorld&&sc.act!=='earthdec')||(demo.kpWorld&&sc.act!=='kaiju1'))demoBaseWorld(); dressHero(); setTime(sc.time); setLand(sc.land); setWeather(sc.wx);
   for(const m of mobs.slice())removeMob(m); for(const c of drops)scene.remove(c.m); drops.length=0; if(boom){ scene.remove(boom.mesh); boom=null; }
   hp=MAXHP; dead=false; burning=0; clearWeb(false); setFly(false,false); pl.v=[0,0,0]; pl.kb=[0,0,0]; pitch=-0.1;
-  weapon=!isFilm(sc)&&dmCfg.dirWeapon&&dmCfg.dirWeapon!=='fists'&&!isConc(sc)&&!['chop','thanks','shortmow','cubemovies','liberty','tajmahal','earthdec'].includes(sc.act)?DIR_GAME_WP[dmCfg.dirWeapon]:sc.act==='fight'?'diamond':isConc(sc)||sc.act==='chop'||sc.act==='thanks'||sc.act==='shortmow'||sc.act==='cubemovies'||sc.act==='liberty'||sc.act==='tajmahal'?'fists':demo.was.weapon; refreshWeapon(); camMode=sc.cam==='first'&&sc.act!=='stadium'&&sc.act!=='fire'?1:3;
+  weapon=!isFilm(sc)&&dmCfg.dirWeapon&&dmCfg.dirWeapon!=='fists'&&!isConc(sc)&&!['chop','thanks','shortmow','cubemovies','liberty','tajmahal','earthdec','kaiju1'].includes(sc.act)?DIR_GAME_WP[dmCfg.dirWeapon]:sc.act==='fight'?'diamond':isConc(sc)||sc.act==='chop'||sc.act==='thanks'||sc.act==='shortmow'||sc.act==='cubemovies'||sc.act==='liberty'||sc.act==='tajmahal'||sc.act==='kaiju1'?'fists':demo.was.weapon; refreshWeapon(); camMode=sc.cam==='first'&&sc.act!=='stadium'&&sc.act!=='fire'?1:3;
   const P=demo.pil={t:0,d:1e9,up:0,side:0,n:0,wp:null,wpT:0,jT:2+Math.random()*2};
   demo.puppet=false; club.visible=false; merchant.g.visible=sc.act==='flint'; /* Flint only appears in his own scene */ model.rotation.z=0; setMouth(rig,0); viewF=-1; for(const b of brickPool){ b.on=false; b.m.visible=false; }
   if(sc.act==='fight'||sc.act==='wonder')arrows.explode=999; // bomb arrows for the show (nothing the demo does is saved)
@@ -2881,6 +2885,7 @@ function demoSetup(sc){ dirBackClear(); if(isFilm(sc)){ if(musOnNow==='tune'){ t
   if(sc.act==='liberty'){ libSetup(sc,P); return; }
   if(sc.act==='tajmahal'){ tjSetup(sc,P); return; }
   if(sc.act==='earthdec'){ edSetup(sc,P); return; }
+  if(sc.act==='kaiju1'){ kpSetup(sc,P); return; }
   if(sc.act==='city'){ demoCitySetup(sc,P); return; }
   if(sc.act==='concert'){ concertSetup(sc,P); return; }
   if(sc.act==='stadium'){ stadiumSetup(sc,P); return; }
@@ -2924,6 +2929,7 @@ function demoPilot(dt){ const sc=demo.sc, P=demo.pil; demoUp=demoDown=false; if(
   if(sc.act==='liberty')return libPilot(dt,P);
   if(sc.act==='tajmahal')return tjPilot(dt,P);
   if(sc.act==='earthdec')return edPilot(dt,P);
+  if(sc.act==='kaiju1')return kpPilot(dt,P);
   if(sc.act==='city')return demoCityPilot(dt,P);
   if(sc.act==='drag'){ dragPilot(dt,P); return {ix:0,iz:0}; }
   if(sc.act==='thanks')return mansionPilot(dt,P);
@@ -2950,7 +2956,7 @@ function demoPilot(dt){ const sc=demo.sc, P=demo.pil; demoUp=demoDown=false; if(
     turnTo(pl.p[0]-5,pl.p[2],dt,2); P.wave=true; return {ix:0,iz:0}; } // done: turn round and wave, with the house behind
   return {ix:0,iz:0}; }
 // the camera: smooth moves around the hero. Cinematic sways from side to side behind them (in front for show-off scenes)
-function demoCamera(dt){ if(isFilm(demo.sc)){ odyCam(dt); return; } if(demo.sc.act==='petshop'||demo.sc.act==='petranch'){ petDemoCam(dt); return; } if(demo.sc.act==='drag'){ dragDemoCam(dt); return; } if(demo.sc.act==='thanks'){ mansionDemoCam(dt); return; } if(demo.sc.act==='shortmow'){ shortCam(dt); return; } if(demo.sc.act==='cubemovies'){ cbCam(dt); return; } if(demo.sc.act==='liberty'){ libCam(dt); return; } if(demo.sc.act==='tajmahal'){ tjCam(dt); return; } if(demo.sc.act==='earthdec'){ edCam(dt); return; } if(demo.sc.act==='concert'){ concertCam(dt); return; } if(demo.sc.act==='stadium'){ stadiumCam(dt); return; } if(demo.sc.act==='fire'){ fireCam(dt); return; } if(demo.sc.act==='ride'){ const P=demo.pil; if(P.story&&!riding())storyCam(dt,P); else if(P.view>0)vistaCam(dt,P); else rideDemoCam(dt); return; } if(demo.sc.act==='wonder'&&demo.sc.cam!=='follow'&&demo.pil.phase!=='fight'){ wonderCam(dt); return; } // in the fight, the camera follows the hero
+function demoCamera(dt){ if(isFilm(demo.sc)){ odyCam(dt); return; } if(demo.sc.act==='petshop'||demo.sc.act==='petranch'){ petDemoCam(dt); return; } if(demo.sc.act==='drag'){ dragDemoCam(dt); return; } if(demo.sc.act==='thanks'){ mansionDemoCam(dt); return; } if(demo.sc.act==='shortmow'){ shortCam(dt); return; } if(demo.sc.act==='cubemovies'){ cbCam(dt); return; } if(demo.sc.act==='liberty'){ libCam(dt); return; } if(demo.sc.act==='tajmahal'){ tjCam(dt); return; } if(demo.sc.act==='earthdec'){ edCam(dt); return; } if(demo.sc.act==='kaiju1'){ kpCam(dt); return; } if(demo.sc.act==='concert'){ concertCam(dt); return; } if(demo.sc.act==='stadium'){ stadiumCam(dt); return; } if(demo.sc.act==='fire'){ fireCam(dt); return; } if(demo.sc.act==='ride'){ const P=demo.pil; if(P.story&&!riding())storyCam(dt,P); else if(P.view>0)vistaCam(dt,P); else rideDemoCam(dt); return; } if(demo.sc.act==='wonder'&&demo.sc.cam!=='follow'&&demo.pil.phase!=='fight'){ wonderCam(dt); return; } // in the fight, the camera follows the hero
   const sc=demo.sc, T=demo.t, k=sc.cam, front=sc.act==='showcase'||(sc.act==='flint'&&demo.pil.wave)||(sc.act==='build'&&demo.pil.k>=demo.pil.plan.length);
   const tgt=new THREE.Vector3(pl.p[0],pl.p[1]+1.15,pl.p[2]); const base=yaw+(front?Math.PI:0);
   if(!demo.cam)demo.cam={a:base,p:null,l:tgt.clone(),orb:base};
@@ -2974,6 +2980,7 @@ function demoTick(dt){ if(!demo||!demo.sc)return; fxTick(dt); demo.t+=dt; if(!de
   if(sc.act==='liberty')libTick(dt);
   if(sc.act==='tajmahal')tjTick(dt);
   if(sc.act==='earthdec')edTick(dt);
+  if(sc.act==='kaiju1')kpTick(dt);
   if(sc.act==='stadium')stadiumTick(dt);
   if(sc.act==='fire')fireConcertTick(dt);
   if(sc.act==='ride'&&P.story){ storyGrow(dt,P); if(!riding()&&!demo.user)storyPose(dt,P); }
@@ -3762,13 +3769,14 @@ function demoTake(look){ if(!demo||!demo.sc)return; demo.idle=0; if(drive&&drive
   if(!demo.user){ demo.user=true; document.body.classList.add('duser'); if(demo.sc.act!=='concert')camMode=3; heroToPlay(); demoPoke(); } }
 // taking over from the demo: whatever the hero was doing (sitting, carrying hay, playing guitar...), they stand up and you're playing
 function heroToPlay(){ const sc=demo.sc, P=demo.pil; demo.puppet=false;
-  if(shortK&&shortK.ed){ pl.p=[64.5,ED.G+5,100.5]; setFly(false,false); edSubOff(); } // the Earth Declared stage: start on the visitors' terrace
+  if(shortK&&shortK.ed){ pl.p=[64.5,ED.G+5,100.5]; setFly(false,false); edSubOff(); }
+  if(shortK&&shortK.kp)kpPlay(); // Kaiju Protocol: you're the hero, flying with the bow, face to face with the Titan // the Earth Declared stage: start on the visitors' terrace
   if(shortK&&shortK.lib&&shortK.hide){ shortK.hide=0; pl.p=[LB.cx+0.5,40,LB.cz+15.5]; setFly(false,false); } // the Liberty hero hasn't arrived yet: start on the island
   hayCarry.visible=false; lemonGlass.visible=false; if(heldGuitar.parent===model)heldGuitar.visible=false; model.rotation.x=0; model.rotation.z=0;
   for(const L of [legL,legR,armL,armR])L.rotation.z=0; legL.rotation.x=legR.rotation.x=0; setMouth(rig,0);
   if(ranchK&&ranchK.chair)ranchK.chair.rotation.x=0;
   if(sc.act==='ride'&&P.story&&!riding()&&(P.ph==='sit'||P.ph==='chair'))pl.p=[CHAIR.x+0.3,FY,CHAIR.z-1.2];
-  if(!riding()&&!drive&&!isConc(sc)){ if(fly&&sc.act!=='fly'&&sc.act!=='side')setFly(false,false); pl.v=[0,0,0];
+  if(!riding()&&!drive&&!isConc(sc)){ if(fly&&sc.act!=='fly'&&sc.act!=='side'&&!(shortK&&shortK.kp))setFly(false,false); pl.v=[0,0,0];
     const gy=standY(Math.max(0,Math.min(W-1,Math.floor(pl.p[0]))),Math.max(0,Math.min(D-1,Math.floor(pl.p[2])))); if(pl.p[1]<gy)pl.p[1]=gy; unstick(pl); }
   if(onRanch()){ refreshToolChip(); if(ranchK.tool!=='lasso'&&ranchK.tool!=='bow')toolHand.visible=true; } }
 function demoRelease(){ if(demo.sc&&demo.sc.act==='ride')rideResume(demo.pil); demo.user=false; demo.lookT=0; document.body.classList.remove('duser'); for(const k of DEMO_MOVE)keys[k]=false; hitHeld=false; upHeld=downHeld=false;
@@ -4387,7 +4395,7 @@ function demoCitySetup(sc,P){ if(demo.ranchWorld){ clearRanchLife(); clearApples
   activeW.clear(); activeL.clear(); fires.clear(); rebuildAll(); refreshPortals(); buildCityLife(); applyPlaceSky(); citySpawn(); yaw=0; pitch=-0.05;
   Object.assign(P,{c:{mode:'pick',t:0,last:''}}); }
 // leave a city scene: put back the demo's usual world for the next scene
-function demoBaseWorld(){ if(drive)exitVehicle(true,true); if(demo.ranchWorld){ clearRanchLife(); clearApples(); demo.ranchWorld=false; } if(demo.dragWorld){ clearDragLife(); demo.dragWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mansionWorld){ clearMansionLife(); demo.mansionWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.odyWorld){ odStageClear(); clearOdyLife(); demo.odyWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.petWorld){ clearPetShopLife(); demo.petWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mxWorld){ clearMxLife(); demo.mxWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.rkWorld){ clearRkLife(); demo.rkWorld=false; demo.vplace=null; } if(demo.brWorld){ clearBrLife(); demo.brWorld=false; demo.vplace=null; } if(demo.elWorld){ clearElfLife(); demo.elWorld=false; demo.vplace=null; } if(demo.wfWorld){ clearWfLife(); demo.wfWorld=false; demo.vplace=null; } if(demo.rjWorld){ clearRjLife(); demo.rjWorld=false; demo.vplace=null; } if(demo.hwWorld){ hwFilmClear(); clearHwLife(); demo.hwWorld=false; demo.vplace=null; } if(demo.libWorld){ libEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.tjWorld){ tjEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.edWorld){ edEnd(); demo.vplace=null; applyPlaceSky(); } clearCityLife(); clearInteriorLife(); demo.cityKey=null; demo.vplace=null; demo.inKind=null; demo.stack=[]; demo.cityWorld=false;
+function demoBaseWorld(){ if(drive)exitVehicle(true,true); if(demo.ranchWorld){ clearRanchLife(); clearApples(); demo.ranchWorld=false; } if(demo.dragWorld){ clearDragLife(); demo.dragWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mansionWorld){ clearMansionLife(); demo.mansionWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.odyWorld){ odStageClear(); clearOdyLife(); demo.odyWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.petWorld){ clearPetShopLife(); demo.petWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mxWorld){ clearMxLife(); demo.mxWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.rkWorld){ clearRkLife(); demo.rkWorld=false; demo.vplace=null; } if(demo.brWorld){ clearBrLife(); demo.brWorld=false; demo.vplace=null; } if(demo.elWorld){ clearElfLife(); demo.elWorld=false; demo.vplace=null; } if(demo.wfWorld){ clearWfLife(); demo.wfWorld=false; demo.vplace=null; } if(demo.rjWorld){ clearRjLife(); demo.rjWorld=false; demo.vplace=null; } if(demo.hwWorld){ hwFilmClear(); clearHwLife(); demo.hwWorld=false; demo.vplace=null; } if(demo.libWorld){ libEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.tjWorld){ tjEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.edWorld){ edEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.kpWorld){ kpEnd(); demo.vplace=null; applyPlaceSky(); } clearCityLife(); clearInteriorLife(); demo.cityKey=null; demo.vplace=null; demo.inKind=null; demo.stack=[]; demo.cityWorld=false;
   let ok=false; if(dmCfg.world==='mine')try{ const s=JSON.parse(localStorage.getItem(PLACES[place].key)||'null'); if(s&&rleOK(s.w)){ const dm=s.dims||[96,48,96]; setWorldSize(dm[0],dm[1],dm[2]); world=rleDecode(s.w); meta=rleDecode(s.m); ok=true; } }catch(e){}
   if(!ok){ setWorldSize(96,48,96); generate(dmCfg.seed); } rebuildAll(); refreshPortals(); }
 // --- going in and out of buildings (the city or hallway waits, exactly as it was)
@@ -7332,10 +7340,10 @@ function weedAction(){ if(!weedHeld||demo||riding())return null; const c=bedAim(
 // frame, with the captions, fades and flashes (which are page elements, not part of the 3D view) painted on top of it.
 let shortQ='smooth'; try{ if(localStorage.getItem('blockstar_short_q')==='sharp')shortQ='sharp'; }catch(e){}
 const SHORT_Q={smooth:{n:'🏃 Smooth (720p)',w:720,h:1280,bits:6e6},sharp:{n:'✨ Sharp (1080p)',w:1080,h:1920,bits:12e6}};
-const SHORTS_KEYS=['mower','cube','liberty','taj','earth'];
+const SHORTS_KEYS=['mower','cube','liberty','taj','earth','kaiju'];
 let shortLen=60, shortSaved=null, shortK=null, shortOutfit='current', shortPick='mower';
 try{ const k=localStorage.getItem('blockstar_short_pick'); if(SHORTS_KEYS.includes(k))shortPick=k; }catch(e){}
-const SHORTS={mower:{n:'🚜 Mower vs. Everything',file:'mower-vs-everything',act:'shortmow',d:'The riding mower breaks out of the garage, races a dragster and a whale, and comes home.'},cube:{n:'🧊 One Cube. Nine Movies.',file:'one-cube-nine-movies',act:'cubemovies',d:'A glowing cube throws the hero through sci-fi, fantasy, western, horror, pirates, space, action, a monster movie and Christmas, and back again.'},liberty:{n:'🗽 Liberty Blockbuster',file:'liberty-blockbuster',act:'liberty',d:'The Void Reaper bursts out of a portal and blows the Statue of Liberty apart, a superhero drops in and blasts him away, then rebuilds the statue block by block.'},taj:{n:'🕌 Timeline Tragedy: Taj Mahal',file:'timeline-tragedy-taj-mahal',act:'tajmahal',d:'The Void Reaper destroys the Taj Mahal. The hero gets the alert, chases him off with exploding arrows, and rebuilds it from a hologram projected by his watch.'},earth:{n:'🌍 The Void Reaper: Earth Declared',file:'void-reaper-earth-declared',act:'earthdec',d:'The Void Reaper\'s warship reaches Earth. He blasts Mount Rushmore, the military shoots his ship down, and he reveals he never needed it.'}};
+const SHORTS={mower:{n:'🚜 Mower vs. Everything',file:'mower-vs-everything',act:'shortmow',d:'The riding mower breaks out of the garage, races a dragster and a whale, and comes home.'},cube:{n:'🧊 One Cube. Nine Movies.',file:'one-cube-nine-movies',act:'cubemovies',d:'A glowing cube throws the hero through sci-fi, fantasy, western, horror, pirates, space, action, a monster movie and Christmas, and back again.'},liberty:{n:'🗽 Liberty Blockbuster',file:'liberty-blockbuster',act:'liberty',d:'The Void Reaper bursts out of a portal and blows the Statue of Liberty apart, a superhero drops in and blasts him away, then rebuilds the statue block by block.'},taj:{n:'🕌 Timeline Tragedy: Taj Mahal',file:'timeline-tragedy-taj-mahal',act:'tajmahal',d:'The Void Reaper destroys the Taj Mahal. The hero gets the alert, chases him off with exploding arrows, and rebuilds it from a hologram projected by his watch.'},earth:{n:'🌍 The Void Reaper: Earth Declared',file:'void-reaper-earth-declared',act:'earthdec',d:'The Void Reaper\'s warship reaches Earth. He blasts Mount Rushmore, the military shoots his ship down, and he reveals he never needed it.'},kaiju:{n:'🦖 Kaiju Protocol 1: Tokyo Under Attack',file:'kaiju-protocol-001-tokyo-under-attack',act:'kaiju1',d:'The Void Reaper mixes the DNA of a Komodo dragon, a silverback gorilla and an electric eel. The Void Titan rises from Tokyo Bay and smashes the city until the hero flies in with exploding arrows.'}};
 try{ const o=localStorage.getItem('blockstar_short_outfit'); if(['current','random','standard'].includes(o))shortOutfit=o; }catch(e){}
 const SHORT_OUTFITS={current:'🎽 What I\'m wearing',random:'🎲 A random outfit',standard:'👕 White tee, jeans & sneakers'};
 function shortLook(){ const keep={skin:look.skin,eyes:look.eyes,hair:look.hair,hairC:look.hairC,beard:look.beard}; // always the same face and hair
@@ -8417,6 +8425,604 @@ function edCam(dt){ const K=shortK; if(!K||!K.ed)return; dt=dirRealDt; const S=d
   const C=demo.cam&&demo.cam.k==='ed'?demo.cam:(demo.cam={k:'ed',key:'',p:p.clone(),l:l.clone()}); if(C.key!==key){ C.key=key; C.p.copy(p); C.l.copy(l); }
   const kk=snap||key==='face'||key==='boss'||key==='calm'||key==='turn'?20:['earth','ship','rush','window','declare','still','launch','lair'].includes(key)?3:6; C.p.lerp(p,Math.min(1,dt*kk)); C.l.lerp(l,Math.min(1,dt*(kk+1)));
   camera.position.copy(C.p); camera.lookAt(C.l); DIR.fovT=key==='alert'||key==='ok'||key==='begin'?64:key==='eyes'||key==='ready'||key==='turn'?48:key==='earth'||key==='boom'?70:66; dirCam(dt,C.l); model.visible=false; }
+// ================= KAIJU PROTOCOL: TOKYO UNDER ATTACK =================
+// Kaiju Protocol, Episode 001 (a Short and a Demo Mode scene, act 'kaiju1'). Aboard his new ship, the Void Ark, the Void Reaper
+// mixes the DNA of a Komodo dragon, a silverback gorilla and an electric eel; the Void Titan breaks out of its containment chamber,
+// rises from Tokyo Bay, smashes the waterfront, punches a tower, breaks the Rainbow Bridge with its tail, throws a building and
+// fires its Electro Void Blast across Shinjuku. The hero flies in, circles it firing exploding arrows, and one giant arrow knocks it
+// back into the bay. The Reaper only smiles: "Perhaps I'll need something bigger." No end card: it cuts to black.
+// The world (160 x 104 x 160, demo-only) is Tokyo at night: the bay in the south, docks with cranes, Shibuya's scramble crossing,
+// Tokyo Tower in its park, Shinjuku's towers in the north-west, the Rainbow Bridge to Odaiba. Skytree, the far skyline and the
+// storm clouds are models beyond the edge. The lab is a set far above (KP.lab), space higher still (KP.sp).
+// The script is in 30-second time T (kpPilot); kpTick runs the effects and the places, kpCam picks the shots.
+// Pieces for later episodes: kpTitan / kpPose (the monster and its moves), kpArc (electric arcs), kpWave (a wave ring that tosses
+// ships and sprays the shore), kpCollapse (a building pancakes down block by block), kpGrab (lift real blocks as one piece and
+// throw them), kpCarve (a body pushes through blocks), kpSfx (roars, charges, the blast), kpHelix (DNA holograms).
+const KP={G:12,SEA:10,TS:4.2,lab:{x:80,y:1600,z:80},sp:{x:80,y:2900,z:80},tw:{x:56,z:57},rise:{x:66,z:136},hold:{x:102,z:96},
+  br:{x0:138,x1:142,y:20},sc:{x0:84,x1:100,z0:60,z1:76},pt:{x0:79,x1:87,z0:78,z1:86,h:46},blds:[]};
+const KP_WORDS=['東京','ラーメン','カラオケ','寿司','ゲーム','ホテル','居酒屋','電気','書店','薬局','カフェ','タワー','ブロック','星','夜','劇場'];
+// --- the world
+function kpWorldGen(){ setWorldSize(160,104,160); world=new Uint8Array(N); meta=new Uint8Array(N); activeW.clear(); activeL.clear(); lavaSet.clear(); fires.clear(); lavaArr=null; placed.clear();
+  const G=KP.G, SEA=KP.SEA, I=ID, r=mulberry32(77), put=(x,y,z,id)=>{ if(inB(x,y,z))world[idx(x,y,z)]=id; }, blds=KP.blds=[];
+  const fill=(x0,x1,y0,y1,z0,z1,id)=>{ for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)put(x,y,z,id); };
+  const land=(x,z)=>z<100||(z>=150&&x>=106)||(z<116&&((x>=20&&x<=27)||(x>=44&&x<=51))); // the city, Odaiba and two piers
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){ put(x,0,z,I.basalt); if(land(x,z)){ fill(x,x,1,G-1,z,z,I.granite); put(x,G,z,z>=98?I.limestone:I.concrete); } else { put(x,1,z,I.sand); fill(x,x,2,SEA,z,z,I.water); } }
+  // streets (along x) and avenues (along z), five wide, with dashed lines
+  const ZR=KP.ZR=[20,44,66,88], XR=KP.XR=[18,42,66,90,114,138], SC=KP.sc, PT=KP.pt, inR=(x0,x1,z0,z1,R,m)=>x1>=R.x0-m&&x0<=R.x1+m&&z1>=R.z0-m&&z0<=R.z1+m;
+  for(const z0 of ZR)for(let x=0;x<W;x++)for(let z=z0;z<z0+5;z++)put(x,G,z,z===z0+2&&x%4<2?I.paint_white:I.asphalt);
+  for(const x0 of XR)for(let z=0;z<98;z++)for(let x=x0;x<x0+5;x++)if(!ZR.some(q=>z>=q&&z<q+5))put(x,G,z,x===x0+2&&z%4<2?I.paint_white:I.asphalt);
+  // Shibuya's scramble crossing: zebra stripes on all four sides and both diagonals
+  fill(SC.x0,SC.x1,G,G,SC.z0,SC.z1,I.asphalt);
+  for(let z=SC.z0;z<=SC.z1;z++)for(let x=SC.x0;x<=SC.x1;x++){ const u=x-SC.x0, v=z-SC.z0, mid=u>=3&&u<=13&&v>=3&&v<=13;
+    const edge=((v<=2||v>=14)&&u>=3&&u<=13&&x%2===0)||((u<=2||u>=14)&&v>=3&&v<=13&&z%2===0), diag=mid&&(Math.abs(u-v)<=1||Math.abs(u+v-16)<=1)&&(u+v)%2===0; if(edge||diag)put(x,G,z,I.paint_white); }
+  // the blocks of buildings: Shinjuku's towers in the north-west, neon Shibuya round the crossing, warehouses and docks on the quay
+  const XL=[[0,17],[23,41],[47,65],[71,89],[95,113],[119,137],[143,159]], ZL=[[0,19],[25,43],[49,65],[71,87],[93,97]];
+  const split=(a,b)=>{ const out=[]; let s=a; while(s<=b){ let w=6+Math.floor(r()*6); if(b-(s+w)<5)w=b-s+1; out.push([s,s+w-1]); s+=w+1; } return out; };
+  for(const [lx0,lx1] of XL)for(const [lz0,lz1] of ZL){
+    if(lx0===47&&lz0===49){ kpPark(put,lx0,lx1,lz0,lz1,r); continue; }
+    const front=lz0===93; if(front&&lx1<71){ kpDocks(put,lx0,lx1,lz0,lz1,r); continue; }
+    for(const [x0,x1] of split(lx0,lx1))for(const [z0,z1] of front?[[lz0,lz1]]:split(lz0,lz1)){
+      if(inR(x0,x1,z0,z1,SC,1)||inR(x0,x1,z0,z1,PT,1))continue;
+      const shin=lx1<=65&&lz1<=43, shib=lx0>=71&&lx1<=113&&lz0>=49&&lz1<=87;
+      const h=front?4+Math.floor(r()*4):shin?34+Math.floor(r()*32):shib?12+Math.floor(r()*22):8+Math.floor(r()*24);
+      blds.push(kpBld(put,x0,x1,z0,z1,h,front?'ware':shin||r()<0.45?'glass':'conc',(shib||(lz0===71&&lx0>=119))&&!front,r)); } }
+  KP.ptB=kpBld(put,PT.x0,PT.x1,PT.z0,PT.z1,PT.h,'glass',true,r); blds.push(KP.ptB); // the tower he punches
+  for(const [x0,x1,h] of [[108,116,8],[121,131,12],[147,157,16]])blds.push(kpBld(put,x0,x1,152,158,h,'conc',true,r)); // Odaiba
+  kpCrane(put,30,95); kpCrane(put,56,95); kpBridge(put);
+  rebuildAll(); refreshPortals(); }
+function kpBld(put,x0,x1,z0,z1,h,style,neon,r){ const G=KP.G, I=ID, y1=G+h, glass=style==='glass', ware=style==='ware';
+  const face=glass?I.window:ware?I.steel:I.concrete, band=glass?I.steel:ware?I.paint_white:I.limestone, lit=r()<0.75;
+  for(let y=G+1;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){ const ex=x===x0||x===x1, ez=z===z0||z===z1; if(!ex&&!ez){ put(x,y,z,I.concrete); continue; }
+    const fl=(y-G)%3, col=ex?z:x; let id;
+    if(ware)id=y===y1||(ex&&ez)?I.paint_white:fl===2&&col%4===1?I.lit_window:I.steel;
+    else if((ex&&ez)||fl===0)id=band; else id=lit&&((col*7+((y-G)/3|0)*13+x0)%9)<5?I.lit_window:face;
+    put(x,y,z,id); }
+  const cx=(x0+x1)>>1, cz=(z0+z1)>>1;
+  if(h>24&&r()<0.6){ for(let y=y1+1;y<=y1+6;y++)put(cx,y,cz,I.steel); put(cx,y1+7,cz,I.neon_pink); } // a mast with a red light
+  else if(!ware){ for(let x=x0;x<=x1;x++){ put(x,y1+1,z0,band); put(x,y1+1,z1,band); } for(let z=z0;z<=z1;z++){ put(x0,y1+1,z,band); put(x1,y1+1,z,band); } }
+  if(neon){ const NC=[I.neon_pink,I.neon_cyan,I.neon_yellow,I.neon_white,I.neon_orange], c1=NC[Math.floor(r()*5)], c2=NC[Math.floor(r()*5)];
+    for(let y=G+4;y<G+4+Math.min(12,h-5);y++)put(x0+1,y,z1+1,c1); // a tall sign sticking out over the street
+    for(let x=x0;x<=x1;x++)put(x,G+3,z1+1,c2); // a glowing band over the shop fronts
+    if(h>14)for(let x=x0+1;x<x1;x++)put(x,y1-1,z1+1,x%2?c1:c2); }
+  return {x0,x1,z0,z1,h,y1,cx,cz,neon,style}; }
+function kpPark(put,x0,x1,z0,z1,r){ const G=KP.G, I=ID; for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)put(x,G,z,I.grass);
+  for(let i=0;i<16;i++){ const x=x0+1+Math.floor(r()*(x1-x0-1)), z=z0+1+Math.floor(r()*(z1-z0-1)); if(Math.abs(x-KP.tw.x)<10&&Math.abs(z-KP.tw.z)<10)continue;
+    put(x,G+1,z,I.log); put(x,G+2,z,I.log); for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)put(x+dx,G+3,z+dz,i%3?I.leaves:I.leaves_pink); put(x,G+4,z,I.leaves); }
+  kpTower(put); }
+// Tokyo Tower: four splayed legs, an orange-and-white lattice, the main deck, the top deck and the antenna (lit orange at the corners)
+function kpTower(put){ const G=KP.G, cx=KP.tw.x, cz=KP.tw.z, I=ID;
+  for(let y=0;y<=80;y++){ const w=y<62?Math.round(Math.pow(1-y/70,1.55)*8+0.6):y<70?1:0, Y=G+1+y, col=y>=70?((y>>1)%2?I.paint_white:I.paint_red):(Math.floor(y/7)%2?I.paint_white:I.paint_red);
+    if(w===0){ put(cx,Y,cz,y===80?I.neon_pink:col); continue; }
+    for(let dx=-w;dx<=w;dx++)for(let dz=-w;dz<=w;dz++){ const ax=Math.abs(dx), az=Math.abs(dz); if(ax!==w&&az!==w)continue; const corner=ax===w&&az===w, near=ax>=w-1&&az>=w-1;
+      if(y<12&&!near)continue; // the arches between the legs
+      const lat=(y+dx+dz+200)%4===0||(y-dx+dz+200)%4===0;
+      if(corner||near||lat)put(cx+dx,Y,cz+dz,corner&&y%4===1?I.neon_orange:col); }
+    for(const [a,b] of [[44,46],[60,61]])if(y>=a&&y<=b){ const d=w+1; for(let dx=-d;dx<=d;dx++)for(let dz=-d;dz<=d;dz++)if(Math.abs(dx)===d||Math.abs(dz)===d)put(cx+dx,Y,cz+dz,y===a+1?I.lit_window:I.paint_white); } } }
+function kpDocks(put,x0,x1,z0,z1,r){ const G=KP.G, C=[ID.paint_red,ID.paint_blue,ID.paint_yellow,ID.paint_green,ID.paint_white,ID.copper];
+  for(let x=x0+1;x+4<=x1;x+=6)for(let z=z0;z+1<=z1;z+=3){ const n=1+Math.floor(r()*3); for(let k=0;k<n;k++){ const c=C[Math.floor(r()*C.length)]; for(let dx=0;dx<5;dx++)for(let dz=0;dz<2;dz++)put(x+dx,G+1+k,z+dz,c); } } }
+function kpCrane(put,x,z){ const G=KP.G, I=ID; for(const [dx,dz] of [[0,0],[5,0],[0,4],[5,4]])for(let y=G+1;y<=G+16;y++)put(x+dx,y,z+dz,(y>>2)%2?I.paint_red:I.paint_white);
+  for(let zz=z-2;zz<=z+20;zz++)for(let dx=0;dx<=5;dx++)if(dx===0||dx===5||zz%3===0)put(x+dx,G+17,zz,I.paint_red); for(let y=G+18;y<=G+20;y++)put(x+2,y,z+1,I.paint_white); put(x+2,G+21,z+1,I.neon_pink); }
+// the Rainbow Bridge: a ramp off the avenue, white towers, a deck to Odaiba and glowing cables
+function kpBridge(put){ const I=ID, B0=KP.br, Y=B0.y, G=KP.G;
+  const deckY=z=>z<100?Math.round(G+(z-76)*(Y-G)/24):z>149?Math.max(G,Math.round(Y-(z-149)*1.2)):Y;
+  for(let z=76;z<D;z++){ const y=deckY(z); if(y<=G)continue;
+    for(let x=B0.x0;x<=B0.x1;x++){ put(x,y,z,x===B0.x0+2&&z%4<2?I.paint_white:I.asphalt); put(x,y-1,z,I.paint_white); if(z<100||z>149)for(let k=G+1;k<y-1;k++)put(x,k,z,I.concrete); }
+    for(const x of [B0.x0-1,B0.x1+1]){ put(x,y,z,I.paint_white); put(x,y+1,z,I.iron); } }
+  for(const tz of [114,134]){ for(const x of [B0.x0-2,B0.x0-3,B0.x1+2,B0.x1+3])for(let y=2;y<=46;y++)for(const dz of [0,1])put(x,y,tz+dz,y>=44?I.neon_white:I.paint_white);
+    for(const y of [Y-2,30,42])for(let x=B0.x0-3;x<=B0.x1+3;x++)for(const dz of [0,1])put(x,y,tz+dz,I.paint_white); }
+  const cy=z=>z<114?Y+2+(46-Y-2)*(z-100)/14:z<=135?46-(46-Y-3)*(1-Math.pow((z-124.5)/10.5,2)):Y+2+(46-Y-2)*(149-z)/14;
+  for(let z=100;z<=149;z++){ const c=Math.round(cy(z)); for(const x of [B0.x0-1,B0.x1+1]){ put(x,c,z,I.neon_white); if(z%3===0)for(let y=Y+2;y<c;y++)put(x,y,z,I.iron); } } }
+const kpBldAt=(x,z)=>KP.blds.find(b=>x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1);
+// --- the Void Titan: a Komodo dragon's armored head, jaws and tail, a gorilla's chest, shoulders and fists, an eel's glowing plates
+function kpTitan(){ const g=new THREE.Group(), body=new THREE.Group(); g.add(body); const tex=glowTex();
+  const M=(c,e)=>{ const m=new THREE.MeshLambertMaterial({color:c,emissive:e||0}); m.userData.own=true; m.userData.e0=e||0; return m; }, E=c=>{ const m=new THREE.MeshBasicMaterial({color:c}); m.userData.own=true; return m; };
+  const sk=M(0x2a2c34,0x08090d), ar=M(0x17181d,0x040508), bel=M(0x40434c,0x0a0b10), tooth=M(0xe8e2d0,0x202020), claw=M(0xd4cdbd,0x1a1a1a), line=E(0x1aa8ff), mouth=E(0x2a9cff);
+  const add=(par,w,h,d,m,x,y,z)=>{ const b=box(w,h,d,m); b.position.set(x,y,z); par.add(b); return b; }, piv=(par,x,y,z)=>{ const p=new THREE.Group(); p.position.set(x,y,z); par.add(p); return p; };
+  const spr=(par,c,x,y,z,s,op)=>{ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:c,transparent:true,opacity:op||0,blending:THREE.AdditiveBlending,depthWrite:false})); sp.material.userData.own=true; sp.position.set(x,y,z); sp.scale.setScalar(s); par.add(sp); return sp; };
+  const plates=[], plate=(par,x,y,z,s,rx)=>{ const m=E(0x0d3550); const p=add(par,0.2*s,1.2*s,0.95*s,m,x,y+0.5*s,z); p.rotation.x=rx||0; plates.push({m,sp:spr(par,0x40d0ff,x,y+0.6*s,z,2.8*s),k:0}); return p; };
+  const H0=5.62, hips=piv(body,0,H0,0); add(hips,2.8,1.7,2.4,sk,0,0,0.1); add(hips,2.4,0.4,2.0,ar,0,0.9,0.2);
+  const legs=[]; for(const s of [-1,1]){ const L=piv(hips,1.25*s,-0.3,0); add(L,1.5,2.5,1.7,sk,0,-1.1,0); add(L,1.6,0.9,1.0,ar,0,-0.5,-0.7); add(L,0.1,1.8,0.1,line,0.78*s,-1.2,-0.4);
+    const kn=piv(L,0,-2.3,0.1); add(kn,1.15,2.4,1.25,sk,0,-1.15,0.1); add(kn,0.95,1.4,0.3,ar,0,-0.8,-0.55); add(kn,0.1,1.6,0.1,line,0.6*s,-1.2,-0.3);
+    const ft=piv(kn,0,-2.4,0.2); add(ft,1.7,0.65,2.4,sk,0,-0.3,-0.55); for(let c=-1;c<=1;c++){ const cl=add(ft,0.3,0.32,0.7,claw,c*0.55,-0.42,-1.95); cl.rotation.x=0.35; }
+    legs.push({L,kn,ft}); }
+  // the tail: ten hinged pieces, each with a glowing plate, ending in an electric spike
+  const tail=[]; let par=piv(hips,0,0.1,1.2); for(let i=0;i<10;i++){ const s=1-i*0.085, p=i?piv(par,0,0,1.3*(s+0.085)):par; add(p,1.7*s,1.4*s,1.45,sk,0,0,0.7); add(p,1.2*s,0.3,1.35,bel,0,-0.65*s,0.7);
+    add(p,0.07,0.07,1.3,line,0.86*s,0.15,0.7); add(p,0.07,0.07,1.3,line,-0.86*s,0.15,0.7); tail.push(p); par=p; }
+  const tip=piv(par,0,0,1.35); add(tip,0.35,0.35,1.2,E(0x60e0ff),0,0,0.4); const tipG=spr(tip,0x60d8ff,0,0,0.8,2.4,0.5);
+  // the chest and shoulders of a gorilla, armored, with glowing lines
+  const torso=piv(hips,0,0.7,0); add(torso,3.0,2.2,2.4,bel,0,0.9,-0.1); add(torso,3.9,2.6,2.8,sk,0,2.4,0.1); add(torso,5.0,1.5,2.5,sk,0,3.6,0.2);
+  add(torso,3.2,1.8,0.4,ar,0,2.6,-1.25); add(torso,3.4,2.2,1.0,ar,0,3.0,1.35); add(torso,2.2,1.5,0.6,ar,0,1.0,-1.3);
+  for(const s of [-1,1]){ add(torso,0.12,2.0,0.1,line,0.75*s,2.5,-1.48).rotation.z=0.45*s; add(torso,1.4,0.5,2.2,ar,2.0*s,4.45,0.2); }
+  const chestG=spr(torso,0x60d0ff,0,2.4,-1.6,3.2,0);
+  // the arms: long and heavy, with fists and claws
+  const arms=[]; for(const s of [-1,1]){ const A=piv(torso,2.9*s,3.6,0.1); add(A,1.8,1.6,2.0,ar,0,0.1,0); add(A,1.4,2.9,1.5,sk,0,-1.5,0); add(A,0.1,2.2,0.1,line,0.72*s,-1.5,-0.4);
+    const el=piv(A,0,-2.9,0); add(el,1.6,2.9,1.6,sk,0,-1.4,0); add(el,1.75,1.2,1.75,ar,0,-0.5,0); add(el,0.1,2.2,0.1,line,0.82*s,-1.6,-0.3);
+    const fs=piv(el,0,-2.9,0); add(fs,1.9,1.5,1.9,sk,0,-0.6,0); for(let c=-1;c<=1;c++)add(fs,0.3,0.8,0.32,claw,c*0.6,-1.55,-0.75);
+    arms.push({A,el,fs,g:spr(fs,0x50c8ff,0,-1.6,-0.7,2.2,0.35)}); }
+  // the neck and the head: a Komodo dragon's long flat snout, teeth, a jaw that drops, and electric-blue eyes
+  const neck=piv(torso,0,4.1,-0.7); add(neck,1.7,1.5,1.9,sk,0,0.5,-0.4);
+  const head=piv(neck,0,1.1,-1.0); add(head,2.0,1.4,2.2,sk,0,0.2,-0.4); add(head,1.6,0.75,2.1,sk,0,0.1,-2.3); add(head,2.2,0.35,1.3,ar,0,0.95,-0.5); add(head,1.0,0.3,1.4,ar,0,0.55,-2.0);
+  for(let i=0;i<5;i++)for(const s of [-1,1])add(head,0.14,0.34,0.14,tooth,0.68*s,-0.38,-1.5-i*0.42);
+  const inner=add(head,1.3,0.08,2.2,mouth,0,-0.32,-2.0);
+  const jaw=piv(head,0,-0.35,-0.6); add(jaw,1.5,0.45,2.7,sk,0,-0.22,-1.35); for(let i=0;i<4;i++)for(const s of [-1,1])add(jaw,0.13,0.3,0.13,tooth,0.6*s,0.12,-1.2-i*0.42);
+  const eyes=[]; for(const s of [-1,1]){ add(head,0.12,0.24,0.5,E(0x9ff0ff),1.02*s,0.42,-1.1); eyes.push(spr(head,0x40c8ff,1.3*s,0.45,-1.15,1.4,0.9)); }
+  // the glowing plates of an electric eel, from the head down the back to the tip of the tail
+  plate(head,0,0.95,0.3,0.75); plate(head,0,0.85,-0.6,0.6,-0.2); plate(neck,0,1.15,0.1,1.0); for(const [y,z,s,rx] of [[4.4,0.9,1.35,0.3],[3.9,1.7,1.45,0.6],[3.0,2.0,1.35,0.9],[1.9,2.0,1.15,1.1]])plate(torso,0,y,z,s,rx);
+  for(let i=0;i<9;i++)plate(tail[i],0,0.62*(1-i*0.085),0.7,0.95*(1-i*0.075));
+  head.scale.setScalar(1.35); neck.scale.set(1.15,1.1,1.25); for(const a of arms)a.A.scale.set(1.22,1.08,1.22); for(const L of legs)L.L.scale.set(1.15,1,1.15);
+  g.scale.setScalar(KP.TS); return {g,body,hips,torso,neck,head,jaw,inner,legs,arms,tail,tip,tipG,chestG,plates,eyes,line,mats:[sk,ar,bel],t:0,ph:0,s:{}}; }
+// the pose, every frame. A: walk (blocks a second), roar, punch [arm,f], swipe, reach [arm,f], lift, blast, stagger (all 0..1)
+function kpPose(Ti,dt,A){ Ti.t+=dt; const t=Ti.t, s=Math.sin, w=A.walk||0, S=Ti.s, k=Math.min(1,dt*8), to=(o,key,v,kk)=>{ o.rotation[key]+=(v-o.rotation[key])*(kk||k); };
+  if(w>0)Ti.ph+=dt*w*0.16; const ph=Ti.ph, st=Math.min(1,w*0.06), roar=A.roar||0, stg=A.stagger||0, bl=A.blast||0;
+  Ti.legs.forEach((L,i)=>{ const p=ph+(i?Math.PI:0); to(L.L,'x',st*0.55*s(p)+stg*0.25*(i?-1:1)); to(L.kn,'x',-0.12-st*0.7*Math.max(0,s(p+0.7))); to(L.ft,'x',-L.L.rotation.x-L.kn.rotation.x*0.7); });
+  Ti.hips.position.y=5.62-0.18*st*Math.abs(s(ph))-0.25*stg; to(Ti.hips,'z',0.05*st*s(ph)); to(Ti.body,'y',(A.swipe?0.9*s(Math.PI*A.swipe):0)+(A.twist||0));
+  to(Ti.torso,'x',-0.4+0.5*roar+0.45*stg-0.1*bl+0.04*s(t*1.3)); to(Ti.torso,'y',0.05*st*s(ph));
+  to(Ti.neck,'x',0.08-0.15*roar+0.15*bl); to(Ti.head,'x',0.12+0.5*roar-0.05*bl+0.03*s(t*2)); to(Ti.jaw,'x',-(0.85*Math.max(roar,bl)+0.15*stg)*(0.9+0.1*s(t*30)),Math.min(1,dt*14));
+  Ti.inner.visible=Math.max(roar,bl)>0.2;
+  Ti.arms.forEach((R,i)=>{ const sd=i?1:-1, pu=A.punch&&A.punch[0]===i?A.punch[1]:-1, re=A.reach&&A.reach[0]===i?A.reach[1]:-1;
+    let ax=0.25-st*0.35*s(ph+(i?0:Math.PI))+0.6*roar-0.4*stg, az=sd*(0.15+0.8*roar+0.3*stg), ex=0.35+0.3*roar;
+    if(pu>=0){ if(pu<0.35){ const f=pu/0.35; ax=-0.6*f; ex=0.35+1.1*f; } else if(pu<0.7){ const f=Math.min(1,(pu-0.35)/0.15); ax=-0.6+2.1*f; ex=1.45-1.35*f; } else { const f=(pu-0.7)/0.3; ax=1.5-1.2*f; ex=0.1+0.25*f; } az=sd*0.1; }
+    if(re>=0){ ax=re<0.3?1.1*re/0.3:re<0.6?1.1+1.7*(re-0.3)/0.3:re<0.8?2.8-1.6*(re-0.6)/0.2:1.2-0.9*(re-0.8)/0.2; ex=re<0.3?0.2:0.4; az=sd*0.12; }
+    to(R.A,'x',ax,pu>=0||re>=0?Math.min(1,dt*18):k); to(R.A,'z',az); to(R.el,'x',ex,pu>=0?Math.min(1,dt*18):k); });
+  Ti.tail.forEach((p,i)=>{ to(p,'x',(i?0.05:0.22)-0.02*i*roar); to(p,'y',(A.swipe?-0.22*s(Math.PI*A.swipe):0)+0.1*s(t*1.3-i*0.55)+0.06*st*s(ph-i*0.4)); });
+  Ti.tipG.scale.setScalar(2+0.6*s(t*14)); }
+// --- holograms of DNA: a turning double helix with the animal it came from above it
+function kpHelix(K,par,col,shape,label,sc){ const g=new THREE.Group(); par.add(g); const own=m=>{ m.userData.own=true; return m; }, P=[];
+  for(let i=0;i<=90;i++){ const y=i/90*6, a=y*1.6; for(const o of [0,Math.PI])P.push(Math.cos(a+o)*0.9,y,Math.sin(a+o)*0.9); if(i%5===0)for(let j=1;j<6;j++){ const f=j/6; P.push(Math.cos(a)*0.9*(1-2*f),y,Math.sin(a)*0.9*(1-2*f)); } }
+  const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3)); const pm=own(new THREE.PointsMaterial({color:col,size:0.12,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
+  const hx=new THREE.Points(pg,pm); hx.position.y=0.7; g.add(hx);
+  const ag=new THREE.BufferGeometry(); ag.setAttribute('position',new THREE.BufferAttribute(new Float32Array(shape),3)); const an=new THREE.Points(ag,own(new THREE.PointsMaterial({color:col,size:0.07,transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false,fog:false})));
+  an.scale.setScalar(sc||0.1); an.position.y=8; g.add(an);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(1.1,1.4,32),own(new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0.8,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}))); ring.rotation.x=-Math.PI/2; ring.position.y=0.62; g.add(ring);
+  const ped=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.6,0.6,16),own(new THREE.MeshLambertMaterial({color:0x0c0a12,emissive:0x040308,fog:false}))); ped.position.y=0.3; g.add(ped);
+  const lc=document.createElement('canvas'); lc.width=512; lc.height=96; { const x=lc.getContext('2d'); x.font='900 46px "Arial Black", Arial, sans-serif'; x.textAlign='center'; x.fillStyle='#'+new THREE.Color(col).getHexString(); x.shadowColor=x.fillStyle; x.shadowBlur=14; x.fillText(label,256,62); }
+  const lb=new THREE.Sprite(own(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(lc),transparent:true,depthWrite:false,fog:false}))); lb.scale.set(3.2,0.6,1); lb.position.y=11.3; g.add(lb);
+  return {g,hx,an,pm,ring,lb,home:new THREE.Vector3()}; }
+function kpAnimals(){ const A={};
+  A.komodo=edPts((x,y,z)=>{ if(y<0)return false; const b=(x/9)**2+((y-3)/2.2)**2+(z/2.6)**2<1, tail=x<-7&&x>-22&&Math.abs(z)<1.6*(1+(x+7)/15)+0.2&&Math.abs(y-2.4)<1.4*(1+(x+7)/15)+0.2, hd=((x-11)/3.2)**2+((y-3.4)/1.3)**2+(z/1.5)**2<1;
+    const leg=y<2.2&&[[5,2.6],[5,-2.6],[-4,2.6],[-4,-2.6]].some(([lx,lz])=>Math.hypot(x-lx,z-lz)<1.1); return b||tail||hd||leg; },-22,15,0,6,-4,4,1);
+  A.gorilla=edPts((x,y,z)=>{ if(y<0)return false; const ch=(x/4.4)**2+((y-8)/4.5)**2+(z/3)**2<1, hd=Math.hypot(x,y-13.5,z+0.5)<2.1, ar=[-1,1].some(s=>{ const t=Math.max(0,Math.min(1,(11-y)/11)), cx=s*(4.6+t*1.6); return y>=0&&y<=11&&Math.hypot(x-cx,z)<1.5; }), lg=y<4.5&&[-1,1].some(s=>Math.hypot(x-s*2,z)<1.5); return ch||hd||ar||lg; },-8,8,0,16,-4,4,1);
+  A.eel=edPts((x,y,z)=>{ const r=1.5*(1-Math.abs(x)/17), cz=3*Math.sin(x*0.38); return r>0.2&&Math.hypot(y-2,z-cz)<r; },-16,16,0,4,-6,6,1);
+  A.big=edPts((x,y,z)=>{ if(y<0)return false; const b=(x/7)**2+((y-7)/4)**2+(z/4)**2<1, nk=[-1,0,1].some(s=>{ const t=(y-9)/8; return t>=0&&t<=1&&Math.hypot(x-s*t*6,z+t*3)<1.3; }), wg=Math.abs(z)<0.6&&y>8&&y<8+(16-Math.abs(x))*0.9&&Math.abs(x)<16&&(Math.floor(Math.abs(x))%3!==1||y<10), tl=x>6&&x<20&&Math.hypot(y-4,z)<1.2*(1-(x-6)/16)+0.3; return b||nk||wg||tl; },-17,20,0,24,-6,6,1);
+  return A; }
+// --- the lab aboard the Void Ark: he stands with the Earth behind him, a hologram of Tokyo in front, three DNA displays and the chamber
+function kpLab(K){ const L0=KP.lab, g=new THREE.Group(); g.position.set(L0.x,L0.y,L0.z); K.root.add(g); const own=m=>{ m.userData.own=true; return m; };
+  const wall=own(new THREE.MeshLambertMaterial({color:0x16131f,emissive:0x05040a,fog:false})), dk=own(new THREE.MeshLambertMaterial({color:0x0a090f,emissive:0x030206,fog:false})), pur=own(new THREE.MeshBasicMaterial({color:0x9a3cff,fog:false})), blu=own(new THREE.MeshBasicMaterial({color:0x2ec8ff,fog:false}));
+  const add=(w,h,d,m,x,y,z)=>{ const b=box(w,h,d,m); b.position.set(x,y,z); g.add(b); return b; };
+  add(44,0.4,46,dk,0,-0.2,9); add(44,0.4,46,wall,0,28.2,9); add(0.4,28.4,46,wall,-22,14,9); add(0.4,28.4,46,wall,22,14,9); add(44,28.4,0.4,wall,0,14,32);
+  add(44,3,0.6,wall,0,1.5,-14); add(44,6,0.6,wall,0,25,-14); for(let k=-4;k<=4;k++)add(0.9,19,0.9,wall,k*5.2,12.5,-14); add(44,0.3,0.7,pur,0,3.1,-13.8); add(44,0.25,0.7,pur,0,21.9,-13.8);
+  for(let k=-5;k<=5;k++)add(0.12,0.04,44,k%2?pur:blu,k*4,0.02,9); for(const s of [-1,1])for(let k=0;k<5;k++){ add(2.4,9,2.4,dk,s*19.6,4.5,-8+k*9); add(0.15,7,0.15,k%2?blu:pur,s*18.3,4.5,-8+k*9); }
+  K.labEarth=edEarth(K,g,300); K.labEarth.position.set(40,-230,-460); K.labEarth.rotation.set(0.9,0.4,0); K.labStars=edStars(g,600,900,0,0,0,13);
+  // the Tokyo hologram on a round table: real blocks of this world, sampled
+  const tb=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.5,1,24),dk); tb.position.set(0,0.5,2.8); g.add(tb); const tr=new THREE.Mesh(new THREE.RingGeometry(1.9,2.2,40),own(new THREE.MeshBasicMaterial({color:0x40c8ff,transparent:true,opacity:0.8,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}))); tr.rotation.x=-Math.PI/2; tr.position.set(0,1.02,2.8); g.add(tr);
+  { const P=[]; for(let y=KP.G;y<H;y+=2)for(let z=0;z<D;z+=2)for(let x=0;x<W;x+=2){ const id=world[idx(x,y,z)]; if(!id||id===ID.water)continue; if(y>KP.G&&get(x,y+2,z)&&get(x+2,y,z)&&get(x-2,y,z)&&get(x,y,z+2)&&get(x,y,z-2))continue; if(y===KP.G&&(x+z)%6)continue; P.push(x-80,y-KP.G,z-80); }
+    const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3)); K.tkPM=own(new THREE.PointsMaterial({color:0x40c8ff,size:0.05,transparent:true,opacity:0.85,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
+    K.tkHolo=new THREE.Points(pg,K.tkPM); K.tkHolo.scale.setScalar(0.018); K.tkHolo.position.set(0,1.1,2.8); g.add(K.tkHolo); }
+  // the DNA displays beside him
+  const AN=kpAnimals(); K.dna=[kpHelix(K,g,0x50ff90,AN.komodo,'KOMODO DRAGON',0.12),kpHelix(K,g,0xffb040,AN.gorilla,'SILVERBACK GORILLA',0.14),kpHelix(K,g,0x40c8ff,AN.eel,'ELECTRIC EEL',0.14)];
+  [[-7,0,1.5],[7,0,1.5],[0,0,-6.5]].forEach((p,i)=>{ K.dna[i].g.position.set(...p); K.dna[i].home.set(...p); }); 
+  K.dna4=kpHelix(K,g,0xff2a50,AN.big,'???',0.12); K.dna4.g.position.set(-12,0,6); K.dna4.g.visible=false;
+  // the containment chamber across the room
+  const C=K.chG=new THREE.Group(); C.position.set(0,0,22); g.add(C); const cadd=(w,h,d,m,x,y,z)=>{ const b=box(w,h,d,m); b.position.set(x,y,z); C.add(b); return b; };
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(6.6,7,2,32),dk); base.position.y=1; C.add(base); const cap=new THREE.Mesh(new THREE.CylinderGeometry(6.6,6,2.6,32),dk); cap.position.y=23.3; C.add(cap);
+  for(const y of [2.1,22]){ const rg=new THREE.Mesh(new THREE.TorusGeometry(6.1,0.18,8,48),blu); rg.rotation.x=Math.PI/2; rg.position.y=y; C.add(rg); }
+  for(let k=0;k<6;k++){ const a=k/6*Math.PI*2; cadd(0.5,20,0.5,dk,Math.cos(a)*6.3,12,Math.sin(a)*6.3); } for(const s of [-1,1])cadd(1,4,1,dk,s*3,26.5,0);
+  K.glass=new THREE.Mesh(new THREE.CylinderGeometry(5.8,5.8,20,32,1,true),own(new THREE.MeshBasicMaterial({color:0x60c8ff,transparent:true,opacity:0.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}))); K.glass.position.y=12; C.add(K.glass);
+  K.fluid=new THREE.Mesh(new THREE.CylinderGeometry(5.6,5.6,19.5,32),own(new THREE.MeshBasicMaterial({color:0x0a4a78,transparent:true,opacity:0.3,depthWrite:false,fog:false}))); K.fluid.position.y=11.9; C.add(K.fluid);
+  K.chL=new THREE.PointLight(0x40c8ff,0.6,40); K.chL.position.set(0,12,4); C.add(K.chL); K.chL2=new THREE.PointLight(0x40c8ff,0,30); K.chL2.position.set(0,14,6); C.add(K.chL2);
+  const sh=new THREE.InstancedMesh(new THREE.BoxGeometry(0.9,1.6,0.08),own(new THREE.MeshBasicMaterial({color:0x9fe8ff,transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false,fog:false})),90); sh.frustumCulled=false; sh.visible=false; C.add(sh);
+  K.shards={m:sh,list:[]}; for(let i=0;i<90;i++){ const a=Math.random()*6.28; K.shards.list.push({p:new THREE.Vector3(Math.cos(a)*5.8,2+Math.random()*20,Math.sin(a)*5.8),v:new THREE.Vector3(Math.cos(a)*(8+Math.random()*14),Math.random()*8-2,Math.sin(a)*(8+Math.random()*14)),r:new THREE.Euler(Math.random()*6,Math.random()*6,0),w:Math.random()*8}); }
+  K.labL=new THREE.PointLight(0x9a40ff,1.2,50); K.labL.position.set(0,12,2); g.add(K.labL); K.alarmL=new THREE.PointLight(0xff2030,0,60); K.alarmL.position.set(0,24,10); g.add(K.alarmL);
+  K.labG=g; }
+// --- space: the Void Ark over the Earth (a long black blade of blocks with a ring and a glowing lab dome)
+function kpArk(K){ const SP=KP.sp; K.spG=new THREE.Group(); K.spG.position.set(SP.x,SP.y,SP.z); K.root.add(K.spG); const own=m=>{ m.userData.own=true; return m; };
+  K.earth=edEarth(K,K.spG,560); K.earth.position.set(0,-660,-200); K.earth.rotation.set(1.3,2.6,0.1); K.spStars=edStars(K.spG,1500,2400,0,0,0,5);
+  K.sunL=new THREE.DirectionalLight(0xffffff,0); K.sunL.position.set(SP.x+900,SP.y+300,SP.z+400); K.sunL.target.position.set(SP.x,SP.y-600,SP.z); K.root.add(K.sunL); K.root.add(K.sunL.target);
+  const S=new THREE.Group(); K.spG.add(S); const cells=[], glow=[], L=64;
+  const inS=(x,y,z)=>{ const f=(z+L)/(2*L); if(f<0||f>1)return false; const w=1.5+f*f*15, th=1.2+f*4.5; if(Math.abs(x)<=w&&Math.abs(y)<=th*(1-0.55*Math.abs(x)/(w+1)))return true;
+    const rz=z-L*0.3, rr=Math.hypot(x,y); if(Math.abs(rz)<=2&&rr>=15&&rr<=18)return true; if(Math.abs(rz)<=1&&rr<=16&&(Math.abs(x)<=1||Math.abs(y)<=1))return true; return false; };
+  for(let z=-L;z<=L;z++)for(let y=-19;y<=19;y++)for(let x=-19;x<=19;x++){ if(!inS(x,y,z))continue; if(inS(x+1,y,z)&&inS(x-1,y,z)&&inS(x,y+1,z)&&inS(x,y-1,z)&&inS(x,y,z+1)&&inS(x,y,z-1))continue;
+    const rr=Math.hypot(x,y), ring=Math.abs(z-L*0.3)<=2&&rr>=15; (((ring&&rr>17.3&&(Math.round(Math.atan2(y,x)*8)%2===0))||(!ring&&!inS(x,y+1,z)&&(Math.abs(x)%7===3||z%10===0)))?glow:cells).push([x,y,z]); }
+  const mk=(list,mat)=>{ const m=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat,list.length); m.frustumCulled=false; const o=new THREE.Object3D(), col=new THREE.Color(), r=mulberry32(list.length);
+    list.forEach((c,i)=>{ o.position.set(c[0],c[1],c[2]); o.updateMatrix(); m.setMatrixAt(i,o.matrix); if(mat.isMeshLambertMaterial){ const v=0.1+r()*0.1; m.setColorAt(i,col.setRGB(v,v,v*1.25)); } }); S.add(m); return m; };
+  mk(cells,own(new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x0c0816}))); mk(glow,own(new THREE.MeshBasicMaterial({color:0xa040ff})));
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(6,24,12,0,Math.PI*2,0,Math.PI/2),own(new THREE.MeshBasicMaterial({color:0x40c8ff,transparent:true,opacity:0.55,blending:THREE.AdditiveBlending,depthWrite:false}))); dome.position.set(0,4,20); S.add(dome);
+  for(const s of [-1,0,1]){ const e=new THREE.Sprite(own(new THREE.SpriteMaterial({map:K.tex,color:s?0x60b0ff:0xb050ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}))); e.position.set(s*7,0,L+2); e.scale.setScalar(12); S.add(e); }
+  S.scale.setScalar(2.2); K.ark=S; }
+// --- Tokyo beyond the blocks: the far skyline, Skytree, the storm clouds, lightning, reflections, signs and the big screens
+function kpCity(K){ const own=m=>{ m.userData.own=true; return m; }, G=KP.G, CG=K.cityG=new THREE.Group(); K.root.add(CG); const r=mulberry32(19);
+  const wc=document.createElement('canvas'); wc.width=64; wc.height=128; { const x=wc.getContext('2d'); x.fillStyle='#0c0e18'; x.fillRect(0,0,64,128); for(let j=0;j<32;j++)for(let i=0;i<8;i++){ const q=r(); x.fillStyle=q<0.45?'#ffe7b0':q<0.6?'#9fd8ff':q<0.65?'#ff70c8':'#181c2c'; x.fillRect(i*8+2,j*4+1,4,2); } }
+  const wt=new THREE.CanvasTexture(wc), sk=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),own(new THREE.MeshBasicMaterial({map:wt,color:0x9098c0})),320); sk.frustumCulled=false; const o=new THREE.Object3D(); let n=0;
+  while(n<320){ const a=r()*Math.PI*2, d=130+r()*230, x=80+Math.cos(a)*d, z=60+Math.sin(a)*d*0.8; if(z>150&&z<420)continue; const h=10+r()*r()*110, w=8+r()*14; o.position.set(x,G+h/2-2,z); o.scale.set(w,h,w*(0.7+r()*0.6)); o.rotation.y=r()*0.6; o.updateMatrix(); sk.setMatrixAt(n++,o.matrix); }
+  CG.add(sk);
+  // Skytree, far off to the north-east: a white lattice that narrows as it climbs, two glowing rings and a mast
+  const lc2=document.createElement('canvas'); lc2.width=64; lc2.height=256; { const x=lc2.getContext('2d'); x.fillStyle='#b8c6e8'; x.fillRect(0,0,64,256); x.strokeStyle='#38487c'; x.lineWidth=2; for(let i=-256;i<256;i+=16){ x.beginPath(); x.moveTo(i,0); x.lineTo(i+256,256); x.moveTo(i+256,0); x.lineTo(i,256); x.stroke(); } }
+  const ST=K.skytree=new THREE.Group(); ST.position.set(250,G,-150); CG.add(ST); const lt=new THREE.CanvasTexture(lc2); lt.wrapS=lt.wrapT=THREE.RepeatWrapping; lt.repeat.set(3,8);
+  const tw=new THREE.Mesh(new THREE.CylinderGeometry(2.6,9,150,12,1,true),own(new THREE.MeshBasicMaterial({map:lt,color:0x8a9ad8,fog:false}))); tw.position.y=75; ST.add(tw);
+  for(const [y,rr,c] of [[92,9,0x60c8ff],[118,6.5,0xb070ff]]){ const d=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr*0.85,6,16),own(new THREE.MeshBasicMaterial({color:c,fog:false}))); d.position.y=y; ST.add(d); }
+  const mast=new THREE.Mesh(new THREE.CylinderGeometry(0.6,1.4,34,8),own(new THREE.MeshBasicMaterial({color:0xd8e0f8,fog:false}))); mast.position.y=167; ST.add(mast);
+  K.stLight=new THREE.Sprite(own(new THREE.SpriteMaterial({map:K.tex,color:0x8060ff,transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}))); K.stLight.scale.setScalar(70); K.stLight.position.y=95; ST.add(K.stLight);
+  // storm clouds over the city, lit from inside by lightning
+  const cc=document.createElement('canvas'); cc.width=cc.height=256; { const x=cc.getContext('2d'); for(let i=0;i<90;i++){ const px=r()*256, py=r()*256, rr=20+r()*50, gr=x.createRadialGradient(px,py,1,px,py,rr); gr.addColorStop(0,'rgba(120,110,150,0.55)'); gr.addColorStop(1,'rgba(60,50,90,0)'); x.fillStyle=gr; x.fillRect(px-rr,py-rr,rr*2,rr*2); } }
+  const ct=new THREE.CanvasTexture(cc); K.cloudM=[]; K.cloudP=[]; for(let i=0;i<3;i++){ const m=own(new THREE.MeshBasicMaterial({map:ct,color:0x3a3460,transparent:true,opacity:0.9,depthWrite:false,fog:false,side:THREE.DoubleSide})); const p=new THREE.Mesh(new THREE.PlaneGeometry(900,900),m); p.rotation.x=Math.PI/2; p.rotation.z=i*1.3; p.position.set(80,140+i*22,40); CG.add(p); K.cloudM.push(m); K.cloudP.push(p); }
+  // the lightning bolt (a chain of thin glowing boxes) and its light
+  K.lb=new THREE.Group(); K.lb.visible=false; CG.add(K.lb); const lbm=own(new THREE.MeshBasicMaterial({color:0xd8e8ff,fog:false})); K.lbs=[]; for(let i=0;i<14;i++){ const s=new THREE.Mesh(new THREE.BoxGeometry(0.7,1,0.7),lbm); K.lb.add(s); K.lbs.push(s); }
+  K.lbL=new THREE.PointLight(0xb8c8ff,0,400); CG.add(K.lbL);
+  // neon reflections on the water: long soft streaks out from the shore
+  const rc=document.createElement('canvas'); rc.width=16; rc.height=128; { const x=rc.getContext('2d'), gr=x.createLinearGradient(0,0,0,128); gr.addColorStop(0,'rgba(255,255,255,0.9)'); gr.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=gr; x.fillRect(0,0,16,128); }
+  const rt=new THREE.CanvasTexture(rc); K.refl=[]; const RC=[0xff40c0,0x30e0ff,0xffd040,0xff8020,0xffffff];
+  for(let i=0;i<34;i++){ const m=own(new THREE.MeshBasicMaterial({map:rt,color:RC[i%5],transparent:true,opacity:0.3,blending:THREE.AdditiveBlending,depthWrite:false})); const p=new THREE.Mesh(new THREE.PlaneGeometry(1.4+r()*1.4,14+r()*16),m); p.rotation.x=-Math.PI/2; p.position.set(4+r()*150,KP.SEA+0.95,100+p.geometry.parameters.height/2); CG.add(p); K.refl.push({m,ph:r()*9}); }
+  // Japanese signs on the neon buildings, and three giant screens round the crossing
+  K.signs=[]; const NC=['#ff4fc8','#3fe6ff','#ffe04a','#ff8a30','#ffffff','#7dff6a'];
+  KP.blds.filter(b=>b.neon&&b.h>=12).forEach((b,i)=>{ if(i%2)return; const c=document.createElement('canvas'); c.width=64; c.height=256; const x=c.getContext('2d'), col=NC[i%NC.length], w=KP_WORDS[i%KP_WORDS.length]; x.fillStyle='#0a0610'; x.fillRect(0,0,64,256); x.strokeStyle=col; x.lineWidth=5; x.strokeRect(4,4,56,248);
+    x.fillStyle=col; x.shadowColor=col; x.shadowBlur=10; x.textAlign='center'; x.textBaseline='middle'; const L=[...w], sz=Math.min(54,220/L.length); x.font='900 '+Math.round(sz)+'px sans-serif'; L.forEach((ch,j)=>x.fillText(ch,32,128+(j-(L.length-1)/2)*sz*1.05));
+    const m=own(new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)})); const p=new THREE.Mesh(new THREE.PlaneGeometry(2.4,9.6),m); p.position.set(b.x1-1.2,G+6+Math.min(10,b.h*0.35),b.z1+1.02); CG.add(p); K.signs.push({m,ph:i}); });
+  K.scr=[]; const near=KP.blds.filter(b=>b.neon&&b.h>=18&&Math.abs(b.cx-92)<26&&Math.abs(b.cz-68)<26).sort((a,b)=>b.h-a.h).slice(0,3);
+  near.forEach((b,i)=>{ const c=document.createElement('canvas'); c.width=512; c.height=288; const t=new THREE.CanvasTexture(c), m=own(new THREE.MeshBasicMaterial({map:t})), w=Math.min(13,b.x1-b.x0+1);
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(w,w*0.5625),m); p.position.set(b.cx+0.5,b.y1-w*0.3-2,b.z1+1.08); CG.add(p); K.scr.push({c,t,b,i,mode:''}); kpScreen(K,K.scr[i],'ad',0); }); }
+function kpScreen(K,S,mode,Tm){ const x=S.c.getContext('2d'), W2=512, H2=288; S.mode=mode; x.setTransform(1,0,0,1,0,0); x.textAlign='center'; x.textBaseline='middle';
+  if(mode==='ad'){ const hue=(Tm*40+S.i*120)%360; const gr=x.createLinearGradient(0,0,W2,H2); gr.addColorStop(0,'hsl('+hue+',90%,45%)'); gr.addColorStop(1,'hsl('+((hue+80)%360)+',90%,30%)'); x.fillStyle=gr; x.fillRect(0,0,W2,H2);
+    for(let i=0;i<6;i++){ x.fillStyle='rgba(255,255,255,'+(0.1+0.08*i)+')'; x.beginPath(); x.arc((Tm*120+i*110)%(W2+200)-100,H2/2+Math.sin(Tm*2+i)*60,26+i*6,0,7); x.fill(); }
+    x.font='900 120px sans-serif'; x.fillStyle='#fff'; x.shadowColor='#000'; x.shadowBlur=16; x.fillText(['東京','ネオン','夜'][S.i%3],W2/2,H2/2); x.shadowBlur=0; }
+  else { const on=Math.sin(Tm*10)>-0.2; x.fillStyle=on?'#a00818':'#3a0208'; x.fillRect(0,0,W2,H2); x.fillStyle='#fff'; x.font='900 84px sans-serif'; x.fillText('⚠ 怪獣警報',W2/2,96); x.font='900 64px "Arial Black", Arial, sans-serif'; x.fillStyle='#ffe04a'; x.fillText('KAIJU ALERT',W2/2,200); }
+  S.t.needsUpdate=true; }
+// --- traffic, and ships in the bay
+function kpCars(K){ const own=m=>{ m.userData.own=true; return m; }, r=mulberry32(5), cols=[0xd8d8dc,0x22242a,0xb02028,0x2050a0,0xe8c020,0x3a3a44,0xf0f0f0,0x2a7a4a], hm=own(new THREE.MeshBasicMaterial({color:0xfff2c8})), tm=own(new THREE.MeshBasicMaterial({color:0xff2020})), gm=own(lm(0x10141c)); K.cars=[];
+  for(let i=0;i<26;i++){ const c=new THREE.Group(), bm=own(lm(cols[i%cols.length])); const b=box(1.7,0.75,3.4,bm); b.position.y=0.55; c.add(b); const cab=box(1.5,0.6,1.8,gm); cab.position.set(0,1.2,0.2); c.add(cab);
+    const h=box(1.4,0.22,0.1,hm); h.position.set(0,0.6,-1.72); c.add(h); const t=box(1.4,0.2,0.1,tm); t.position.set(0,0.6,1.72); c.add(t);
+    const br=i>=22, onZ=br||i%2===1, dir=r()<0.5?1:-1, lane=br?KP.br.x0+(dir>0?1:3):onZ?KP.XR[(i>>1)%KP.XR.length]+(dir>0?1:3):KP.ZR[(i>>1)%KP.ZR.length]+(dir>0?1:3);
+    K.cityG.add(c); K.cars.push({g:c,onZ,lane:lane+0.5,dir,s:br?100+r()*48:r()*(onZ?96:159),sp:7+r()*6,br,v:null,dead:false,w:new THREE.Vector3()}); } }
+function kpShips(K){ const own=m=>{ m.userData.own=true; return m; }, add=(g,w,h,d,c,x,y,z,basic)=>{ const b=box(w,h,d,own(basic?new THREE.MeshBasicMaterial({color:c}):lm(c))); b.position.set(x,y,z); g.add(b); return b; }; K.ships=[];
+  const mk=(kind,x,z,yaw)=>{ const g=new THREE.Group();
+    if(kind==='cargo'){ add(g,6,2.6,30,0x4a1a1c,0,0.3,0); add(g,6.2,0.3,30,0xe8e8e8,0,1.7,0); add(g,5,5,4,0xe8e8e8,0,4,12); add(g,5.2,0.5,0.2,0xfff0b0,0,5,9.9,true); const C=[0xc03030,0x2050b0,0xd0a020,0x2a8a50,0xe0e0e0]; for(let i=0;i<8;i++)for(let j=0;j<2;j++)add(g,2.6,1.4,3,C[(i*3+j)%5],j?1.4:-1.4,2.6,-12+i*3); }
+    else if(kind==='ferry'){ add(g,5,2.4,16,0xf2f2f2,0,0.3,0); add(g,4.4,2,11,0xe0e6ee,0,2.5,1); add(g,4.5,0.5,10.6,0x9fd8ff,0,2.6,1,true); add(g,4,0.4,0.2,0xfff0b0,0,3,-4.6,true); }
+    else { add(g,3,1.6,7,kind==='tug'?0xb02020:0x203050,0,0.2,0); add(g,2.2,1.6,2.6,0xf0f0f0,0,1.7,1); add(g,0.3,0.3,0.3,0xfff0b0,0,2.7,1,true); }
+    g.position.set(x,KP.SEA+0.6,z); g.rotation.y=yaw; K.cityG.add(g); K.ships.push({g,x,z,y:KP.SEA+0.6,vy:0,vx:0,vz:0,roll:0,rv:0,yaw,hit:{}}); };
+  mk('cargo',36,126,0.35); mk('ferry',96,124,-0.25); mk('tug',52,117,1.2); mk('tug',84,145,-0.6); mk('boat',40,148,2.2); mk('boat',118,132,0.4); }
+// --- effects: puffs, waves, arcs, the beam, hits
+function kpPuffs(K,n,map,cols,add){ const L=[]; for(let i=0;i<n;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map,color:cols?cols[i%cols.length]:0xffffff,transparent:true,opacity:0,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending})); s.material.userData.own=true; s.visible=false; s.renderOrder=3; K.root.add(s); L.push({s,t:0,life:1,v:new THREE.Vector3(),sz:1}); } return L; } // (drawn after the water, which would hide them)
+function kpPuffTex(c){ const cv=document.createElement('canvas'); cv.width=cv.height=64; const x=cv.getContext('2d'), gr=x.createRadialGradient(32,32,2,32,32,32); gr.addColorStop(0,'rgba('+c+',0.85)'); gr.addColorStop(1,'rgba('+c+',0)'); x.fillStyle=gr; x.fillRect(0,0,64,64); return new THREE.CanvasTexture(cv); }
+// a wave ring from (x,z): a white ring and a wall of water that grow outward, toss the ships, and spray up where they reach the shore
+function kpWave(K,x,z,str){ const own=m=>{ m.userData.own=true; return m; }; let w=K.waves.find(q=>!q.on);
+  if(!w){ const ring=new THREE.Mesh(new THREE.RingGeometry(0.9,1,64),own(new THREE.MeshBasicMaterial({color:0xe8f4ff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}))); ring.rotation.x=-Math.PI/2; ring.renderOrder=2; K.root.add(ring);
+    const crest=new THREE.Mesh(new THREE.CylinderGeometry(1,1.08,1,64,1,true),own(new THREE.MeshBasicMaterial({color:0x6aa8d0,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}))); crest.renderOrder=2; K.root.add(crest); w={ring,crest}; K.waves.push(w); }
+  Object.assign(w,{on:true,x,z,str,r:3,t:0,t0:Math.random(),shore:z-99.5}); w.ring.visible=w.crest.visible=true; }
+function kpWavesTick(K,dt){ for(const w of K.waves){ if(!w.on)continue; w.t+=dt; const sm=w.str<0.3; w.r+=dt*(sm?7:18+8*w.str); const f=Math.max(0,1-w.t/(sm?1.3:3.2)), h=w.str*4*f, past=Math.max(0,Math.min(1,(w.shore+5-w.r)/6));
+    w.ring.position.set(w.x,KP.SEA+1.05,w.z); w.ring.scale.setScalar(w.r); w.ring.material.opacity=0.7*f; w.crest.position.set(w.x,KP.SEA+0.8+h/2,w.z); w.crest.scale.set(w.r,Math.max(0.1,h),w.r); w.crest.material.opacity=0.55*f*(0.35+0.65*past);
+    for(const S of K.ships){ const d=Math.hypot(S.x-w.x,S.z-w.z); if(!S.hit[w.t0||(w.t0=Math.random())]&&Math.abs(d-w.r)<3){ S.hit[w.t0]=1; const k=w.str*Math.max(0.3,1-d/90); S.vy+=9*k; S.vx+=(S.x-w.x)/d*7*k; S.vz+=(S.z-w.z)/d*7*k; S.rv+=(Math.random()<0.5?-1:1)*2.4*k; } }
+    if(w.r>w.shore&&h>0.4){ const dx=Math.sqrt(w.r*w.r-w.shore*w.shore); for(const sx of [-1,1]){ const x=w.x+sx*dx; if(x<0||x>=W)continue; for(let i=0;i<3;i++)sparkAdd(K.sparks,x+(Math.random()-0.5)*4,KP.SEA+1.2,100+Math.random()*1.5,(Math.random()-0.5)*4,6+h*2.5*Math.random(),-2-Math.random()*3,0.85,0.95,1,0.9,0.3);
+      if(Math.random()<0.4)edPuff(K,K.foam,x,KP.SEA+2+h,100.5,4+h*1.5,1.4,new THREE.Vector3(0,2+h*0.5,-1)); } }
+    if(f<=0||w.r>140){ w.on=false; w.ring.visible=w.crest.visible=false; } } }
+// an electric arc between two points: a jagged line of bright sparks
+function kpArc(K,a,b,col){ const n=12, d=b.clone().sub(a), L=d.length(), c=col||[0.55,0.9,1]; let px=a.x, py=a.y, pz=a.z;
+  for(let i=1;i<=n;i++){ const f=i/n, j=i<n?L*0.09:0, x=a.x+d.x*f+(Math.random()-0.5)*j, y=a.y+d.y*f+(Math.random()-0.5)*j, z=a.z+d.z*f+(Math.random()-0.5)*j;
+    for(let k=0;k<4;k++){ const q=k/4; sparkAdd(K.zap,px+(x-px)*q,py+(y-py)*q,pz+(z-pz)*q,0,0,0,c[0],c[1],c[2],0.09,0); } px=x; py=y; pz=z; } }
+// an explosive arrow (or the blast) hitting the Titan's armor: fire, blue sparks, smoke, shards of black scales
+function kpHitFx(K,p,big){ const s=big||1; libFlash(K,p.x,p.y,p.z,12*s); libSmoke(K,p.x,p.y,p.z,4,true); dirShake(0.4+0.4*s,0.4);
+  for(let i=0;i<Math.round(6*s);i++)edPuff(K,K.fire,p.x+(rand()-0.5)*4*s,p.y+(rand()-0.5)*4*s,p.z+(rand()-0.5)*4*s,8*s+rand()*8*s,0.7+rand()*0.6,new THREE.Vector3((rand()-0.5)*6,2+rand()*4,(rand()-0.5)*6));
+  for(let i=0;i<Math.round(90*s);i++){ const u=rand()*2-1, a=rand()*6.28, q=Math.sqrt(1-u*u), sp=6+rand()*14*s, c=i%3===0?[0.3,0.75,1]:i%3===1?[1,0.8,0.25]:[1,0.45,0.1]; sparkAdd(K.sparks,p.x,p.y,p.z,q*Math.cos(a)*sp,u*sp,q*Math.sin(a)*sp,c[0],c[1],c[2],0.6+rand()*0.6,0.5); }
+  for(let i=0;i<Math.round(5*s);i++)libDebris(K,[Math.floor(p.x),Math.floor(p.y),Math.floor(p.z),i%2?ID.basalt:ID.obsidian],new THREE.Vector3(p.x,p.y-1,p.z+((K.ti&&K.ti.g.position.z)>p.z?1:-1)));
+  K.hitL.position.copy(p); K.hitL.color.setHex(0xffa050); K.hitL.intensity=8*s; }
+// a body pushing through the city: blocks inside a cylinder go, some fly; whatever stood above starts to collapse
+function kpCarve(K,x,z,rr,y0,y1){ const R=Math.ceil(rr), from=new THREE.Vector3(x,(y0+y1)/2,z), hitB=new Set(); let flew=0;
+  for(let dz=-R;dz<=R;dz++)for(let dx=-R;dx<=R;dx++){ if(dx*dx+dz*dz>rr*rr)continue; const X=Math.floor(x)+dx, Z=Math.floor(z)+dz; if(X<0||Z<0||X>=W||Z>=D)continue; let any=false;
+    for(let y=Math.max(KP.G+1,y0);y<=Math.min(H-1,y1);y++){ const i=idx(X,y,Z), id=world[i]; if(!id||id===ID.water)continue; world[i]=0; any=true; if(flew<18&&rand()<0.06){ libDebris(K,[X,y,Z,id],from); flew++; } }
+    if(any){ markDirty(X,Z); const b=kpBldAt(X,Z); if(b)hitB.add(b); } }
+  for(const b of hitB)if(b.y1>y1+2)kpCollapse(K,b,Math.min(b.y1-2,y1+1)); return hitB.size; }
+// a building pancakes down: the layer at y goes, everything above drops one block, again and again, in clouds of dust
+function kpCollapse(K,b,y){ if(!b||b.down)return; b.down=1; K.coll.push({b,y:Math.max(KP.G+1,y),top:Math.min(H-2,b.y1+8),n:Math.max(1,b.y1-Math.max(KP.G+1,y)-2),acc:0}); snd(()=>{ noise(110,2.4,0.5,'lowpass'); tone('sine',46,24,2,0.35); }); }
+function kpCollTick(K,dt,k){ for(const c of K.coll){ if(c.n<=0)continue; c.acc+=dt*16/k; let st=0; while(c.acc>=1&&c.n>0&&st<2){ c.acc--; st++; const b=c.b;
+    for(let z=b.z0-1;z<=b.z1+1;z++)for(let x=b.x0-1;x<=b.x1+1;x++){ if(x<0||z<0||x>=W||z>=D)continue; const i0=idx(x,c.y,z), id0=world[i0]; if(id0&&id0!==ID.water&&rand()<0.05)libDebris(K,[x,c.y,z,id0],new THREE.Vector3(b.cx,c.y-1,b.cz));
+      for(let y=c.y;y<c.top;y++){ const n=world[idx(x,y+1,z)]; world[idx(x,y,z)]=n===ID.water?0:n; } world[idx(x,c.top,z)]=0; markDirty(x,z); }
+    c.top--; c.n--; if(rand()<0.6)edPuff(K,K.dust,b.cx+(rand()-0.5)*(b.x1-b.x0+6),c.y+rand()*2,b.cz+(rand()-0.5)*(b.z1-b.z0+6),10+rand()*10,2.5+rand()*1.5,new THREE.Vector3((rand()-0.5)*5,1.5,(rand()-0.5)*5)); } } }
+// lift a building (real blocks) off its base as one piece: the blocks leave the world and ride in a fist until they are thrown
+function kpGrab(K,b,y0){ const cells=[]; for(let y=y0;y<=b.y1+8;y++)for(let z=b.z0-1;z<=b.z1+1;z++)for(let x=b.x0-1;x<=b.x1+1;x++){ if(!inB(x,y,z))continue; const id=world[idx(x,y,z)]; if(!id||id===ID.water)continue; cells.push([x,y,z,id]); world[idx(x,y,z)]=0; }
+  for(let z=b.z0-1;z<=b.z1+1;z++)for(let x=b.x0-1;x<=b.x1+1;x++)if(x>=0&&z>=0&&x<W&&z<D)markDirty(x,z);
+  const c0=new THREE.Vector3(b.cx+0.5,y0,b.cz+0.5), m=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffffff}),Math.max(1,cells.length)); m.material.userData.own=true; m.frustumCulled=false;
+  const o=new THREE.Object3D(), col=new THREE.Color(); cells.forEach((c,i)=>{ o.position.set(c[0]+0.5-c0.x,c[1]+0.5-c0.y,c[2]+0.5-c0.z); o.updateMatrix(); m.setMatrixAt(i,o.matrix); m.setColorAt(i,col.copy(B[c[3]].avg).multiplyScalar(0.75)); });
+  const g=new THREE.Group(); g.add(m); g.position.copy(c0); K.root.add(g); K.chunk={g,cells,c0,v:null,spin:new THREE.Vector3(),from:c0.clone()}; return K.chunk; }
+function kpChunkTick(K,dt){ const C=K.chunk; if(!C||!C.v||C.done)return; C.v.y-=30*dt; C.g.position.addScaledVector(C.v,dt); C.g.rotation.x+=C.spin.x*dt; C.g.rotation.z+=C.spin.z*dt; const p=C.g.position;
+  if((C.tgt&&p.distanceTo(C.tgt)<6)||p.y<KP.G+2){ C.done=true; C.g.visible=false; const at=C.tgt&&p.distanceTo(C.tgt)<9?C.tgt:p; libBlast(at.x,at.y,at.z,7); libBlast(at.x,at.y-5,at.z,5.5,true); kpSfx('crash');
+    let n=0; for(const c of C.cells)if(n++%3===0)libDebris(K,[Math.floor(at.x),Math.floor(at.y),Math.floor(at.z),c[3]],new THREE.Vector3(at.x-C.v.x*0.05,at.y-2,at.z-C.v.z*0.05));
+    for(let i=0;i<8;i++)edPuff(K,K.dust,at.x+(rand()-0.5)*14,at.y-4+rand()*8,at.z+(rand()-0.5)*14,14+rand()*12,3+rand()*2,new THREE.Vector3((rand()-0.5)*4,1.5,(rand()-0.5)*4));
+    const b=kpBldAt(Math.floor(at.x),Math.floor(at.z)); if(b)kpCollapse(K,b,Math.max(KP.G+1,Math.floor(at.y)-10)); kpFling(K,at.x,at.z,16); } }
+// cars near a hit fly into the air
+function kpFling(K,x,z,R){ for(const c of K.cars){ if(c.v||c.dead)continue; const p=c.g.position, d=Math.hypot(p.x-x,p.z-z); if(d>R)continue; const a=Math.atan2(p.z-z,p.x-x), s=10+rand()*10; c.v=new THREE.Vector3(Math.cos(a)*s,14+rand()*10,Math.sin(a)*s); c.w.set((rand()-0.5)*8,(rand()-0.5)*8,(rand()-0.5)*8); } }
+function kpCarsTick(K,dt){ for(const c of K.cars){ const g=c.g;
+    if(c.v){ c.v.y-=26*dt; g.position.addScaledVector(c.v,dt); g.rotation.x+=c.w.x*dt; g.rotation.z+=c.w.z*dt; const gx=Math.floor(g.position.x), gz=Math.floor(g.position.z); let gy=KP.G+1; if(gx>=0&&gz>=0&&gx<W&&gz<D){ let y=Math.min(H-1,Math.floor(g.position.y)); while(y>0&&!world[idx(gx,y,gz)])y--; gy=y+1; }
+      if(c.v.y<0&&g.position.y<=gy){ g.position.y=gy; c.v=null; c.dead=true; g.rotation.x=Math.PI*(rand()<0.5?1:0.1); libFlash(K,g.position.x,gy+1,g.position.z,5); edPuff(K,K.fire,g.position.x,gy+1.5,g.position.z,5,1.2,new THREE.Vector3(0,2,0)); if(world[idx(Math.max(0,Math.min(W-1,gx)),KP.SEA,Math.max(0,Math.min(D-1,gz)))]===ID.water)g.visible=false; }
+      continue; }
+    if(c.dead)continue; c.s+=c.sp*c.dir*dt; const lo=c.br?100:0, hi=c.br?149:c.onZ?97:159; if(c.s>hi)c.s=lo; if(c.s<lo)c.s=hi;
+    if(c.br&&!world[idx(c.lane|0,KP.br.y,Math.floor(c.s))]){ c.v=new THREE.Vector3(0,-2,c.dir*4); c.w.set(rand()*2,0,rand()*2); continue; } // the deck under it is gone
+    g.position.set(c.onZ?c.lane:c.s,c.br?KP.br.y+1:KP.G+1,c.onZ?c.s:c.lane); g.rotation.set(0,c.onZ?(c.dir>0?Math.PI:0):(c.dir>0?-Math.PI/2:Math.PI/2),0); } }
+function kpShipsTick(K,dt,Tm){ for(const S of K.ships){ S.vy-=22*dt; S.y+=S.vy*dt; const base=KP.SEA+0.6+Math.sin(Tm*1.2+S.x)*0.15; if(S.y<base){ S.y=base; S.vy*=-0.25; }
+    S.x+=S.vx*dt; S.z+=S.vz*dt; S.vx*=1-dt*0.5; S.vz*=1-dt*0.5; S.roll+=S.rv*dt; S.rv-=S.roll*dt*3; S.rv*=1-dt*0.8; S.z=Math.max(103,S.z);
+    S.g.position.set(S.x,S.y,S.z); S.g.rotation.set(Math.sin(Tm*0.9+S.z)*0.03+S.vy*0.02,S.yaw,S.roll+Math.sin(Tm*1.1+S.x)*0.03); } }
+// --- sounds and music, all made here
+function kpSfx(k,S){ const s=S||1; snd(()=>{
+  if(k==='roar'||k==='roarS'){ const d=k==='roar'?2.4:1.3; noise(520,d,0.5,'bandpass'); noise(170,d+0.2,0.55,'lowpass'); tone('sawtooth',118,50,d,0.22); tone('square',80,44,d+0.2,0.12); tone('sawtooth',236,96,d*0.8,0.06); tone('sine',40,28,d,0.4); }
+  else if(k==='thud'){ tone('sine',50,24,0.7,0.5); noise(90,0.6,0.5,'lowpass'); }
+  else if(k==='charge'){ tone('sawtooth',55,880,1.8*s,0.11); tone('square',110,1760,1.8*s,0.04); for(let i=0;i<14;i++)tone('square',1800+Math.random()*3000,300,0.04,0.05,i*0.12*s); }
+  else if(k==='zap'){ tone('sawtooth',1500,110,0.4,0.12); noise(3200,0.35,0.22,'bandpass'); }
+  else if(k==='beam'){ tone('sawtooth',72,38,2.2*s,0.35); tone('square',144,80,2*s,0.1); noise(800,2*s,0.45,'bandpass'); noise(6000,1.4,0.15,'highpass'); }
+  else if(k==='bubble'){ for(let i=0;i<16;i++)tone('sine',180+Math.random()*260,500+Math.random()*500,0.09,0.06,i*0.06*s); noise(300,1.2*s,0.15,'lowpass'); }
+  else if(k==='splash'){ noise(600,2.6,0.6,'lowpass'); noise(2400,1.6,0.3,'bandpass'); tone('sine',58,28,2,0.45); }
+  else if(k==='glass'){ for(let i=0;i<14;i++)tone('triangle',2000+Math.random()*3500,1200,0.3,0.05,i*0.025); noise(7000,0.8,0.3,'highpass'); noise(500,1,0.4,'lowpass'); }
+  else if(k==='thunder'){ noise(110,2.6,0.5,'lowpass'); noise(1300,0.35,0.25,'bandpass'); tone('sine',40,26,1.8,0.25); }
+  else if(k==='whoosh'){ tone('sine',300,900,0.5,0.08); noise(2500,0.7,0.22,'bandpass'); [392,523,659,784].forEach((f,i)=>tone('triangle',f,f,0.5,0.08,0.2+i*0.1)); }
+  else if(k==='draw'){ tone('sine',200,1400,1.4*s,0.1); tone('triangle',400,2000,1.4*s,0.05); }
+  else if(k==='crash'){ noise(140,2,0.6,'lowpass'); noise(1800,0.5,0.25,'bandpass'); tone('sine',44,22,1.6,0.45); }
+  else if(k==='dna'){ for(let i=0;i<10;i++)tone('sine',600+i*80,900+i*80,0.25,0.05,i*0.09*s); }
+  else if(k==='eyes'){ tone('sine',90,60,1.2,0.25); tone('sawtooth',1200,1500,0.25,0.05); }
+  else if(k==='alarm'){ for(let i=0;i<5;i++){ tone('square',700,700,0.18,0.05,i*0.5); tone('square',520,520,0.18,0.05,i*0.5+0.25); } }
+  else if(k==='open'){ tone('sine',41,36,3*s,0.2); edPad([55,82.4,110],2.6*s,0.05,0.1); }
+  else if(k==='lab'){ tone('sine',49,47,3*s,0.14); edPad([98,116.5,146.8],3*s,0.03,0.1); } }); }
+// the music: a slow throb in the lab, then taiko drums, a low ostinato and heavy brass chords; a heroic line when the hero comes
+function kpMusic(K,T,k){ if(!AC||!sfxOn||odUserSong())return; const beat=Math.floor(T/0.3); if(beat===K.mb)return; K.mb=beat; const b=beat%4, bar=beat>>2, bl=0.3*k;
+  const lv=T<4?1:T<8.5?2:T<9.9?1:T<13.6?3:T<19?4:T<24.3?5:T<27?6:T<28?2:1, C=[[73.4,110,146.8,174.6],[58.3,87.3,116.5,146.8],[49,73.4,98,116.5],[55,82.4,110,138.6]][bar%4];
+  snd(()=>{ if(b===0&&bar%2===0)edPad(C,bl*8,lv>=3?0.045:0.03,0,'sawtooth');
+    if(b===0)tone('sine',C[0]*0.75,C[0]*0.5,bl*2,lv>=3?0.32:0.18);
+    if(lv>=3&&(b===0||b===2||(lv>=5&&b===3))){ tone('sine',64,34,0.45,0.42); noise(140,0.25,0.3,'lowpass'); }
+    if(lv>=4){ noise(7000,0.04,0.04,'highpass'); tone('sawtooth',C[(beat%3)+1]*0.5,C[(beat%3)+1]*0.5,bl*0.8,0.035); }
+    if(lv===5){ const M=[587,698,880,784,698,659,587,440]; tone('triangle',M[beat%8],M[beat%8],bl*0.9,0.06); }
+    if(lv===6){ tone('sine',90,40,0.5,0.3); noise(5000,0.05,0.05,'highpass'); } }); }
+function kpBraam(){ if(!AC||!sfxOn||odUserSong())return; snd(()=>{ edPad([36.7,55,73.4,110],2.4,0.11,0,'sawtooth'); tone('sine',37,30,2.4,0.4); tone('sawtooth',55,52,2,0.08); }); }
+// --- setup
+function kpSetup(sc,P){ if(drive)exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); petsClear(); shortMusic();
+  clearCityLife(); clearInteriorLife(); clearApples(); demo.cityKey=null; demo.vplace='kaiju'; demo.kpWorld=true;
+  if(shortK&&(shortK.taj||shortK.lib||shortK.ed||shortK.kp)){ const sv=shortSaved; shortSaved=null; shortEnd(); shortSaved=sv; }
+  kpWorldGen(); const K=shortK={kp:1,vx:1,floor:KP.G,sea:KP.SEA+0.6,cx:80,cz:80,debN:1300,flyCap:80,cap:'',capT:0,root:new THREE.Group(),rubble:0,pops:[],ev:{},place:'space',coll:[],waves:[],ta:{}}; scene.add(K.root);
+  vxFx(K); K.blastCol=[[0.3,0.75,1],[1,0.6,0.2]]; K.zap=sparkSys(K.root,1600,1.6,K.tex); K.rubble=9999; // (debris doesn't pile up as rubble: the streets stay readable)
+  K.dust=kpPuffs(K,40,kpPuffTex('110,106,118')); K.foam=kpPuffs(K,50,kpPuffTex('225,238,248')); K.fire=kpPuffs(K,44,K.tex,[0xff8020,0x60c0ff,0xffd060],true);
+  K.vr=vrModel(); K.root.add(K.vr.g); K.ti=kpTitan(); K.root.add(K.ti.g);
+  { const m=new THREE.MeshBasicMaterial({color:0xff3050}); m.userData.own=true; K.smile=new THREE.Group(); for(const [x,y,rz] of [[-0.1,0.012,0.35],[0,0,0],[0.1,0.012,-0.35]]){ const b=box(0.11,0.025,0.02,m); b.position.set(x,y,0); b.rotation.z=rz; K.smile.add(b); } K.smile.position.set(0,0.14,-0.285); K.smile.scale.set(0.01,1,1); K.smile.visible=false; K.vr.head.add(K.smile); }
+  kpArk(K); kpLab(K); kpCity(K); kpCars(K); kpShips(K);
+  K.shadow=new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:0x000308,transparent:true,opacity:0,depthWrite:false})); K.shadow.material.userData.own=true; K.shadow.rotation.x=-Math.PI/2; K.shadow.renderOrder=2; K.shadow.position.set(KP.rise.x,KP.SEA+1.08,KP.rise.z); K.root.add(K.shadow);
+  K.beam=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,16,1,true),new THREE.MeshBasicMaterial({color:0x40b8ff,transparent:true,opacity:0.8,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})); K.beam.material.userData.own=true; K.beam.visible=false; K.root.add(K.beam);
+  K.beamC=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,12,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,depthWrite:false})); K.beamC.material.userData.own=true; K.beamC.visible=false; K.root.add(K.beamC);
+  K.hitL=new THREE.PointLight(0x80d0ff,0,220); K.root.add(K.hitL); K.tiL=new THREE.PointLight(0x40c0ff,0,120); K.root.add(K.tiL); K.cityL=new THREE.PointLight(0x7090ff,0,600); K.root.add(K.cityL);
+  K.bowGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:K.tex,color:0x40c8ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.8})); K.bowGlow.scale.setScalar(1.4); K.bowGlow.position.set(0,-0.62,-0.1); K.bowGlow.visible=false; rig.armL.add(K.bowGlow);
+  // the giant arrow: a glowing shaft with an exploding head
+  K.big=new THREE.Group(); { const own=m=>{ m.userData.own=true; return m; }; const sh=box(0.14,0.14,3.2,own(new THREE.MeshBasicMaterial({color:0xbfefff}))); K.big.add(sh); const hd=new THREE.Mesh(new THREE.ConeGeometry(0.32,0.9,8),own(new THREE.MeshBasicMaterial({color:0xff9a40}))); hd.rotation.x=-Math.PI/2; hd.position.z=-2; K.big.add(hd);
+    K.bigG=new THREE.Sprite(own(new THREE.SpriteMaterial({map:K.tex,color:0x60d0ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}))); K.bigG.scale.setScalar(3); K.bigG.position.z=-1.8; K.big.add(K.bigG); } K.big.visible=false; K.root.add(K.big);
+  // where things happen: the tower he punches, the building he throws and where it lands, the Shinjuku towers his blast sweeps across
+  const H0=KP.hold, yawTo=(x,z)=>Math.atan2(-(x-H0.x),-(z-H0.z)), PB=KP.ptB; K.yawP=yawTo(PB.cx,PB.cz);
+  K.grabB=KP.blds.filter(b=>b!==PB&&b.h>=10&&b.h<=28&&b.z1<90&&Math.hypot(b.cx-H0.x,b.cz-H0.z)>12&&Math.hypot(b.cx-H0.x,b.cz-H0.z)<24).sort((a,b)=>Math.abs(yawTo(a.cx,a.cz)+0.15)-Math.abs(yawTo(b.cx,b.cz)+0.15))[0];
+  K.yawG=K.grabB?yawTo(K.grabB.cx,K.grabB.cz):-0.15; K.throwB=KP.blds.filter(b=>b!==K.grabB&&b.h>=14&&b.z1<70).sort((a,b)=>Math.hypot(a.cx-128,a.cz-50)-Math.hypot(b.cx-128,b.cz-50))[0]; K.yawT=K.throwB?yawTo(K.throwB.cx,K.throwB.cz):-0.7;
+  K.blastPts=KP.blds.filter(b=>b.x1<=65&&b.z1<=43).sort((a,b)=>b.h-a.h).slice(0,9).map(b=>new THREE.Vector3(b.cx+0.5,b.y1-3,b.cz+0.5)).sort((a,b)=>yawTo(b.x,b.z)-yawTo(a.x,a.z)); K.yawB=yawTo(36,26);
+  for(const c of clouds)c.visible=false; K.fog=[scene.fog.near,scene.fog.far,camera.far]; if(stars)stars.visible=false; edSubOff();
+  K.cleanup=()=>{ rig.armL.remove(K.bowGlow); for(const c of clouds)c.visible=true; for(const s of shots.slice())if(s.vx)freeShot(s); DIR.ts=1; model.visible=true; edSubOff(); scene.fog.near=K.fog[0]; scene.fog.far=K.fog[1]; camera.far=K.fog[2]; camera.updateProjectionMatrix();
+    hemi.color.setHex(0xffffff); sun.color.setHex(0xffffff); setTime(demo&&demo.sc?demo.sc.time:'day'); $('dmFade').style.transition='none'; $('dmFade').style.opacity=0; };
+  pl.p=[40.5,70,30.5]; yaw=0; pitch=0; Object.assign(P,{hs:0}); demo.puppet=true; setFly(true,false); demo.cam=null; shortCap(''); K.hide=true; }
+function kpEnd(){ if(shortK&&shortK.kp)shortEnd(); demo.kpWorld=false; }
+// where the Titan is: in the chamber in the lab (smaller), or in Tokyo
+function kpTiLab(K){ const Ti=K.ti, L0=KP.lab; Ti.g.scale.setScalar(1.25); Ti.g.position.set(L0.x,L0.y+2,L0.z+23.5); Ti.g.rotation.set(0,0,0); Ti.g.visible=true; K.tiIn='lab'; }
+function kpTiCity(K){ const Ti=K.ti; Ti.g.scale.setScalar(KP.TS); Ti.g.rotation.set(0,0,0); Ti.g.visible=true; K.tiIn='city'; }
+const kpSm=f=>{ f=Math.max(0,Math.min(1,f)); return f*f*(3-2*f); };
+// a world point on the Titan: the chest, the head, the mouth, a fist
+function kpTiPt(K,part){ const Ti=K.ti, v=new THREE.Vector3(); Ti.g.updateMatrixWorld(true);
+  if(part==='chest')return Ti.torso.localToWorld(v.set(0,2.4,-1.5)); if(part==='head')return Ti.head.localToWorld(v.set(0,0.3,-1)); if(part==='mouth')return Ti.head.localToWorld(v.set(0,-0.3,-3.2));
+  if(part==='fistL')return Ti.arms[0].fs.localToWorld(v.set(0,-0.8,-0.4)); if(part==='fistR')return Ti.arms[1].fs.localToWorld(v.set(0,-0.8,-0.4)); if(part==='tail')return Ti.tip.localToWorld(v.set(0,0,0.6)); return Ti.g.position.clone(); }
+// a blue electric bolt from his mouth that misses the hero and blows a hole in whatever is behind him
+function kpZapAt(K,aim){ const a=kpTiPt(K,'mouth'), d=aim.clone().sub(a).normalize(); let to=aim.clone().addScaledVector(d,60);
+  for(let s=8;s<160;s+=2){ const q=a.clone().addScaledVector(d,s); const id=get(Math.floor(q.x),Math.floor(q.y),Math.floor(q.z)); if((id&&id!==ID.water)||q.y<KP.G){ to=q; break; } }
+  const b=vrBolt(K,a,to,150,p=>{ libBlast(p.x,p.y,p.z,3.6,true); kpFling(K,p.x,p.z,8); kpSfx('zap'); }); b.m.material.color.setHex(0x60d0ff); b.m.scale.setScalar(4); kpSfx('zap'); for(let i=0;i<3;i++)kpArc(K,a,a.clone().add(new THREE.Vector3((rand()-0.5)*10,(rand()-0.5)*10,(rand()-0.5)*10))); }
+function kpArrow(K,to){ const s=vrArrowAt(K,to,true); s.onAir=()=>{ kpHitFx(K,to,1.1); K.hitT=demo.st; }; return s; }
+// --- the episode, second by second (a 30-second script; T is stretched for 45 or 60)
+function kpPilot(dt,P){ const K=shortK; if(!K||!K.kp)return {ix:0,iz:0}; const S=demo.sc.secs, k=S/30, T=demo.st/k, R=K.vr, g=R.g.position, Ti=K.ti, L0=KP.lab, H0=KP.hold, RS=KP.rise, ev=n=>{ if(K.ev[n])return false; K.ev[n]=1; return true; }, A=K.ta={};
+  K.play=0; if(K.capT>0){ K.capT-=dirRealDt; K.capAge=(K.capAge||0)+dirRealDt; if(K.capT<=0)shortCap(''); }
+  if(K.subT>0){ K.subT-=dirRealDt; if(K.subT<=0)edSubOff(); } if(K.talkT>0)K.talkT-=dirRealDt;
+  for(const q of K.pops.slice()){ q.at-=dt; if(q.at<=0){ K.pops.splice(K.pops.indexOf(q),1); q.f(); } }
+  P.hs=0; P.bowPose=false; R.armHold=false; K.arms=null; K.hide=true; K.charge=0; K.glowAll=0; K.bigOn=0; K.beamOn=0; K.bubble=0; K.chShake=0; K.smileK=0; DIR.ts=1;
+  const say=(n,at,text,dur)=>{ if(T>=at&&ev(n))edSay(K,'VOID REAPER',text,dur*k); };
+  if(T<0.9){ K.place='space'; if(ev('space'))kpSfx('open',k); return {ix:0,iz:0}; }
+  // 1-2: the lab. He speaks over the hologram of Tokyo, raises his hand, the three strands of DNA join and pour into the chamber;
+  // lightning, a silhouette, eyes; the glass bursts and the Void Titan roars
+  if(T<8.5){ K.place='lab'; if(ev('lab')){ R.g.visible=true; R.g.scale.setScalar(1.35); g.set(L0.x,L0.y,L0.z); R.g.rotation.set(0,Math.PI,0); kpTiLab(K); if(!odUserSong())edSfx('theme',k); }
+    R.g.rotation.y=Math.PI; say('l1',1.0,"Let's see how Earth's hero handles my latest creation.",1.55); say('l2',2.65,'Three creatures. Three perfect weapons. One unstoppable monster!',1.45);
+    if(T>=2.55&&T<4.3){ R.armHold=true; K.arms=['hand',Math.min(1,(T-2.55)*4)]; }
+    if(T>=2.7&&ev('dna'))kpSfx('dna',k); if(T>=4.0&&ev('pour'))kpSfx('charge',k*0.6);
+    if(T>=4.8){ K.chShake=Math.min(1,(T-4.8)/1.4); if(ev('shake')){ kpSfx('thunder'); dirShake(0.6,0.6); } }
+    if(T>=6.8&&ev('eyes'))kpSfx('eyes');
+    if(T>=7.3&&ev('burst')){ K.burst=1; K.glass.visible=K.fluid.visible=false; K.shards.m.visible=true; kpSfx('glass'); kpBraam(); dirShake(1.6,1); kpSfx('alarm'); const c=new THREE.Vector3(L0.x,L0.y+12,L0.z+22); libFlash(K,c.x,c.y,c.z,18);
+      for(let i=0;i<10;i++)edPuff(K,K.foam,c.x+(rand()-0.5)*12,c.y+(rand()-0.5)*18,c.z+(rand()-0.5)*12,6+rand()*6,1.6+rand(),new THREE.Vector3((rand()-0.5)*10,rand()*3,(rand()-0.5)*10)); }
+    say('l3',7.35,'AWAKEN, VOID TITAN!',1.0); if(T>=7.35){ R.armHold=true; K.arms=['point']; R.eyeK=2.4; }
+    A.roar=T>=7.55?1:0; if(T>=7.6&&ev('roar1')){ kpSfx('roar'); dirShake(2,1.4); }
+    return {ix:0,iz:0}; }
+  // 3-6: Tokyo
+  if(T<28){ K.place='tokyo'; if(ev('tokyo')){ tjFade(); kpTiCity(K); R.g.visible=false; kpSfx('thunder'); kpStrike(K); for(const s of K.scr)kpScreen(K,s,'ad',0); }
+    const gy=z=>z<101?KP.G+1:z>105?2:2+(KP.G-1)*(105-z)/4; let x=RS.x, z=RS.z, y=-62, yw=0, fall=0;
+    if(T<11.6){ const f=kpSm((T-9.9)/1.7); y=-62+64*f; if(T>=9.5&&T<10.7){ K.bubble=1; K.shadowK=Math.min(1,(T-9.5)/0.8); } if(T>=9.55&&ev('bub'))kpSfx('bubble',k);
+      if(T>=10.35&&ev('emerge')){ kpWave(K,RS.x,RS.z,3); kpSfx('splash'); kpBraam(); dirShake(1,1); for(const s of K.scr)kpScreen(K,s,'alert',0); }
+      if(T>=10.35&&T<11.6&&Math.random()<0.6){ const a=rand()*6.28, rr=8+rand()*6; sparkAdd(K.sparks,RS.x+Math.cos(a)*rr,KP.SEA+1,RS.z+Math.sin(a)*rr,Math.cos(a)*4,8+rand()*10,Math.sin(a)*4,0.85,0.95,1,1.2,0.3); }
+      A.roar=T>10.9?Math.min(1,(T-10.9)*2.5):0; if(T>=10.95&&ev('roar2'))kpSfx('roar'); }
+    else if(T<12.9){ const f=(T-11.6)/1.3; x=RS.x+2*f; z=RS.z-(RS.z-103)*f; y=gy(z); A.walk=26; }
+    else if(T<13.6){ x=RS.x+2; z=103; y=gy(z); A.roar=1; if(ev('arrived')){ kpSfx('roar'); shortCap('VOID TITAN HAS ARRIVED!'); K.capT=1.6*k; kpBraam(); dirShake(1.2,1); } }
+    else if(T<14.7){ const f=(T-13.6)/1.1, x0=RS.x+2; x=x0+(H0.x-x0)*f; z=103+(H0.z-103)*f; y=gy(z); yw=Math.atan2(-(H0.x-x0),-(H0.z-103)); A.walk=36; }
+    else { x=H0.x; z=H0.z; y=KP.G+1; yw=K.yawP;
+      if(T<15.4){ A.punch=[1,(T-14.7)/0.7]; if(T>=15.0&&ev('punch'))kpPunch(K); }
+      else if(T<16.2){ A.swipe=(T-15.4)/0.8; yw=K.yawP-0.2; if(T>=15.75&&ev('bridge'))kpBridgeHit(K); }
+      else if(T<17.1){ const f=(T-16.2)/0.9; yw=f<0.55?K.yawG:K.yawG+(K.yawT-K.yawG)*kpSm((f-0.55)/0.25); A.reach=[0,f];
+        if(f>=0.28&&ev('grab')&&K.grabB){ kpGrab(K,K.grabB,KP.G+3); kpSfx('crash'); }
+        if(K.chunk&&!K.chunk.v){ const fp=kpTiPt(K,'fistL'); K.chunk.g.position.copy(fp).add(new THREE.Vector3(0,-4,0)); }
+        if(f>=0.8&&ev('throw')&&K.chunk){ const C=K.chunk, tg=K.throwB?new THREE.Vector3(K.throwB.cx+0.5,K.throwB.y1-6,K.throwB.cz+0.5):new THREE.Vector3(130,30,50), p0=C.g.position, tt=0.75*k, d=tg.clone().sub(p0);
+          C.v=new THREE.Vector3(d.x/tt,d.y/tt+15*tt,d.z/tt); C.tgt=tg; C.spin.set(1.5,0,2); kpSfx('roarS'); } }
+      else if(T<19){ yw=K.yawB; K.charge=Math.min(1,(T-17.1)/0.9); if(ev('charge'))kpSfx('charge',k*0.9);
+        if(T>=18){ A.blast=1; K.beamOn=1; const f=Math.min(1,(T-18)/0.85), pts=K.blastPts, fi=f*(pts.length-1), i0=Math.floor(fi), i1=Math.min(pts.length-1,i0+1); K.beamTo=pts[i0].clone().lerp(pts[i1],fi-i0);
+          if(ev('beam')){ kpSfx('beam',k*0.5); kpBraam(); dirShake(1.4,1.2); } K.bT=(K.bT||0)-dt; if(K.bT<=0){ K.bT=0.05*k; const q=K.beamTo; libBlast(q.x,q.y,q.z,5.5,rand()<0.7); const b=kpBldAt(Math.floor(q.x),Math.floor(q.z)); if(b&&rand()<0.3)kpCollapse(K,b,Math.max(KP.G+8,Math.floor(q.y)-12)); }
+          if(T>=18.8&&ev('flash')){ K.flashK=2.5; const q=K.beamTo; libFlash(K,q.x,q.y,q.z,90); for(let i=0;i<14;i++)edPuff(K,K.fire,q.x+(rand()-0.5)*40,q.y+(rand()-0.5)*20,q.z+(rand()-0.5)*40,20+rand()*24,1.4+rand(),new THREE.Vector3((rand()-0.5)*8,3,(rand()-0.5)*8)); kpSfx('crash'); } } }
+      // 5: the hero arrives
+      else { yw=K.yawB+0.3*Math.sin((T-19)*1.6)*(T<24.3?1:0); kpHero(K,P,T,k,dt,A); }
+      if(T>=26.4&&T<27.05){ A.stagger=1; }
+      if(T>=27.05){ const f=kpSm((T-27.05)/0.6); z=H0.z+20*f; x=H0.x-2*f; y=gy(z)-(z>101?Math.min(6,(z-101)*0.6):0); A.stagger=1; A.walk=f<1?20:0; fall=kpSm((T-27.4)/0.55);
+        if(T>=27.9&&ev('splash2')){ const hp=kpTiPt(K,'head'); kpWave(K,hp.x,Math.max(108,hp.z),4.5); kpSfx('splash'); kpBraam(); dirShake(2,1.4); for(let i=0;i<500;i++){ const a=rand()*6.28, rr=rand()*16; sparkAdd(K.sparks,hp.x+Math.cos(a)*rr,KP.SEA+1,hp.z+Math.sin(a)*rr,Math.cos(a)*6,10+rand()*26,Math.sin(a)*6,0.85,0.95,1,1.6,0.3); } for(let i=0;i<24;i++)edPuff(K,K.foam,hp.x+(rand()-0.5)*30,KP.SEA+4+rand()*16,hp.z+(rand()-0.5)*30,14+rand()*16,2.2+rand(),new THREE.Vector3((rand()-0.5)*6,4+rand()*4,(rand()-0.5)*6)); } } }
+    // turn smoothly, stand, and walk with heavy stomps that crush what is under his feet
+    let w=yw-Ti.g.rotation.y; while(w>Math.PI)w-=2*Math.PI; while(w<-Math.PI)w+=2*Math.PI; Ti.g.rotation.y+=w*Math.min(1,dt/k*5); Ti.g.rotation.x=fall*1.4; Ti.g.position.set(x,y-fall*4,z); Ti.g.visible=T>=9.6;
+    kpStomp(K,dt,k); return {ix:0,iz:0}; }
+  // 6: back on the ship, he watches, smiles, and turns to another display: "Perhaps I'll need something bigger."
+  K.place='lab'; if(ev('lab2')){ tjFade(); R.g.visible=true; R.g.scale.setScalar(1.35); g.set(L0.x,L0.y,L0.z); R.g.rotation.set(0,Math.PI,0); Ti.g.visible=false; K.dna4.g.visible=true; kpSfx('lab',k); for(const h of K.dna)h.g.visible=false; }
+  say('l4',28.1,'Interesting. Very interesting.',0.85); say('l5',28.95,"Perhaps I'll need something bigger.",0.9);
+  K.smileK=kpSm((T-28.3)/0.6); const tr=kpSm((T-28.85)/0.5); const dp=K.dna4.g.position; R.g.rotation.y=Math.PI+tr*(Math.atan2(-dp.x,-dp.z)-Math.PI); R.eyeK=1.3+0.8*tr;
+  if(T>=29.9&&ev('black'))tjFade(true); return {ix:0,iz:0}; }
+// the punch: the fist goes through the tower, the top half comes down
+function kpPunch(K){ const f=kpTiPt(K,'fistR'), b=KP.ptB; dirShake(1.8,1); kpSfx('crash'); kpSfx('roarS');
+  const tgt=new THREE.Vector3(Math.max(b.x0,Math.min(b.x1,f.x)),Math.min(b.y1-4,Math.max(KP.G+20,f.y)),Math.max(b.z0,Math.min(b.z1,f.z)));
+  for(let i=0;i<4;i++)K.pops.push({at:i*0.05,f:()=>libBlast(tgt.x+(b.cx-tgt.x)*i*0.3,tgt.y+(rand()-0.5)*3,tgt.z+(b.cz-tgt.z)*i*0.3,5.5,i>0)});
+  K.pops.push({at:0.25,f:()=>kpCollapse(K,b,Math.floor(tgt.y)-3)}); kpFling(K,b.cx,b.cz,22); for(const c of K.cars)if(c.v)c.v.multiplyScalar(1.3); }
+// the tail sweeps across the Rainbow Bridge: blasts along the deck, a section falls into the bay
+function kpBridgeHit(K){ const B0=KP.br; dirShake(1.2,0.8); kpSfx('crash');
+  for(let i=0;i<6;i++)K.pops.push({at:i*0.06,f:()=>{ libBlast(B0.x0+2,B0.y+1,104+i*3,3.6,i%2===1); kpFling(K,B0.x0+2,104+i*3,6); }});
+  K.pops.push({at:0.4,f:()=>{ const from=new THREE.Vector3(B0.x0+2,B0.y+4,110); for(let z=105;z<=119;z++)for(let x=B0.x0-1;x<=B0.x1+1;x++)for(let y=B0.y-1;y<=B0.y+3;y++){ const id=get(x,y,z); if(!id||id===ID.water)continue; world[idx(x,y,z)]=0; markDirty(x,z); if(rand()<0.4)libDebris(K,[x,y,z,id],from); } }}); }
+// footsteps: a thud, a shake, and the quay or street under the foot is crushed; the body pushes through what stands in its way
+function kpStomp(K,dt,k){ const Ti=K.ti; if(K.tiIn!=='city'||!Ti.g.visible)return; Ti.g.updateMatrixWorld(true); const v=new THREE.Vector3();
+  Ti.legs.forEach((L,i)=>{ L.ft.getWorldPosition(v); const down=v.y<Ti.g.position.y+3; if(down&&!L.down){ if(K.ta.walk>0){ kpSfx('thud'); dirShake(0.7,0.4);
+      if(v.z<101){ libBlast(v.x,KP.G+2,v.z,4.6,true); kpFling(K,v.x,v.z,10); for(let n=0;n<3;n++)edPuff(K,K.dust,v.x+(rand()-0.5)*8,KP.G+2,v.z+(rand()-0.5)*8,12+rand()*8,2.4,new THREE.Vector3((rand()-0.5)*3,1,(rand()-0.5)*3)); }
+      else for(let n=0;n<60;n++)sparkAdd(K.sparks,v.x+(rand()-0.5)*6,KP.SEA+1,v.z+(rand()-0.5)*6,(rand()-0.5)*8,6+rand()*12,(rand()-0.5)*8,0.85,0.95,1,1,0.3); } } L.down=down; });
+  K.carveT=(K.carveT||0)-dt; if(K.carveT<=0&&Ti.g.position.z<104){ K.carveT=0.1*k; const p=Ti.g.position; for(const L of Ti.legs){ L.ft.getWorldPosition(v); kpCarve(K,v.x,v.z,4.5,KP.G+1,KP.G+20); } kpCarve(K,p.x,p.z,8,KP.G+18,KP.G+46); } }
+// lightning from the storm clouds onto a tower top or the sea
+function kpStrike(K){ const tall=KP.blds.filter(b=>b.h>30), b=tall.length&&rand()<0.7?tall[Math.floor(rand()*tall.length)]:null, to=b?new THREE.Vector3(b.cx+0.5,b.y1+(b.h>24?8:1),b.cz+0.5):new THREE.Vector3(20+rand()*120,KP.SEA+1,110+rand()*40), from=new THREE.Vector3(to.x+(rand()-0.5)*40,140,to.z+(rand()-0.5)*40);
+  let p=from.clone(); K.lbs.forEach((s,i)=>{ const f=(i+1)/K.lbs.length, q=from.clone().lerp(to,f); if(i<K.lbs.length-1){ q.x+=(rand()-0.5)*14; q.z+=(rand()-0.5)*14; } const d=q.clone().sub(p), L=d.length(); s.position.copy(p).addScaledVector(d,0.5); s.scale.set(1,L,1); s.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); p=q; });
+  K.lb.visible=true; K.lbT=0.16; K.flashK=Math.max(K.flashK||0,1); K.lbL.position.copy(to).add(new THREE.Vector3(0,30,0)); K.lbL.intensity=6; K.pops.push({at:0.25,f:()=>kpSfx('thunder')}); }
+// the hero: flies in, faces it, draws the bow, circles it firing exploding arrows while it fires bolts at him, then the giant arrow
+function kpHero(K,P,T,k,dt,A){ const Ti=K.ti, F=new THREE.Vector3(-Math.sin(K.yawB),0,-Math.cos(K.yawB)), RT=new THREE.Vector3(Math.cos(K.yawB),0,-Math.sin(K.yawB)), H0=KP.hold, base=new THREE.Vector3(H0.x,0,H0.z);
+  const CP=base.clone().add(new THREE.Vector3(0,KP.G+1+KP.TS*9.2,0)).addScaledVector(F,KP.TS*1.4), HP=CP.clone().add(new THREE.Vector3(0,KP.TS*3.2,0)).addScaledVector(F,KP.TS*1.4), ev=n=>{ if(K.ev[n])return false; K.ev[n]=1; return true; };
+  const put=v=>{ pl.p[0]=v.x; pl.p[1]=v.y; pl.p[2]=v.z; }, aim=v=>libAim(v.x,v.y,v.z,dt/k*3), lerp=(a,b,f)=>a.clone().lerp(b,f);
+  K.hide=false; if(ev('heroIn')){ setFly(true,false); kpSfx('whoosh'); K.hp0=CP.clone().addScaledVector(F,90).addScaledVector(RT,-50).add(new THREE.Vector3(0,26,0)); }
+  const H1=HP.clone().addScaledVector(F,24).add(new THREE.Vector3(0,-3,0)); let pos;
+  if(T<19.9){ const f=kpSm((T-19)/0.9); pos=lerp(K.hp0,H1,f); P.hs=f<1?16:2; turnTo(HP.x,HP.z,dt/k,8); pitch=0; }
+  else if(T<21.0){ pos=H1.clone().add(new THREE.Vector3(0,Math.sin(T*3)*0.4,0)); aim(HP); A.roar=T<20.6?1:0; if(ev('roarH')){ kpSfx('roar'); dirShake(1.4,1); for(let i=0;i<40;i++)sparkAdd(K.sparks,H1.x+(rand()-0.5)*3,H1.y+(rand()-0.5)*3,H1.z+(rand()-0.5)*3,F.x*14,(rand()-0.5)*3,F.z*14,0.9,0.95,1,0.6,0.5); }
+    if(T>=20.6){ P.bowPose=true; if(ev('bow')){ weapon='bow'; refreshWeapon(); K.bowGlow.visible=true; libFlash(K,pl.p[0],pl.p[1]+1.2,pl.p[2],2.5); sfx('zap'); } } }
+  else if(T<24.3){ const a=Math.sin((T-21)*1.9)*1.15, R0=26, d=F.clone().applyAxisAngle(new THREE.Vector3(0,1,0),a); pos=CP.clone().addScaledVector(d,R0).add(new THREE.Vector3(0,3+Math.sin(T*2.3)*4,0));
+    if(K.jink)pos.addScaledVector(K.jink,Math.max(0,1-(T-K.jinkT)*3)); P.bowPose=true; aim(CP); P.hs=9;
+    [21.35,22.05,22.75,23.45].forEach((t,i)=>{ if(T>=t&&ev('ar'+i)){ const to=CP.clone().add(new THREE.Vector3((rand()-0.5)*6,(i%2?6:-2)+(rand()-0.5)*3,0)).addScaledVector(F,1.5); kpArrow(K,to); } });
+    [21.7,22.4,23.1].forEach((t,i)=>{ if(T>=t&&ev('zp'+i)){ const off=RT.clone().multiplyScalar(i%2?7:-7).add(new THREE.Vector3(0,(rand()-0.5)*4,0)); kpZapAt(K,pos.clone().add(off)); K.jink=RT.clone().multiplyScalar(i%2?-5:5); K.jinkT=T; } });
+    if(K.hitT&&demo.st-K.hitT<0.35*k)A.stagger=0.5; if(T>=23.6)A.stagger=Math.max(A.stagger||0,0.8*Math.sin(Math.min(1,(T-23.6)/0.7)*Math.PI)); }
+  else { // 6: the biggest charge; the hero backs off, draws one giant arrow, dives at it in slow motion and lets go
+    const H2=CP.clone().addScaledVector(F,44).add(new THREE.Vector3(0,4,0)), H3=CP.clone().addScaledVector(F,15).add(new THREE.Vector3(0,1,0)); K.glowAll=T<26.4?kpSm((T-24.3)/1.1):Math.max(0,1-(T-26.4)*3); K.charge=T<26.4?1:0; A.roar=T>24.6&&T<25.4?0.6:0; A.blast=T>=25.4&&T<26.4?0.6:0;
+    if(T>=24.3&&ev('charge2'))kpSfx('charge',k*1.1);
+    if(T<25.2){ pos=lerp(lastHero(K),H2,kpSm((T-24.3)/0.6)); K.bigOn=Math.min(1,(T-24.4)*2); if(ev('draw'))kpSfx('draw',k); }
+    else if(T<26.0){ pos=lerp(H2,H3,kpSm((T-25.2)/0.8)); K.bigOn=1; P.hs=14; if(T>=25.75)DIR.ts=0.3; }
+    else if(T<26.4){ pos=H3.clone(); DIR.ts=0.3; if(ev('release')){ K.bigF={a:new THREE.Vector3(pl.p[0],pl.p[1]+1.3,pl.p[2]),b:CP.clone(),t0:T}; snd(()=>{ tone('sine',900,200,0.5,0.12); noise(3000,0.5,0.2,'bandpass'); }); } }
+    else { pos=lerp(H3,H3.clone().addScaledVector(F,22).add(new THREE.Vector3(0,12,0)),kpSm((T-26.4)/0.7)); DIR.ts=T<26.7?0.4:1; if(ev('impact'))kpImpact(K,CP); }
+    P.bowPose=T<26.4; aim(T<26.4?CP:HP); }
+  put(pos); K.heroLast=pos.clone(); }
+function lastHero(K){ return K.heroLast?K.heroLast.clone():new THREE.Vector3(pl.p[0],pl.p[1],pl.p[2]); }
+// the giant arrow strikes the chest: blue electricity, orange fire, smoke and debris fill the screen
+function kpImpact(K,p){ K.bigF=null; kpHitFx(K,p,1.6); libFlash(K,p.x,p.y,p.z,16); K.flashK=1.0; kpSfx('crash'); kpSfx('roar'); edSfx('kaboom'); kpBraam(); dirShake(2.2,1.4);
+  for(let i=0;i<500;i++){ const u=rand()*2-1, a=rand()*6.28, s=Math.sqrt(1-u*u), sp=14+rand()*40, c=i%2?[0.35,0.8,1]:[1,0.6,0.2]; sparkAdd(K.sparks,p.x,p.y,p.z,s*Math.cos(a)*sp,u*sp,s*Math.sin(a)*sp,c[0],c[1],c[2],1+rand(),0.4); }
+  for(let i=0;i<8;i++)edPuff(K,K.fire,p.x+(rand()-0.5)*20,p.y+(rand()-0.5)*20,p.z+(rand()-0.5)*20,9+rand()*9,0.9+rand()*0.5,new THREE.Vector3((rand()-0.5)*10,rand()*6,(rand()-0.5)*10));
+  for(let i=0;i<10;i++)kpArc(K,p,p.clone().add(new THREE.Vector3((rand()-0.5)*40,(rand()-0.5)*40,(rand()-0.5)*40)));
+  for(let i=0;i<30;i++)libDebris(K,[Math.floor(p.x),Math.floor(p.y),Math.floor(p.z),i%2?ID.basalt:ID.obsidian],p.clone().add(new THREE.Vector3(0,-2,0))); }
+// --- every frame: the places (sky, fog, light), the lab, the Titan's glow, the effects, the city's life
+function kpTick(dt){ const K=shortK; if(!K||!K.kp)return; const S=demo.sc.secs, k=S/30, T=demo.st/k, Tm=performance.now()/1000, pl0=K.place, R=K.vr, Ti=K.ti;
+  if(demo.user)kpPlayTick(K,dt);
+  libFxTick(K,dt); vrBoltTick(K,dt); vrArrowTick(K,dt); kpWavesTick(K,dt); kpCollTick(K,dt,k); kpChunkTick(K,dt); sparkTick(K.zap,dt,Tm);
+  edPuffTick(K,K.dust,dt,1.3,0.75); edPuffTick(K,K.foam,dt,1.4,0.85); edPuffTick(K,K.fire,dt,1.6,0.95); if(!demo.user)kpMusic(K,T,k);
+  const space=pl0==='space', lab=pl0==='lab', city=pl0==='tokyo';
+  K.spG.visible=space; K.labG.visible=lab; K.cityG.visible=city; R.g.visible=R.g.visible&&lab; K.ark.position.z=-T*6; K.earth.rotation.y+=dt*0.01;
+  // the Reaper
+  if(R.g.visible){ vrPose(R,dt,0); R.body.position.y=0; if(R.armHold&&K.arms){ const a=K.arms; if(a[0]==='point'){ R.armR.rotation.set(Math.PI/2+0.25,0,0.05); R.armL.rotation.set(0.2,0,-0.2); } else if(a[0]==='hand'){ R.armR.rotation.set(2.9*a[1],0,0.15); R.armL.rotation.set(0.15,0,-0.2); } }
+    if(K.talkT>0)R.eyeK=Math.max(R.eyeK,1.3+0.8*Math.abs(Math.sin(Tm*13))); R.eyeK+=(1.2-R.eyeK)*Math.min(1,dt*0.8);
+    K.smile.visible=K.smileK>0.01; K.smile.scale.set(Math.max(0.01,K.smileK),1,1); if(K.smileK>0.01)R.eyes.forEach(e=>e.scale.y*=1-0.5*K.smileK); }
+  // the sky
+  K.flashK=Math.max(0,(K.flashK||0)-dt*3); const fl=Math.min(1.6,K.flashK);
+  if(space||lab){ scene.background.setHex(0x000000); scene.fog.near=4000; scene.fog.far=9000; if(camera.far<6000){ camera.far=6000; camera.updateProjectionMatrix(); } hemi.intensity=space?0.15:0.4; hemi.color.setHex(0xffffff); sun.intensity=0; K.sunL.intensity=space?1.8:0; blockMat.color.setRGB(1,1,1); }
+  else { const bg=new THREE.Color(0x0b0a22).lerp(new THREE.Color(0x8fb8ff),fl*0.35); scene.background.copy(bg); scene.fog.color.copy(bg); scene.fog.near=150; scene.fog.far=560; if(camera.far<1500){ camera.far=1500; camera.updateProjectionMatrix(); }
+    hemi.intensity=0.5+fl*0.6; hemi.color.setHex(0x8a9cff); sun.intensity=0.3; sun.color.setHex(0x8a90ff); K.sunL.intensity=0; blockMat.color.setRGB(0.44+fl*0.3,0.44+fl*0.32,0.64+fl*0.36); waterMat.color.setRGB(0.26+fl*0.3,0.34+fl*0.35,0.62+fl*0.35);
+    K.cloudM.forEach((m,i)=>{ m.color.setRGB(0.22+fl*0.6,0.2+fl*0.6,0.38+fl*0.7); K.cloudP[i].rotation.z+=dt*0.004*(i%2?1:-1); }); K.cityL.position.set(80,120,90); K.cityL.intensity=fl*3;
+    if(K.lbT>0){ K.lbT-=dt; if(K.lbT<=0){ K.lb.visible=false; K.lbL.intensity=0; } } K.strT=(K.strT===undefined?1.2:K.strT)-dt; if(K.strT<=0){ K.strT=1.4+rand()*2; kpStrike(K); }
+    for(const q of K.refl)q.m.opacity=0.22+0.12*Math.sin(Tm*3+q.ph)+fl*0.2; for(const s of K.signs)s.m.color.setScalar(0.75+0.25*Math.sin(Tm*(4+s.ph%3)+s.ph));
+    for(const s of K.scr){ if((Tm*6|0)!==s.f){ s.f=Tm*6|0; kpScreen(K,s,s.mode,Tm); } } K.stLight.material.opacity=0.45+0.15*Math.sin(Tm*1.7);
+    kpCarsTick(K,dt); kpShipsTick(K,dt,Tm);
+    K.shadow.material.opacity=0.9*(K.shadowK||0)*(K.bubble?1:Math.max(0,1-(T-10.7)*3)); K.shadow.scale.set(14+8*(K.shadowK||0),1,20+10*(K.shadowK||0)); K.shadow.visible=K.shadow.material.opacity>0.01;
+    if(K.bubble){ if(rand()<dt*3)kpWave(K,KP.rise.x+(rand()-0.5)*16,KP.rise.z+(rand()-0.5)*20,0.15); for(let i=0;i<6;i++){ const a=rand()*6.28, rr=rand()*14; sparkAdd(K.sparks,KP.rise.x+Math.cos(a)*rr,KP.SEA+1,KP.rise.z+Math.sin(a)*rr*1.3,0,2+rand()*5,0,0.8,0.95,1,0.6,0.4); } if(rand()<0.4)edPuff(K,K.foam,KP.rise.x+(rand()-0.5)*20,KP.SEA+2,KP.rise.z+(rand()-0.5)*26,8+rand()*5,1.5,new THREE.Vector3(0,0.5,0)); } }
+  // the lab: the DNA, the chamber, the lightning inside it, the shards, the alarm
+  if(lab){ const L0=KP.lab; K.tkHolo.rotation.y+=dt*0.25; K.tkPM.opacity=0.5+0.1*Math.sin(Tm*9); K.labEarth.userData.c.rotation.y+=dt*0.004;
+    const mf=kpSm((T-2.8)/1.0), pf=kpSm((T-4.0)/0.8), top=new THREE.Vector3(0,7,2), ch=new THREE.Vector3(0,22,22);
+    K.dna.forEach((h,i)=>{ h.hx.rotation.y+=dt*(1.2+i*0.2); h.an.rotation.y-=dt*0.5; h.g.visible=T<4.8||T>=28; if(T>=28){ h.g.visible=false; return; }
+      const p=h.home.clone().lerp(top,mf); if(pf>0)p.lerp(ch,pf); h.g.position.copy(p); h.g.scale.setScalar(1-0.5*mf-0.45*pf); h.lb.visible=mf<0.2; h.an.visible=mf<0.6; h.ring.visible=mf<0.1; h.g.children.forEach(c=>{ if(c.geometry&&c.geometry.type==='CylinderGeometry')c.visible=mf<0.1; }); h.g.rotation.y=mf*Math.PI*2*(T-2.8); });
+    if(K.dna4.g.visible){ K.dna4.hx.rotation.y+=dt; K.dna4.an.rotation.y+=dt*0.3; K.dna4.pm.opacity=0.7+0.3*Math.sin(Tm*7); }
+    const sh=K.chShake||0; K.chG.position.set((rand()-0.5)*0.25*sh,0,22+(rand()-0.5)*0.25*sh); K.chL.intensity=0.4+(sh>0&&rand()<0.25*sh?5:0); K.chL2.intensity=T>=6&&T<7.3?2.5+2*Math.sin(Tm*20):K.burst?1.5:0;
+    if(sh>0&&!K.burst&&rand()<0.5*sh){ const a=rand()*6.28, b=rand()*6.28, p1=new THREE.Vector3(L0.x+Math.cos(a)*5.2,L0.y+2+rand()*20,L0.z+22+Math.sin(a)*5.2), p2=new THREE.Vector3(L0.x+Math.cos(b)*5.2,L0.y+2+rand()*20,L0.z+22+Math.sin(b)*5.2); kpArc(K,p1,p2); }
+    K.fluid.material.color.setHex(T<4.8?0x0a4a78:0x0a3a68); K.fluid.material.opacity=0.18+0.1*Math.max(0,Math.min(1,(T-4)/0.8));
+    if(K.shards.m.visible){ const o=new THREE.Object3D(); K.shards.list.forEach((s,i)=>{ s.v.y-=18*dt; s.p.addScaledVector(s.v,dt); if(s.p.y<0.2){ s.p.y=0.2; s.v.set(0,0,0); } s.r.x+=s.w*dt; o.position.copy(s.p); o.rotation.copy(s.r); o.updateMatrix(); K.shards.m.setMatrixAt(i,o.matrix); }); K.shards.m.instanceMatrix.needsUpdate=true; }
+    K.alarmL.intensity=K.burst&&T<28?2+2*Math.sin(Tm*10):0; K.labL.color.setHex(T>=28?0x9a40ff:0x9a40ff); K.labL.intensity=T>=28?1.2:1.2;
+    K.ti.eyes.forEach(e=>e.material.opacity=T>=6.8?0.95:0); }
+  // the Titan: plates light one by one when it charges, the whole body glows for the last attack, arcs crackle across it
+  if(Ti.g.visible){ kpPose(Ti,dt,K.ta||{}); const n=Ti.plates.length, cg=K.charge||0, ga=K.glowAll||0, city2=K.tiIn==='city';
+    Ti.plates.forEach((p,i)=>{ const want=Math.max(ga,cg*n>i?1:0,city2?0.25:0.15); p.k+=(want-p.k)*Math.min(1,dt*10); p.m.color.setRGB(0.05+0.4*p.k,0.2+0.7*p.k,0.32+0.68*p.k); p.sp.material.opacity=p.k*(0.6+0.3*Math.sin(Tm*20+i)); });
+    Ti.mats.forEach(m=>m.emissive.setRGB(0.03+0.03*ga*(0.8+0.2*Math.sin(Tm*30)),0.035+0.09*ga,0.05+0.18*ga)); Ti.line.color.setRGB(0.1+0.6*ga,0.66+0.34*ga,1); Ti.chestG.material.opacity=ga*0.55; Ti.chestG.scale.setScalar(3.2+ga*2.5);
+    if(city2){ const cp=kpTiPt(K,'chest'); K.tiL.position.copy(cp).add(new THREE.Vector3(-Math.sin(Ti.g.rotation.y)*14,4,-Math.cos(Ti.g.rotation.y)*14)); K.tiL.intensity=0.4+0.6*cg+0.8*ga; if((cg>0||ga>0)&&rand()<0.9){ const a=Ti.plates[Math.floor(rand()*n)].sp, b=Ti.arms[Math.floor(rand()*2)].g, pa=new THREE.Vector3(), pb=new THREE.Vector3(); a.getWorldPosition(pa); b.getWorldPosition(pb); if(rand()<0.5)pb.copy(pa).add(new THREE.Vector3((rand()-0.5)*16,(rand()-0.5)*16,(rand()-0.5)*16)); kpArc(K,pa,pb); }
+      if(ga>0.3&&rand()<ga)kpArc(K,cp,new THREE.Vector3(cp.x+(rand()-0.5)*40,KP.G+1,cp.z+(rand()-0.5)*40)); } else K.tiL.intensity=0;
+    Ti.eyes.forEach(e=>{ if(K.tiIn==='city')e.material.opacity=0.95; e.scale.setScalar((1.4+0.3*Math.sin(Tm*8))*(1+ga)); }); }
+  // the Electro Void Blast
+  K.beam.visible=K.beamC.visible=!!K.beamOn&&city; if(K.beam.visible&&K.beamTo){ const a=kpTiPt(K,'mouth'), b=K.beamTo, d=b.clone().sub(a), L=d.length();
+    for(const [m,rr] of [[K.beam,3+Math.sin(Tm*50)*0.7],[K.beamC,1.1]]){ m.position.copy(a).addScaledVector(d,0.5); m.scale.set(rr,L,rr); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize()); }
+    K.hitL.position.copy(b); K.hitL.color.setHex(0x60c0ff); K.hitL.intensity=9+3*rand(); K.flashK=Math.max(K.flashK,0.5); for(let i=0;i<3;i++)sparkAdd(K.sparks,b.x,b.y,b.z,(rand()-0.5)*30,rand()*20,(rand()-0.5)*30,0.4,0.8,1,0.7,0.5); if(rand()<0.6)kpArc(K,a,b); }
+  else K.hitL.intensity*=Math.max(0,1-dt*4);
+  // the hero's bow glow, his trail, and the giant arrow
+  if(K.bowGlow.visible)K.bowGlow.material.opacity=0.6+0.3*Math.sin(Tm*10);
+  if(city&&!K.hide&&fly&&P_hs(demo.pil)>6&&!demo.user)for(let i=0;i<2;i++)sparkAdd(K.trail,pl.p[0]+(rand()-0.5)*0.6,pl.p[1]+0.9+(rand()-0.5)*0.6,pl.p[2]+(rand()-0.5)*0.6,0,0,0,0.3,0.85,1,0.6,0);
+  const bf=K.bigF; K.big.visible=!!((K.bigOn>0||bf)&&city&&!K.hide);
+  if(K.big.visible){ const ft=new THREE.Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
+    if(bf){ const f=Math.min(1,(T-bf.t0)/0.4); K.big.position.copy(bf.a).lerp(bf.b,f); K.big.lookAt(K.big.position.clone().add(bf.b.clone().sub(bf.a))); K.big.rotateY(Math.PI); for(let i=0;i<6;i++)sparkAdd(K.trail,K.big.position.x+(rand()-0.5),K.big.position.y+(rand()-0.5),K.big.position.z+(rand()-0.5),0,0,0,0.4,0.85,1,0.7,0); K.big.scale.setScalar(2.2); }
+    else { K.big.position.set(pl.p[0]+ft.x*0.9,pl.p[1]+1.35+ft.y*0.9,pl.p[2]+ft.z*0.9); K.big.lookAt(K.big.position.clone().sub(ft)); K.big.scale.setScalar(0.5+0.7*K.bigOn); }
+    K.bigG.scale.setScalar(bf?3+1.5*Math.sin(Tm*20):1.4+0.4*Math.sin(Tm*20)); }
+  K.root.updateMatrixWorld(); }
+// taking over: you're the hero, flying with the exploding bow; the Titan stands in the city, turns to face you, roars and fires bolts
+function kpPlay(){ const K=shortK; if(!K||!K.kp)return; K.play=1; K.place='tokyo'; if(K.tiIn!=='city')kpTiCity(K); K.hide=false; edSubOff(); shortCap(''); DIR.ts=1; K.beamOn=0; K.bigOn=0; K.bigF=null; K.charge=0; K.glowAll=0; K.bubble=0;
+  const Ti=K.ti, H0=KP.hold; Ti.g.position.set(H0.x,KP.G+1,H0.z); Ti.g.rotation.set(0,K.yawB,0); Ti.g.visible=true; $('dmFade').style.transition='none'; $('dmFade').style.opacity=0;
+  const f=[-Math.sin(K.yawB),-Math.cos(K.yawB)]; pl.p=[H0.x+f[0]*34,KP.G+40,H0.z+f[1]*34]; yaw=K.yawB+Math.PI; pitch=0.15; setFly(true,false);
+  weapon='bow'; arrows.explode=999; arrowSel='explode'; refreshWeapon(); refreshArrowBtn(); model.visible=true; K.bowGlow.visible=true; }
+function kpPlayTick(K,dt){ const Ti=K.ti, p=Ti.g.position, A=K.ta={}; if(K.place!=='tokyo')kpPlay(); Ti.g.rotation.x=0; model.visible=true; DIR.ts=1;
+  let w=Math.atan2(-(pl.p[0]-p.x),-(pl.p[2]-p.z))-Ti.g.rotation.y; while(w>Math.PI)w-=2*Math.PI; while(w<-Math.PI)w+=2*Math.PI; Ti.g.rotation.y+=w*Math.min(1,dt*0.9);
+  K.pT=(K.pT||0)+dt; const c=K.pT%6; A.roar=c>4.4&&c<5.4?1:0; if(c>4.4&&!K.pR){ K.pR=1; kpSfx('roar'); dirShake(0.8,0.8); } if(c<1)K.pR=0;
+  if(c>2.4&&!K.pZ){ K.pZ=1; const side=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)).multiplyScalar(rand()<0.5?-6:6); kpZapAt(K,new THREE.Vector3(pl.p[0],pl.p[1]+1,pl.p[2]).add(side)); } if(c<2)K.pZ=0;
+  if(K.stag>0){ K.stag-=dt; A.stagger=Math.min(1,K.stag*2); }
+  for(const s of shots.slice()){ if(s.air||!s.p)continue; const q=s.p; if(Math.hypot(q[0]-p.x,q[2]-p.z)<KP.TS*2.8&&q[1]>p.y+KP.TS&&q[1]<p.y+KP.TS*13){ kpHitFx(K,new THREE.Vector3(q[0],q[1],q[2]),1.2); sfx('boom'); freeShot(s); K.stag=0.7; } } }
+// --- the cameras (a tall frame: the Titan and the hero stay in the middle)
+function kpCam(dt){ const K=shortK; if(!K||!K.kp)return; dt=dirRealDt; const S=demo.sc.secs, T=demo.st*30/S, V=(x,y,z)=>new THREE.Vector3(x,y,z), R=K.vr, g=R.g.position, L0=KP.lab, SP=KP.sp, Ti=K.ti, tp=Ti.g.position, H0=KP.hold, RS=KP.rise, G=KP.G;
+  let p, l, key, snap=false; DIR.dutch=0; const h=V(pl.p[0],pl.p[1]+1.3,pl.p[2]);
+  const F=V(-Math.sin(Ti.g.rotation.y),0,-Math.cos(Ti.g.rotation.y)), RT=V(-F.z,0,F.x), head=()=>kpTiPt(K,'head'), chest=()=>kpTiPt(K,'chest');
+  const rhead=()=>{ const hp=V(); R.head.getWorldPosition(hp); return hp; };
+  if(T<0.9){ key='ark'; const f=T/0.9, a=K.ark.getWorldPosition(V()); p=V(SP.x-150+50*f,SP.y+40-10*f,SP.z+170-60*f); l=a.clone().add(V(0,-20,-40)); }
+  else if(T<2.6){ key='reaper'; const f=(T-0.9)/1.7; p=V(L0.x+4.2-0.8*f,L0.y+3.4-0.2*f,L0.z+7.5-2*f); l=V(L0.x-0.4,L0.y+2.3,L0.z+0.8); }
+  else if(T<3.3){ key='raise'; p=V(L0.x+5.5,L0.y+1.2,L0.z+7.5); l=V(L0.x-1,L0.y+4.5,L0.z); }
+  else if(T<4.0){ key='merge'; p=V(L0.x+2,L0.y+3,L0.z+10); l=V(L0.x,L0.y+7.5,L0.z+2); }
+  else if(T<4.8){ key='stream'; const f=(T-4)/0.8; p=V(L0.x-4,L0.y+5+2*f,L0.z-6); l=V(L0.x,L0.y+12+6*f,L0.z+22); }
+  else if(T<6.0){ key='chamber'; const f=(T-4.8)/1.2; p=V(L0.x+3.5,L0.y+5,L0.z-9+3*f); l=V(L0.x,L0.y+11,L0.z+22); }
+  else if(T<6.8){ key='sil'; p=V(L0.x-2.5,L0.y+9,L0.z+2); l=V(L0.x,L0.y+16,L0.z+22); }
+  else if(T<7.3){ key='eyes'; const hp=head(); p=hp.clone().add(V(0.3,2.6,-17)); l=hp.clone().add(V(0,0.2,-1)); snap=true; }
+  else if(T<8.5){ key='burst'; p=V(L0.x+0.9,L0.y+2.3,L0.z-5.5); l=V(L0.x,L0.y+8,L0.z+22); }
+  else if(T<9.6){ key='tokyo'; const f=(T-8.5)/1.1; p=V(84-8*f,G+10+4*f,196-18*f); l=V(66,G+34,58); }
+  else if(T<10.3){ key='bubble'; p=V(RS.x-10,G+14,RS.z+24); l=V(RS.x,KP.SEA,RS.z); }
+  else if(T<11.6){ key='rise'; const f=(T-10.3)/1.3; p=V(RS.x-30,KP.SEA+3,RS.z+38); l=V(RS.x,KP.SEA+8+38*kpSm(f),RS.z); }
+  else if(T<12.2){ key='walk'; p=tp.clone().add(V(-30,10,40)); l=tp.clone().add(V(0,24,0)); }
+  else if(T<12.9){ key='shore'; p=V(tp.x+30,KP.SEA+3,Math.max(118,tp.z+24)); l=tp.clone().add(V(0,22,0)); }
+  else if(T<13.6){ key='reveal'; const f=(T-12.9)/0.7; p=V(28-10*f,G+28+8*f,170+16*f); l=V(64,G+40,82); }
+  else if(T<14.7){ key='charge'; p=tp.clone().add(V(16,18,44)); l=tp.clone().add(V(0,20,0)); }
+  else if(T<15.4){ key='punch'; p=tp.clone().addScaledVector(F,56).addScaledVector(RT,44).add(V(0,36,0)); l=kpTiPt(K,'fistR').lerp(head(),0.3); }
+  else if(T<16.2){ key='bridge'; p=V(160,G+20,136); l=V(132,G+16,108); }
+  else if(T<17.1){ key='throw'; p=V(H0.x+40,G+40,H0.z+56); l=V(H0.x+6,G+40,H0.z-16); }
+  else if(T<18.0){ key='plates'; const hp=head(); p=hp.clone().addScaledVector(F,-24).addScaledVector(RT,12).add(V(0,12,0)); l=hp.clone().addScaledVector(F,20).add(V(0,-6,0)); }
+  else if(T<19.0){ key='blast'; p=V(H0.x+46,G+62,H0.z+54); l=V(56,G+30,40); }
+  else if(T<19.9){ key='arrive'; const d=chest().sub(h).normalize(); p=h.clone().addScaledVector(d,-7).add(V(0,2,0)); l=head(); snap=true; }
+  else if(T<20.6){ key='face'; const d=head().sub(h).normalize(), rt=V(-d.z,0,d.x); p=h.clone().addScaledVector(d,-5).addScaledVector(rt,1.6).add(V(0,0.6,0)); l=head(); snap=true; }
+  else if(T<21.0){ key='bow'; const d=chest().sub(h).normalize(); p=h.clone().addScaledVector(d,3.2).add(V(0,0.3,0)); l=h.clone(); snap=true; }
+  else if(T<24.3){ const since=demo.st-(K.hitT||-99), c=chest(), d=c.clone().sub(h).normalize(), rt=V(-d.z,0,d.x);
+    if(since<0.5*S/30){ key='hit'+Math.floor(T*2); p=c.clone().addScaledVector(F,30).addScaledVector(RT,18).add(V(0,-6,0)); l=c; }
+    else { key='circle'; p=h.clone().addScaledVector(d,-15).addScaledVector(rt,4).add(V(0,4,0)); l=h.clone().lerp(c,0.55); snap=true; } }
+  else if(T<25.2){ key='charge2'; const c=chest(); p=c.clone().addScaledVector(RT,-44).addScaledVector(F,14).add(V(0,6,0)); l=c.clone().add(V(0,2,0)); }
+  else if(T<26.0){ key='dive'; const c=chest(), m=h.clone().lerp(c,0.35); p=m.clone().addScaledVector(RT,-46).addScaledVector(F,10).add(V(0,5,0)); l=m; snap=true; }
+  else if(T<26.4){ key='release'; const c=chest(), a=K.big.position.clone(), m=h.clone().lerp(c,0.5); p=m.clone().addScaledVector(RT,-34).addScaledVector(F,6).add(V(0,3,0)); l=a.lerp(m,0.4); }
+  else if(T<27.05){ key='impact'; const c=chest(); p=c.clone().addScaledVector(F,40).addScaledVector(RT,-36).add(V(0,6,0)); l=c; }
+  else if(T<28){ key='fall'; p=V(H0.x-56,G+56,H0.z-30); l=V(H0.x+2,G+14,H0.z+18); }
+  else if(T<28.85){ key='smile'; const hp=rhead(); p=hp.clone().add(V(0.3,-0.15,2.6)); l=hp.clone().add(V(0,-0.1,0)); }
+  else { key='look'; const hp=rhead(); p=hp.clone().add(V(3.6,0.9,-0.6)); l=hp.clone().lerp(V(L0.x-12,L0.y+5,L0.z+6),0.5); }
+  if(K.place==='tokyo'){ let n=0; while(n++<40&&get(Math.floor(p.x),Math.floor(p.y),Math.floor(p.z)))p.y+=1; } // never inside a building
+  const C=demo.cam&&demo.cam.k==='kp'?demo.cam:(demo.cam={k:'kp',key:'',p:p.clone(),l:l.clone()}); if(C.key!==key){ C.key=key; C.p.copy(p); C.l.copy(l); }
+  const kk=snap||key==='eyes'||key==='smile'?20:['ark','reaper','stream','tokyo','rise','reveal','throw','blast','fall','look','chamber'].includes(key)?3:7; C.p.lerp(p,Math.min(1,dt*kk)); C.l.lerp(l,Math.min(1,dt*(kk+1)));
+  camera.position.copy(C.p); camera.lookAt(C.l); DIR.fovT=key==='eyes'||key==='smile'?46:key==='tokyo'||key==='reveal'||key==='blast'||key==='fall'?66:key==='rise'||key==='bridge'||key==='charge2'?74:key==='face'||key==='arrive'?64:60; dirCam(dt,C.l); model.visible=!K.hide; }
 // ================= SHORT #1: MOWER VS. EVERYTHING =================
 // The riding mower bursts out of the mansion's garage with you on it, mows the front lawn and drives through a portal. On the drag
 // strip it gets a flame makeover and beats a dragster (whose parachute pops at the start). Through another portal it lands in the
