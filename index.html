@@ -19854,7 +19854,13 @@ const WW_PEOPLE={
   ruby:{n:'Ruby Ames',r:'stationmaster',L:{skin:'#8a5a3a',eyes:'#1a1a1a',hair:'bun',hairC:'#141010',top:'jacket',topC:'#1a2a5a',bottom:'pants',bottomC:'#1a2a5a',shoes:'boots',shoeC:'#0a0a0a',hat:'cap',hatC:'#1a2a5a'}},
   hollis:{n:'Hank Hollister',r:'rancher',L:{skin:'#d8a070',eyes:'#3a2a1a',hair:'short',hairC:'#8a6a4a',beard:'short',top:'flannel',topC:'#b8282e',bottom:'jeans',bottomC:'#3a5a9a',shoes:'cowboy',shoeC:'#7a4a26',hat:'cowboy',hatC:'#d8b888'}}};
 const WW_FOLKN=['Cora Bell','Eli Whitfield','Gideon Sloane','Martha Quigley','Silas Dunn','Nell Parker','Amos Crane','Lottie Fern','Jeb Calloway','Rosa Delgado','Walt Harper','Ivy Monroe'];
-function wwFolkLook(i){ const p=a=>a[i%a.length], q=a=>a[(i*7+3)%a.length];
+// a townsperson's look from a number; with a name, women get no beard and men no dress or skirt
+const WW_FEM=new Set(['Cora','Martha','Nell','Lottie','Rosa','Ivy','Agnes','Clara','Daisy','Josephine','Lila','Mae','Hattie','Opal','Prudence','Rosalind','Winnie','Grandma','Mrs.','Miss','Ma']);
+function wwFolkLook(i,nm){ const L=wwFolkLook0(i); if(!nm)return L; const w=nm.split(' '), f=WW_FEM.has(w[0])||(w[0]==='Mayor'&&WW_FEM.has(w[1]));
+  if(f){ L.beard='none'; if(L.hair==='short'||L.hair==='bald')L.hair=['bun','long','ponytail','braids'][i%4]; }
+  else { if(L.bottom==='dress'||L.bottom==='skirt')L.bottom=i%2?'jeans':'pants'; if(L.hair==='bun'||L.hair==='braids'||L.hair==='ponytail')L.hair=i%2?'short':'curly'; if(L.beard==='none'&&i%3===1)L.beard='stubble'; }
+  return L; }
+function wwFolkLook0(i){ const p=a=>a[i%a.length], q=a=>a[(i*7+3)%a.length];
   return {skin:p(['#f0d0b0','#c8946a','#e4bc98','#8a5a3a','#f4d8c4','#b8845a']),eyes:q(['#2a4a8a','#3a2a1a','#2a5a3a','#1a1a1a']),hair:p(['bun','short','long','ponytail','short','braids','curly']),hairC:q(['#3a2a1a','#8a4a1a','#141010','#e0c070','#a8a8a0','#5a3a1a']),
     top:p(['flannel','long','vest','jacket','flannel','long','duster']),topC:q(['#b8282e','#2a5a9a','#3a6a3a','#e8dcc0','#7a4a26','#5a3a7a','#c87a2a']),bottom:p(['jeans','dress','pants','skirt','jeans','pants']),bottomC:q(['#3a5a9a','#e8dcc0','#4a3a2a','#2a2a2e','#7a2a3a']),
     shoes:p(['cowboy','boots','cowboy','shoes']),shoeC:q(['#7a4a26','#3a2414','#1a1a1a']),hat:i%3===2?'none':'cowboy',hatC:q(['#8a5a32','#2a1e16','#d8b888','#f2ead8','#6a6a6e']),beard:i%4===1?'mustache':i%6===3?'short':'none',neck:i%3===0?'bandana':'none',neckC:q(['#c8202a','#2a4ab0','#e8a020']),belt:i%2?'buckle':'belt'}; }
@@ -19865,20 +19871,27 @@ function wwEyesOn(a,on){ if(a&&a.eyes)for(const e of a.eyes)e.visible=!!on; }
 const wwMats={}; function wM(c){ return wwMats[c]||(wwMats[c]=new THREE.MeshLambertMaterial({color:c})); } function wG(c){ return wwMats['g'+c]||(wwMats['g'+c]=new THREE.MeshBasicMaterial({color:c})); }
 function wwSign(par,lines,x,y,z,ry,w,h,bg,fg){ return hwPlane(par,hwSignTex(lines,bg||'#3a2414',fg||'#f2d8a0',Math.max(96,Math.round(w*80)),Math.max(48,Math.round(h*80))),x,y,z,ry,w,h); }
 function wwRail(par,x0,z0,x1,z1,y,m){ const l=Math.hypot(x1-x0,z1-z0), b=mb(par,l,0.12,0.1,m,(x0+x1)/2,y,(z0+z1)/2); b.rotation.y=-Math.atan2(z1-z0,x1-x0); return b; }
-function wwFence(par,pts,o){ const G=WWC.G, m=wM((o&&o.c)||0x8a6440); for(let i=0;i<pts.length-1;i++){ const [x0,z0]=pts[i], [x1,z1]=pts[i+1], l=Math.hypot(x1-x0,z1-z0), n=Math.max(1,Math.round(l/3));
+// --- things you can't walk through: furniture, cactus, wagons, fences, the stagecoach. While the town is built, each piece adds a box to WWCOL
+// (center, half sizes, turn, bottom and top), and wwPush moves you (or your horse) back out of any box you walk into.
+let WWCOL=null;
+function wwCol(x,z,hx,hz,ry,y0,h){ if(WWCOL){ const o={x,z,c:Math.cos(ry||0),s:Math.sin(ry||0),hx,hz,y0,y1:y0+h}; WWCOL.push(o); return o; } return null; }
+function wwPush(K,p,r){ for(const o of K.cols){ if(p[1]>=o.y1-0.05||p[1]+1.7<=o.y0)continue; const dx=p[0]-o.x, dz=p[2]-o.z, m=o.hx+o.hz+r; if(dx>m||dx<-m||dz>m||dz<-m)continue;
+    const lx=o.c*dx-o.s*dz, lz=o.s*dx+o.c*dz, px=o.hx+r-Math.abs(lx), pz=o.hz+r-Math.abs(lz); if(px<=0||pz<=0)continue;
+    let nx=lx, nz=lz; if(px<pz)nx=(lx<0?-1:1)*(o.hx+r); else nz=(lz<0?-1:1)*(o.hz+r); p[0]=o.x+o.c*nx+o.s*nz; p[2]=o.z-o.s*nx+o.c*nz; } }
+function wwFence(par,pts,o){ const G=WWC.G, m=wM((o&&o.c)||0x8a6440); for(let i=0;i<pts.length-1;i++){ const [x0,z0]=pts[i], [x1,z1]=pts[i+1], l=Math.hypot(x1-x0,z1-z0), n=Math.max(1,Math.round(l/3)); wwCol((x0+x1)/2,(z0+z1)/2,l/2+0.1,0.12,Math.atan2(z1-z0,x1-x0),G,1.2); // low enough to jump
     for(let k=0;k<n;k++)mb(par,0.18,1.3,0.18,m,x0+(x1-x0)*k/n,G+0.65,z0+(z1-z0)*k/n); wwRail(par,x0,z0,x1,z1,G+0.55,m); wwRail(par,x0,z0,x1,z1,G+1.05,m); } const e=pts[pts.length-1]; mb(par,0.18,1.3,0.18,m,e[0],G+0.65,e[1]); }
-function wwCactus(par,x,z,h,ry){ const g=grp(par,x,WWC.G,z,ry), m=wM(0x3e7a3a), d=wM(0x2e5e2c); mb(g,0.55,h,0.55,m,0,h/2,0); mb(g,0.6,0.08,0.6,d,0,h*0.3,0);
+function wwCactus(par,x,z,h,ry){ wwCol(x,z,h>2.2?0.6:0.32,h>2.2?0.6:0.32,ry,WWC.G,h); const g=grp(par,x,WWC.G,z,ry), m=wM(0x3e7a3a), d=wM(0x2e5e2c); mb(g,0.55,h,0.55,m,0,h/2,0); mb(g,0.6,0.08,0.6,d,0,h*0.3,0);
   if(h>2.2){ mb(g,0.75,0.36,0.36,m,0.5,h*0.42,0); mb(g,0.36,h*0.36,0.36,m,0.78,h*0.42+h*0.17,0); }
   if(h>3){ mb(g,0.7,0.34,0.34,m,-0.48,h*0.58,0); mb(g,0.34,h*0.25,0.34,m,-0.74,h*0.58+h*0.12,0); } if(h>2.6)msph(g,0.12,wM(0xf2a8c8),0,h+0.06,0); return g; }
 function wwLantern(par,x,y,z){ const g=grp(par,x,y,z); mb(g,0.12,2.6,0.12,wM(0x3a2a1a),0,1.3,0); mb(g,0.6,0.08,0.08,wM(0x3a2a1a),0.25,2.55,0); mb(g,0.22,0.3,0.22,wM(0x2a2a2a),0.5,2.3,0); mb(g,0.16,0.2,0.16,wG(0xffd87a),0.5,2.3,0); return g; }
-function wwHitch(par,x,z,ry){ const g=grp(par,x,WWC.G,z,ry), m=wM(0x6a4a2a); mb(g,0.16,1.1,0.16,m,-1.1,0.55,0); mb(g,0.16,1.1,0.16,m,1.1,0.55,0); mb(g,2.5,0.12,0.12,m,0,1.0,0); return g; }
-function wwTrough(par,x,z,ry){ const g=grp(par,x,WWC.G,z,ry); mb(g,2.2,0.6,0.8,wM(0x6a4a2a),0,0.3,0); const w=mb(g,2,0.04,0.6,wM(0x4a8ac0),0,0.56,0); return g; }
-function wwChair(par,x,y,z,ry){ const g=grp(par,x,y,z,ry), m=wM(0x7a5030); mb(g,0.5,0.06,0.5,m,0,0.45,0); mb(g,0.5,0.6,0.06,m,0,0.75,0.22); for(const [a,b] of [[-0.2,-0.2],[0.2,-0.2],[-0.2,0.2],[0.2,0.2]])mb(g,0.06,0.45,0.06,m,a,0.22,b); return g; }
-function wwTable(par,x,y,z,cloth){ const g=grp(par,x,y,z); mb(g,1.2,0.08,1.2,wM(cloth||0x6a4426),0,0.78,0); mcyl(g,0.08,0.14,0.76,wM(0x4a2e18),0,0.38,0,8); return g; }
-function wwRocker(par,x,z,ry){ const g=grp(par,x,WWC.G,z,ry), m=wM(0x6a4426); mb(g,0.55,0.06,0.55,m,0,0.45,0); mb(g,0.55,0.7,0.06,m,0,0.8,0.25); for(const s of [-1,1]){ const r=mb(g,0.05,0.06,0.9,m,s*0.24,0.05,0); mb(g,0.05,0.45,0.05,m,s*0.24,0.25,-0.18); mb(g,0.05,0.45,0.05,m,s*0.24,0.25,0.2); } return g; }
-function wwWagon(par,x,z,ry){ const g=grp(par,x,WWC.G,z,ry), w=wM(0x7a5030), d=wM(0x3a2414); mb(g,1.8,0.6,3.4,w,0,1.1,0); mb(g,1.6,0.5,3.2,d,0,1.2,0); for(const [a,b] of [[-1,-1.1],[1,-1.1],[-1,1.1],[1,1.1]]){ const wh=mcyl(g,0.6,0.6,0.1,d,a*0.98,0.6,b,12); wh.rotation.z=Math.PI/2; }
+function wwHitch(par,x,z,ry){ wwCol(x,z,1.25,0.12,ry,WWC.G,1.1); const g=grp(par,x,WWC.G,z,ry), m=wM(0x6a4a2a); mb(g,0.16,1.1,0.16,m,-1.1,0.55,0); mb(g,0.16,1.1,0.16,m,1.1,0.55,0); mb(g,2.5,0.12,0.12,m,0,1.0,0); return g; }
+function wwTrough(par,x,z,ry){ wwCol(x,z,1.1,0.42,ry,WWC.G,0.6); const g=grp(par,x,WWC.G,z,ry); mb(g,2.2,0.6,0.8,wM(0x6a4a2a),0,0.3,0); const w=mb(g,2,0.04,0.6,wM(0x4a8ac0),0,0.56,0); return g; }
+function wwChair(par,x,y,z,ry){ wwCol(x,z,0.26,0.26,ry,y<WWC.G-1?WWC.G+y:y,1.05); const g=grp(par,x,y,z,ry), m=wM(0x7a5030); mb(g,0.5,0.06,0.5,m,0,0.45,0); mb(g,0.5,0.6,0.06,m,0,0.75,0.22); for(const [a,b] of [[-0.2,-0.2],[0.2,-0.2],[-0.2,0.2],[0.2,0.2]])mb(g,0.06,0.45,0.06,m,a,0.22,b); return g; }
+function wwTable(par,x,y,z,cloth){ wwCol(x,z,0.6,0.6,0,y<WWC.G-1?WWC.G+y:y,0.82); const g=grp(par,x,y,z); mb(g,1.2,0.08,1.2,wM(cloth||0x6a4426),0,0.78,0); mcyl(g,0.08,0.14,0.76,wM(0x4a2e18),0,0.38,0,8); return g; }
+function wwRocker(par,x,z,ry){ wwCol(x,z,0.3,0.45,ry,WWC.G,1.1); const g=grp(par,x,WWC.G,z,ry), m=wM(0x6a4426); mb(g,0.55,0.06,0.55,m,0,0.45,0); mb(g,0.55,0.7,0.06,m,0,0.8,0.25); for(const s of [-1,1]){ const r=mb(g,0.05,0.06,0.9,m,s*0.24,0.05,0); mb(g,0.05,0.45,0.05,m,s*0.24,0.25,-0.18); mb(g,0.05,0.45,0.05,m,s*0.24,0.25,0.2); } return g; }
+function wwWagon(par,x,z,ry){ wwCol(x,z,1.0,1.75,ry,WWC.G,2.4); wwCol(x+Math.sin(ry)*-2.4,z+Math.cos(ry)*-2.4,0.12,0.8,ry,WWC.G,1.1); const g=grp(par,x,WWC.G,z,ry), w=wM(0x7a5030), d=wM(0x3a2414); mb(g,1.8,0.6,3.4,w,0,1.1,0); mb(g,1.6,0.5,3.2,d,0,1.2,0); for(const [a,b] of [[-1,-1.1],[1,-1.1],[-1,1.1],[1,1.1]]){ const wh=mcyl(g,0.6,0.6,0.1,d,a*0.98,0.6,b,12); wh.rotation.z=Math.PI/2; }
   const cov=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.0,3.2,12,1,true,-Math.PI/2,Math.PI),wM(0xf2ead8)); cov.material.side=THREE.DoubleSide; cov.rotation.x=Math.PI/2; cov.position.y=1.4; g.add(cov); mb(g,0.1,0.1,1.6,d,0,0.9,-2.4); return g; }
-function wwBarrelPile(par,x,z){ const g=grp(par,x,WWC.G,z); for(const [a,b,c] of [[0,0,0],[0.7,0,0.1],[0.35,0.86,0.05]])mcyl(g,0.34,0.34,0.84,wM(0x7a4a26),a,0.42+b,c,10); return g; }
+function wwBarrelPile(par,x,z){ wwCol(x+0.35,z+0.05,0.72,0.38,0,WWC.G,1.7); const g=grp(par,x,WWC.G,z); for(const [a,b,c] of [[0,0,0],[0.7,0,0.1],[0.35,0.86,0.05]])mcyl(g,0.34,0.34,0.84,wM(0x7a4a26),a,0.42+b,c,10); return g; }
 // --- the train: a steam locomotive, its tender, two passenger cars and a red caboose. Built from its nose (x=0) along +x: it travels west
 function wwTrain(root){ const g=grp(root,0,WWC.G,WWC.trZ), T={g,wheels:[],rods:[]}, blk=wM(0x232022), red=wM(0x9a1e1a), gold=wM(0xd8a830), grn=wM(0x2a5a3a), stl=wM(0xb8bcc4);
   const wheel=(par,x,r,s)=>{ const w=mcyl(par,r,r,0.14,red,x,r,s*1.08,14); w.rotation.x=Math.PI/2; T.wheels.push(w); mcyl(par,r*0.3,r*0.3,0.16,gold,x,r,s*1.1,8).rotation.x=Math.PI/2; };
@@ -19897,7 +19910,30 @@ function wwTrain(root){ const g=grp(root,0,WWC.G,WWC.trZ), T={g,wheels:[],rods:[
   T.pi=0; return T; }
 function wwPuff(K,big){ const T=K.train, P=T.puffs[T.pi++%T.puffs.length], x=T.g.position.x+T.stack[0]; P.m.position.set(x+(Math.random()-0.5)*0.3,WWC.G+T.stack[1],WWC.trZ+(Math.random()-0.5)*0.3); P.life=big?2.6:1.8; P.max=P.life; P.big=big?1.8:1; P.m.visible=true; }
 // --- the town's meshes: signs, furniture, the train and track, the stagecoach, animals, the far mountains
-function wwBuildTown(K){ const root=K.root, G=WWC.G, wood=wM(0x6a4426), dk=wM(0x3a2414), gold=wM(0xd8a830);
+// a tumbleweed: a lopsided, squashed tangle of dry stems (one merged mesh), with a few long stray stems poking out and a flat side
+function wwWeed(seed){ const r=mulberry32(seed), pos=[], nor=[], col=[], cols=[[0.62,0.48,0.27],[0.52,0.39,0.21],[0.7,0.56,0.33],[0.44,0.33,0.18],[0.76,0.64,0.42]], box=new THREE.BoxGeometry(1,1,1).toNonIndexed(), M=new THREE.Matrix4(), Q=new THREE.Quaternion(), V=new THREE.Vector3(), Sc=new THREE.Vector3();
+  const lump=[0,1,2,3].map(()=>[r()*6.28,r()*6.28,0.15+r()*0.2]), rad=(a,b)=>{ let k=0.55; for(const [p,q,w] of lump)k+=w*Math.cos(a-p)*Math.sin(b+q)*0.5; return k*(b>2.2?0.72:1); }; // lumps, and a flattened bottom
+  const add=(x,y,z,len,th,c)=>{ Q.setFromUnitVectors(new THREE.Vector3(0,0,1),V.set(r()-0.5,r()-0.5,r()-0.5).normalize()); M.compose(new THREE.Vector3(x,y,z),Q,Sc.set(th,th,len)); const g=box.clone().applyMatrix4(M);
+    const P=g.attributes.position.array, Nn=g.attributes.normal.array; for(let i=0;i<P.length;i++){ pos.push(P[i]); nor.push(Nn[i]); } for(let i=0;i<P.length/3;i++)col.push(...c); g.dispose(); };
+  for(let i=0;i<150;i++){ const a=r()*6.28, b=Math.acos(r()*2-1), k=rad(a,b)*(0.45+r()*0.6); add(k*Math.sin(b)*Math.cos(a)*1.1,k*Math.cos(b)*0.8,k*Math.sin(b)*Math.sin(a)*0.9,0.25+r()*0.55,0.028,cols[i%5]); }
+  for(let i=0;i<7;i++){ const a=r()*6.28, b=0.3+r()*2.5, k=0.55+r()*0.2; add(k*Math.sin(b)*Math.cos(a),k*Math.cos(b)*0.8,k*Math.sin(b)*Math.sin(a),0.8+r()*0.5,0.03,cols[3]); } // long stray stems
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); box.dispose();
+  const m=new THREE.MeshLambertMaterial({vertexColors:true}); m.userData.own=true; const o=new THREE.Mesh(g,m), h=new THREE.Group(); h.add(o); h.scale.setScalar(0.85+r()*0.35); return h; }
+function wwBuildTown(K){ const root=K.root, G=WWC.G, wood=wM(0x6a4426), dk=wM(0x3a2414), gold=wM(0xd8a830); WWCOL=K.cols=[];
+  // furniture and props built from plain boxes: x, z, half sizes, turn, bottom (above the ground), height
+  for(const [x,z,hx,hz,y,h] of [
+    ...[60,68,76,84,92,100].flatMap(x=>[[x,126,0.15,0.15,1,3.4],[x,130.5,0.15,0.15,1,3.4]]), [64,127.5,1.2,0.35,1,1.2],[96,127.5,1.2,0.35,1,1.2],
+    [76,116,1.5,0.4,0,1.2],[84,116,1.5,0.4,0,1.2],[76,120,1.5,0.4,0,1.2],[84,120,1.5,0.4,0,1.2], ...[[-1.6,-1.6],[1.6,-1.6],[-1.6,1.6],[1.6,1.6]].map(([a,b])=>[107+a,126+b,0.2,0.2,1,7]), [62,126.8,0.8,1.2,1,1.4],
+    [26.6,36.8,0.12,0.12,0,4],[31.4,36.8,0.12,0.12,0,4], ...[[75.4,90],[75.4,60],[84.6,98],[84.6,68],[75.4,36],[84.6,108]].map(([x,z])=>[x,z,0.1,0.1,0,2.6]),
+    ...[[71,66,79],[71,26,35],[89,90,103],[89,60,70]].flatMap(([x,z0,z1])=>[[x+(x<80?3:-2),z0,0.1,0.1,0,4.2],[x+(x<80?3:-2),z1+1,0.1,0.1,0,4.2]]),
+    [68.6,86.1,0.5,0.85,0,0.65],[67.4,85.6,0.5,0.35,0,0.65], [50.5,100.4,1.0,1.6,6,1.0],[49.45,93.5,0.42,1.2,6,3.3],[49.5,97.5,0.35,0.6,6,1.1],
+    [62,67.2,5,0.3,0,2.4],[62,78.8,5,0.3,0,2.4],[66.5,68,0.4,0.4,0,0.9],[61.4,75.35,0.7,0.3,0,0.7],[68.5,77.5,0.15,0.15,0,2],
+    [57.5,51.6,0.25,0.25,0,0.7],[61.5,51.6,0.25,0.25,0,0.7],[67.5,51.6,0.55,0.55,0,0.9],[53.6,57,0.6,1.2,1,1.4],
+    [104.5,93.5,0.6,1.1,0,0.6],[104.5,99.5,0.6,1.1,0,0.6],[91.6,101.8,0.45,0.45,0,1.6],[93,76,1.2,0.35,0,1.1],[93,84,1.2,0.35,0,1.1],
+    [93.6,61.6,1.1,0.4,0,1.6],[93,68.6,1.2,0.5,0,0.9],[96,51.5,0.28,0.55,0,0.85],[93,55.5,0.4,0.4,0,0.8],
+    [62,34,0.4,0.3,0,0.6],[72.6,36.6,0.1,1.0,0,2.4], [WWC.brush[0],WWC.brush[1],0.3,0.25,0,0.5],[WWC.pump[0],WWC.pump[1],0.22,0.22,0,1.3],
+    ...[[-0.9,-0.9],[0.9,-0.9],[-0.9,0.9],[0.9,0.9]].map(([a,b])=>[WWC.mill[0]+a,WWC.mill[1]+b,0.15,0.15,0,10]), [24,72,1.25,0.9,0,1.5]])wwCol(x,z,hx,hz,0,G+y,h);
+  for(const [x,z] of WW_FEED)wwCol(x,z,0.8,0.25,0,G,1);
   // the ground beyond the map and the far hills: snowy Frostpeak to the north, red mesas east and south
   { const pm=new THREE.MeshLambertMaterial({color:0xd8c08a}); pm.userData.own=true; for(const [cx,cz,w,d] of [[80,-1000,4000,2000],[80,1160,4000,2000],[-1000,80,2000,160],[1160,80,2000,160]]){ const pg=new THREE.Mesh(new THREE.PlaneGeometry(w,d),pm); pg.rotation.x=-Math.PI/2; pg.position.set(cx,G-0.08,cz); root.add(pg); } // only around the map, so it never covers the creek
     const far=(c)=>{ const m=new THREE.MeshBasicMaterial({color:c,fog:false}); m.userData.own=true; return m; }, rock=far(0x9aa4c4), snow=far(0xf4f6fb), mesa=far(0xc89a8a), mesaD=far(0xb08478);
@@ -19989,11 +20025,11 @@ function wwBuildTown(K){ const root=K.root, G=WWC.G, wood=wM(0x6a4426), dk=wM(0x
       for(let k=0;k<3+Math.floor(r()*4);k++){ const h=1.0+r()*1.1, px=(r()-0.5)*0.7, pz=(r()-0.5)*0.7, b=mb(g,0.05,h,0.05,r()<0.5?st:st2,px,h/2,pz); b.rotation.z=(r()-0.5)*0.25; b.rotation.x=(r()-0.5)*0.25;
         if(r()<0.45)mb(g,0.11,0.32,0.11,hd,px+b.rotation.z*-h*0.5,h-0.05,pz+b.rotation.x*h*0.5); } } }
   // the stagecoach that drives up and down Main Street
-  { const c=K.coach={g:grp(root,80.5,G,104),z:104,dir:-1,turn:0,ph:0}, b=grp(c.g,0,0,1.6); mb(b,2,1.8,3.2,wM(0x6a1a14),0,1.9,0); mb(b,2.1,0.15,3.3,wM(0x2a1a10),0,2.85,0); mb(b,1.6,0.5,0.7,wM(0x2a1a10),0,2.2,-1.9);
+  { const c=K.coach={g:grp(root,80.5,G,104),z:104,dir:-1,turn:0,ph:0,col:wwCol(80.5,104,1.15,3.4,0,G,3.2)}, b=grp(c.g,0,0,1.6); mb(b,2,1.8,3.2,wM(0x6a1a14),0,1.9,0); mb(b,2.1,0.15,3.3,wM(0x2a1a10),0,2.85,0); mb(b,1.6,0.5,0.7,wM(0x2a1a10),0,2.2,-1.9);
     for(const s of [-1,1]){ mb(b,0.04,0.7,0.9,wG(0x2a2a30),s*1.01,2.2,0); for(const z of [-1.1,1.2]){ const w=mcyl(b,0.75,0.75,0.12,wM(0xd8a830),s*1.08,0.75,z,14); w.rotation.z=Math.PI/2; } } mb(b,0.1,0.1,2.4,dk,0,0.7,-3);
     c.horses=[-0.6,0.6].map(s=>{ const M=animalModel('horse',s<0?'bay':'chestnut'); M.g.position.set(s,0,-2.4); c.g.add(M.g); return M; }); c.driver=odPerson(b,0,2.4,-1.9,0,mxLook(wwFolkLook(11))); odSit(c.driver); }
   // tumbleweeds, and hawks circling over town
-  K.weeds=[0,1,2].map(i=>{ const m=new THREE.Mesh(new THREE.IcosahedronGeometry(0.5,1),new THREE.MeshLambertMaterial({color:0xa07a44,wireframe:true})); m.material.userData.own=true; root.add(m); return {m,x:-10,z:0,v:0,y:0,vy:0,t:i*7}; });
+  K.weeds=[0,1,2].map(i=>{ const m=wwWeed(i*31+5); root.add(m); return {m,x:-10,z:0,v:0,y:0,vy:0,t:i*7,ax:new THREE.Vector3(1,0,0),q:0,g:0,gt:0,sx:0}; });
   K.birds=[0,1].map(i=>{ const g=grp(root,80,G+30,70); for(const s of [-1,1]){ const w=mb(g,1.2,0.06,0.35,wM(0x3a2a1a),s*0.6,0,0); w.rotation.z=-s*0.25; } mb(g,0.2,0.15,0.6,wM(0x3a2a1a),0,0,0); return {g,a:i*3,r:24+i*10}; });
   // mailboxes for the Mail Rider job
   K.mbox={}; for(const k in WW_MAIL){ const [n,[x,z]]=WW_MAIL[k]; const g=grp(root,x,G,z); mb(g,0.1,1.0,0.1,dk,0,0.5,0); mb(g,0.3,0.25,0.45,wM(0x2a4a8a),0,1.1,0); const fl=mb(g,0.04,0.2,0.04,wM(0xd8202a),0.17,1.2,0.1); const env=mb(g,0.5,0.32,0.04,wG(0xfff2c0),0,1.9,0); env.visible=false; K.mbox[k]={g,env}; } }
@@ -20291,8 +20327,8 @@ function buildWwLife(){ clearWwLife(); const root=new THREE.Group(); scene.add(r
   for(const k of ['plink'])K.ppl[k].sit=1; for(const k of ['penny','fenwick','mabel','ruby','quill','jo'])K.ppl[k].tr=3.6;
   if(!D.c1_arrive&&!demo){ const b=K.ppl.barnaby; b.g.position.set(83.6,G+1,125.6); }
   // townsfolk: walkers on the boardwalks and streets (one is a robot), and folks resting in the rocking chairs
-  WW_FOLK.forEach((path,i)=>{ const a=odPerson(root,path[0][0],G,path[0][1],0,mxLook(wwFolkLook(i))); a.nm=WW_FOLKN[i]; a.path=path; a.wi=1; a.chat=i*3; a.walk=1; if(i===4){ a.robot=1; wwEyes(a,0xff4a3a); a.gl=14; } K.folk.push(a); K.speak.push(a); });
-  WW_FOLKSIT.forEach(([x,z,ry,pf],i)=>{ const a=odPerson(root,x,G+(pf?1:0)-0.27,z,ry,mxLook(wwFolkLook(7+i))); odSit(a); a.nm=WW_FOLKN[7+i]; a.chat=i*5+1; a.sit=1; K.folk.push(a); K.speak.push(a); });
+  WW_FOLK.forEach((path,i)=>{ const a=odPerson(root,path[0][0],G,path[0][1],0,mxLook(wwFolkLook(i,WW_FOLKN[i]))); a.nm=WW_FOLKN[i]; a.path=path; a.wi=1; a.chat=i*3; a.walk=1; if(i===4){ a.robot=1; wwEyes(a,0xff4a3a); a.gl=14; } K.folk.push(a); K.speak.push(a); });
+  WW_FOLKSIT.forEach(([x,z,ry,pf],i)=>{ const a=odPerson(root,x,G+(pf?1:0)-0.27,z,ry,mxLook(wwFolkLook(7+i,WW_FOLKN[7+i]))); odSit(a); a.nm=WW_FOLKN[7+i]; a.chat=i*5+1; a.sit=1; K.folk.push(a); K.speak.push(a); });
   // the saloon's customers (three always there; all six during a Soda Jerk shift)
   K.cust=WW_SEATS.map(([x,z,ry],i)=>{ const st=i>=4; if(!st)wwChair(root,x,G,z,ry); const a=odPerson(root,x,G+(st?0:-0.27),z,ry,mxLook(wwFolkLook(i+3))); odSit(a); a.nm='Customer'; a.g.visible=i<3; K.speak.push(a); return a; });
   // the corral horses for rent
@@ -20332,10 +20368,16 @@ function wwPeopleTick(K,dt){ const me=pl.p, b=K.ppl.barnaby;
   K.cust.forEach((a,i)=>{ if(a.g.visible)a.R.head.rotation.y=Math.sin(K.t*0.5+i)*0.3; }); }
 function wwTick(dt){ const K=wwK; K.t+=dt; const t=K.t, play=!demo&&onWestern(), me=pl.p, D=K.done, G=WWC.G;
   if(K.cine)wwCineTick(K,dt); if(!wwK)return; wwTrainTick(K,dt);
-  wwCoachTick(K,dt);
+  wwCoachTick(K,dt); if(play&&K.cols&&!K.cine&&!fly){ if(K.ride){ const a=K.ride, x=a.p[0], z=a.p[2]; wwPush(K,a.p,0.65); pl.p[0]+=a.p[0]-x; pl.p[2]+=a.p[2]-z; } else wwPush(K,pl.p,0.3); }
   // tumbleweeds blowing down Main Street
-  for(const w of K.weeds){ if(w.x<0){ w.t-=dt; if(w.t<=0){ w.x=77+Math.random()*7; w.z=20; w.v=2.5+Math.random()*2; w.y=0; w.vy=0; } w.m.visible=false; continue; } w.m.visible=true; w.z+=w.v*dt; w.vy-=14*dt; w.y+=w.vy*dt; if(w.y<0){ w.y=0; w.vy=2+Math.random()*2.5; }
-    w.m.position.set(w.x,G+0.5+w.y,w.z); w.m.rotation.x+=w.v*dt*2; if(w.z>112){ w.x=-10; w.t=6+Math.random()*10; } }
+  // tumbleweeds: pushed along in gusts, they stall, lurch, hop unevenly and wobble round a tilted axis because they're lopsided
+  for(const w of K.weeds){ if(w.x<0){ w.t-=dt; if(w.t<=0){ w.x=77+Math.random()*7; w.z=20; w.v=1.5; w.y=0; w.vy=0; w.gt=0; } w.m.visible=false; continue; } w.m.visible=true;
+    w.gt-=dt; if(w.gt<=0){ w.gt=0.6+Math.random()*2.2; w.g=Math.random()<0.2?0.3:2+Math.random()*4.5; w.sx=(Math.random()-0.5)*1.6; } // a new gust (sometimes almost nothing)
+    const lop=0.55+0.45*Math.sin(w.q*1.7)+0.25*Math.sin(w.q*3.1+1); w.v+=(w.g*lop-w.v)*Math.min(1,dt*1.8); // it catches on its flat side, then tips over and rolls fast
+    w.z+=w.v*dt; w.x+=(w.sx*w.v*0.3+Math.sin(w.q*0.9)*0.4)*dt; w.x=Math.max(75.5,Math.min(84.5,w.x));
+    w.vy-=14*dt; w.y+=w.vy*dt; if(w.y<0){ w.y=0; w.vy=w.v>2.5&&Math.random()<0.7?0.8+Math.random()*w.v*0.9:0; }
+    w.q+=w.v*dt*1.6; w.ax.set(1,Math.sin(w.q*0.7)*0.5,Math.sin(w.q*0.43)*0.6+w.sx*0.3).normalize(); w.m.rotateOnWorldAxis(w.ax,w.v*dt*1.9);
+    w.m.position.set(w.x,G+0.48+w.y,w.z); if(w.z>112){ w.x=-10; w.t=6+Math.random()*10; } }
   K.mill.rotation.z+=dt*1.6; for(const b of K.birds){ b.a+=dt*0.15; b.g.position.set(80+Math.cos(b.a)*b.r,G+28+Math.sin(b.a*0.7)*2,70+Math.sin(b.a)*b.r); b.g.rotation.y=-b.a; b.g.rotation.z=Math.sin(t*2+b.r)*0.15; }
   K.flag.rotation.y=Math.sin(t*2.2)*0.25; if(K.clockBack>0){ K.clockBack-=dt; K.cOff-=dt*7; } const ct=(K.clock||0)+K.cOff; K.hands[0].rotation.z=-(ct/720)*Math.PI*2; K.hands[1].rotation.z=-(ct/60)*Math.PI*2;
   for(const s of K.swing){ const near=Math.hypot(me[0]-70.2,me[2]-54.5)<1.9&&me[1]<G+3; s.a=(s.a||0)+((near?1.25:0)-(s.a||0))*Math.min(1,dt*6); s.pv.rotation.y=(s.s?-1:1)*(s.a+(near?0:Math.sin(t*6)*0.05*Math.exp(-((t*1)%3)))); }
@@ -20436,20 +20478,21 @@ function wwWorkersBuild(K){ const root=K.root, G=WWC.G, wood=wM(0x6a4426), dk=wM
     for(let i=0;i<3;i++){ mb(T,0.7,1.5,0.6,wM(0x6a6a64),73.5,0.75,10.2+i*0.75); for(let j=0;j<3;j++)msph(T,0.04,gold,73.86,0.4+j*0.45,10.2+i*0.75); }
     { const b=grp(T,77,0,18.6); mb(b,3,0.1,0.6,wood,0,0.45,0); mb(b,3,0.6,0.1,wood,0,0.8,0.28); } { const b=grp(T,84.5,0,18.6); mb(b,3,0.1,0.6,wood,0,0.45,0); mb(b,3,0.6,0.1,wood,0,0.8,0.28); }
     wwSign(T,['SILVER CREEK','TOWN MAP · EST. 1871'],80.5,3.1,9.04,0,3.6,1.6,'#e8d8b0','#5a2a10'); wwSign(T,['TOWN NOTICES','Fence permits Tuesdays','Lost: one steer (ask Hank)'],86.96,2.2,15,-Math.PI/2,2.2,1.1,'#f2ead8','#3a1a0a'); }
+  for(const [x,z,hx,hz,h] of [[80.5,11.6,1.5,0.62,0.95],[75.5,13.6,0.8,0.5,1.1],[85.5,13.6,0.8,0.5,0.85],[73.5,10.95,0.35,1.1,1.5],[77,18.6,1.5,0.32,1.1],[84.5,18.6,1.5,0.32,1.1],[7.9,21.6,0.5,0.5,1.3]])wwCol(x,z,hx,hz,0,G,h);
   // the farmhouse: a stove with a pot, a table and chairs, a rug
   { const F=grp(root,0,G,0); mb(F,1,1,1,wM(0x2a2a2e),7.9,0.5,21.6); mcyl(F,0.06,0.06,2.4,wM(0x2a2a2e),7.9,2.2,21.6,6); mcyl(F,0.3,0.26,0.3,wM(0x4a4a50),8.1,1.15,21.6,10); K.pot=mcyl(F,0.27,0.27,0.03,wM(0xa0602a),8.1,1.31,21.6,10);
     wwTable(F,12.5,0,25,0xe8dcc0); for(const [dx,ry] of [[-1,-Math.PI/2],[1,Math.PI/2]])wwChair(F,12.5+dx,0,25,ry); mb(F,3,0.02,2,wM(0x8a2a2a),12.5,0.01,25); }
   // the barn: a pitchfork pile of hay is already there; a cart of hay outside
   wwWagon(root,20,33,Math.PI/2);
   // the people at work
-  K.work=WW_WORKERS.map(([n,lk,x,z,yo,ry,work,lines,sit,prop,path],i)=>{ const L=typeof lk==='number'?wwFolkLook(lk):Object.assign({},wwFolkLook(i),lk), a=odPerson(root,x,G+yo,z,ry,mxLook(L)); a.nm=n; a.lines=lines; a.work=work; a.sit=sit; a.wp=path||null; a.wi=1; a.pz=0; a.home=[x,G+yo,z,ry];
+  K.work=WW_WORKERS.map(([n,lk,x,z,yo,ry,work,lines,sit,prop,path],i)=>{ const L=typeof lk==='number'?wwFolkLook(lk,n):Object.assign({},wwFolkLook(i,n),lk), a=odPerson(root,x,G+yo,z,ry,mxLook(L)); a.nm=n; a.lines=lines; a.work=work; a.sit=sit; a.wp=path||null; a.wi=1; a.pz=0; a.home=[x,G+yo,z,ry];
     if(sit){ odSit(a); if(sit===1&&work!=='sulk')wwChair(root,x,G,z,ry); } if(prop)a.prop=wwProp(a,prop); K.speak.push(a); return a; });
   // chickens in the yard by the barn, and the barn cat
   K.hens=[0,1,2,3,4,5].map(i=>{ const M=animalModel('chicken',i%3?'white':'brown'); root.add(M.g); return {M,x:23+(i%3)*2,z:46+i*1.8,hd:i*1.3,t:i*0.7,go:false,ph:0,peck:0}; });
   { const M=petMesh({kind:'cat',breed:'mixed',size:1,col:['#d8883a','#f2e2c8','#1a1a1a'],pat:'belly',coat:'short',seed:7}); M.mat.userData.own=true; root.add(M.g); M.by=M.body.position.y;
     K.cat={M,x:73.8,z:96,wi:0,pause:3,sit:false,path:[[73.8,100],[73.8,46],[78,44],[88.4,44.5],[100,43],[108.5,43.2],[100,43],[88.4,46],[88.4,100],[84,105],[76,105]]}; M.g.position.set(73.8,G,96); }
   // the stagecoach starts at the station stop
-  const c=K.coach; c.i=3; c.x=86; c.z=108.6; c.ry=Math.PI/2; c.wait=6; c.hid=0; c.g.position.set(c.x,G,c.z); c.g.rotation.y=c.ry; K.vis=[]; }
+  const c=K.coach; c.i=3; c.x=86; c.z=108.6; c.ry=Math.PI/2; c.wait=6; c.hid=0; c.g.position.set(c.x,G,c.z); c.g.rotation.y=c.ry; K.vis=[]; WWCOL=null; }
 function wwProp(a,k){ const g=new THREE.Group(); a.R.armR.add(g); g.position.set(0,-0.68,-0.1); const m=wM;
   if(k==='pen')mb(g,0.03,0.03,0.25,m(0x1a1a1a),0,0,-0.05); if(k==='stamp'){ mb(g,0.12,0.14,0.12,m(0x5a2e14),0,0,0); mb(g,0.16,0.04,0.16,m(0x8a1a14),0,-0.08,0); }
   if(k==='paper'){ g.position.set(0.2,-0.66,-0.18); mb(g,0.6,0.42,0.02,m(0xf2ead8),0,0.05,0); }
@@ -20499,7 +20542,7 @@ function wwAnimalsTick(K,dt){ const G=WWC.G, t=K.t, me=pl.p;
   M.g.position.set(c.x,G,c.z); }
 // the stagecoach drives its route; it waits for anyone in its way, drops visitors off at the station and picks up folks who are leaving
 function wwCoachTick(K,dt){ const c=K.coach, G=WWC.G, me=pl.p, R=WW_ROUTE;
-  if(c.hid>0){ c.hid-=dt; c.g.visible=false; if(c.hid<=0){ c.i=1; c.x=R[0][0]; c.z=R[0][1]; c.ry=Math.PI/2; } return; }
+  if(c.hid>0){ c.hid-=dt; c.g.visible=false; if(c.col)c.col.y0=c.col.y1=-99; if(c.hid<=0){ c.i=1; c.x=R[0][0]; c.z=R[0][1]; c.ry=Math.PI/2; } return; }
   c.g.visible=true; let v=0;
   if(c.wait>0){ c.wait-=dt; const w=R[c.i-1]&&R[c.i-1][2]; if(w==='pick'&&K.vis.some(q=>q.st==='board')&&c.wait<0.2)c.wait=0.2; }
   else { const w=R[c.i], dx=w[0]-c.x, dz=w[1]-c.z, d=Math.hypot(dx,dz), fx=-Math.sin(c.ry), fz=-Math.cos(c.ry);
@@ -20507,13 +20550,13 @@ function wwCoachTick(K,dt){ const c=K.coach, G=WWC.G, me=pl.p, R=WW_ROUTE;
     const blocked=(!demo&&inWay(me))||K.vis.some(q=>inWay([q.a.g.position.x,q.a.g.position.y,q.a.g.position.z]));
     v=blocked?0:c.x>110||c.x<0?9:4; if(d<0.4){ c.i++; if(w[2])wwCoachStop(K,w[2]); if(c.i>=R.length){ c.hid=25+Math.random()*35; for(const q of K.vis)if(q.st==='ride'){ q.st='gone'; } return; } }
     else { const s=Math.min(d,v*dt); c.x+=dx/d*s; c.z+=dz/d*s; const ry=Math.atan2(-dx,-dz); c.ry+=(((ry-c.ry+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*3.2); } }
-  c.g.position.set(c.x,G,c.z); c.g.rotation.y=c.ry; c.ph+=dt*v*1.6; for(const M of c.horses)M.legs.forEach((l,i)=>l.rotation.x=(i===0||i===3?1:-1)*Math.sin(c.ph)*(v?0.5:0));
+  c.g.position.set(c.x,G,c.z); c.g.rotation.y=c.ry; if(c.col){ const o=c.col; o.c=Math.cos(c.ry); o.s=Math.sin(c.ry); o.x=c.x+Math.sin(c.ry)*-0.1; o.z=c.z+Math.cos(c.ry)*-0.1; o.y0=G; o.y1=G+3.2; } c.ph+=dt*v*1.6; for(const M of c.horses)M.legs.forEach((l,i)=>l.rotation.x=(i===0||i===3?1:-1)*Math.sin(c.ph)*(v?0.5:0));
   if(v>0&&Math.hypot(c.x-me[0],c.z-me[2])<25){ const st=Math.floor(c.ph/Math.PI); if(st!==c.clop){ c.clop=st; snd(()=>noise(800,0.04,0.035,'bandpass')); } } }
 function wwCoachStop(K,k){ const c=K.coach;
   if(k==='drop'){ c.wait=6; const n=K.vis.filter(q=>q.st!=='gone').length; if(n<4&&Math.random()<0.75)for(let j=0,m=1+(Math.random()<0.4?1:0);j<m;j++)wwVisitor(K,'in',j); }
   if(k==='ranch'){ c.wait=4; if(K.vis.filter(q=>q.st!=='gone').length<5&&Math.random()<0.6)wwVisitor(K,'out',0); }
   if(k==='pick'){ c.wait=K.vis.some(q=>q.st==='board'||q.st==='walk'&&q.dir==='out')?12:3; } }
-function wwVisitor(K,dir,j){ const G=WWC.G, V=WW_VISIT[Math.floor(Math.random()*WW_VISIT.length)], D=WW_DOORS[Math.floor(Math.random()*WW_DOORS.length)], L=wwFolkLook(25+Math.floor(Math.random()*40));
+function wwVisitor(K,dir,j){ const G=WWC.G, V=WW_VISIT[Math.floor(Math.random()*WW_VISIT.length)], D=WW_DOORS[Math.floor(Math.random()*WW_DOORS.length)], L=wwFolkLook(25+Math.floor(Math.random()*40),V[0]);
   let path, start; if(dir==='in'){ start=[85+j*1.2,110.6]; path=[[86,106.5],[D[0][0]<80?74.2:85.8,105.5],[D[0][0]<80?74.2:85.8,D[0][1]],D[0],D[1]]; if(D[0][1]>110)path=[D[0],D[1]]; }
   else { start=D[1]; path=[D[0],[D[0][0]<80?74.2:85.8,D[0][1]],[D[0][0]<80?74.2:85.8,105.5],[92,110.6]]; if(D[0][1]>110)path=[D[0],[92,110.6]]; }
   const a=odPerson(K.root,start[0],G,start[1],0,mxLook(L)); a.nm=V[0]; a.lines=[V[2],dir==='in'?'Just got off the stagecoach. Long, bumpy ride!':'Heading out on the stagecoach. So long, Silver Creek!']; a.role=V[1]; a.prop=wwProp(a,'suitcase'); K.speak.push(a);
