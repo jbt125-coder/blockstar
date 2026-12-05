@@ -20010,11 +20010,11 @@ function wwBuildTown(K){ const root=K.root, G=WWC.G, wood=wM(0x6a4426), dk=wM(0x
     { const p=grp(St,WWC.pump[0],0,WWC.pump[1]); mcyl(p,0.18,0.22,1.3,wM(0x3a5a4a),0,0.65,0,8); mb(p,0.12,0.12,0.6,wM(0x3a5a4a),0,1.25,-0.3); const h=mb(p,0.08,0.08,0.8,wM(0x2a2a2a),0,1.4,0.35); h.rotation.x=-0.5; K.pumpH=h; }
     K.trough=wwTrough(St,WWC.trough[0],WWC.trough[1],Math.PI/2); K.trough.children[1].visible=false; wwHitch(St,WWC.hitch[0],WWC.hitch[1]+0.9,Math.PI/2);
     { const b=grp(St,WWC.brush[0],0,WWC.brush[1]); mb(b,0.6,0.4,0.5,wM(0x6a4a2a),0,0.2,0); mb(b,0.35,0.08,0.15,wM(0xc8a060),0,0.45,0); }
-    wwFence(St,[[134,26],[152,26],[152,52],[134,52],[134,44]]); wwFence(St,[[134,34],[134,26]]); }
+    wwFence(root,[[134,26],[152,26],[152,52],[134,52],[134,44]]); wwFence(root,[[134,34],[134,26]]); }
   // the ranch: a windmill, cattle pens, a haystack
   { const R=grp(root,0,G,0), m=grp(R,WWC.mill[0],0,WWC.mill[1]); for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const l=mb(m,0.18,10,0.18,wM(0x8a8c94),a*0.9,5,b*0.9); l.rotation.z=a*0.08; l.rotation.x=-b*0.08; }
     mb(m,1.2,0.8,1.2,wM(0x6a6a70),0,10.3,0); K.mill=grp(m,0,10.4,-0.8); for(let i=0;i<12;i++){ const pv=grp(K.mill,0,0,0); pv.rotation.z=i*Math.PI/6; mb(pv,0.35,2.4,0.05,wM(0xd8d8d0),0,1.3,0); }
-    const tail=mb(m,0.05,1.2,1.8,wM(0xc8282a),0,10.4,1.3); wwFence(R,[[2,62],[28,62],[28,82],[2,82],[2,62]]); wwFence(R,[[22,44],[28,44],[28,58]]); mb(R,2.5,1.5,1.8,wM(0xe0c060),24,0.75,72);
+    const tail=mb(m,0.05,1.2,1.8,wM(0xc8282a),0,10.4,1.3); wwFence(root,[[2,62],[28,62],[28,82],[2,82],[2,62]]); wwFence(root,[[22,44],[28,44],[28,58]]); mb(R,2.5,1.5,1.8,wM(0xe0c060),24,0.75,72);
     K.cows=[0,1,2,3,4].map(i=>{ const M=animalModel('steer',['hereford','angus','longhorn','highland','hereford'][i]); R.add(M.g); return {M,x:6+i*4.5,z:66+(i%2)*8,hd:i,t:0,ph:0}; }); }
   // cactus, boulders and scrub across the desert (never on roads, buildings or the tracks)
   { const r=mulberry32(77); for(let n=0;n<90;n++){ const x=36+r()*122, z=2+r()*156; if(z>120&&z<143)continue; if(get(Math.floor(x),G-1,Math.floor(z))!==ID.sand||get(Math.floor(x),G,Math.floor(z))||get(Math.floor(x),G+1,Math.floor(z)))continue;
@@ -20030,7 +20030,6 @@ function wwBuildTown(K){ const root=K.root, G=WWC.G, wood=wM(0x6a4426), dk=wM(0x
     c.horses=[-0.6,0.6].map(s=>{ const M=animalModel('horse',s<0?'bay':'chestnut'); M.g.position.set(s,0,-2.4); c.g.add(M.g); return M; }); c.driver=odPerson(b,0,2.4,-1.9,0,mxLook(wwFolkLook(11))); odSit(c.driver); }
   // tumbleweeds, and hawks circling over town
   K.weeds=[0,1,2].map(i=>{ const m=wwWeed(i*31+5); root.add(m); return {m,x:-10,z:0,v:0,y:0,vy:0,t:i*7,ax:new THREE.Vector3(1,0,0),q:0,g:0,gt:0,sx:0}; });
-  K.birds=[0,1].map(i=>{ const g=grp(root,80,G+30,70); for(const s of [-1,1]){ const w=mb(g,1.2,0.06,0.35,wM(0x3a2a1a),s*0.6,0,0); w.rotation.z=-s*0.25; } mb(g,0.2,0.15,0.6,wM(0x3a2a1a),0,0,0); return {g,a:i*3,r:24+i*10}; });
   // mailboxes for the Mail Rider job
   K.mbox={}; for(const k in WW_MAIL){ const [n,[x,z]]=WW_MAIL[k]; const g=grp(root,x,G,z); mb(g,0.1,1.0,0.1,dk,0,0.5,0); mb(g,0.3,0.25,0.45,wM(0x2a4a8a),0,1.1,0); const fl=mb(g,0.04,0.2,0.04,wM(0xd8202a),0.17,1.2,0.1); const env=mb(g,0.5,0.32,0.04,wG(0xfff2c0),0,1.9,0); env.visible=false; K.mbox[k]={g,env}; } }
 // --- data
@@ -20053,7 +20052,7 @@ const WW_MAIL={hotel:['the Silver Creek Hotel',[71.6,95.6]],store:['Hutch\'s Gen
 const WW_ODD=[['odd_penny','👁️ The hotel clerk\'s eyes flashed blue.'],['odd_clock','🕰️ The town clock ran backwards.'],['odd_plink','🎹 The piano player knows exactly 4,096 songs.'],['odd_folk','🤖 A townsperson froze and said "bzzt".'],['odd_hum','🔊 A machine hums under the Hollister Ranch.']];
 const WW_STEPS=[['c1_arrive','Arrive in Silver Creek'],['c1_checkin','Check in at the hotel and get your room key'],['c1_room','Find Room 3 upstairs'],['c1_outfit','Pick a cowboy outfit at the wardrobe'],['c1_store','Visit the General Store'],
   ['c1_street','Walk up Main Street to the town clock'],['c1_saloon','Order a soda at the Dusty Spur'],['c1_sheriff','Meet the sheriff'],['c1_horse','Rent a horse at the Livery Stable'],['c1_ride','Ride out to the Hollister Ranch windmill'],['ch1','Tell the sheriff about your day']];
-const WW_CHAT=['Howdy, stranger! Lovely day for it.','The sarsaparilla at the Dusty Spur is the best in the territory.','Watch out for tumbleweeds. One knocked my hat clean off last Tuesday.','They say the old mine at Golden Gulch goes right through the mountain.',
+const WW_CHAT=['Howdy, stranger! Lovely day for it.','These mice! They chewed a hole clean through my good Sunday hat.','Mice in the flour, mice in the boots... I swear this town has more mice than people.','Mind the rattlers out past the bank. Hear a buzz, back away slow.','Gopher snakes are friends: they eat the mice. Rattlesnakes are NOT friends.','Did you meet Scout? Sits outside Hutch\'s every day. Best dog in the territory.','Hear that hooting at night? That\'s the barn owl. Best mouser in Silver Creek, after Tumbleweed.','The sarsaparilla at the Dusty Spur is the best in the territory.','Watch out for tumbleweeds. One knocked my hat clean off last Tuesday.','They say the old mine at Golden Gulch goes right through the mountain.',
   'The train only comes through a few times a day. Rockslide up the line.','Have you tried Mabel\'s rock candy? Mind your teeth!','My cousin swears she saw lights moving out in the desert last night.','Sheriff Boone\'s a good man. Grumpy before breakfast.',
   'Clem at the stable can calm any horse in the West.','The town clock\'s been a bit... odd lately.','Welcome to Silver Creek! Population 212 and a half. The half is a very small fellow.','Big Otto made the bell for the town hall. It goes "dong". He wanted "ding".'];
 // --- saving
@@ -20378,7 +20377,7 @@ function wwTick(dt){ const K=wwK; K.t+=dt; const t=K.t, play=!demo&&onWestern(),
     w.vy-=14*dt; w.y+=w.vy*dt; if(w.y<0){ w.y=0; w.vy=w.v>2.5&&Math.random()<0.7?0.8+Math.random()*w.v*0.9:0; }
     w.q+=w.v*dt*1.6; w.ax.set(1,Math.sin(w.q*0.7)*0.5,Math.sin(w.q*0.43)*0.6+w.sx*0.3).normalize(); w.m.rotateOnWorldAxis(w.ax,w.v*dt*1.9);
     w.m.position.set(w.x,G+0.48+w.y,w.z); if(w.z>112){ w.x=-10; w.t=6+Math.random()*10; } }
-  K.mill.rotation.z+=dt*1.6; for(const b of K.birds){ b.a+=dt*0.15; b.g.position.set(80+Math.cos(b.a)*b.r,G+28+Math.sin(b.a*0.7)*2,70+Math.sin(b.a)*b.r); b.g.rotation.y=-b.a; b.g.rotation.z=Math.sin(t*2+b.r)*0.15; }
+  K.mill.rotation.z+=dt*1.6;
   K.flag.rotation.y=Math.sin(t*2.2)*0.25; if(K.clockBack>0){ K.clockBack-=dt; K.cOff-=dt*7; } const ct=(K.clock||0)+K.cOff; K.hands[0].rotation.z=-(ct/720)*Math.PI*2; K.hands[1].rotation.z=-(ct/60)*Math.PI*2;
   for(const s of K.swing){ const near=Math.hypot(me[0]-70.2,me[2]-54.5)<1.9&&me[1]<G+3; s.a=(s.a||0)+((near?1.25:0)-(s.a||0))*Math.min(1,dt*6); s.pv.rotation.y=(s.s?-1:1)*(s.a+(near?0:Math.sin(t*6)*0.05*Math.exp(-((t*1)%3)))); }
   K.rockers.forEach((r,i)=>r.rotation.x=Math.sin(t*1.4+i)*0.07); if(K.pumpT>0){ K.pumpT-=dt; K.pumpH.rotation.x=-0.5+Math.sin(t*14)*0.4; }
@@ -20389,7 +20388,7 @@ function wwTick(dt){ const K=wwK; K.t+=dt; const t=K.t, play=!demo&&onWestern(),
   for(const k in K.mbox){ const e=K.mbox[k].env; if(e.visible){ e.rotation.y+=dt*2; e.position.y=1.9+Math.sin(t*3)*0.1; } }
   // Professor Plink plays the piano when you're in the saloon
   if(play&&wwIn('saloon')){ K.pianoT=(K.pianoT||0)-dt; if(K.pianoT<=0){ const M=[523,587,659,784,880,784,659,587,523,659,784,1047], n=(K.pn=(K.pn||0)+1); K.pianoT=0.32; const f=M[n%M.length]; snd(()=>{ tone('triangle',f,f,0.3,0.03); if(n%4===0)tone('triangle',f/2,f/2,0.6,0.025); }); } }
-  wwPeopleTick(K,dt); wwFolkTick(K,dt,play); wwWorkTick(K,dt); wwAnimalsTick(K,dt); wwVisitTick(K,dt);
+  wwPeopleTick(K,dt); wwFolkTick(K,dt,play); wwWorkTick(K,dt); wwAnimalsTick(K,dt); wwWildTick(K,dt); wwVisitTick(K,dt);
   if(play&&!K.cine){ K.clock=(K.clock||0)+dt;
     if(D.c1_checkin&&!D.c1_room&&wwIn('hotel')&&me[1]>G+4&&me[0]<55&&me[2]>87){ wwRoom(K); }
     if(D.c1_store&&!D.c1_street&&Math.hypot(me[0]-WWC.clock[0],me[2]-WWC.clock[1])<5&&me[1]<G+3)wwClockArrive(K);
@@ -20416,6 +20415,7 @@ function wwAction(){ const K=wwK; if(!K||!onWestern()||demo)return null; if(hwCv
   if(me[1]<G+3&&near(80.5,21.6,2.4))return {label:'🕰️ Read the clock\'s plaque',fn:()=>wwClockRead(K)};
   if(K.hz&&!K.ride&&near(K.hz.p[0],K.hz.p[2],2.3)&&Math.abs(K.hz.p[1]-me[1])<2)return {label:'🐴 Get on '+WW_HORSES[K.horse.k].n,fn:()=>{ if(K.bag.carrot>0)wwHorseMenu(K); else wwMount(K); }};
   if(K.hz&&near(WWC.brush[0],WWC.brush[1],1.8)&&Math.hypot(K.hz.p[0]-WWC.hitch[0],K.hz.p[2]-WWC.hitch[1])<4)return {label:'🪮 Brush '+WW_HORSES[K.horse.k].n,fn:()=>{ const k=K.horse.k; if(K.t-(K.brushT||-99)<20){ toast('🪮 '+WW_HORSES[k].n+' is already shiny! Try again in a little while.'); return; } K.brushT=K.t; K.bond[k]=Math.min(10,(K.bond[k]||0)+0.5); wwSave(); const a=K.hz; burst(a.p[0]-0.5,a.p[1]+1.4,a.p[2]-0.5,new THREE.Color(0xfff2a0),10); sfx('place'); toast('🪮 Brush brush brush. '+WW_HORSES[k].n+' leans into it happily. (+½ ❤️)'); }};
+  if(K.dog&&near(K.dog.x,K.dog.z,2)&&me[1]<G+3)return {label:'🐶 Pet Scout',fn:()=>{ const d=K.dog; d.wag=6; d.bark=0.3; burst(d.x-0.5,G+0.8,d.z-0.5,new THREE.Color(1,0.85,0.4),8); if(!K.found.scout){ K.found.scout=1; wwSave(); hwConvo([[null,'🐶 Scout thumps his tail on the boardwalk and leans his whole shaggy head into your hand.'],[null,'Everybody in Silver Creek knows Scout. He sits outside Hutch\'s store every day, hoping for scraps. Folks say he has the best nose in the territory... and that he\'d follow anyone to the ends of the earth for a good steak.']]); } else toast('🐶 Woof! Scout\'s tail is going a mile a minute.'); }};
   if(K.cat&&near(K.cat.x,K.cat.z,1.9)&&me[1]<G+3)return {label:'🐱 Pet Tumbleweed the barn cat',fn:()=>{ const c=K.cat; c.pause=Math.max(c.pause,5); burst(c.x-0.5,G+0.6,c.z-0.5,new THREE.Color(1,0.4,0.55),8); snd(()=>{ for(let i=0;i<6;i++)noise(120,0.25,0.05,'lowpass'); }); if(!K.found.cat){ K.found.cat=1; wwSave(); hwNote('🐱 Tumbleweed, the barn cat, purrs and bumps your hand. She belongs to everybody in Silver Creek, and nobody, and she likes it that way.'); } else toast('🐱 Purrrrr...'); }};
   let best=null, bd=1e9; for(const a of all){ const d=dist(a); if(d<(a.tr||3.2)&&d<bd){ bd=d; best=a; } }
   if(best)return {label:'💬 Talk to '+(best.nm==='Customer'?'the customer':best.nm),fn:()=>wwPersonTalk(K,best)};
@@ -20452,8 +20452,8 @@ const WW_WORKERS=[
   ['Rufus Bell',10,76.2,18.4,-0.27,0,'read',['Waiting to see the mayor about my fence. Been waiting since Tuesday.','The newspaper says it\'ll be sunny. It\'s always sunny. Great newspaper.'],2,'paper'],
   ['Opal Whitaker',13,59,99,-0.27,-Math.PI/2,'eat',['The hotel\'s flapjacks are the best in the territory!','I came for a week. That was three years ago.'],2],
   ['Horace Lindqvist',16,65.5,101.5,-0.27,Math.PI/2,'eat',['A traveling salesman. I sell buttons. Need any buttons?','Penny at the desk remembered my name before I said it. Odd.'],2],
-  ['Daisy Ruiz',{skin:'#c8946a',eyes:'#2a1a10',hair:'bun',hairC:'#141010',top:'long',topC:'#3a5a8a',bottom:'dress',bottomC:'#e8e2d8',shoes:'shoes',shoeC:'#1a1a1a'},64,95.5,0,0,'sweep',['Swept this lobby three times today. The desert keeps coming in!','Mind the dust bunnies. They\'re the only bunnies in Silver Creek.'],0,'broom',[[63,95.5],[66.5,95.5],[66.5,98],[63,98]]],
-  ['Ezra Cole',17,64,68.6,0,0,'browse',['Just looking, thanks! Do you think this hat makes me look taller?','They\'re out of pickles again. A tragedy.'],0,null,[[60.5,68.6],[65.5,68.6],[65.5,77.4],[60.5,77.4]]],
+  ['Daisy Ruiz',{skin:'#c8946a',eyes:'#2a1a10',hair:'bun',hairC:'#141010',top:'long',topC:'#3a5a8a',bottom:'dress',bottomC:'#e8e2d8',shoes:'shoes',shoeC:'#1a1a1a'},64,95.5,0,0,'sweep',['Swept this lobby three times today. The desert keeps coming in!','Mind the dust bunnies. They\'re the only bunnies in Silver Creek.','A mouse ran right over my broom this morning! I screamed so loud the train whistled back.'],0,'broom',[[63,95.5],[66.5,95.5],[66.5,98],[63,98]]],
+  ['Ezra Cole',17,64,68.6,0,0,'browse',['Just looking, thanks! Do you think this hat makes me look taller?','They\'re out of pickles again. A tragedy.','Mabel says mice got into the cracker barrel. I am not buying crackers this week.'],0,null,[[60.5,68.6],[65.5,68.6],[65.5,77.4],[60.5,77.4]]],
   ['Lefty McGraw',18,66.4,51.6,-0.27,-Math.PI/2,'think',['Shh! I\'m thinking. Checkers is a very serious game.','I\'ve been losing to Grandma Vee for forty years.'],1],
   ['Grandma Vee',{skin:'#d8a880',eyes:'#3a2a1a',hair:'bun',hairC:'#e8e8e0',top:'long',topC:'#7a3a5a',bottom:'dress',bottomC:'#3a2a3a',shoes:'shoes',shoeC:'#1a1a1a',glasses:'round'},68.6,51.6,-0.27,Math.PI/2,'think',['King me, Lefty. KING ME.','Forty years, never lost. I don\'t intend to start now.'],1],
   ['Clara Nichols',19,66.2,28.2,0,Math.PI/2,'wait',['Sending a telegram to my sister in Golden Gulch. Ten words or less!','Mr. Quill says the telegraph clicks at night with nobody sending. Spooky!'],0],
@@ -20463,8 +20463,8 @@ const WW_WORKERS=[
   ['Jasper Finch',21,93,63,0,0,'carry',['Jasper Finch, Roz\'s apprentice. These crates say ENERGY CELLS. They hum a little.','Roz says the blasters are totally harmless. They only zap targets and machines.'],0,'crate',[[93,63],[95.5,67.6]]],
   ['Mr. & Mrs. Pennywhistle',22,76,116,-0.27,0,'read',['Waiting for the next train. We\'re off to see the ocean!','The stationmaster says the train is always on time. Mostly.'],2,'paper'],
   ['Lucas Moreno',23,84,120,-0.27,0,'wait',['I missed the last train. I was buying rock candy. Worth it.'],2],
-  ['Sam Hollister',24,12.5,54.5,0,Math.PI/2,'fork',['Sam Hollister. I pitch the hay, Pa fixes the fences, Ma runs everything.','Something knocked over the feed bins last night. Weren\'t no coyote. Coyotes don\'t leave bolts behind.'],0,'fork'],
-  ['Mae Hollister',{skin:'#e0b090',eyes:'#3a2a1a',hair:'braids',hairC:'#8a4a1a',top:'long',topC:'#c87a2a',bottom:'dress',bottomC:'#e8dcc0',shoes:'boots',shoeC:'#3a2414'},9.2,21.6,0,Math.PI/2,'cook',['Mae Hollister. Stew\'s on! Wipe your boots.','Hank won\'t stop talking about that hum under the ranch. I\'m more worried about the missing steers.'],0,'spoon']];
+  ['Sam Hollister',24,12.5,54.5,0,Math.PI/2,'fork',['Sam Hollister. I pitch the hay, Pa fixes the fences, Ma runs everything.','Something knocked over the feed bins last night. Weren\'t no coyote. Coyotes don\'t leave bolts behind.','Mice in the grain bin again! Tumbleweed gets a few, and that barn owl gets more, but there\'s always another.'],0,'fork'],
+  ['Mae Hollister',{skin:'#e0b090',eyes:'#3a2a1a',hair:'braids',hairC:'#8a4a1a',top:'long',topC:'#c87a2a',bottom:'dress',bottomC:'#e8dcc0',shoes:'boots',shoeC:'#3a2414'},9.2,21.6,0,Math.PI/2,'cook',['Mae Hollister. Stew\'s on! Wipe your boots.','Hank won\'t stop talking about that hum under the ranch. I\'m more worried about the missing steers.','See a mouse in my kitchen, holler. See a gopher snake, leave it be: it eats the mice. See a rattler, RUN.'],0,'spoon']];
 const WW_VISIT=[['Bartholomew Quince','a traveling salesman','Fine afternoon! I sell the finest buttons west of anywhere.'],['Josephine Starr','a tourist from back East','My first time in the West! Is it always this dusty?'],['Cyrus Wainwright','a mining engineer','Off to Golden Gulch soon. They say the old mine goes right through the mountain.'],['Lila Brightwater','a photographer','I take pictures for the newspaper. Smile! ...Hold still for ten seconds.'],
   ['Ned Okonkwo','a cattle buyer','Here to buy steers from the Hollister Ranch. Though I hear they\'ve gone missing...'],['Prudence Gale','a schoolteacher','Visiting my cousin. Silver Creek is lovely! A bit... quiet.'],['Augustus Pike','Barnaby\'s uncle','Barnaby Pike\'s uncle! Has he dropped anyone\'s bags today?'],['Rosalind Vane','a traveling singer','I\'m singing at the Dusty Spur tonight, if Professor Plink knows my song.']];
 const WW_DOORS=[[[71.5,92.5],[67,92.5]],[[71.5,54.5],[68,54.5]],[[71.5,72],[67.5,72]],[[88.5,80],[92,80]],[[88.5,96],[92,96]],[[80,111.4],[80,114.5]],[[71.5,31],[68,31]]]; // outside, inside
@@ -20491,6 +20491,7 @@ function wwWorkersBuild(K){ const root=K.root, G=WWC.G, wood=wM(0x6a4426), dk=wM
   K.hens=[0,1,2,3,4,5].map(i=>{ const M=animalModel('chicken',i%3?'white':'brown'); root.add(M.g); return {M,x:23+(i%3)*2,z:46+i*1.8,hd:i*1.3,t:i*0.7,go:false,ph:0,peck:0}; });
   { const M=petMesh({kind:'cat',breed:'mixed',size:1,col:['#d8883a','#f2e2c8','#1a1a1a'],pat:'belly',coat:'short',seed:7}); M.mat.userData.own=true; root.add(M.g); M.by=M.body.position.y;
     K.cat={M,x:73.8,z:96,wi:0,pause:3,sit:false,path:[[73.8,100],[73.8,46],[78,44],[88.4,44.5],[100,43],[108.5,43.2],[100,43],[88.4,46],[88.4,100],[84,105],[76,105]]}; M.g.position.set(73.8,G,96); }
+  wwWildBuild(K);
   // the stagecoach starts at the station stop
   const c=K.coach; c.i=3; c.x=86; c.z=108.6; c.ry=Math.PI/2; c.wait=6; c.hid=0; c.g.position.set(c.x,G,c.z); c.g.rotation.y=c.ry; K.vis=[]; WWCOL=null; }
 function wwProp(a,k){ const g=new THREE.Group(); a.R.armR.add(g); g.position.set(0,-0.68,-0.1); const m=wM;
@@ -20536,6 +20537,7 @@ function wwAnimalsTick(K,dt){ const G=WWC.G, t=K.t, me=pl.p;
     if(h.go){ const nx=h.x-Math.sin(h.hd)*1.1*dt, nz=h.z-Math.cos(h.hd)*1.1*dt; if(nx>22.6&&nx<27.6&&nz>44.6&&nz<57.6){ h.x=nx; h.z=nz; h.ph+=dt*9; } else h.hd+=Math.PI*dt*2; }
     const M=h.M; M.g.position.set(h.x,G,h.z); M.g.rotation.y=h.hd; M.legs.forEach((l,i)=>l.rotation.x=h.go?(i?-1:1)*Math.sin(h.ph)*0.6:0); if(M.neck)M.neck.rotation.x=M.n0-(h.peck&&Math.sin(t*8+h.x)>0?0.9:0); }
   const c=K.cat; if(!c)return; const M=c.M;
+  if(wwCatHunt(K,c,dt)){ M.g.position.set(c.x,G,c.z); return; }
   if(c.pause>0){ c.pause-=dt; if(!c.sit&&c.pause>1.5){ c.sit=true; petSitPose(M); } M.legs.forEach(l=>l.rotation.x=0); if(M.tail)M.tail.rotation.y=Math.sin(t*2)*0.4; if(c.pause<=0&&c.sit){ c.sit=false; M.body.rotation.x=0; M.body.position.y=M.by; } }
   else { const w=c.path[c.wi], dx=w[0]-c.x, dz=w[1]-c.z, d=Math.hypot(dx,dz); if(d<0.2){ c.wi=(c.wi+1)%c.path.length; if(Math.random()<0.4)c.pause=3+Math.random()*6; }
     else { const s=Math.min(d,1.5*dt); c.x+=dx/d*s; c.z+=dz/d*s; const ry=Math.atan2(-dx,-dz); M.g.rotation.y+=(((ry-M.g.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI)*Math.min(1,dt*6); c.ph=(c.ph||0)+dt*10; M.legs.forEach((l,i)=>l.rotation.x=(i===0||i===3?1:-1)*Math.sin(c.ph)*0.5); } }
@@ -20567,6 +20569,117 @@ function wwVisitTick(K,dt){ const c=K.coach;
     else if(q.st==='board'){ odWalk(a,dt,false); const atStop=c.g.visible&&c.wait>0&&Math.hypot(c.x-92,c.z-108.6)<1; if(atStop){ q.st='ride'; } } }
   for(const q of K.vis)if(q.st==='gone'||q.st==='ride'){ if(q.a.g.parent){ const i=K.speak.indexOf(q.a); if(i>=0)K.speak.splice(i,1); K.root.remove(q.a.g); odFree(q.a.g); } }
   K.vis=K.vis.filter(q=>q.a.g.parent); }
+
+// --- wildlife: a barn owl over town, hawks out in the wild, mice, snakes (rattlesnakes bite; gopher snakes are harmless), and Scout the town dog.
+// Hunters (the owl, the hawks, Tumbleweed the cat) catch prey (mice and gopher snakes); caught prey comes back later somewhere in its zone.
+// Scout sits outside Hutch's store. A later chapter's quest: buy him a steak, and he joins you to find a lost boy and becomes the town hero.
+const WW_WILD={
+  mice:[[21.5,44.5,28,58],[115,29,131,45],[86.2,44,89.6,60],[42,46,51,80],[72,2,88,7],[86.2,62,89.6,72]], // zones x0,z0,x1,z1 (hen yard, stable, the east boardwalk, behind the saloon, behind the town hall)
+  gopher:[[20,2,27,30],[98,24,112,37],[40,4,58,22],[118,92,150,110]],
+  rattle:[[118,60,150,90],[120,95,150,110],[40,2,56,18]],
+  hawks:[[132,84,15],[46,14,13]], // circle centers and sizes, out over the desert
+  roost:[12,9.3,51]}; // the owl's perch on the barn roof (x, height above the ground, z)
+function wwWildBuild(K){ const root=K.root, G=WWC.G, r=Math.random;
+  const rnd=z=>[z[0]+r()*(z[2]-z[0]),z[1]+r()*(z[3]-z[1])];
+  // mice: a gray body, pink ears, a long tail
+  K.prey=[]; K.mice=[];
+  WW_WILD.mice.forEach((z,zi)=>{ for(let k=0;k<(zi<3?2:1);k++){ const g=grp(root,0,G,0), c=[0x8a8478,0x6a5a4a,0x9a8a70][(zi+k)%3]; mb(g,0.14,0.11,0.24,wM(c),0,0.07,0); mb(g,0.1,0.09,0.1,wM(c),0,0.09,-0.15);
+      for(const s of [-1,1])mb(g,0.05,0.05,0.015,wM(0xe8a0a8),s*0.04,0.15,-0.13); mb(g,0.02,0.02,0.02,wM(0x1a1a1a),0,0.08,-0.21); const tail=mb(g,0.015,0.015,0.26,wM(0xc8a0a0),0,0.05,0.24);
+      const [x,zz]=rnd(z), m={kind:'mouse',g,tail,x,z:zz,zone:z,hd:r()*6,t:r()*2,go:false,alive:true,back:0}; K.mice.push(m); K.prey.push(m); } });
+  // snakes: a chain of segments; rattlesnakes are tan with dark bands and a rattle, gopher snakes yellow with brown blotches
+  const snake=(kind,z)=>{ const g=grp(root,0,G,0), rat=kind==='rattle', a=wM(rat?0xb89a6a:0xd8b860), b=wM(rat?0x5a3e22:0x7a5a2a), segs=[];
+    for(let i=0;i<12;i++){ const w=0.13-Math.max(0,i-7)*0.018; segs.push(mb(g,w,0.1,0.22,i%3===1?b:a,0,0.05,0)); }
+    const head=grp(g,0,0,0); mb(head,0.15,0.08,0.2,a,0,0.05,-0.04); if(rat){ mb(head,0.17,0.06,0.08,b,0,0.07,0.02); } for(const s of [-1,1])mb(head,0.025,0.025,0.025,wM(0x101010),s*0.06,0.09,-0.08);
+    const tongue=mb(head,0.015,0.01,0.12,wM(0xd8202a),0,0.04,-0.18); let rattle=null; if(rat){ rattle=grp(g,0,0,0); for(let i=0;i<3;i++)mb(rattle,0.05-i*0.008,0.06-i*0.01,0.05,wM(0xe0d0a8),0,0.06,i*0.05); }
+    const [x,zz]=rnd(z), s={kind:kind==='rattle'?'rattle':'snake',g,segs,head,tongue,rattle,x,z:zz,zone:z,hd:r()*6,t:r()*3,go:false,ph:r()*6,alive:true,back:0,coil:0,cd:0,trail:[]};
+    for(let i=0;i<40;i++)s.trail.push([x,zz]); return s; };
+  K.snakes=[]; WW_WILD.gopher.forEach(z=>{ const s=snake('gopher',z); K.snakes.push(s); K.prey.push(s); }); WW_WILD.rattle.forEach(z=>K.snakes.push(snake('rattle',z)));
+  // hawks out in the wild, and the barn owl over town
+  const bird=(owl)=>{ const g=grp(root,0,G+20,0), sc=1; g.rotation.order='YXZ'; const back=wM(owl?0xd8a860:0x6a4a2a), belly=wM(owl?0xf6f0e4:0xd8c8a8), wings=[];
+    const b=mb(g,0.34*sc,0.3*sc,0.7*sc,back,0,0,0); mb(g,0.3*sc,0.2*sc,0.5*sc,belly,0,-0.08*sc,-0.05*sc);
+    const hd=grp(g,0,0.18*sc,-0.38*sc); mb(hd,0.3*sc,0.28*sc,0.28*sc,owl?wM(0xf6f0e4):back,0,0,0); if(owl){ mb(hd,0.26*sc,0.24*sc,0.03*sc,wM(0xfffaf0),0,0,-0.15*sc); for(const s of [-1,1])mb(hd,0.06*sc,0.06*sc,0.02*sc,wM(0x141010),s*0.07*sc,0.02*sc,-0.17*sc); }
+    else { for(const s of [-1,1])mb(hd,0.04,0.04,0.02,wM(0x141010),s*0.08,0.04,-0.15); } const bk=mb(hd,0.07*sc,0.08*sc,0.12*sc,wM(owl?0xe8d8b8:0xe8b830),0,-0.05*sc,-0.18*sc); bk.rotation.x=0.4;
+    mb(g,0.3*sc,0.06*sc,0.4*sc,back,0,0,0.5*sc); for(const s of [-1,1]){ const pv=grp(g,s*0.16*sc,0.05,0); const w=mb(pv,1.1*sc,0.05,0.42*sc,back,s*0.55*sc,0,0); mb(pv,0.9*sc,0.03,0.3*sc,belly,s*0.5*sc,-0.03,0.02); pv.userData.s=s; wings.push(pv); }
+    const feet=grp(g,0,-0.2*sc,0); for(const s of [-1,1])mb(feet,0.05,0.15,0.05,wM(0xc8a030),s*0.07,0,0); feet.visible=false; return {g,wings,feet,hd}; };
+  K.birds=[]; K.hawks=WW_WILD.hawks.map(([cx,cz,rr],i)=>Object.assign(bird(false),{cx,cz,r:rr,a:i*2,st:'soar',h:G+20+i*3,cd:12+r()*15,prey:null,x:cx,y:G+20,z:cz}));
+  K.owl=Object.assign(bird(true),{st:'perch',t:8,x:WW_WILD.roost[0],y:G+WW_WILD.roost[1],z:WW_WILD.roost[2],a:0,cd:20,prey:null,hoot:5});
+  // Scout, the town dog: he sits on the boardwalk outside Hutch's store and watches everyone go by
+  { const M=petMesh({kind:'dog',breed:'mixed',size:1.05,col:['#a8743a','#f2e2c8','#2a1a10'],pat:'belly',coat:'shaggy',ears:'flop',seed:11}); M.mat.userData.own=true; root.add(M.g); M.g.position.set(71.7,G,75.6); M.g.rotation.y=-Math.PI/2; petSitPose(M); M.by=M.body.position.y;
+    const n=mb(M.head,0.42,0.06,0.42,wM(0xc8202a),0,-0.2,-0.1); K.dog={M,x:71.7,z:75.6,wag:0,bark:6,look:0}; } }
+
+function wwWildTick(K,dt){ if(!K.prey)return; const G=WWC.G, t=K.t, me=pl.p, far=(x,z,d)=>Math.abs(x-me[0])>d||Math.abs(z-me[2])>d, play=!demo&&onWestern();
+  const respawn=p=>{ p.alive=false; p.g.visible=false; p.back=40+Math.random()*50; }, inZ=(z,x,zz)=>x>z[0]&&x<z[2]&&zz>z[1]&&zz<z[3];
+  // mice scurry in short dashes, freeze, and run from you
+  for(const m of K.mice){ if(!m.alive){ m.back-=dt; if(m.back<=0){ m.alive=true; m.g.visible=true; m.x=m.zone[0]+Math.random()*(m.zone[2]-m.zone[0]); m.z=m.zone[1]+Math.random()*(m.zone[3]-m.zone[1]); } continue; }
+    if(m.held)continue; const dm=Math.hypot(m.x-me[0],m.z-me[2]); m.t-=dt; if(dm<2.5&&play){ m.go=true; m.hd=Math.atan2(-(m.x-me[0]),-(m.z-me[2]))+Math.PI; m.t=Math.max(m.t,0.4); m.fast=1; }
+    else if(m.t<=0){ m.go=!m.go; m.t=m.go?0.2+Math.random()*0.7:0.6+Math.random()*2.5; if(m.go)m.hd+=(Math.random()-0.5)*3; m.fast=0; }
+    if(m.go){ const sp=m.fast?4.5:2.6, nx=m.x-Math.sin(m.hd)*sp*dt, nz=m.z-Math.cos(m.hd)*sp*dt; if(inZ(m.zone,nx,nz)){ m.x=nx; m.z=nz; } else { m.hd+=Math.PI*0.7; } }
+    m.g.position.set(m.x,G+(m.zone===WW_WILD.mice[1]?0:0),m.z); m.g.rotation.y=m.hd; m.tail.rotation.y=Math.sin(t*(m.go?20:3)+m.x)*0.4; }
+  // snakes slither along a trail; rattlesnakes coil, rattle and strike if you come too close
+  for(const s of K.snakes){ if(!s.alive){ s.back-=dt; if(s.back<=0){ s.alive=true; s.g.visible=true; s.x=s.zone[0]+Math.random()*(s.zone[2]-s.zone[0]); s.z=s.zone[1]+Math.random()*(s.zone[3]-s.zone[1]); s.trail.forEach(q=>{ q[0]=s.x; q[1]=s.z; }); } continue; }
+    if(s.held)continue; const ds=Math.hypot(s.x-me[0],s.z-me[2]), rat=s.kind==='rattle', riding=!!K.ride, low=me[1]<G+1.5;
+    if(far(s.x,s.z,60)){ continue; }
+    s.cd-=dt; let sp=0;
+    if(rat&&play&&low&&!riding&&ds<4.5){ // warning: coil up, face you, rattle
+      s.coil=Math.min(1,s.coil+dt*3); s.hd=Math.atan2(-(me[0]-s.x),-(me[2]-s.z)); if(!K.found.rattle){ K.found.rattle=1; wwSave(); hwNote('🐍 Bzzzzzzt! A rattlesnake, coiled and rattling its tail. That buzz means "back away slowly." Rattlesnakes are poisonous; give them plenty of room.'); }
+      s.rt=(s.rt||0)-dt; if(s.rt<=0){ s.rt=0.09; snd(()=>noise(5200,0.07,0.035*Math.max(0.2,1-ds/5),'highpass')); }
+      if(ds<1.6&&s.cd<=0){ s.cd=1.8; s.strike=0.35; snd(()=>noise(900,0.12,0.08,'bandpass')); if(ds<1.75){ const k=1/Math.max(0.3,ds); hurtPlayer(2,(me[0]-s.x)*k,(me[2]-s.z)*k,'a rattlesnake bite'); toast('🐍 Ouch! A rattlesnake bite! Back away!'); } } }
+    else { s.coil=Math.max(0,s.coil-dt*1.5); s.t-=dt; if(!rat&&ds<3&&play){ s.go=true; s.hd=Math.atan2(-(s.x-me[0]),-(s.z-me[2]))+Math.PI; s.t=Math.max(s.t,1); }
+      else if(s.t<=0){ s.go=Math.random()<0.5; s.t=s.go?2+Math.random()*4:3+Math.random()*6; s.hd+=(Math.random()-0.5)*2; }
+      if(s.go&&s.coil<0.05){ sp=rat?0.5:0.9; const hw=s.hd+Math.sin(s.ph*0.5)*0.7, nx=s.x-Math.sin(hw)*sp*dt, nz=s.z-Math.cos(hw)*sp*dt; if(inZ(s.zone,nx,nz)&&!get(Math.floor(nx),G,Math.floor(nz))){ s.x=nx; s.z=nz; } else s.hd+=Math.PI*dt*1.5; } }
+    if(sp>0){ s.ph+=dt*sp*4; for(let k=0;k<20;k++){ const l=s.trail[0], d=Math.hypot(s.x-l[0],s.z-l[1]); if(d<0.06)break; s.trail.unshift([l[0]+(s.x-l[0])/d*0.06,l[1]+(s.z-l[1])/d*0.06]); s.trail.pop(); } } // the body follows the path the head took, one step every 0.06
+    wwSnakePose(s,t,dt); }
+  // the hawks circle high over the desert, then dive on a mouse or a gopher snake and carry it off
+  for(const h of K.hawks){ if(far(h.cx,h.cz,140)){ continue; } h.cd-=dt; const flap=s=>h.wings.forEach(w=>w.rotation.z=w.userData.s*s);
+    if(h.st==='soar'){ h.a+=dt*0.35; const tx=h.cx+Math.cos(h.a)*h.r, tz=h.cz+Math.sin(h.a)*h.r; h.x+=(tx-h.x)*Math.min(1,dt*2); h.z+=(tz-h.z)*Math.min(1,dt*2); h.y+=(h.h-h.y)*Math.min(1,dt*0.8); h.g.rotation.set(0,-h.a,0.35); flap(Math.sin(t*2+h.cx)*0.08-0.05);
+      if(h.cd<=0){ h.cd=6; const p=K.prey.filter(q=>q.alive&&!q.held&&Math.hypot(q.x-h.cx,q.z-h.cz)<h.r+14).sort(()=>Math.random()-0.5)[0]; if(p){ h.prey=p; h.st='dive'; snd(()=>{ tone('sawtooth',1800,1200,0.5,0.025); }); } } }
+    else if(h.st==='dive'){ const p=h.prey; if(!p.alive||p.held&&p.held!==h){ h.st='climb'; continue; } const dx=p.x-h.x, dy=G+0.25-h.y, dz=p.z-h.z, d=Math.hypot(dx,dy,dz), sp=16; h.feet.visible=d<5;
+      if(d<0.5){ p.held=h; h.st='climb'; h.feet.visible=true; } else { h.x+=dx/d*Math.min(d,sp*dt); h.y+=dy/d*Math.min(d,sp*dt); h.z+=dz/d*Math.min(d,sp*dt); } h.g.rotation.set(Math.atan2(-dy,Math.hypot(dx,dz))*-0.9,Math.atan2(-dx,-dz),0); flap(d<4?-0.9:0.5); }
+    else if(h.st==='climb'){ h.y+=dt*4; h.z+=(h.cz-h.z)*dt*0.3; h.x+=(h.cx+h.r-h.x)*dt*0.3; h.g.rotation.set(0.25,h.g.rotation.y,0); flap(Math.sin(t*12)*0.7); if(h.prey&&h.prey.held===h){ h.prey.g.position.set(h.x,h.y-0.35,h.z); }
+      if(h.y>=h.h){ if(h.prey&&h.prey.held===h){ h.prey.held=null; respawn(h.prey); } h.prey=null; h.feet.visible=false; h.st='soar'; h.cd=25+Math.random()*30; h.a=Math.atan2(h.z-h.cz,h.x-h.cx); } }
+    h.g.position.set(h.x,h.y,h.z); }
+  // the barn owl: rests on the barn roof, then glides in big loops over town and swoops on mice
+  { const o=K.owl, flap=s=>o.wings.forEach(w=>w.rotation.z=w.userData.s*s); o.cd-=dt; o.hoot-=dt;
+    if(o.hoot<=0){ o.hoot=14+Math.random()*16; if(!far(o.x,o.z,40))snd(()=>{ tone('sine',420,400,0.35,0.05); tone('sine',400,360,0.5,0.045,0.45); }); }
+    if(o.st==='perch'){ o.t-=dt; o.x=WW_WILD.roost[0]; o.y=G+WW_WILD.roost[1]+0.15; o.z=WW_WILD.roost[2]; o.g.rotation.set(1.15,Math.PI/2+Math.sin(t*0.4)*0.3,0); o.hd.rotation.x=-1.15; o.hd.rotation.y=Math.sin(t*0.7)*1.3; flap(-1.4); o.feet.visible=false; /* sitting up on the ridge, head swiveling */ if(o.t<=0){ o.st='fly'; o.a=Math.PI; } }
+    else if(o.st==='fly'){ o.a+=dt*0.16; const tx=68+Math.cos(o.a)*42, tz=62+Math.sin(o.a)*38, ty=G+17+Math.sin(o.a*2)*2; o.x+=(tx-o.x)*Math.min(1,dt*1.2); o.y+=(ty-o.y)*Math.min(1,dt*1.2); o.z+=(tz-o.z)*Math.min(1,dt*1.2);
+      o.g.rotation.set(0,Math.atan2(-(tx-o.x),-(tz-o.z)),0.2); o.hd.rotation.set(0,0,0); flap(Math.sin(t*3.5)*0.35);
+      if(o.cd<=0){ o.cd=8; const p=K.mice.filter(q=>q.alive&&!q.held&&Math.hypot(q.x-o.x,q.z-o.z)<22).sort(()=>Math.random()-0.5)[0]; if(p){ o.prey=p; o.st='dive'; } }
+      if(o.a>Math.PI*3.2){ o.st='home'; } }
+    else if(o.st==='dive'){ const p=o.prey; if(!p.alive||p.held&&p.held!==o){ o.st='fly'; } else { const dx=p.x-o.x, dy=G+0.25-o.y, dz=p.z-o.z, d=Math.hypot(dx,dy,dz); o.feet.visible=d<4;
+        if(d<0.45){ p.held=o; o.st='home'; } else { const s=Math.min(d,11*dt); o.x+=dx/d*s; o.y+=dy/d*s; o.z+=dz/d*s; } o.g.rotation.set(0.5,Math.atan2(-dx,-dz),0); flap(d<3?-1:0.2); } }
+    else if(o.st==='home'){ const [rx,ry,rz]=WW_WILD.roost, dx=rx-o.x, dy=G+ry-o.y, dz=rz-o.z, d=Math.hypot(dx,dy,dz); if(o.prey&&o.prey.held===o)o.prey.g.position.set(o.x,o.y-0.3,o.z);
+      if(d<0.4){ if(o.prey&&o.prey.held===o){ o.prey.held=null; respawn(o.prey); } o.prey=null; o.feet.visible=false; o.st='perch'; o.t=20+Math.random()*30; o.cd=30; }
+      else { const s=Math.min(d,7*dt); o.x+=dx/d*s; o.y+=dy/d*s; o.z+=dz/d*s; o.g.rotation.set(0,Math.atan2(-dx,-dz),0); flap(Math.sin(t*9)*0.6); } }
+    o.g.position.set(o.x,o.y,o.z); }
+  // Scout wags when you come close, looks your way, and gives a happy woof now and then
+  { const d=K.dog, M=d.M, dd=Math.hypot(d.x-me[0],d.z-me[2]); d.wag=Math.max(0,d.wag-dt); const happy=dd<5||d.wag>0;
+    if(M.tail)M.tail.rotation.y=Math.sin(t*(happy?16:3))*(happy?0.7:0.25); const want=dd<7?Math.atan2(-(me[0]-d.x),-(me[2]-d.z))-M.g.rotation.y:Math.sin(t*0.3)*0.6;
+    M.head.rotation.y+=(Math.max(-1,Math.min(1,((want+Math.PI*3)%(Math.PI*2))-Math.PI))-M.head.rotation.y)*Math.min(1,dt*4); d.bark-=dt;
+    if(d.bark<=0){ d.bark=12+Math.random()*20; if(dd<14)snd(()=>{ tone('square',320,220,0.09,0.05); tone('square',340,230,0.09,0.05,0.18); }); } } }
+
+function wwSnakePose(s,t,dt){ const G=WWC.G, c=s.coil, n=s.segs.length;
+  if(s.strike>0)s.strike-=dt;
+  for(let i=0;i<n;i++){ const seg=s.segs[i]; let x,z,y=0.05,ry;
+    // along the trail, with a side-to-side wave, or wound into a coil
+    const q=s.trail[Math.min(s.trail.length-1,i*3)], q2=s.trail[Math.min(s.trail.length-1,i*3+3)];
+    const tx=q[0], tz=q[1], dir=Math.atan2(-(q[0]-q2[0]),-(q[1]-q2[1]))||s.hd;
+    const a=i*0.75, rr=0.06+i*0.028, cx=s.x+Math.sin(s.hd)*0.25, cz=s.z+Math.cos(s.hd)*0.25, kx=cx+Math.cos(a)*rr, kz=cz+Math.sin(a)*rr;
+    x=tx*(1-c)+kx*c; z=tz*(1-c)+kz*c; y=0.05+(c>0.5&&i<3?0.12*(3-i)*c:0); ry=dir*(1-c)+(-a)*c;
+    seg.position.set(x-s.x,y,z-s.z); seg.rotation.y=ry; }
+  const lunge=s.strike>0?Math.sin((0.35-s.strike)/0.35*Math.PI)*0.6:0;
+  s.head.position.set(-Math.sin(s.hd)*(0.18+lunge),0.02+c*0.4,-Math.cos(s.hd)*(0.18+lunge)); s.head.rotation.y=s.hd; s.tongue.visible=Math.sin(t*7+s.ph)>0.6;
+  if(s.rattle){ const L=s.segs[n-1].position; s.rattle.position.set(L.x,L.y+c*0.35,L.z); s.rattle.rotation.set(-c*1.2+(c>0.3?Math.sin(t*60)*0.15:0),s.segs[n-1].rotation.y,0); }
+  s.g.position.set(s.x,G,s.z); }
+
+// the cat hunts too: a mouse or a gopher snake close by gets stalked, chased and pounced on
+function wwCatHunt(K,c,dt){ if(!K.prey)return false; const M=c.M;
+  if(!c.hunt){ c.hc=(c.hc||0)-dt; if(c.hc>0)return false; c.hc=1.5; const p=K.prey.find(q=>q.alive&&!q.held&&Math.hypot(q.x-c.x,q.z-c.z)<7&&Math.abs(q.g.position.y-WWC.G)<0.5); if(!p)return false; c.hunt=p; c.ht=10; if(c.sit){ c.sit=false; M.body.rotation.x=0; M.body.position.y=M.by; } c.pause=0; }
+  const p=c.hunt; c.ht-=dt; if(!p.alive||p.held||c.ht<=0){ c.hunt=null; c.hc=8; return false; }
+  const dx=p.x-c.x, dz=p.z-c.z, d=Math.hypot(dx,dz), sp=d>3?1.2:4.2; // creep up, then rush
+  if(d<0.35){ p.held=c; p.alive=false; p.g.visible=false; p.held=null; p.back=40+Math.random()*50; c.hunt=null; c.hc=25; c.pause=6; burst(c.x-0.5,WWC.G+0.4,c.z-0.5,new THREE.Color(0.9,0.85,0.7),5); return false; }
+  const s=Math.min(d,sp*dt); c.x+=dx/d*s; c.z+=dz/d*s; M.g.rotation.y=Math.atan2(-dx,-dz); c.ph=(c.ph||0)+dt*(sp>2?18:6); M.legs.forEach((l,i)=>l.rotation.x=(i===0||i===3?1:-1)*Math.sin(c.ph)*0.6); M.body.position.y=M.by-(sp<2?0.06:0);
+  return true; }
 
 // ================= PETS =================
 // Make a cat or a dog at the Pet Shop and it follows you everywhere, through portals too (one at a time). Tap it to say Sit,
