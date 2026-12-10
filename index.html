@@ -2760,7 +2760,8 @@ function dirBackAttach(k){ dirBackClear(); const w=k?costumeFor(k).weapon:'fists
   else if(w==='bow'){ const b=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.03,4,16,Math.PI),wd); b.rotation.z=-Math.PI/2; g.add(b); mb(g,0.01,1.0,0.01,mm(0xf2f2e8),0,0,0); }
   else if(w==='hammer'){ mb(g,0.06,1.0,0.06,wd,0,0,0); mb(g,0.24,0.2,0.4,mm(0x8a8a90),0,0.48,0); }
   else if(w==='blaster'){ mb(g,0.14,0.18,0.5,mm(0x2a2a30),0,0,0); mb(g,0.08,0.2,0.1,mm(0x1a1a1e),0,-0.14,0.12); } }
-function openDemo(){ if(document.pointerLockElement)document.exitPointerLock(); paused=true; mp3Load().then(ok=>{ if(ok&&$('dmMp3'))$('dmMp3').textContent=mp3Name; });
+function dmSyncFilmLen(){ let ch=false; for(const s of dmCfg.scenes){ const c=isFilm(s)&&OD_CH[s.act]; if(c&&s.secs!==c.secs){ s.secs=c.secs; ch=true; } } if(ch)saveDemo(); }
+function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.exitPointerLock(); paused=true; mp3Load().then(ok=>{ if(ok&&$('dmMp3'))$('dmMp3').textContent=mp3Name; });
   const sel=(T,k,i,v)=>'<select data-i="'+i+'" data-k="'+k+'">'+Object.entries(T).map(([a,b])=>'<option value="'+a+'"'+(a===v?' selected':'')+'>'+b+'</option>').join('')+'</select>';
   const tot=dmCfg.scenes.reduce((a,s)=>a+s.secs,0);
   let h='<h2>🎬 Demo Mode</h2><div class="say">Line up your scenes, pick a song, then press <b>▶ Play demo</b>. The game plays by itself so you can record it. To stop, tap the screen and press ■ Stop, or press Esc.</div>'+
@@ -2780,7 +2781,7 @@ function openDemo(){ if(document.pointerLockElement)document.exitPointerLock(); 
       s.act==='ride'?'<label>Story'+sel(DM_RSTORY,'rstory',i,s.rstory)+'</label><label>Horse'+sel(DM_HORSE,'horse',i,s.horse)+'</label><label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label>':
       s.act==='city'?'<label>City'+sel(Object.assign({},DM_CITY,...CITY_PLACES.map(k=>({[k]:PLACES[k].icon+' '+PLACES[k].name}))),'dcity',i,s.dcity)+'</label><label>Which city'+sel(DM_DSRC,'dsrc',i,s.dsrc)+'</label>':
       (s.act==='wonder'?'<label>Wonder'+sel(DM_WON,'wonder',i,s.wonder)+'</label><label>Monsters'+sel(DM_WMON,'wmon',i,s.wmon)+'</label>':'')+'<label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label><label>Land'+sel(DM_LAND,'land',i,s.land)+'</label>')+
-    (s.act==='stadium'||s.act==='fire'||s.act==='ride'||s.act==='drag'||s.act==='thanks'||isFilm(s)||s.act==='petshop'||s.act==='petranch'||s.act==='liberty'||s.act==='tajmahal'||s.act==='earthdec'||s.act==='kaiju1'?'':'<label>Camera'+sel(DM_CAM,'cam',i,s.cam)+'</label>')+'<label>Color look'+sel(DM_FXS,'fx',i,s.fx)+'</label><label>Seconds<input type="number" min="3" max="300" data-i="'+i+'" data-k="secs" value="'+s.secs+'"></label></div>'+
+    (s.act==='stadium'||s.act==='fire'||s.act==='ride'||s.act==='drag'||s.act==='thanks'||isFilm(s)||s.act==='petshop'||s.act==='petranch'||s.act==='liberty'||s.act==='tajmahal'||s.act==='earthdec'||s.act==='kaiju1'?'':'<label>Camera'+sel(DM_CAM,'cam',i,s.cam)+'</label>')+'<label>Color look'+sel(DM_FXS,'fx',i,s.fx)+'</label>'+(isFilm(s)?'<label>Length<div class="fx" style="padding:9px 2px">'+s.secs+' s, the whole chapter</div></label>':'<label>Seconds<input type="number" min="3" max="300" data-i="'+i+'" data-k="secs" value="'+s.secs+'"></label>')+'</div>'+
     '<label class="dmCapL">Caption (leave blank for none)<input maxlength="80" data-i="'+i+'" data-k="cap" value="'+esc(s.cap)+'" placeholder="Words that fade in at the bottom"></label></div>'; });
   h+='<div class="row"><button class="mbtn gray" id="dmAdd">＋ Add a scene</button><button class="mbtn gray" id="dmReset">↺ Example scenes</button></div><div class="row"><button class="mbtn gold" id="dmOdyssey">🏛️ Load the whole Odyssey (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMatrix">💊 Load the whole Matrix (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRocky">🥊 Load the whole Rocky (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBlade">🌃 Load the whole Blade Runner (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmElf">🎄 Load the whole Elf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBeowulf">🛡️ Load the whole Beowulf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRomeo">🌹 Load the whole Romeo and Juliet (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMagnus">🌺 Load the whole Magnus PI (10 chapters)</button></div>';
   h+='<h3>🎵 Song</h3><div class="chips">'+[['none','🔇 No music'],['tune','🎹 Built-in tune'],['mp3','📁 My song file'],['yt','▶️ YouTube link']].map(([k,l])=>'<div class="chip'+(mus.src===k?' on':'')+'" data-src="'+k+'">'+l+'</div>').join('')+'</div>';
@@ -2871,7 +2872,7 @@ function updateWeather(dt){ if(!wxPts)return; const P=wxPts.geometry.attributes.
     a[o]=x; a[o+1]=y; a[o+2]=z; if(rain){ a[o+3]=x; a[o+4]=y-0.7; a[o+5]=z; } }
   P.needsUpdate=true; }
 // --- run the show
-function demoStart(){ if(document.pointerLockElement)document.exitPointerLock(); saveNow(); musicStop();
+function demoStart(){ dmSyncFilmLen(); if(document.pointerLockElement)document.exitPointerLock(); saveNow(); musicStop();
   $('mbox').classList.remove('wide'); $('modal').style.display='none';
   demo={i:-1,t:0,st:0,user:false,idle:0,lookT:0,sc:null,phase:'',fade:0,was:{mobsOn,weapon},cam:null,pil:{}}; // demo is set first so nothing it does gets saved
   if(drive)exitVehicle(true,true); if(titleOn)hideTitle(); mobsOn=false; clearEntities(); clearCityLife(); clearInteriorLife();
@@ -13752,7 +13753,7 @@ OD_CH.wf8={secs:64,sky:'day',mood:'feast',init(S){ const K=wfK, G=WFC.G; wfHeroK
     // the gifts on show: a golden helmet on a stand and a heap of gold rings
     S.gh=grp(S.grp,99.7,G+1,33.2); mb(S.gh,0.12,1.1,0.12,mm(0x5a3a1e),0,0.55,0); { const h=new THREE.Mesh(new THREE.SphereGeometry(0.34,12,8,0,Math.PI*2,0,Math.PI/2),glowM(0xffd23a)); h.position.y=1.12; h.scale.set(1,0.85,1); S.gh.add(h); mb(S.gh,0.7,0.08,0.7,mm(0xc8a030),0,1.12,0); mb(S.gh,0.08,0.3,0.06,mm(0xc8a030),0,1.0,-0.33); }
     for(let i=0;i<9;i++){ const r=new THREE.Mesh(new THREE.TorusGeometry(0.13,0.04,6,12),glowM(0xffd23a)); r.position.set(99.7+(i%3-1)*0.28,G+1.05+Math.floor(i/3)*0.06,35.9+((i*7)%3-1)*0.2); r.rotation.x=Math.PI/2; S.grp.add(r); }
-    S.torc=new THREE.Mesh(new THREE.TorusGeometry(0.3,0.05,6,16),glowM(0xffd23a)); S.torc.rotation.x=Math.PI/2; S.torc.position.y=1.45; rig.torso.add(S.torc); S.bits.push(S.torc); S.torc.visible=false;
+    S.torc=new THREE.Mesh(new THREE.TorusGeometry(0.3,0.05,6,16),glowM(0xffd23a)); S.torc.rotation.x=Math.PI/2-0.55; S.torc.position.set(0,1.27,0); msph(S.torc,0.08,glowM(0xffd23a),0,-0.3,0); /* resting on his shoulders behind, hanging low on his chest in front, with a pendant */ rig.torso.add(S.torc); S.bits.push(S.torc); S.torc.visible=false;
     // the longship home, with the Geats who came with him rowing
     S.ship=wfShip(S.grp,'#2a4a8a','#f2c230'); S.ship.g.visible=false; S.crew=wfCrew(S,S.ship,5,2);
     S.gth=grp(S.grp,38,G,160.6); mb(S.gth,1.4,0.6,1.2,mm(0x9a9aa0),0,0.3,0); mb(S.gth,1.4,2.2,0.25,mm(0x9a9aa0),0,1.1,0.5); mb(S.gth,1.2,0.12,1.0,mm(0x2a4a8a),0,0.64,0);
