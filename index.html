@@ -13211,6 +13211,22 @@ function wfFlockTick(K,dt){ const G=WFC.G; for(const A of K.flock){ const p=A.p;
         if(Math.abs(ny-hereY)>1.05||get(nx|0,ny-1,nz|0)===ID.water||(ny===hereY&&solidAt(nx|0,ny,nz|0))){ A.tgt=null; A.wait=0.5; } else { p[0]=nx; p[2]=nz; A.h=Math.atan2(-dx,-dz); A.ph+=dt*9; A.legs.forEach((l,i)=>l.rotation.x=Math.sin(A.ph+(i%3?0:Math.PI))*0.5); A.hd.rotation.x=0; } } }
     const gy=standY(p[0]|0,p[2]|0); p[1]+=(gy-p[1])*Math.min(1,dt*8); A.g.position.set(p[0],p[1],p[2]); A.g.rotation.y=A.h;
     A.bleat-=dt; if(A.bleat<=0){ A.bleat=6+Math.random()*10; if(!demo&&Math.hypot(pl.p[0]-p[0],pl.p[2]-p[2])<6){ npcSay(A,A.kind==='sheep'?'Baaa!':'Meeeh!'); A.bubT=1.6; snd(()=>tone('sawtooth',A.kind==='sheep'?420:520,360,0.4,0.03)); } } } }
+// Beowulf's own hall in Geatland: shields, crossed swords and axes, and bear and wolf skins hung on the walls
+function wfWallShield(par,x,y,z,ry,col,stripe){ const g=grp(par,x,y,z,ry); const d=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,0.06,18),mm(col)); d.rotation.x=Math.PI/2; g.add(d); const r=new THREE.Mesh(new THREE.TorusGeometry(0.55,0.035,4,20),mm(0x5a3a1a)); g.add(r);
+  mb(g,1.04,0.12,0.02,mm(stripe),0,0,-0.04); mb(g,0.12,1.04,0.02,mm(stripe),0,0,-0.045); msph(g,0.12,mm(0x9aa0a8),0,0,-0.07); return g; }
+function wfWallBlades(par,x,y,z,ry,kind){ const g=grp(par,x,y,z,ry); for(const s of[-1,1]){ const b=grp(g,0,0,-0.02); b.rotation.z=s*0.75;
+    if(kind==='axe'){ mb(b,0.07,1.6,0.05,mm(0x6a4424),0,0,0); mb(b,0.42,0.36,0.04,mm(0xc8ccd2),s*0.2,0.62,-0.01); }
+    else { mb(b,0.08,1.25,0.03,mm(0xd8dce4),0,0.2,0); mb(b,0.34,0.07,0.07,mm(0xc8a030),0,-0.45,0); mb(b,0.07,0.26,0.07,mm(0x5a3a1a),0,-0.62,0); msph(b,0.06,mm(0xc8a030),0,-0.77,0); } } return g; }
+function wfPelt(par,x,y,z,ry,col){ const g=grp(par,x,y,z,ry), m=mm(col), dk=mm(shadeHex('#'+col.toString(16).padStart(6,'0'),0.7)); mb(g,1.3,1.6,0.05,m,0,0,0); mb(g,0.9,1.1,0.06,dk,0,0,-0.01);
+  for(const [sx,sy] of [[-1,1],[1,1],[-1,-1],[1,-1]]){ const l=mb(g,0.3,0.6,0.04,m,sx*0.82,sy*0.62,0.005); l.rotation.z=-sx*sy*0.55; }
+  const hd=grp(g,0,1.0,-0.02); mb(hd,0.5,0.42,0.06,m,0,0,0); for(const s of[-1,1]){ mb(hd,0.12,0.14,0.05,dk,s*0.18,0.24,0); msph(hd,0.04,mm(0x111111),s*0.1,0.02,-0.04); } mb(hd,0.16,0.12,0.06,mm(0x2a1a10),0,-0.14,-0.02);
+  const tl=mb(g,0.16,0.5,0.04,m,0,-1.0,0.005); tl.rotation.z=0.25; return g; }
+function wfGeatHallDeco(root){ const G=WFC.G, H1=WFC.ghall, back=H1.z1-0.06, wl=H1.x0+1.06, wr=H1.x1-0.06; // the inner faces of the back wall and the two side walls
+  wfWallBlades(root,38,G+3.1,back,0,'sword'); wfWallShield(root,38,G+3.1,back-0.06,0,0x2a4a8a,0xf2c230); // the king's shield over crossed swords, above the throne
+  wfPelt(root,33.4,G+2.4,back,0,0x6a4a2a); wfPelt(root,42.6,G+2.4,back,0,0x8a8a86); // a bear skin and a wolf skin either side
+  wfWallBlades(root,29.6,G+2.6,back,0,'axe'); wfWallBlades(root,46.4,G+2.6,back,0,'axe');
+  [[152.6,'shield',0xc81a1a],[155,'pelt',0x6a4a2a],[157.4,'shield',0xd8a020],[159.8,'blades']].forEach(([z,k,c],i)=>{ for(const [x,ry] of [[wl,-Math.PI/2],[wr,Math.PI/2]]){ const cc=ry>0&&c?[0x2a5a9a,0x7a5a3a,0xf2e8d0][i%3]:c;
+    if(k==='shield')wfWallShield(root,x,G+2.4,z,ry,cc,0xf2e8d0); else if(k==='pelt')wfPelt(root,x,G+2.3,z,ry,ry>0?0x8a8a86:cc); else wfWallBlades(root,x,G+2.5,z,ry,ry>0?'axe':'sword'); } }); }
 function buildWfLife(){ clearWfLife(); if(!demo){ wfRoadRepair(); wfBackDoors((x,y,z,id)=>setBlock(x,y,z,id),(x,y,z)=>inB(x,y,z)?get(x,y,z):-1); } const root=new THREE.Group(); scene.add(root); const G=WFC.G, sv=wfLoad();
   const K=wfK={root,t:0,speak:[],walkers:[],gold:[],sets:{},trees:[],glory:Math.max(0,Math.min(100,+sv.glory||0)),done:Object.assign({feast:false,grendel:false,mother:false,sail:false,dragon:false},sv.done||{}),goldGot:Array.isArray(sv.gold)?sv.gold:[]};
   K.fl=wfFlames(root); const H0=WFC.hall;
@@ -13240,7 +13256,7 @@ function buildWfLife(){ clearWfLife(); if(!demo){ wfRoadRepair(); wfBackDoors((x
     K.chest=grp(root,cx+12,cy-3.5,cz+3,-Math.PI/2); mb(K.chest,1.4,0.8,0.9,mm(0x6a4424),0,0.4,0); K.lid=grp(K.chest,0,0.8,0.45); mb(K.lid,1.4,0.3,0.9,mm(0x5a3a1e),0,0.15,-0.45); for(let i=0;i<10;i++)msph(K.chest,0.1,glowM(0xffd23a),-0.5+Math.random(),0.8,-0.3+Math.random()*0.6);
     for(let i=0;i<8;i++){ const c=msph(root,0.25,glowM([0x3adcff,0x5affc8,0x8a8aff][i%3]),cx-12+i*3.4,cy-3.6+Math.random()*0.6,cz+(i%2?-6:6)); c.scale.set(1,2.4,1); } }
   // Geatland: Wiglaf at Beowulf's hall, and the Dragon's Mountain (smoke, a sleeping dragon and the stolen... no, the waiting golden cup)
-  K.wiglaf=wfP(root,'wiglaf',38.5,G,146.6,Math.PI,{shield:0xd8a020,stripe:0x2a6a3a,sword:true}); K.speak.push(K.wiglaf);
+  K.wiglaf=wfP(root,'wiglaf',38.5,G,146.6,Math.PI,{shield:0xd8a020,stripe:0x2a6a3a,sword:true}); wfGeatHallDeco(root); K.speak.push(K.wiglaf);
   { const C=WFC.cave; K.dr=Object.assign(wfDragon(root),{ph:0,st:'sleep',hp:80,p:[C.c[0],G+1.6,C.c[1]+4],h:Math.PI*0.8,fireT:3,biteT:0,a:0}); K.dr.g.scale.setScalar(0.62);
     K.cup=grp(root,120.5,wfFloorY(120,180),180.5); mcyl(K.cup,0.12,0.08,0.3,glowM(0xffd23a),0,0.32,0,10); mcyl(K.cup,0.03,0.03,0.2,mm(0xc8a030),0,0.12,0,6); mcyl(K.cup,0.12,0.12,0.03,mm(0xc8a030),0,0.02,0,10); }
   // gold rings to find
@@ -13776,7 +13792,7 @@ OD_CH.wf8={secs:64,sky:'day',mood:'feast',init(S){ const K=wfK, G=WFC.G; wfHeroK
     if(t<38.6)return [port?[108.2,SY+2.7,93.6]:[108.6,SY+2.6,94.2],[111,SY+2.6,96.2],8]; if(t<46.4){ const sp=S.ship.g.position; return [[sp.x+(port?9:12),SY+(port?8:9),sp.z-8],[sp.x,SY+1,sp.z],9]; }
     // a slow floating shot circling Beowulf on the shore of his homeland, then circling the old king on his throne
     if(t<51){ const a=-0.4+(t-46.4)*0.16, r=4.6-(t-46.4)*0.12; return [[38+Math.sin(a)*r,G+2.4+(t-46.4)*0.12,140-Math.cos(a)*r],[38,G+1.5,140],10]; }
-    if(t<60){ const a=-1.15+(t-51)*0.25, r=(port?3.6:2.3)-(t-51)*0.05; return [[38+Math.sin(a)*r,G+1.9+Math.sin((t-51)*0.35)*0.4,160.6-Math.cos(a)*r],[38,G+1.25,160.6],11]; }
+    if(t<60){ const u=(t-51)/9, a=-1.15+(t-51)*0.25, r=(port?5.2:4.6)-u*(port?1.7:2.2), h=G+2.6-u*0.7; return [[38+Math.sin(a)*r,h+Math.sin((t-51)*0.35)*0.25,160.6-Math.cos(a)*r],[38,G+2.0-u*0.6,160.9],11]; } // it opens wide on the decorated wall, then drifts in close to the old king
     return [[82,G+2.6,143.2],[128,G+24,180],12]; } };
 // ---------- 9. THE DRAGON AWAKENS ----------
 OD_CH.wf9={secs:52,sky:'day',mood:'hero',init(S){ const K=wfK, G=WFC.G; wfHeroKit(S,{old:true}); S.th=wfP(S.grp,'thief',92,G,150,0); S.cup=grp(S.grp,120.5,wfFloorY(120,180),180.5); mcyl(S.cup,0.12,0.08,0.3,glowM(0xffd23a),0,0.32,0,10); mcyl(S.cup,0.12,0.12,0.03,mm(0xc8a030),0,0.02,0,10);
