@@ -20848,9 +20848,11 @@ function generateRoamer(s){ seed=s; world=new Uint8Array(N); meta=new Uint8Array
 // and two big rocket engines. The front is -z. Used by the title sequence, the flight game and the demo movie.
 function srRoamerModel(par){ const g=new THREE.Group(); par.add(g); const M=c=>sjM(c), body=M(0xf2ead6), dk=M(0x3a3e48), chrome=M(0xc8ccd4), gl=sjG(0x2a3a5a);
   mb(g,3.6,2.8,8.6,body,0,1.7,0.6); mb(g,3.6,1.9,2.2,body,0,1.15,-4.6); mb(g,3.6,0.95,1.9,body,0,2.62,-4.3); // the body, the cab and the bunk over the cab
-  const ws=mb(g,3.3,1.0,0.12,gl,0,1.55,-5.72); ws.rotation.x=-0.25; mb(g,3.64,0.22,11.2,M(0x7a3a12),0,1.0,-0.1); mb(g,3.64,0.22,11.2,M(0xe07a20),0,1.25,-0.1); mb(g,3.64,0.16,11.2,M(0xf2b830),0,1.47,-0.1);
-  for(const s of [-1,1]){ for(const z of [-1.8,0.6,3]){ mb(g,0.06,0.7,1.5,dk,s*1.82,2.3,z); mb(g,0.07,0.5,1.3,sjG(z===0.6?0xffd890:0x8ab8e0),s*1.83,2.3,z); } mb(g,0.1,0.6,0.5,sjG(0xfff4c0),s*1.2,1.0,-5.72); }
-  mb(g,0.06,1.9,0.9,M(0xd8d0bc),1.83,1.5,-2.8); mb(g,3.9,0.3,0.3,chrome,0,0.35,-5.8); mb(g,3.9,0.3,0.3,chrome,0,0.35,5.0); mb(g,0.9,0.4,0.05,sjG(0xf2d030),0,0.7,5.17);
+  { const w=grp(g,0,1.6,-5.7); mb(w,3.46,1.16,0.08,dk,0,0,-0.05); mb(w,3.2,0.94,0.06,sjG(0x8ccbf0),0,0.02,-0.1); for(const [x,r] of [[-0.9,0.6],[-0.55,0.6],[0.8,0.6]])mb(w,x===-0.55?0.08:0.2,0.9,0.02,sjG(0xe8f6ff),x,0.02,-0.14).rotation.z=r; // the windshield, with a shine
+    mb(w,0.08,1.0,0.08,dk,0,0.02,-0.12); for(const s of [-1,1]){ const wp=mb(w,1.2,0.05,0.04,dk,s*0.75,-0.36,-0.15); wp.rotation.z=s*0.18; }
+    const b=grp(g,0,2.64,-5.25); mb(b,2.7,0.56,0.08,dk,0,0,-0.05); mb(b,2.5,0.4,0.06,sjG(0x8ccbf0),0,0,-0.1); mb(b,0.14,0.36,0.02,sjG(0xe8f6ff),-0.8,0,-0.14).rotation.z=0.6; } // the window in the bunk over the cab mb(g,3.64,0.22,11.2,M(0x7a3a12),0,1.0,-0.1); mb(g,3.64,0.22,11.2,M(0xe07a20),0,1.25,-0.1); mb(g,3.64,0.16,11.2,M(0xf2b830),0,1.47,-0.1);
+  for(const s of [-1,1]){ for(const z of [-1.8,0.6,3]){ mb(g,0.06,0.7,1.5,dk,s*1.82,2.3,z); mb(g,0.07,0.5,1.3,sjG(z===0.6?0xffd890:0x8ab8e0),s*1.83,2.3,z); } mb(g,0.5,0.34,0.1,sjG(0xfff4c0),s*1.2,0.8,-5.74); }
+  mb(g,0.06,1.9,0.9,M(0xd8d0bc),1.83,1.5,-2.8); mb(g,3.9,0.3,0.3,chrome,0,0.35,-5.8); mb(g,3.9,0.3,0.3,chrome,0,0.35,5.0); { const pt=hwSignTex(['BLK STR'],'#f2d030','#1a2a6a',256,112); hwPlane(g,pt,0,0.72,4.97,0,1.0,0.44,true); hwPlane(g,pt,0,0.66,-5.76,Math.PI,0.9,0.4,true); }
   const wheels=[]; for(const [x,z] of [[-1.95,-3.8],[1.95,-3.8],[-1.95,3.2],[1.95,3.2]]){ const w=mcyl(g,0.55,0.55,0.4,M(0x1a1a1e),x,0.3,z,16), o=-Math.sign(x); w.rotation.z=PI2; // sits just outside the body's side, so the faces never overlap
     mcyl(w,0.24,0.24,0.1,chrome,0,o*0.32,0,12); mb(w,0.76,0.05,0.1,M(0x8a8e96),0,o*0.285,0); mb(w,0.1,0.05,0.76,M(0x8a8e96),0,o*0.285,0); wheels.push(w); } // hub and spokes stand clear of the tire's face, so they don't flicker from far away
  
@@ -20873,12 +20875,12 @@ function srDread(par){ const g=new THREE.Group(); par.add(g); const M=c=>sjM(c),
   { const b=grp(g,0,15,90); mb(b,22,14,34,lt,0,6,0); mb(b,16,4,26,dk,0,15,0); mb(b,20,1.6,0.3,win,0,9,-17.2); mb(b,18,1.2,0.3,win,0,5.5,-17.2); mcyl(b,4,1,2,M(0xc8ccd4),6,19,6,12); for(const s of [-1,1])mcyl(b,0.3,0.3,8,dk,s*6,20,-6,6); }
   for(let i=0,z=100;z<L-70;i++,z+=40){ const s=grp(g,0,0,z+20), t=i%5; mb(s,46,26,39.4,i%2?hull:lt,0,0,0); mb(s,46.4,1.4,39.6,red,0,4,0); mb(s,40,0.8,39.8,dk,0,13.2,0);
     if(t===0){ for(const x of [-12,0,12]){ const tu=grp(s,x,13.5,0); mb(tu,6,3,6,dk,0,1.5,0); for(const k of [-1,1])mcyl(tu,0.5,0.5,9,M(0x2a2e36),k*1.3,2.2,-6,6).rotation.x=PI2; } }
-    else if(t===1){ for(const sd of [-1,1]){ mb(s,0.4,10,24,blue,sd*23.1,-4,0); mb(s,0.6,0.8,26,org,sd*23.2,2,0); } mb(s,30,0.4,24,blue,0,-13.1,0); }
-    else if(t===2){ for(const sd of [-1,1])for(let r=0;r<4;r++)for(let c=0;c<6;c++)if((r*7+c*3+i)%5)mb(s,0.3,1.2,3.2,win,sd*23.1,-9+r*4.2,-15+c*6); }
-    else if(t===3){ for(const sd of [-1,1]){ for(let c=0;c<4;c++){ mcyl(s,1.4,1.4,39,dk,sd*(18-c*3),13.8,0,8).rotation.x=PI2; } mb(s,0.4,5,30,org,sd*23.1,-6,0); } }
+    else if(t===1){ for(const sd of [-1,1]){ mb(s,0.4,8,24,blue,sd*23.1,-1.5,0); mb(s,0.6,0.8,26,org,sd*23.2,2,0); } mb(s,30,0.4,24,blue,0,-13.1,0); }
+    else if(t===2){ for(const sd of [-1,1])for(let r=0;r<4;r++)for(let c=0;c<6;c++)if((r*7+c*3+i)%5)mb(s,0.3,1.2,3.2,win,sd*23.1,[-4.4,-0.8,6.4,10][r],-15+c*6); } // windows stay above the signs and off the red stripe
+    else if(t===3){ for(const sd of [-1,1]){ for(let c=0;c<4;c++){ mcyl(s,1.4,1.4,39,dk,sd*(18-c*3),13.8,0,8).rotation.x=PI2; } mb(s,0.4,5,30,org,sd*23.1,-1.5,0); } }
     else { for(const sd of [-1,1])mb(s,0.3,6,34,sjG(0x9ad8f0),sd*23.1,-2,0); mb(s,10,4,30,lt,0,15,0); }
-    if(i%2===0){ const sg=SR_SIGNS[(i/2)%SR_SIGNS.length]; for(const sd of [-1,1])hwPlane(s,hwSignTex(sg,'#f2d030','#1a1a1a',512,sg.length>1?192:128),sd*23.3,-10,0,sd*PI2,18,sg.length>1?6.6:4.4,true); } }
-  { const s=grp(g,0,0,140); for(const sd of [-1,1])hwPlane(s,hwSignTex(['MEGA-DREADNOUGHT'],'#353a44','#f2f2f2',1024,128),sd*23.35,6,0,sd*PI2,52,6.5,true); }
+    if(i%2===0){ const sg=SR_SIGNS[(i/2)%SR_SIGNS.length]; for(const sd of [-1,1]){ const pm=hwPlane(s,hwSignTex(sg,'#f2d030','#1a1a1a',512,sg.length>1?192:128),sd*24.6,-10,0,sd*PI2,18,sg.length>1?6.6:4.4,true); mb(s,0.8,(sg.length>1?6.6:4.4)+0.6,18.6,dk,sd*23.6,-10,0); } } } // each sign hangs on a dark backing board, well clear of the hull's panels
+  { const s=grp(g,0,0,140); for(const sd of [-1,1])hwPlane(s,hwSignTex(['MEGA-DREADNOUGHT'],'#353a44','#f2f2f2',1024,128),sd*24.6,6,0,sd*PI2,52,6.5,true); }
   { const t=grp(g,0,0,L-35); mb(t,54,32,70,dk,0,0,0); for(const [x,y] of [[-16,-8],[0,-8],[16,-8],[-16,8],[0,8],[16,8]]){ mcyl(t,7,8.5,10,lt,x,y,38,16).rotation.x=PI2; const e=new THREE.Mesh(new THREE.CircleGeometry(6.4,18),sjG(0xbfe8ff)); e.position.set(x,y,43.2); t.add(e); }
     const m=new THREE.SpriteMaterial({map:sjGlowTex(150,210,255),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}); m.userData.own=true; const sp=new THREE.Sprite(m); sp.scale.set(110,70,1); sp.position.set(0,0,52); t.add(sp); g.userData.glow=sp; }
   return g; }
@@ -20920,7 +20922,7 @@ function srSnarlfPose(S,dt,mv){ S.t+=dt; const t=S.t, m=S.mode, sw=mv?Math.sin(S
   S.head.rotation.set(0,0,0); S.jaw.rotation.x=0; S.g.rotation.z=0; S.body.rotation.set(0,0,0); for(const e of S.ears)e.rotation.z=Math.sin(t*3+e.position.x)*0.08+(mv?Math.sin(S.ph)*0.15:0);
   if(m==='eat'){ S.armR.rotation.set(1.85+Math.sin(t*9)*0.2,0,-0.3); S.jaw.rotation.x=-0.3-Math.sin(t*9)*0.2; }
   else if(m==='sniff'){ S.head.rotation.x=0.15+Math.sin(t*14)*0.06; S.head.rotation.y=Math.sin(t*1.7)*0.5; S.nose.scale.setScalar(1+Math.abs(Math.sin(t*14))*0.25); }
-  else if(m==='shock'){ S.jaw.rotation.x=-0.45; S.armL.rotation.set(2.6,0,-0.3); S.armR.rotation.set(2.6,0,0.3); for(const e of S.ears)e.rotation.z=e.position.x>0?-1.2:1.2; }
+  else if(m==='shock'){ S.jaw.rotation.x=-0.45; S.armL.rotation.set(2.95,0,-0.55); S.armR.rotation.set(2.95,0,0.55); for(const e of S.ears)e.rotation.z=e.position.x>0?-1.2:1.2; }
   else if(m==='sit'){ S.legL.rotation.x=S.legR.rotation.x=1.45; S.body.position.y=0.55; S.armL.rotation.x=S.armR.rotation.x=0.9; }
   else if(m==='sleep'){ S.g.rotation.z=PI2; S.body.position.y=0.8; S.jaw.rotation.x=-0.12-Math.sin(t*1.5)*0.08; }
   else if(m==='dance'){ S.armL.rotation.set(2.6+Math.sin(t*10)*0.5,0,-0.4); S.armR.rotation.set(2.6-Math.sin(t*10)*0.5,0,0.4); S.body.rotation.z=Math.sin(t*5)*0.15; S.legL.rotation.x=Math.sin(t*10)*0.4; S.legR.rotation.x=-S.legL.rotation.x; }
@@ -21380,8 +21382,19 @@ function srThemeTick(T,C){ try{ if(AC.state!=='running'){ if(!T.asked){ T.asked=
       const k=AC.createOscillator(), kg=AC.createGain(); k.frequency.setValueAtTime(130,t); k.frequency.exponentialRampToValueAtTime(45,t+0.15); kg.gain.setValueAtTime(lb%2?0.0001:0.3,t); kg.gain.exponentialRampToValueAtTime(0.001,t+0.2); k.connect(kg); kg.connect(T.out); k.start(t); k.stop(t+0.22);
       if(lb%2===1){ const s=AC.createBufferSource(), len=AC.sampleRate*0.12, bf=AC.createBuffer(1,len,AC.sampleRate), d=bf.getChannelData(0); for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len); s.buffer=bf; const sg=AC.createGain(); sg.gain.value=0.12; s.connect(sg); sg.connect(T.out); s.start(t); }
       for(const [st,m,d] of SR_MEL){ if(st<lb||st>=lb+1)continue; const tt=t+(st-lb)*SR_BEAT; srNote(T,'square',m,tt,d*SR_BEAT*0.92,0.05,2600); srNote(T,'triangle',m+12,tt,d*SR_BEAT*0.8,0.025,3000); } }
-    else { if(b%4===0)srNote(T,'sawtooth',36,t,SR_BEAT*1.6,0.13,500); if(b%4===2)srNote(T,'sawtooth',37,t,SR_BEAT*1.6,0.13,500); if(b%8===0)for(const m of [48,51,55])srNote(T,'sawtooth',m,t,SR_BEAT*6,0.02,700);
-      if(b%16===12&&u>25){ for(let i=0;i<4;i++){ const o=srNote(T,'sawtooth',58-i,t+i*SR_BEAT*0.5,i===3?SR_BEAT*1.6:SR_BEAT*0.45,0.06,1200); if(i===3){ o.frequency.setValueAtTime(sjHz(55),t+1.5*SR_BEAT); o.frequency.linearRampToValueAtTime(sjHz(53),t+3*SR_BEAT); } } } } } }catch(e){} }
+    else { srDreadBeat(T,b,t,Math.min(1,(u-19)/29.5)); if(b%16===12&&u>25&&u<44)srDreadSlide(T,t); } } }catch(e){} }
+function srDreadBeat(T,b,t,k){ const B=SR_BEAT, cut=450+900*k;
+  if(b%4===0)srNote(T,'sawtooth',36,t,B*1.6,0.11+0.08*k,cut); if(b%4===2)srNote(T,'sawtooth',37,t,B*1.6,0.11+0.08*k,cut);
+  if(k>0.55&&b%2===1)srNote(T,'sawtooth',b%4===1?36:37,t,B*0.5,0.05+0.07*k,cut);
+  if(b%8===0){ for(const m of [48,51,55])srNote(T,'sawtooth',m,t,B*7.5,0.018+0.03*k,700+1500*k); if(k>0.35)for(const m of [60,63])srNote(T,'sawtooth',m,t,B*7.5,0.01+0.024*k,900+1500*k); }
+  if(k>0.15&&b%4===0)srNote(T,'square',58+Math.floor(k*14),t,B*3.8,0.015+0.03*k,1400+1200*k); // a line that climbs a step at a time
+  if(k>0.25&&b%2===0){ const o=AC.createOscillator(), g=AC.createGain(); o.frequency.setValueAtTime(72,t); o.frequency.exponentialRampToValueAtTime(38,t+0.35); g.gain.setValueAtTime(0.12+0.22*k,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.45); o.connect(g); g.connect(T.out); o.start(t); o.stop(t+0.5); }
+  if(k>0.8){ const s=AC.createBufferSource(), len=AC.sampleRate*0.1, bf=AC.createBuffer(1,len,AC.sampleRate), d=bf.getChannelData(0); for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len); s.buffer=bf; const g=AC.createGain(); g.gain.value=0.04+0.4*(k-0.8); s.connect(g); g.connect(T.out); s.start(t); } }
+function srDreadSlide(T,t){ for(let i=0;i<4;i++){ const o=srNote(T,'sawtooth',58-i,t+i*SR_BEAT*0.5,i===3?SR_BEAT*1.6:SR_BEAT*0.45,0.06,1200); if(i===3){ o.frequency.setValueAtTime(sjHz(55),t+1.5*SR_BEAT); o.frequency.linearRampToValueAtTime(sjHz(53),t+3*SR_BEAT); } } }
+// the movie's own Dreadnought score (the theme stops before the ship arrives): start, tick with k each frame, end with a big hit
+function srDreadStart(){ const T=srThemeStart(); if(T){ T.next=null; T.b=0; } return T; }
+function srDreadTick(T,k){ try{ if(AC.state!=='running'){ AC.resume().catch(()=>{}); return; } const now=AC.currentTime; if(T.next===null)T.next=now+0.05; while(T.next<now+0.4){ srDreadBeat(T,T.b,T.next,k); T.b++; T.next+=SR_BEAT; } }catch(e){} }
+function srDreadEnd(T){ if(!T||!AC)return; try{ const t=AC.currentTime+0.03; for(const m of [36,48,51,55,60,63])srNote(T,'sawtooth',m,t,2.4,0.05,1800); const o=AC.createOscillator(), g=AC.createGain(); o.frequency.setValueAtTime(60,t); o.frequency.exponentialRampToValueAtTime(28,t+1.2); g.gain.setValueAtTime(0.45,t); g.gain.exponentialRampToValueAtTime(0.001,t+1.6); o.connect(g); g.connect(T.out); o.start(t); o.stop(t+1.7); }catch(e){} setTimeout(()=>srThemeStop(T),2600); }
 function srThemeStop(T){ if(!T||!AC)return; try{ const now=AC.currentTime; T.out.gain.cancelScheduledValues(now); T.out.gain.setTargetAtTime(0.0001,now,0.3); setTimeout(()=>{ try{ T.out.disconnect(); }catch(e){} },1600); }catch(e){} }
 // ================= STAR ROAMER: VERDANIA PRIME (Chapter 2, The Princess and the Shield) =================
 // The royal planet. The Star Roamer lands on the Royal Landing Platform (south). North of it: the Royal Gardens (the
@@ -21599,8 +21612,9 @@ function vpBuild(K){ const r=K.root, G=VPC.G, M=c=>sjM(c), L=c=>sjG(c), gold=M(0
   { const [x,z]=VPC.proj, g=grp(r,x,G,z); mcyl(g,0.9,1.1,0.9,dk,0,0.45,0,14); mcyl(g,0.6,0.6,0.1,L(0x6ad8ff),0,0.95,0,14); for(let i=0;i<3;i++){ const a=i/3*Math.PI*2; mb(g,0.12,0.6,0.12,M(0xe0702a),Math.cos(a)*0.8,1.1,Math.sin(a)*0.8); } K.proj=g; }
   { const [x,z]=VPC.btn, g=grp(r,x+0.3,G,z); mb(g,0.3,1.4,0.8,dk,0,0.7,0); K.btn=mb(g,0.12,0.5,0.5,M(0xe03a3a),-0.2,1.1,0); }
   // signs pointing the way
-  hwPlane(r,hwSignTex(['▲ PALACE','◀ WEDDING LAWN   WATERFALL ▶'],'#f4f0e6','#2a6a4a',512,128),61.2,G+2,94.4,0,3.2,0.8);
-  mcyl(r,0.06,0.06,2,dk,61.2,G+1,94.5,6); act(61.5,94.5,1.6,'🪧 Read the sign',()=>toast('🪧 "Welcome to Verdania Prime. Home of the oldest waterfall in the system (it is also the only one). Please do not feed the hedges."'));
+  mb(r,3.34,0.92,0.06,M(0x2a6a4a),61.2,G+2,94.4); hwPlane(r,hwSignTex(['▲ PALACE','◀ WEDDING LAWN   WATERFALL ▶'],'#f4f0e6','#2a6a4a',512,128),61.2,G+2,94.45,0,3.2,0.8); // one face for each side, so neither reads backwards
+  hwPlane(r,hwSignTex(['▼ LANDING PLATFORM','◀ WATERFALL   WEDDING LAWN ▶'],'#f4f0e6','#2a6a4a',512,128),61.2,G+2,94.35,Math.PI,3.2,0.8);
+  for(const sx of [-1.74,1.74])mcyl(r,0.06,0.06,2.4,dk,61.2+sx,G+1.2,94.4,6); act(61.5,94.5,1.6,'🪧 Read the sign',()=>toast('🪧 "Welcome to Verdania Prime. Home of the oldest waterfall in the system (it is also the only one). Please do not feed the hedges."'));
   // the fountain, the throne, the pond: small things to poke at
   act(VPC.fountain[0],VPC.fountain[1],6,'🪙 Toss a coin in the fountain',()=>{ if(coins<1){ toast('🪙 You have no coins to toss. The fountain looks disappointed.'); return; } coins--; updateHUD(); sfx('coin'); burst(VPC.fountain[0]-0.5,G+0.5,VPC.fountain[1]-0.5,new THREE.Color(1,0.85,0.3),10); K.found.wish=(K.found.wish||0)+1; srSave(); toast(['🪙 Plink! You wish for a quiet day. The universe laughs politely.','🪙 Plink! A fish in the fountain catches the coin and swims off with it.','🪙 Plink! You wish Snarlf would stop eating the steering wheel. The fountain says "no promises".'][(K.found.wish-1)%3]); });
   act(64.5,17.6,2.2,'👑 Look at the throne',()=>toast('👑 The Throne of Verdania. Carved from one giant crystal. There is a cushion on it that says "PROPERTY OF THE QUEEN. VESPERA, GET OFF."'));
@@ -21861,10 +21875,17 @@ function srDemoSetup(sc,P){ if(drive)exitVehicle(true,true); for(const v of free
   S.pl=srPlanet(S.grp,170); S.pl.visible=false; K.comScr.material.map=sjTxt(['COMMS','NO NEW MESSAGES'],'#1a0a0a','#ffb080',384,128); K.comScr.material.needsUpdate=true;
   srSnarlfPlace(K,'copilot'); K.cruise=8; for(const c of clouds)c.visible=false;
   pl.p=[31.5,SRC.G,90]; yaw=0; pitch=0; Object.assign(P,{hs:0}); demo.puppet=true; setFly(false,false); demo.cam=null; model.visible=false; }
-function srDemoClear(){ const S=srFilm; if(!S)return; srFilm=null; if(srK){ for(const p of S.speak.slice())if(p.bub&&p.g)odBubOff(p.g,p); if(S.rex){ const i=srK.speak.indexOf(S.rex); if(i>=0)srK.speak.splice(i,1); } srK.root.remove(S.grp); } odFree(S.grp); if(S.theme)srThemeStop(S.theme); wfNarr(''); rkTitle('',false); $('dmFade').style.opacity=0; model.visible=true; }
+function srDemoClear(){ const S=srFilm; if(!S)return; srFilm=null; if(srK){ for(const p of S.speak.slice())if(p.bub&&p.g)odBubOff(p.g,p); if(S.rex){ const i=srK.speak.indexOf(S.rex); if(i>=0)srK.speak.splice(i,1); } srK.root.remove(S.grp); } odFree(S.grp); if(S.theme)srThemeStop(S.theme); if(S.dm)srThemeStop(S.dm); wfNarr(''); rkTitle('',false); $('dmFade').style.opacity=0; model.visible=true; camera.near=0.05; camera.updateProjectionMatrix(); }
 function srDemoEnd(){ srDemoClear(); clearSrLife(); demo.srWorld=false; }
-function srDemoPilot(dt,P){ const S=srFilm, K=srK; if(!S||!K)return {ix:0,iz:0}; const k=demo.sc.secs/60, t=S.t=demo.st/k, B=SRC.cine, at=(n,tt,fn)=>{ if(t>=tt&&!S.ev[n]){ S.ev[n]=1; fn(); } }, say=(who,txt,s)=>{ odSay(S,who,txt,1.1); who.bubT=s||3.2; };
+// the movie's 60-second script time for the real time st: a longer movie stretches everything a little, but gives most of the
+// extra seconds to the Mega-Dreadnought's pass (script 18-34), so it really does take a long time going by.
+function srDemoTime(st,secs){ if(secs<=60)return st*60/secs; const E=secs-60, a=E*0.7, f=(44+E-a)/44, r1=18*f, r2=r1+16+a;
+  return st<r1?st/f:st<r2?18+(st-r1)*16/(16+a):34+(st-r2)/f; }
+// a camera in front of a person (or Snarlf, Dot-9, a hologram): d away, turned a radians off straight-on, eye at height h, looking at height lh
+function srFaceCam(P,d,a,h,lh){ const g=P.g||P, p=g.position, r=g.rotation.y+(a||0); return [new THREE.Vector3(p.x-Math.sin(r)*d,p.y+h,p.z-Math.cos(r)*d),new THREE.Vector3(p.x,p.y+lh,p.z)]; }
+function srDemoPilot(dt,P){ const S=srFilm, K=srK; if(!S||!K)return {ix:0,iz:0}; const t=S.t=srDemoTime(demo.st,demo.sc.secs), B=SRC.cine, at=(n,tt,fn)=>{ if(t>=tt&&!S.ev[n]){ S.ev[n]=1; fn(); } }, say=(who,txt,s)=>{ odSay(S,who,txt,1.1); who.bubT=s||3.2; };
   if(!S.theme&&!odUserSong()&&t<1)S.theme=srThemeStart(); if(S.theme)srThemeTick(S.theme,{t:Math.min(t,18),u:t}); if(S.theme&&t>17.5&&!S.thStop){ S.thStop=1; srThemeStop(S.theme); S.theme=null; }
+  if(!S.dm&&!S.dmDone&&t>=18&&t<34&&!odUserSong())S.dm=srDreadStart(); if(S.dm){ srDreadTick(S.dm,Math.min(1,(t-18)/16)); if(t>=34){ srDreadEnd(S.dm); S.dm=null; S.dmDone=1; } }
   model.visible=false; srRoamerTick(S.rm,dt,0.7); const R=S.rm.position, Sn=K.sn;
   // the Roamer: cruising, then weaving through the asteroids, then diving at Verdania Prime
   if(t<38)R.set(B[0],B[1],B[2]+30-10*t); else if(t<48){ const u=t-38; R.set(B[0]+Math.sin(u*0.9)*7,B[1]+Math.sin(u*0.6)*3,B[2]-350-u*30); S.rm.rotation.z=-Math.cos(u*0.9)*0.35; } else { const u=t-48; R.set(B[0],B[1],B[2]-650-u*30); S.rm.rotation.z=0; }
@@ -21875,7 +21896,7 @@ function srDemoPilot(dt,P){ const S=srFilm, K=srK; if(!S||!K)return {ix:0,iz:0};
   at('n1',0.6,()=>wfNarr('Somewhere in space, a very ordinary flying RV called the Star Roamer...')); at('n1x',5.6,()=>wfNarr(''));
   at('n2',6.4,()=>wfNarr('...driven by Rex Rambler, space trucker, and his furry co-pilot, Snarlf.')); at('n2x',11.4,()=>wfNarr(''));
   at('c1',12,()=>{ srSnarlfPlace(K,'copilot'); say(K.rover,'Attention: fuel is low.',2.4); }); at('c2',14.2,()=>say(K.rover,'Additional attention: the snack compartment is ALSO low.',2.6)); at('c3',16.4,()=>{ Sn.mode='shock'; say(Sn,'NOT THE SNAAACKS!',1.8); });
-  at('n3',18.4,()=>{ Sn.mode='sit'; wfNarr('Then something came up behind them.'); }); at('n3x',22,()=>wfNarr('')); at('n4',24,()=>wfNarr('And kept coming.')); at('n4x',27,()=>wfNarr('')); at('n5',29,()=>wfNarr('...and kept coming.')); at('n5x',33,()=>wfNarr(''));
+  at('n3',18.4,()=>{ Sn.mode='sit'; wfNarr('Then something came up behind them.'); }); at('n3x',22,()=>wfNarr('')); at('n4',24,()=>{ wfNarr('And kept coming.'); if(S.dm&&AC)srDreadSlide(S.dm,AC.currentTime+0.05); }); at('n4x',27,()=>wfNarr('')); at('n5',29,()=>{ wfNarr('...and kept coming.'); if(S.dm&&AC)srDreadSlide(S.dm,AC.currentTime+0.05); }); at('n5x',33,()=>wfNarr(''));
   at('s1',34,()=>{ srSnarlfPlace(K,'window'); Sn.mode='shock'; say(Sn,'Rex... that is a LOT of ship.',3.6); });
   at('n6',38.4,()=>{ srSnarlfPlace(K,'copilot'); wfNarr('An asteroid field? No problem. Mostly.'); }); at('n6x',43,()=>wfNarr(''));
   at('m1',48,()=>{ K.comScr.material.map=srCallTex('cham'); K.comScr.material.needsUpdate=true; K.comScr.scale.set(1.4,1.4,1); });
@@ -21884,17 +21905,21 @@ function srDemoPilot(dt,P){ const S=srFilm, K=srK; if(!S||!K)return {ix:0,iz:0};
   at('ti',56.2,()=>rkTitle('<div style="color:#ffb040">STAR ROAMER</div><div style="font-size:.4em;letter-spacing:.2em">CHAPTER 1 · A VERY LONG SHIP</div>',true));
   srSnarlfTick(K,0);
   animRig(S.rex.R,dt,0); return {ix:0,iz:0}; }
-function srDemoCam(dt){ const S=srFilm, K=srK; if(!S||!K)return; const t=S.t, B=SRC.cine, R=S.rm.position, V=(x,y,z)=>new THREE.Vector3(x,y,z); let p, l; camera.fov=62;
-  if(t<6){ p=V(B[0]+5,B[1]+1.2,B[2]-22); l=R.clone(); }
-  else if(t<12){ const a=0.5+(t-6)*0.6; p=V(R.x+Math.cos(a)*15,R.y+3,R.z+Math.sin(a)*15); l=V(R.x,R.y+1.4,R.z); }
-  else if(t<18){ const k=(t-12)/6; p=V(32,SRC.G+2.9,23-k*1.2); l=V(32,SRC.G+1.2,14.6); }
-  else if(t<22){ p=V(R.x+3,R.y+1.6,R.z+15); l=V(R.x,R.y+6+(t-18)*3,R.z-20); }
-  else if(t<34){ const d=S.dr.position, k=(t-22)/12, z=d.z+80+k*(SR_DL-120); p=V(d.x+44,d.y-20,z-14); l=V(d.x+18,d.y-4,z+16); }
-  else if(t<38){ const k=(t-34)/4; p=V(30.5-k,SRC.G+1.7,31.6+k*0.5); l=V(25.2,SRC.G+1.8,34.5); }
-  else if(t<48){ p=V(R.x+R.x*0.1-B[0]*0.1,R.y+3.6,R.z+12); l=V(R.x,R.y+1,R.z-22); }
-  else if(t<52){ const k=(t-48)/4; p=V(27.4+k*0.6,SRC.G+2.2,20.6); l=V(23.6,SRC.G+1.7,19); }
-  else if(t<56){ p=V(31.8,SRC.G+2.7,22.4); l=V(31.6,SRC.G+1.3,15.4); }
-  else { p=V(R.x+4,R.y+3,R.z+16); l=V(S.pl.position.x,S.pl.position.y+60,S.pl.position.z); }
+function srDemoCam(dt){ const S=srFilm, K=srK; if(!S||!K)return; const t=S.t, B=SRC.cine, R=S.rm.position, V=(x,y,z)=>new THREE.Vector3(x,y,z), G=SRC.G, port=camera.aspect<1; let p, l; camera.fov=62; camera.near=0.3;
+  if(t<6){ p=V(B[0]+5,B[1]+1.2,B[2]-(port?30:22)); l=R.clone(); }
+  else if(t<12){ const a=0.5+(t-6)*0.6, d=port?19:15; p=V(R.x+Math.cos(a)*d,R.y+3,R.z+Math.sin(a)*d); l=V(R.x,R.y+1.4,R.z); }
+  // the cockpit from the dashboard, so we see their faces: Rex while ROVER talks, then Snarlf
+  else if(t<18){ if(t<15.2){ p=V(port?30.5:31,G+2.05,14.5); l=V(port?29.5:30.2,G+1.3,16.7); } else { p=V(port?33.6:33.2,G+2.3,14.5); l=V(port?34.5:34,G+1.75,16.8); } }
+  else if(t<22){ p=V(R.x+3,R.y+1.6,R.z+(port?19:15)); l=V(R.x,R.y+6+(t-18)*3,R.z-20); }
+  else if(t<34){ const d=S.dr.position, k=(t-22)/12, z=d.z+80+k*(SR_DL-120); p=port?V(d.x+56,d.y-24,z-20):V(d.x+44,d.y-20,z-14); l=V(d.x+18,d.y-4,z+16); }
+  // Snarlf at the lounge window: his shocked face first, then over his shoulder at the ship going by
+  else if(t<36.2){ p=V(24.3,G+2.15,port?32.2:31.6); l=V(25.3,G+1.95,34.5); }
+  else if(t<38){ const k=(t-36.2)/1.8; p=V(27.6-k*0.6,G+2.4,35.4); l=V(20,G+2.6,33.6); }
+  else if(t<48){ p=V(R.x+(R.x-B[0])*0.1,R.y+(port?5:3.6),R.z+(port?19:12)); l=V(R.x,R.y+1,R.z-22); }
+  else if(t<52){ const k=(t-48)/4; p=V(27.4+k*0.6,G+2.2,20.6); l=V(23.6,G+1.7,19); }
+  else if(t<54.6){ p=V(port?30.5:31,G+2.05,14.5); l=V(port?29.5:30.2,G+1.3,16.7); }
+  else if(t<56){ p=V(port?33.6:33.2,G+2.3,14.5); l=V(port?34.5:34,G+1.75,16.8); }
+  else { p=V(R.x+4,R.y+3,R.z+(port?22:16)); l=V(S.pl.position.x,S.pl.position.y+60,S.pl.position.z); }
   camera.position.copy(p); camera.lookAt(l); camera.updateProjectionMatrix(); model.visible=false; fpHolder.visible=false; }
 // Act 'sr2': Chapter 2 as a 60-second movie (vpDemoSetup / vpDemoPilot / vpDemoCam), in the Verdania Prime world with its
 // life (vpK) plus a Rex actor. Landing, Fizzwhistle, the princess, the disguises, the droid corridor, Sulk's hologram, the
@@ -21911,9 +21936,9 @@ function vpDemoSetup(sc,P){ if(drive)exitVehicle(true,true); for(const v of free
 function vpDemoCalm(K){ if(K.atk){ for(const s of K.atk.ships){ K.root.remove(s.g); odFree(s.g); } for(const s of K.atk.shots){ if(s.ring){ K.root.remove(s.ring); odFree(s.ring); } if(s.beam){ K.root.remove(s.beam); odFree(s.beam); } } K.atk=null; }
   if(K.holo){ const i=K.speak.indexOf(K.holo); if(i>=0)K.speak.splice(i,1); K.root.remove(K.holo.g); odFree(K.holo.g); K.holo=null; }
   K.dome.visible=true; for(const P of K.folk)P.g.visible=true; K.rv.position.set(VPC.rv[0],VPC.G+0.38,VPC.rv[1]); K.rv.rotation.set(0,Math.PI,0); vpSkyNow(K); }
-function vpDemoClear(){ const S=vpFilm; if(!S)return; vpFilm=null; if(vpK){ for(const p of S.speak.slice())if(p.bub&&p.g)odBubOff(p.g,p); const i=vpK.speak.indexOf(S.rex); if(i>=0)vpK.speak.splice(i,1); vpK.root.remove(S.grp); vpDemoCalm(vpK); } odFree(S.grp); if(S.theme)srThemeStop(S.theme); wfNarr(''); rkTitle('',false); $('dmFade').style.opacity=0; model.visible=true; }
+function vpDemoClear(){ const S=vpFilm; if(!S)return; vpFilm=null; if(vpK){ for(const p of S.speak.slice())if(p.bub&&p.g)odBubOff(p.g,p); const i=vpK.speak.indexOf(S.rex); if(i>=0)vpK.speak.splice(i,1); vpK.root.remove(S.grp); vpDemoCalm(vpK); } odFree(S.grp); if(S.theme)srThemeStop(S.theme); wfNarr(''); rkTitle('',false); $('dmFade').style.opacity=0; model.visible=true; camera.near=0.05; camera.updateProjectionMatrix(); }
 function vpDemoEnd(){ vpDemoClear(); clearVpLife(); demo.vpWorld=false; }
-function vpDemoPilot(dt,P){ const S=vpFilm, K=vpK; if(!S||!K)return {ix:0,iz:0}; const k=demo.sc.secs/60, t=S.t=demo.st/k, G=VPC.G, at=(n,tt,fn)=>{ if(t>=tt&&!S.ev[n]){ S.ev[n]=1; fn(); } }, say=(who,txt,s)=>{ odSay(S,who,txt,1.1); who.bubT=s||3.2; };
+function vpDemoPilot(dt,P){ const S=vpFilm, K=vpK; if(!S||!K)return {ix:0,iz:0}; const t=S.t=demo.st*60/demo.sc.secs, G=VPC.G, at=(n,tt,fn)=>{ if(t>=tt&&!S.ev[n]){ S.ev[n]=1; fn(); } }, say=(who,txt,s)=>{ odSay(S,who,txt,1.1); who.bubT=s||3.2; };
   if(!S.theme&&!odUserSong()&&t<1)S.theme=srThemeStart(); if(S.theme)srThemeTick(S.theme,{t:Math.min(t,18),u:t}); if(S.theme&&t>16.5&&!S.thStop){ S.thStop=1; srThemeStop(S.theme); S.theme=null; }
   model.visible=false; const R=S.rex, V=K.ves, Dt=K.dot, Sn=K.sn, F=K.fizz, L=(a,b,u)=>a+(b-a)*Math.max(0,Math.min(1,u)), put=(P,x,z,ry)=>{ P.g.position.set(x,G,z); if(ry!==undefined)P.g.rotation.y=ry; },
     walk=(P,x0,z0,x1,z1,t0,t1)=>{ const u=(t-t0)/(t1-t0); P.g.position.set(L(x0,x1,u),G,L(z0,z1,u)); if(u>0&&u<1)P.g.rotation.y=Math.atan2(-(x1-x0),-(z1-z0)); };
@@ -21929,7 +21954,7 @@ function vpDemoPilot(dt,P){ const S=vpFilm, K=vpK; if(!S||!K)return {ix:0,iz:0};
   if(t>=17&&t<23){ put(R,77.2,72.5,-PI2); put(V,80.4,72.5,PI2); put(Sn,76.6,70.4,-PI2); Sn.mode='idle'; put(K.prince,58.5,22.5,0.25); }
   at('v1',17.4,()=>say(V,'I am NOT marrying a man who gives his pebbles names.',2.8)); at('p1',20.4,()=>say(K.prince,'This pebble is called Gerald. He is beige.',2.5));
   // 23-30: Dot-9 in the Wardrobe, then the disguises
-  if(t>=23&&t<30){ put(R,44.4,50.6,Math.PI*0.75); put(V,41.2,51.4,Math.PI*1.25); put(Dt,42.7,48.6,0); put(Sn,45.8,48.4,PI2*1.2); }
+  if(t>=23&&t<30){ put(R,44.4,50.6,Math.PI*0.75); put(V,41.2,51.4,Math.PI*1.25); put(Dt,42.7,48.6,Math.PI*0.95); put(Sn,45.8,48.4,PI2*1.2); }
   at('d1',23.4,()=>{ Dt.mode='scan'; say(Dt,'BEEP. Space trucker. Parking tickets: forty-one.',2.8); });
   at('d2',26.3,()=>{ Dt.mode='idle'; burst(42-0.5,G+1,50-0.5,new THREE.Color(1,0.6,0.9),24); sfx('buy'); K.vesD=true; vpRedress(V,VP_LOOK.vesD); vpDot9Disguise(Dt,true); });
   at('d3',26.8,()=>say(Dt,'I am a flowerpot. I have never felt so undercover.',2.8));
@@ -21958,17 +21983,27 @@ function vpDemoPilot(dt,P){ const S=vpFilm, K=vpK; if(!S||!K)return {ix:0,iz:0};
   { const p=Dt.g.position, q=S.last.get(Dt), mv=q&&Math.hypot(p.x-q[0],p.z-q[1])>dt*0.3; S.last.set(Dt,[p.x,p.z]); vpDot9Tick(Dt,dt,!!mv); }
   for(const k in K.guards)animRig(K.guards[k].R,dt,0);
   return {ix:0,iz:0}; }
-function vpDemoCam(dt){ const S=vpFilm, K=vpK; if(!S||!K)return; const t=S.t, G=VPC.G, V=(x,y,z)=>new THREE.Vector3(x,y,z), rv=K.rv.position, rx=S.rex.g.position; let p, l; camera.fov=62;
-  if(t<6){ const a=0.35+t*0.07; p=V(64+Math.sin(a)*78,G+40,66+Math.cos(a)*78); l=V(64,G+2,60); }
-  else if(t<11){ p=V(64.5,G+3.2,87); l=V(rv.x,rv.y+2,rv.z); }
-  else if(t<17){ p=V(59,G+2.3,92.6); l=V(64,G+1.5,97.4); }
-  else if(t<20.3){ p=V(78.8,G+2.1,77.4); l=V(78.8,G+1.6,72.2); }
-  else if(t<23){ p=V(60.2,G+2.1,26.8); l=V(58.5,G+1.8,22.5); }
-  else if(t<30){ p=V(43,G+2.3,55.6); l=V(42.8,G+1.2,49.4); }
-  else if(t<37){ p=V(15.5,G+4.1,rx.z-6.5); l=V(14.5,G+0.6,rx.z+4); }
-  else if(t<45){ p=V(25.8,G+2.2,112); l=V(21.6,G+2.2,107.6); }
-  else if(t<53){ p=V(rx.x+9,G+3.4,rx.z-6.5); l=V(rx.x-2,G+1.2,rx.z+1.5); }
-  else { p=V(46,G+2.5,92); l=V(rv.x,rv.y+3,rv.z); }
+function vpDemoCam(dt){ const S=vpFilm, K=vpK; if(!S||!K)return; const t=S.t, G=VPC.G, V=(x,y,z)=>new THREE.Vector3(x,y,z), rv=K.rv.position, rx=S.rex.g.position, port=camera.aspect<1, fc=srFaceCam; let p, l, c; camera.fov=62; camera.near=0.3;
+  if(t<6){ const a=0.35+t*0.07, d=port?96:78; p=V(64+Math.sin(a)*d,G+(port?52:40),66+Math.cos(a)*d); l=V(64,G+2,60); }
+  else if(t<11){ p=V(64.5,G+3.2,port?84:87); l=V(rv.x,rv.y+2,rv.z); }
+  // Rex and Snarlf step out (the Roamer behind them), Fizzwhistle over Rex's shoulder, then Snarlf sniffing
+  else if(t<12.6){ p=V(port?57.2:58,G+2.2,96.6); l=V(63.4,G+1.4,97); }
+  else if(t<15.3){ c=fc(K.fizz,port?2.8:3.6,0.45,1.8,1.5); }
+  else if(t<17){ c=fc(K.sn,port?3.2:3.6,0.35,2.1,1.8); }
+  // the princess at the gazebo (both of them, from the side; tall: her face), then the Prince with his pebble
+  else if(t<20.3){ if(port)c=fc(K.ves,2.7,-0.45,1.85,1.45); else { p=V(78.8,G+2.1,77.4); l=V(78.8,G+1.6,72.2); } }
+  else if(t<23){ c=fc(K.prince,port?2.9:3.4,0.3,1.9,1.4); }
+  // the Wardrobe: Dot-9 scans Rex, then the disguises
+  else if(t<26.3){ c=port?fc(K.dot,2.6,0.25,1.4,0.75):[V(43.4,G+2.3,55.2),V(42.8,G+1.1,49.4)]; }
+  else if(t<30){ if(!port){ p=V(43,G+2.3,55.6); l=V(42.8,G+1.2,49.4); } else c=t<27.6?fc(K.ves,2.6,0.4,1.85,1.3):fc(K.dot,2.6,0.25,1.4,0.75); }
+  // the droid corridor: Rex comes toward us, past the droids
+  else if(t<37){ p=port?V(Math.max(13.4,Math.min(16.6,rx.x+1)),G+3.8,rx.z-6.8):V(15.5,G+4.1,rx.z-6.5); l=port?V(rx.x,G+0.8,rx.z+3):V(14.5,G+0.6,rx.z+4); }
+  // Sulk's hologram and Rex: cut to whoever is talking
+  else if(t<40.6||t>=42.5){ if(!K.holo){ p=V(25.8,G+2.2,112); l=V(21.6,G+2.2,107.6); } else c=fc(K.holo,port?4.4:5,0.35,2.8,2.4); if(t>=45)c=null; }
+  else { c=fc(S.rex,port?2.4:2.8,-0.35,1.8,1.5); }
+  if(!c&&t>=45&&t<53){ p=port?V(rx.x+6.5,G+2.4,rx.z-1.8):V(rx.x+6.5,G+2.8,rx.z-4.2); l=V(rx.x-2,G+1.2,rx.z+(port?0.6:1.5)); }
+  else if(!c&&t>=53){ p=port?V(46,G+6,86):V(46,G+2.5,92); l=V(rv.x,rv.y+3,rv.z); }
+  if(c){ p=c[0]; l=c[1]; }
   camera.position.copy(p); camera.lookAt(l); camera.updateProjectionMatrix(); model.visible=false; fpHolder.visible=false; }
 function vpLerp(a,b,u){ return a+(b-a)*Math.max(0,Math.min(1,u)); }
 // ================= PETS =================
