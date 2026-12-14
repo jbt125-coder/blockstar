@@ -20851,8 +20851,9 @@ function srRoamerModel(par){ const g=new THREE.Group(); par.add(g); const M=c=>s
   const ws=mb(g,3.3,1.0,0.12,gl,0,1.55,-5.72); ws.rotation.x=-0.25; mb(g,3.64,0.22,11.2,M(0x7a3a12),0,1.0,-0.1); mb(g,3.64,0.22,11.2,M(0xe07a20),0,1.25,-0.1); mb(g,3.64,0.16,11.2,M(0xf2b830),0,1.47,-0.1);
   for(const s of [-1,1]){ for(const z of [-1.8,0.6,3]){ mb(g,0.06,0.7,1.5,dk,s*1.82,2.3,z); mb(g,0.07,0.5,1.3,sjG(z===0.6?0xffd890:0x8ab8e0),s*1.83,2.3,z); } mb(g,0.1,0.6,0.5,sjG(0xfff4c0),s*1.2,1.0,-5.72); }
   mb(g,0.06,1.9,0.9,M(0xd8d0bc),1.83,1.5,-2.8); mb(g,3.9,0.3,0.3,chrome,0,0.35,-5.8); mb(g,3.9,0.3,0.3,chrome,0,0.35,5.0); mb(g,0.9,0.4,0.05,sjG(0xf2d030),0,0.7,5.17);
-  const wheels=[]; for(const [x,z] of [[-1.75,-3.8],[1.75,-3.8],[-1.75,3.2],[1.75,3.2]]){ const w=mcyl(g,0.55,0.55,0.4,M(0x1a1a1e),x,0.3,z,16), o=-Math.sign(x); w.rotation.z=PI2; // sits just outside the body's side, so the faces never overlap
-    mcyl(w,0.24,0.24,0.06,chrome,0,o*0.24,0,12); mb(w,0.76,0.03,0.1,M(0x8a8e96),0,o*0.225,0); mb(w,0.1,0.03,0.76,M(0x8a8e96),0,o*0.225,0); wheels.push(w); }
+  const wheels=[]; for(const [x,z] of [[-1.95,-3.8],[1.95,-3.8],[-1.95,3.2],[1.95,3.2]]){ const w=mcyl(g,0.55,0.55,0.4,M(0x1a1a1e),x,0.3,z,16), o=-Math.sign(x); w.rotation.z=PI2; // sits just outside the body's side, so the faces never overlap
+    mcyl(w,0.24,0.24,0.1,chrome,0,o*0.32,0,12); mb(w,0.76,0.05,0.1,M(0x8a8e96),0,o*0.285,0); mb(w,0.1,0.05,0.76,M(0x8a8e96),0,o*0.285,0); wheels.push(w); } // hub and spokes stand clear of the tire's face, so they don't flicker from far away
+ 
   mcyl(g,0.7,0.7,0.3,M(0x1a1a1e),0,1.8,5.1,12).rotation.x=PI2; // the spare tire on the back
   // the roof: a luggage rack with suitcases, a satellite dish, a folding lawn chair and a little flag
   mb(g,3.2,0.08,5,chrome,0,3.2,1); mb(g,1.2,0.6,0.9,M(0x8a4a2a),-0.7,3.5,2.2); mb(g,0.9,0.5,0.7,M(0x2a6a8a),0.6,3.45,2.6);
@@ -21352,7 +21353,7 @@ function srCineTick(K,dt){ const C=K.cine; C.t+=dt; const T=C.theme; const live=
   let html=''; for(const [a,b,h] of SR_TITLES)if(u>=a&&u<b)html=h; const ct=C.el.querySelector('#srCt'); if(ct.dataset.h!==html){ ct.dataset.h=html; ct.style.opacity=0; setTimeout(()=>{ if(ct.dataset.h===html){ ct.innerHTML=html; ct.style.opacity=html?1:0; } },html?200:0); }
   const tint=$('tint'); tint.style.background='#000'; tint.style.opacity=u<0.6?1-u/0.6:u>48.4&&u<49?(u-48.4)/0.6:u>=49&&u<49.5?1-(u-49)/0.5:u>56.6?Math.min(1,(u-56.6)/1.2):0;
   if(u>=SR_CINE)srCineEnd(); }
-function srCineCam(K,dt){ const C=K.cine; if(!C)return; const B=SRC.cine, u=C.u, R=C.rm.position, V=(x,y,z)=>new THREE.Vector3(x,y,z); let p, l; camera.fov=60;
+function srCineCam(K,dt){ const C=K.cine; if(!C)return; const B=SRC.cine, u=C.u, R=C.rm.position, V=(x,y,z)=>new THREE.Vector3(x,y,z); let p, l; camera.fov=60; camera.near=0.4; // a larger near plane: more depth precision for the far-away shots
   if(u<6){ p=V(B[0]+5,B[1]+1.2,B[2]-22); l=R.clone(); }
   else if(u<14){ const a=0.5+(u-6)*0.55; p=V(R.x+Math.cos(a)*15,R.y+3+Math.sin(u*0.5)*1.5,R.z+Math.sin(a)*15); l=V(R.x,R.y+1.4,R.z); }
   else if(u<20){ p=V(R.x+5,R.y+2.6,R.z+26); l=V(R.x,R.y+6+(u-14)*2.4,R.z-20); }
@@ -21361,7 +21362,7 @@ function srCineCam(K,dt){ const C=K.cine; if(!C)return; const B=SRC.cine, u=C.u,
   else { const k=Math.min(1,(u-49)/7); p=V(30.5-k*1.2,SRC.G+1.7,31.6+k*0.6); l=V(25.2,SRC.G+1.8-k*0.1,34.5); }
   camera.position.copy(p); camera.lookAt(l); camera.updateProjectionMatrix(); model.visible=false; fpHolder.visible=false; }
 function srCineEnd(quiet){ const K=srK; if(!K||!K.cine)return; const C=K.cine; K.cine=null; K.root.remove(C.g); K.root.remove(C.dr); K.root.remove(C.light); K.root.remove(C.amb); odFree(C.g); odFree(C.dr); C.el.remove(); window.removeEventListener('keydown',C.key,true); $('cross').style.visibility=''; document.body.classList.remove('sjcine'); srThemeStop(C.theme);
-  camera.fov=75; camera.updateProjectionMatrix(); $('tint').style.opacity=0; $('tint').style.background=''; if(K.sn.bub)odBubOff(K.sn.g,K.sn); srSnarlfPlace(K,K.done.c1_snarlf?'bean':'fridge'); if(quiet)return;
+  camera.fov=75; camera.near=0.05; camera.updateProjectionMatrix(); $('tint').style.opacity=0; $('tint').style.background=''; if(K.sn.bub)odBubOff(K.sn.g,K.sn); srSnarlfPlace(K,K.done.c1_snarlf?'bean':'fridge'); if(quiet)return;
   if(C.replay){ const b=C.back; pl.p=b.p; pl.v=[0,0,0]; yaw=b.yaw; pitch=b.pitch; return; }
   K.done.intro=true; srSave(); pl.p=[31.5,SRC.G,36.5]; pl.v=[0,0,0]; yaw=0; pitch=-0.05; dressHero(); setTimeout(()=>{ if(srK===K&&!K.done.c1_wake)srWake(K); },500); }
 // the theme: a bouncy, brassy march in C major (lead, bass, drums); while the Dreadnought passes it drops into a low
