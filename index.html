@@ -20875,9 +20875,9 @@ function srDread(par){ const g=new THREE.Group(); par.add(g); const M=c=>sjM(c),
   { const b=grp(g,0,15,90); mb(b,22,14,34,lt,0,6,0); mb(b,16,4,26,dk,0,15,0); mb(b,20,1.6,0.3,win,0,9,-17.2); mb(b,18,1.2,0.3,win,0,5.5,-17.2); mcyl(b,4,1,2,M(0xc8ccd4),6,19,6,12); for(const s of [-1,1])mcyl(b,0.3,0.3,8,dk,s*6,20,-6,6); }
   for(let i=0,z=100;z<L-70;i++,z+=40){ const s=grp(g,0,0,z+20), t=i%5; mb(s,46,26,39.4,i%2?hull:lt,0,0,0); mb(s,46.4,1.4,39.6,red,0,4,0); mb(s,40,0.8,39.8,dk,0,13.2,0);
     if(t===0){ for(const x of [-12,0,12]){ const tu=grp(s,x,13.5,0); mb(tu,6,3,6,dk,0,1.5,0); for(const k of [-1,1])mcyl(tu,0.5,0.5,9,M(0x2a2e36),k*1.3,2.2,-6,6).rotation.x=PI2; } }
-    else if(t===1){ for(const sd of [-1,1]){ mb(s,0.4,10,24,blue,sd*23.1,-4,0); mb(s,0.6,0.8,26,org,sd*23.2,2,0); } mb(s,30,0.4,24,blue,0,-13.1,0); }
-    else if(t===2){ for(const sd of [-1,1])for(let r=0;r<4;r++)for(let c=0;c<6;c++)if((r*7+c*3+i)%5)mb(s,0.3,1.2,3.2,win,sd*23.1,-9+r*4.2,-15+c*6); }
-    else if(t===3){ for(const sd of [-1,1]){ for(let c=0;c<4;c++){ mcyl(s,1.4,1.4,39,dk,sd*(18-c*3),13.8,0,8).rotation.x=PI2; } mb(s,0.4,5,30,org,sd*23.1,-6,0); } }
+    else if(t===1){ for(const sd of [-1,1]){ mb(s,0.4,8,24,blue,sd*23.1,-1.5,0); mb(s,0.6,0.8,26,org,sd*23.2,2,0); } mb(s,30,0.4,24,blue,0,-13.1,0); }
+    else if(t===2){ for(const sd of [-1,1])for(let r=0;r<4;r++)for(let c=0;c<6;c++)if((r*7+c*3+i)%5)mb(s,0.3,1.2,3.2,win,sd*23.1,[-4.4,-0.8,6.4,10][r],-15+c*6); } // windows stay above the signs and off the red stripe
+    else if(t===3){ for(const sd of [-1,1]){ for(let c=0;c<4;c++){ mcyl(s,1.4,1.4,39,dk,sd*(18-c*3),13.8,0,8).rotation.x=PI2; } mb(s,0.4,5,30,org,sd*23.1,-1.5,0); } }
     else { for(const sd of [-1,1])mb(s,0.3,6,34,sjG(0x9ad8f0),sd*23.1,-2,0); mb(s,10,4,30,lt,0,15,0); }
     if(i%2===0){ const sg=SR_SIGNS[(i/2)%SR_SIGNS.length]; for(const sd of [-1,1]){ const pm=hwPlane(s,hwSignTex(sg,'#f2d030','#1a1a1a',512,sg.length>1?192:128),sd*24.6,-10,0,sd*PI2,18,sg.length>1?6.6:4.4,true); mb(s,0.8,(sg.length>1?6.6:4.4)+0.6,18.6,dk,sd*23.6,-10,0); } } } // each sign hangs on a dark backing board, well clear of the hull's panels
   { const s=grp(g,0,0,140); for(const sd of [-1,1])hwPlane(s,hwSignTex(['MEGA-DREADNOUGHT'],'#353a44','#f2f2f2',1024,128),sd*24.6,6,0,sd*PI2,52,6.5,true); }
@@ -21382,8 +21382,19 @@ function srThemeTick(T,C){ try{ if(AC.state!=='running'){ if(!T.asked){ T.asked=
       const k=AC.createOscillator(), kg=AC.createGain(); k.frequency.setValueAtTime(130,t); k.frequency.exponentialRampToValueAtTime(45,t+0.15); kg.gain.setValueAtTime(lb%2?0.0001:0.3,t); kg.gain.exponentialRampToValueAtTime(0.001,t+0.2); k.connect(kg); kg.connect(T.out); k.start(t); k.stop(t+0.22);
       if(lb%2===1){ const s=AC.createBufferSource(), len=AC.sampleRate*0.12, bf=AC.createBuffer(1,len,AC.sampleRate), d=bf.getChannelData(0); for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len); s.buffer=bf; const sg=AC.createGain(); sg.gain.value=0.12; s.connect(sg); sg.connect(T.out); s.start(t); }
       for(const [st,m,d] of SR_MEL){ if(st<lb||st>=lb+1)continue; const tt=t+(st-lb)*SR_BEAT; srNote(T,'square',m,tt,d*SR_BEAT*0.92,0.05,2600); srNote(T,'triangle',m+12,tt,d*SR_BEAT*0.8,0.025,3000); } }
-    else { if(b%4===0)srNote(T,'sawtooth',36,t,SR_BEAT*1.6,0.13,500); if(b%4===2)srNote(T,'sawtooth',37,t,SR_BEAT*1.6,0.13,500); if(b%8===0)for(const m of [48,51,55])srNote(T,'sawtooth',m,t,SR_BEAT*6,0.02,700);
-      if(b%16===12&&u>25){ for(let i=0;i<4;i++){ const o=srNote(T,'sawtooth',58-i,t+i*SR_BEAT*0.5,i===3?SR_BEAT*1.6:SR_BEAT*0.45,0.06,1200); if(i===3){ o.frequency.setValueAtTime(sjHz(55),t+1.5*SR_BEAT); o.frequency.linearRampToValueAtTime(sjHz(53),t+3*SR_BEAT); } } } } } }catch(e){} }
+    else { srDreadBeat(T,b,t,Math.min(1,(u-19)/29.5)); if(b%16===12&&u>25&&u<44)srDreadSlide(T,t); } } }catch(e){} }
+function srDreadBeat(T,b,t,k){ const B=SR_BEAT, cut=450+900*k;
+  if(b%4===0)srNote(T,'sawtooth',36,t,B*1.6,0.11+0.08*k,cut); if(b%4===2)srNote(T,'sawtooth',37,t,B*1.6,0.11+0.08*k,cut);
+  if(k>0.55&&b%2===1)srNote(T,'sawtooth',b%4===1?36:37,t,B*0.5,0.05+0.07*k,cut);
+  if(b%8===0){ for(const m of [48,51,55])srNote(T,'sawtooth',m,t,B*7.5,0.018+0.03*k,700+1500*k); if(k>0.35)for(const m of [60,63])srNote(T,'sawtooth',m,t,B*7.5,0.01+0.024*k,900+1500*k); }
+  if(k>0.15&&b%4===0)srNote(T,'square',58+Math.floor(k*14),t,B*3.8,0.015+0.03*k,1400+1200*k); // a line that climbs a step at a time
+  if(k>0.25&&b%2===0){ const o=AC.createOscillator(), g=AC.createGain(); o.frequency.setValueAtTime(72,t); o.frequency.exponentialRampToValueAtTime(38,t+0.35); g.gain.setValueAtTime(0.12+0.22*k,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.45); o.connect(g); g.connect(T.out); o.start(t); o.stop(t+0.5); }
+  if(k>0.8){ const s=AC.createBufferSource(), len=AC.sampleRate*0.1, bf=AC.createBuffer(1,len,AC.sampleRate), d=bf.getChannelData(0); for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len); s.buffer=bf; const g=AC.createGain(); g.gain.value=0.04+0.4*(k-0.8); s.connect(g); g.connect(T.out); s.start(t); } }
+function srDreadSlide(T,t){ for(let i=0;i<4;i++){ const o=srNote(T,'sawtooth',58-i,t+i*SR_BEAT*0.5,i===3?SR_BEAT*1.6:SR_BEAT*0.45,0.06,1200); if(i===3){ o.frequency.setValueAtTime(sjHz(55),t+1.5*SR_BEAT); o.frequency.linearRampToValueAtTime(sjHz(53),t+3*SR_BEAT); } } }
+// the movie's own Dreadnought score (the theme stops before the ship arrives): start, tick with k each frame, end with a big hit
+function srDreadStart(){ const T=srThemeStart(); if(T){ T.next=null; T.b=0; } return T; }
+function srDreadTick(T,k){ try{ if(AC.state!=='running'){ AC.resume().catch(()=>{}); return; } const now=AC.currentTime; if(T.next===null)T.next=now+0.05; while(T.next<now+0.4){ srDreadBeat(T,T.b,T.next,k); T.b++; T.next+=SR_BEAT; } }catch(e){} }
+function srDreadEnd(T){ if(!T||!AC)return; try{ const t=AC.currentTime+0.03; for(const m of [36,48,51,55,60,63])srNote(T,'sawtooth',m,t,2.4,0.05,1800); const o=AC.createOscillator(), g=AC.createGain(); o.frequency.setValueAtTime(60,t); o.frequency.exponentialRampToValueAtTime(28,t+1.2); g.gain.setValueAtTime(0.45,t); g.gain.exponentialRampToValueAtTime(0.001,t+1.6); o.connect(g); g.connect(T.out); o.start(t); o.stop(t+1.7); }catch(e){} setTimeout(()=>srThemeStop(T),2600); }
 function srThemeStop(T){ if(!T||!AC)return; try{ const now=AC.currentTime; T.out.gain.cancelScheduledValues(now); T.out.gain.setTargetAtTime(0.0001,now,0.3); setTimeout(()=>{ try{ T.out.disconnect(); }catch(e){} },1600); }catch(e){} }
 // ================= STAR ROAMER: VERDANIA PRIME (Chapter 2, The Princess and the Shield) =================
 // The royal planet. The Star Roamer lands on the Royal Landing Platform (south). North of it: the Royal Gardens (the
@@ -21601,8 +21612,9 @@ function vpBuild(K){ const r=K.root, G=VPC.G, M=c=>sjM(c), L=c=>sjG(c), gold=M(0
   { const [x,z]=VPC.proj, g=grp(r,x,G,z); mcyl(g,0.9,1.1,0.9,dk,0,0.45,0,14); mcyl(g,0.6,0.6,0.1,L(0x6ad8ff),0,0.95,0,14); for(let i=0;i<3;i++){ const a=i/3*Math.PI*2; mb(g,0.12,0.6,0.12,M(0xe0702a),Math.cos(a)*0.8,1.1,Math.sin(a)*0.8); } K.proj=g; }
   { const [x,z]=VPC.btn, g=grp(r,x+0.3,G,z); mb(g,0.3,1.4,0.8,dk,0,0.7,0); K.btn=mb(g,0.12,0.5,0.5,M(0xe03a3a),-0.2,1.1,0); }
   // signs pointing the way
-  hwPlane(r,hwSignTex(['▲ PALACE','◀ WEDDING LAWN   WATERFALL ▶'],'#f4f0e6','#2a6a4a',512,128),61.2,G+2,94.4,0,3.2,0.8);
-  mcyl(r,0.06,0.06,2,dk,61.2,G+1,94.5,6); act(61.5,94.5,1.6,'🪧 Read the sign',()=>toast('🪧 "Welcome to Verdania Prime. Home of the oldest waterfall in the system (it is also the only one). Please do not feed the hedges."'));
+  mb(r,3.34,0.92,0.06,M(0x2a6a4a),61.2,G+2,94.4); hwPlane(r,hwSignTex(['▲ PALACE','◀ WEDDING LAWN   WATERFALL ▶'],'#f4f0e6','#2a6a4a',512,128),61.2,G+2,94.45,0,3.2,0.8); // one face for each side, so neither reads backwards
+  hwPlane(r,hwSignTex(['▼ LANDING PLATFORM','◀ WATERFALL   WEDDING LAWN ▶'],'#f4f0e6','#2a6a4a',512,128),61.2,G+2,94.35,Math.PI,3.2,0.8);
+  for(const sx of [-1.74,1.74])mcyl(r,0.06,0.06,2.4,dk,61.2+sx,G+1.2,94.4,6); act(61.5,94.5,1.6,'🪧 Read the sign',()=>toast('🪧 "Welcome to Verdania Prime. Home of the oldest waterfall in the system (it is also the only one). Please do not feed the hedges."'));
   // the fountain, the throne, the pond: small things to poke at
   act(VPC.fountain[0],VPC.fountain[1],6,'🪙 Toss a coin in the fountain',()=>{ if(coins<1){ toast('🪙 You have no coins to toss. The fountain looks disappointed.'); return; } coins--; updateHUD(); sfx('coin'); burst(VPC.fountain[0]-0.5,G+0.5,VPC.fountain[1]-0.5,new THREE.Color(1,0.85,0.3),10); K.found.wish=(K.found.wish||0)+1; srSave(); toast(['🪙 Plink! You wish for a quiet day. The universe laughs politely.','🪙 Plink! A fish in the fountain catches the coin and swims off with it.','🪙 Plink! You wish Snarlf would stop eating the steering wheel. The fountain says "no promises".'][(K.found.wish-1)%3]); });
   act(64.5,17.6,2.2,'👑 Look at the throne',()=>toast('👑 The Throne of Verdania. Carved from one giant crystal. There is a cushion on it that says "PROPERTY OF THE QUEEN. VESPERA, GET OFF."'));
@@ -21863,7 +21875,7 @@ function srDemoSetup(sc,P){ if(drive)exitVehicle(true,true); for(const v of free
   S.pl=srPlanet(S.grp,170); S.pl.visible=false; K.comScr.material.map=sjTxt(['COMMS','NO NEW MESSAGES'],'#1a0a0a','#ffb080',384,128); K.comScr.material.needsUpdate=true;
   srSnarlfPlace(K,'copilot'); K.cruise=8; for(const c of clouds)c.visible=false;
   pl.p=[31.5,SRC.G,90]; yaw=0; pitch=0; Object.assign(P,{hs:0}); demo.puppet=true; setFly(false,false); demo.cam=null; model.visible=false; }
-function srDemoClear(){ const S=srFilm; if(!S)return; srFilm=null; if(srK){ for(const p of S.speak.slice())if(p.bub&&p.g)odBubOff(p.g,p); if(S.rex){ const i=srK.speak.indexOf(S.rex); if(i>=0)srK.speak.splice(i,1); } srK.root.remove(S.grp); } odFree(S.grp); if(S.theme)srThemeStop(S.theme); wfNarr(''); rkTitle('',false); $('dmFade').style.opacity=0; model.visible=true; camera.near=0.05; camera.updateProjectionMatrix(); }
+function srDemoClear(){ const S=srFilm; if(!S)return; srFilm=null; if(srK){ for(const p of S.speak.slice())if(p.bub&&p.g)odBubOff(p.g,p); if(S.rex){ const i=srK.speak.indexOf(S.rex); if(i>=0)srK.speak.splice(i,1); } srK.root.remove(S.grp); } odFree(S.grp); if(S.theme)srThemeStop(S.theme); if(S.dm)srThemeStop(S.dm); wfNarr(''); rkTitle('',false); $('dmFade').style.opacity=0; model.visible=true; camera.near=0.05; camera.updateProjectionMatrix(); }
 function srDemoEnd(){ srDemoClear(); clearSrLife(); demo.srWorld=false; }
 // the movie's 60-second script time for the real time st: a longer movie stretches everything a little, but gives most of the
 // extra seconds to the Mega-Dreadnought's pass (script 18-34), so it really does take a long time going by.
@@ -21873,6 +21885,7 @@ function srDemoTime(st,secs){ if(secs<=60)return st*60/secs; const E=secs-60, a=
 function srFaceCam(P,d,a,h,lh){ const g=P.g||P, p=g.position, r=g.rotation.y+(a||0); return [new THREE.Vector3(p.x-Math.sin(r)*d,p.y+h,p.z-Math.cos(r)*d),new THREE.Vector3(p.x,p.y+lh,p.z)]; }
 function srDemoPilot(dt,P){ const S=srFilm, K=srK; if(!S||!K)return {ix:0,iz:0}; const t=S.t=srDemoTime(demo.st,demo.sc.secs), B=SRC.cine, at=(n,tt,fn)=>{ if(t>=tt&&!S.ev[n]){ S.ev[n]=1; fn(); } }, say=(who,txt,s)=>{ odSay(S,who,txt,1.1); who.bubT=s||3.2; };
   if(!S.theme&&!odUserSong()&&t<1)S.theme=srThemeStart(); if(S.theme)srThemeTick(S.theme,{t:Math.min(t,18),u:t}); if(S.theme&&t>17.5&&!S.thStop){ S.thStop=1; srThemeStop(S.theme); S.theme=null; }
+  if(!S.dm&&!S.dmDone&&t>=18&&t<34&&!odUserSong())S.dm=srDreadStart(); if(S.dm){ srDreadTick(S.dm,Math.min(1,(t-18)/16)); if(t>=34){ srDreadEnd(S.dm); S.dm=null; S.dmDone=1; } }
   model.visible=false; srRoamerTick(S.rm,dt,0.7); const R=S.rm.position, Sn=K.sn;
   // the Roamer: cruising, then weaving through the asteroids, then diving at Verdania Prime
   if(t<38)R.set(B[0],B[1],B[2]+30-10*t); else if(t<48){ const u=t-38; R.set(B[0]+Math.sin(u*0.9)*7,B[1]+Math.sin(u*0.6)*3,B[2]-350-u*30); S.rm.rotation.z=-Math.cos(u*0.9)*0.35; } else { const u=t-48; R.set(B[0],B[1],B[2]-650-u*30); S.rm.rotation.z=0; }
@@ -21883,7 +21896,7 @@ function srDemoPilot(dt,P){ const S=srFilm, K=srK; if(!S||!K)return {ix:0,iz:0};
   at('n1',0.6,()=>wfNarr('Somewhere in space, a very ordinary flying RV called the Star Roamer...')); at('n1x',5.6,()=>wfNarr(''));
   at('n2',6.4,()=>wfNarr('...driven by Rex Rambler, space trucker, and his furry co-pilot, Snarlf.')); at('n2x',11.4,()=>wfNarr(''));
   at('c1',12,()=>{ srSnarlfPlace(K,'copilot'); say(K.rover,'Attention: fuel is low.',2.4); }); at('c2',14.2,()=>say(K.rover,'Additional attention: the snack compartment is ALSO low.',2.6)); at('c3',16.4,()=>{ Sn.mode='shock'; say(Sn,'NOT THE SNAAACKS!',1.8); });
-  at('n3',18.4,()=>{ Sn.mode='sit'; wfNarr('Then something came up behind them.'); }); at('n3x',22,()=>wfNarr('')); at('n4',24,()=>wfNarr('And kept coming.')); at('n4x',27,()=>wfNarr('')); at('n5',29,()=>wfNarr('...and kept coming.')); at('n5x',33,()=>wfNarr(''));
+  at('n3',18.4,()=>{ Sn.mode='sit'; wfNarr('Then something came up behind them.'); }); at('n3x',22,()=>wfNarr('')); at('n4',24,()=>{ wfNarr('And kept coming.'); if(S.dm&&AC)srDreadSlide(S.dm,AC.currentTime+0.05); }); at('n4x',27,()=>wfNarr('')); at('n5',29,()=>{ wfNarr('...and kept coming.'); if(S.dm&&AC)srDreadSlide(S.dm,AC.currentTime+0.05); }); at('n5x',33,()=>wfNarr(''));
   at('s1',34,()=>{ srSnarlfPlace(K,'window'); Sn.mode='shock'; say(Sn,'Rex... that is a LOT of ship.',3.6); });
   at('n6',38.4,()=>{ srSnarlfPlace(K,'copilot'); wfNarr('An asteroid field? No problem. Mostly.'); }); at('n6x',43,()=>wfNarr(''));
   at('m1',48,()=>{ K.comScr.material.map=srCallTex('cham'); K.comScr.material.needsUpdate=true; K.comScr.scale.set(1.4,1.4,1); });
