@@ -20851,7 +20851,8 @@ function srRoamerModel(par){ const g=new THREE.Group(); par.add(g); const M=c=>s
   const ws=mb(g,3.3,1.0,0.12,gl,0,1.55,-5.72); ws.rotation.x=-0.25; mb(g,3.64,0.22,11.2,M(0x7a3a12),0,1.0,-0.1); mb(g,3.64,0.22,11.2,M(0xe07a20),0,1.25,-0.1); mb(g,3.64,0.16,11.2,M(0xf2b830),0,1.47,-0.1);
   for(const s of [-1,1]){ for(const z of [-1.8,0.6,3]){ mb(g,0.06,0.7,1.5,dk,s*1.82,2.3,z); mb(g,0.07,0.5,1.3,sjG(z===0.6?0xffd890:0x8ab8e0),s*1.83,2.3,z); } mb(g,0.1,0.6,0.5,sjG(0xfff4c0),s*1.2,1.0,-5.72); }
   mb(g,0.06,1.9,0.9,M(0xd8d0bc),1.83,1.5,-2.8); mb(g,3.9,0.3,0.3,chrome,0,0.35,-5.8); mb(g,3.9,0.3,0.3,chrome,0,0.35,5.0); mb(g,0.9,0.4,0.05,sjG(0xf2d030),0,0.7,5.17);
-  const wheels=[]; for(const [x,z] of [[-1.6,-3.8],[1.6,-3.8],[-1.6,3.2],[1.6,3.2]]){ const w=mcyl(g,0.55,0.55,0.4,M(0x1a1a1e),x,0.3,z,12); w.rotation.z=PI2; wheels.push(w); }
+  const wheels=[]; for(const [x,z] of [[-1.75,-3.8],[1.75,-3.8],[-1.75,3.2],[1.75,3.2]]){ const w=mcyl(g,0.55,0.55,0.4,M(0x1a1a1e),x,0.3,z,16), o=-Math.sign(x); w.rotation.z=PI2; // sits just outside the body's side, so the faces never overlap
+    mcyl(w,0.24,0.24,0.06,chrome,0,o*0.24,0,12); mb(w,0.76,0.03,0.1,M(0x8a8e96),0,o*0.225,0); mb(w,0.1,0.03,0.76,M(0x8a8e96),0,o*0.225,0); wheels.push(w); }
   mcyl(g,0.7,0.7,0.3,M(0x1a1a1e),0,1.8,5.1,12).rotation.x=PI2; // the spare tire on the back
   // the roof: a luggage rack with suitcases, a satellite dish, a folding lawn chair and a little flag
   mb(g,3.2,0.08,5,chrome,0,3.2,1); mb(g,1.2,0.6,0.9,M(0x8a4a2a),-0.7,3.5,2.2); mb(g,0.9,0.5,0.7,M(0x2a6a8a),0.6,3.45,2.6);
@@ -20862,7 +20863,7 @@ function srRoamerModel(par){ const g=new THREE.Group(); par.add(g); const M=c=>s
   const eng=[]; for(const s of [-1,1]){ mcyl(g,0.75,0.95,3.2,M(0x9aa2ae),s*2.15,1.5,5.6,14).rotation.x=PI2; mcyl(g,1.0,0.8,0.5,dk,s*2.15,1.5,7.3,14).rotation.x=PI2; const e=new THREE.Mesh(new THREE.CircleGeometry(0.5,16),new THREE.MeshBasicMaterial({color:0x7ad8ff})); e.material.userData.own=true; e.position.set(s*2.15,1.5,7.56); g.add(e); eng.push(e);
     const fin=mb(g,0.12,1.2,1.6,M(0xe07a20),s*2.15,2.6,6.2); fin.rotation.x=-0.3; mb(g,0.5,0.3,2.6,body,s*1.95,1.5,4.6); }
   g.userData={eng,wheels}; return g; }
-function srRoamerTick(g,dt,thr){ const u=g.userData; for(const e of u.eng){ e.material.color.setHSL(0.55-thr*0.05,0.9,0.45+Math.random()*0.1*thr); e.scale.setScalar(0.9+thr*0.3+Math.random()*0.08); } for(const w of u.wheels)w.rotation.x-=dt*6; }
+function srRoamerTick(g,dt,thr){ const u=g.userData; for(const e of u.eng){ e.material.color.setHSL(0.55-thr*0.05,0.9,0.45+Math.random()*0.1*thr); e.scale.setScalar(0.9+thr*0.3+Math.random()*0.08); } for(const w of u.wheels)w.rotation.x-=dt*1.4; }
 // --- the Mega-Dreadnought: an imperial ship so long it has a gift shop, a car wash and its own weather. Front is -z, length L.
 const SR_DL=1200;
 const SR_SIGNS=[['SECTION 1 OF 340'],['GIFT SHOP','THIS WAY →'],['CAR WASH','OPEN 24 HOURS'],['PARKING','LEVEL 87'],['YOU ARE HERE','(STILL)'],['HOW\'S MY FLYING?','CALL 1-800-EMPIRE'],['SECTION 211'],['EMPLOYEE OF THE MONTH','ADMIRAL NOBODY'],['LAUNDRY','BASEMENT 40'],['ARE WE THERE YET?'],['SECTION 339','ALMOST DONE'],['THIS END UP']];
@@ -20910,19 +20911,19 @@ function srSnarlf(par,x,y,z,ry){ const g=grp(par,x,y,z,ry||0), M=c=>sjM(c), fur=
   S.head=piv(S.body,0,1.12,0); mb(S.head,0.94,0.72,0.84,fur,0,0.36,0); mb(S.head,0.56,0.34,0.4,belly,0,0.22,-0.56); S.nose=mb(S.head,0.24,0.16,0.12,dk,0,0.34,-0.78);
   for(const s of [-1,1]){ mb(S.head,0.22,0.2,0.04,wh,s*0.22,0.52,-0.43); mb(S.head,0.1,0.12,0.04,dk,s*0.22,0.5,-0.455); mb(S.head,0.28,0.06,0.05,fur2,s*0.22,0.66,-0.44).rotation.z=-s*0.25; }
   S.ears=[-1,1].map(s=>{ const e=piv(S.head,s*0.5,0.6,0); mb(e,0.16,0.7,0.36,fur2,s*0.06,-0.32,0); return e; });
-  S.jaw=piv(S.head,0,0.12,-0.3); mb(S.jaw,0.5,0.14,0.42,belly,0,-0.06,-0.24); for(const s of [-1,1])mb(S.jaw,0.06,0.16,0.06,wh,s*0.2,0.06,-0.42);
+  S.jaw=piv(S.head,0,0.12,-0.3); mb(S.jaw,0.5,0.14,0.42,belly,0,-0.06,-0.24); mb(S.jaw,0.4,0.06,0.3,M(0x8a2a2a),0,0.03,-0.24); for(const s of [-1,1])mb(S.jaw,0.06,0.14,0.06,wh,s*0.18,0.05,-0.48); // the tusks stand on the front of the lower jaw, just outside the muzzle
   S.bulbs=[-1,1].map(s=>{ const st=mcyl(S.head,0.03,0.03,0.6,dk,s*0.2,0.98,0.05,5); st.rotation.z=-s*0.3; const b=new THREE.Mesh(new THREE.SphereGeometry(0.09,8,6),new THREE.MeshBasicMaterial({color:0x8affc0})); b.material.userData.own=true; b.position.set(s*0.29,1.27,0.05); S.head.add(b); return b; });
   return S; }
 function srSnarlfPose(S,dt,mv){ S.t+=dt; const t=S.t, m=S.mode, sw=mv?Math.sin(S.ph)*0.55:0; if(mv)S.ph+=dt*7;
-  S.legL.rotation.x=sw; S.legR.rotation.x=-sw; S.armL.rotation.set(-sw*0.7,0,0.08); S.armR.rotation.set(sw*0.7,0,-0.08); S.body.position.y=0.8+(mv?Math.abs(Math.sin(S.ph))*0.06:Math.sin(t*2)*0.015);
+  S.legL.rotation.x=sw; S.legR.rotation.x=-sw; S.armL.rotation.set(sw*0.7,0,0.08); S.armR.rotation.set(-sw*0.7,0,-0.08); S.body.position.y=0.8+(mv?Math.abs(Math.sin(S.ph))*0.06:Math.sin(t*2)*0.015);
   S.head.rotation.set(0,0,0); S.jaw.rotation.x=0; S.g.rotation.z=0; S.body.rotation.set(0,0,0); for(const e of S.ears)e.rotation.z=Math.sin(t*3+e.position.x)*0.08+(mv?Math.sin(S.ph)*0.15:0);
-  if(m==='eat'){ S.armR.rotation.x=-2.2+Math.sin(t*9)*0.25; S.jaw.rotation.x=0.35+Math.sin(t*9)*0.3; }
+  if(m==='eat'){ S.armR.rotation.set(1.85+Math.sin(t*9)*0.2,0,-0.3); S.jaw.rotation.x=-0.3-Math.sin(t*9)*0.2; }
   else if(m==='sniff'){ S.head.rotation.x=0.15+Math.sin(t*14)*0.06; S.head.rotation.y=Math.sin(t*1.7)*0.5; S.nose.scale.setScalar(1+Math.abs(Math.sin(t*14))*0.25); }
-  else if(m==='shock'){ S.jaw.rotation.x=0.6; S.armL.rotation.set(-2.6,0,0.3); S.armR.rotation.set(-2.6,0,-0.3); for(const e of S.ears)e.rotation.z=e.position.x>0?-1.2:1.2; }
-  else if(m==='sit'){ S.legL.rotation.x=S.legR.rotation.x=1.45; S.body.position.y=0.55; S.armL.rotation.x=S.armR.rotation.x=-0.9; }
-  else if(m==='sleep'){ S.g.rotation.z=PI2; S.body.position.y=0.8; S.jaw.rotation.x=0.15+Math.sin(t*1.5)*0.1; }
-  else if(m==='dance'){ S.armL.rotation.set(-2.6+Math.sin(t*10)*0.5,0,0.4); S.armR.rotation.set(-2.6-Math.sin(t*10)*0.5,0,-0.4); S.body.rotation.z=Math.sin(t*5)*0.15; S.legL.rotation.x=Math.sin(t*10)*0.4; S.legR.rotation.x=-S.legL.rotation.x; }
-  else if(m==='wave'){ S.armR.rotation.set(-2.7,0,-0.3+Math.sin(t*8)*0.3); }
+  else if(m==='shock'){ S.jaw.rotation.x=-0.45; S.armL.rotation.set(2.6,0,-0.3); S.armR.rotation.set(2.6,0,0.3); for(const e of S.ears)e.rotation.z=e.position.x>0?-1.2:1.2; }
+  else if(m==='sit'){ S.legL.rotation.x=S.legR.rotation.x=1.45; S.body.position.y=0.55; S.armL.rotation.x=S.armR.rotation.x=0.9; }
+  else if(m==='sleep'){ S.g.rotation.z=PI2; S.body.position.y=0.8; S.jaw.rotation.x=-0.12-Math.sin(t*1.5)*0.08; }
+  else if(m==='dance'){ S.armL.rotation.set(2.6+Math.sin(t*10)*0.5,0,-0.4); S.armR.rotation.set(2.6-Math.sin(t*10)*0.5,0,0.4); S.body.rotation.z=Math.sin(t*5)*0.15; S.legL.rotation.x=Math.sin(t*10)*0.4; S.legR.rotation.x=-S.legL.rotation.x; }
+  else if(m==='wave'){ S.armR.rotation.set(2.7,0,0.3+Math.sin(t*8)*0.3); }
   if(!S.nose.scale.x||m!=='sniff')S.nose.scale.setScalar(1);
   const hue=m==='shock'?0:m==='eat'||m==='dance'?(t*0.3)%1:0.4; for(const b of S.bulbs)b.material.color.setHSL(hue,1,0.55+Math.sin(t*4)*0.15); }
 // Rex Rambler: the look the player wears aboard (a sky-blue space-trucker jacket, a cream cowboy hat with a comet badge)
