@@ -486,6 +486,10 @@ makeTile('sr_wall',203,(x,y,r)=>{ if(y>=10&&y<=11)return nz([230,120,40],r,.05);
 makeTile('sr_carpet',204,(x,y,r)=>{ if((x*7+y*13)%11===0)return nz([250,200,90],r,.1); return ((x>>2)+(y>>2))%2?nz([196,96,40],r,.12):nz([168,78,34],r,.12); }); // seventies shag carpet
 makeTile('sr_lino',205,(x,y,r)=>((x>>2)+(y>>2))%2?nz([236,232,216],r,.05):nz([70,140,128],r,.06)); // checkerboard kitchen floor
 makeTile('portal_roamer',206,(x,y,r)=>{ let c=r()<0.05?[255,255,255]:nz([16,10,40],r,.2); if(y>=5&&y<=10&&x>=2&&x<=12)c=y<=6?nz([224,120,40],r,.05):nz([240,232,214],r,.05); if(y===8&&x>=3&&x<=11)c=[240,184,48]; if(y>=5&&y<=6&&x>=3&&x<=5)c=[60,80,120]; if(x>=13&&x<=14&&y>=6&&y<=9)c=nz([120,220,255],r,.1); if(y===11&&(x===4||x===10))c=[20,20,24]; return c; }); // a little RV flying through space
+makeTile('vp_floor',207,(x,y,r)=>{ if(x===0||y===0)return nz([214,180,90],r,.05); return ((x>>3)+(y>>3))%2?nz([238,240,230],r,.035):nz([128,196,158],r,.05); }); // Verdania Prime: pale green and white marble squares with gold seams
+makeTile('vp_hedge',208,(x,y,r)=>{ const v=r(); return v<0.1?nz([36,84,40],r,.1):v<0.18?nz([128,196,96],r,.1):(x*3+y*5)%23===0?nz([250,160,200],r,.08):nz([70,140,62],r,.12); }); // a trimmed palace hedge with tiny pink flowers
+makeTile('vp_wall',209,(x,y,r)=>{ if(y===0||y===15)return nz([214,180,90],r,.05); if(y===7||y===8)return nz([206,200,186],r,.04); if(y<7?x===4:x===12)return nz([206,200,186],r,.04); return nz([244,240,228],r,.035); }); // cream palace stone with a gold trim
+makeTile('portal_verdania',210,(x,y,r)=>{ let c=nz([150,210,240],r,.05); if(y>=11)c=nz([96,176,92],r,.08); if(y>=6&&y<=10&&x>=3&&x<=12)c=nz([244,240,228],r,.04); if(y>=3&&y<=5&&x>=5&&x<=10&&Math.hypot(x-7.5,y-5.5)<3)c=nz([60,170,110],r,.05); if(y===10&&x>=3&&x<=12)c=[242,194,48]; if(y>=8&&y<=10&&x>=7&&x<=8)c=[90,60,40]; if((x===3||x===12)&&y>=2&&y<=5)c=nz([244,240,228],r,.04); if(y===1&&(x===3||x===12))c=[242,194,48]; return c; }); // a white palace with a green dome
 const CAT={ Plants:{c:'#8fe07a'}, Portal:{c:'#ff7ae8'}, Soil:{c:'#9be07a'}, Igneous:{c:'#ff9d6e'}, Sedimentary:{c:'#f2cf8a'}, Metamorphic:{c:'#c9a5ff'},
   Mineral:{c:'#8fe4ff'}, Building:{c:'#d0d4dc'}, Fluid:{c:'#7fb6ff'} };
 const B=[null]; const ID={};
@@ -634,6 +638,10 @@ addBlock('srwall','Wood Paneling','Building','The cozy walls of the Star Roamer.
 addBlock('srcarpet','Shag Carpet','Building','Orange shag carpet, very fashionable in the 1970s. On a real spacecraft loose fibers would float into the air filters!',{top:'sr_carpet',side:'sr_wall',bottom:'sj_ceil'},{hidden:true,hull:true});
 addBlock('srlino','Checkerboard Floor','Building','The Star Roamer\'s kitchen floor. Linoleum is made from linseed oil (from flax seeds), cork dust and wood flour.',{top:'sr_lino',side:'sr_wall',bottom:'sj_ceil'},{hidden:true,hull:true});
 addBlock('portal_roamer','Star Roamer Portal','Portal','A doorway aboard the Star Roamer, a flying RV with a kitchen, a bathroom, a reactor and a very hungry co-pilot (made up). Real fact: astronauts on the International Space Station eat tortillas instead of bread, because bread crumbs float away and get into the equipment.',{t:'portal_roamer'},{portal:'roamer'});
+addBlock('vpfloor','Palace Floor','Building','The marble floor of the palace on Verdania Prime (made up). Real fact: the Hall of Mirrors in the Palace of Versailles, in France, has 357 mirrors.',{t:'vp_floor'},{hidden:true});
+addBlock('vphedge','Palace Hedge','Plants','A neatly trimmed hedge. Real fact: the Meikleour Beech Hedge in Scotland is about 30 meters tall and over 500 meters long, the tallest hedge in the world.',{t:'vp_hedge'},{hidden:true});
+addBlock('vpwall','Palace Stone','Building','Cream stone from the royal palace of Verdania Prime (made up). Real fact: marble is limestone that was squeezed and heated deep underground until its crystals grew together.',{t:'vp_wall'},{hidden:true});
+addBlock('portal_verdania','Verdania Prime Portal','Portal','A doorway to Verdania Prime, the royal planet from Star Roamer, with a palace, gardens, a waterfall and a shield over everything (made up). Real fact: Buckingham Palace in London has 775 rooms, including 78 bathrooms.',{t:'portal_verdania'},{portal:'verdania'});
 const isFlam=id=>id&&B[id].flammable;
 
 B.forEach(b=>{ if(!b)return; const id=b.side; const d=actx.getImageData((id%COLS)*T,Math.floor(id/COLS)*T,T,T).data;
@@ -988,7 +996,7 @@ function applySnapshot(s){
   if(Array.isArray(s.apples)) for(const a of s.apples){ if(!Array.isArray(a.c))continue; const tr={x:a.x,ty:a.ty,z:a.z,cand:a.c,grow:+a.g||30,slots:[]}; appleTrees.push(tr);
     for(const [c,st,t] of (a.s||[])) if(tr.cand[c]) addFruit(tr,c,st,t); }
   setFly(!!s.fly,false);
-  applyMode(); edgeOpen=mode==='survival'; unstick(pl); edgeOpen=false; rebuildAll(); refreshPortals(); buildCityLife(); buildInteriorLife(); if(place==='ranch'){ buildRanchLife(s.ranch); dressHero(); } if(place==='drag')buildDragLife(s.drag); if(place==='mansion')buildMansionLife(s.mansion); if(place==='odyssey')buildOdyLife(); if(place==='matrix')buildMxLife(); if(place==='la')buildBrLife(); if(place==='elf')buildElfLife(); if(place==='viking')buildWfLife(); if(place==='verona')buildRjLife(); if(place==='hawaii')buildHwLife(); if(place==='hawaii2')buildHw2Life(); if(place==='wayfinder')buildSjLife(); if(place==='aurelia')buildAuLife(); if(place==='vanthara')buildVnLife(); if(place==='heart')buildHrLife(); if(place==='western')buildWwLife(); if(place==='roamer')buildSrLife(); if(place==='philly')buildRkLife(); if(place==='petshop')buildPetShopLife(); petsWorldEnter(); fishLoadList(s.fish);
+  applyMode(); edgeOpen=mode==='survival'; unstick(pl); edgeOpen=false; rebuildAll(); refreshPortals(); buildCityLife(); buildInteriorLife(); if(place==='ranch'){ buildRanchLife(s.ranch); dressHero(); } if(place==='drag')buildDragLife(s.drag); if(place==='mansion')buildMansionLife(s.mansion); if(place==='odyssey')buildOdyLife(); if(place==='matrix')buildMxLife(); if(place==='la')buildBrLife(); if(place==='elf')buildElfLife(); if(place==='viking')buildWfLife(); if(place==='verona')buildRjLife(); if(place==='hawaii')buildHwLife(); if(place==='hawaii2')buildHw2Life(); if(place==='wayfinder')buildSjLife(); if(place==='aurelia')buildAuLife(); if(place==='vanthara')buildVnLife(); if(place==='heart')buildHrLife(); if(place==='western')buildWwLife(); if(place==='roamer')buildSrLife(); if(place==='verdania')buildVpLife(); if(place==='philly')buildRkLife(); if(place==='petshop')buildPetShopLife(); petsWorldEnter(); fishLoadList(s.fish);
   select(sel,false); refreshWeapon(); updateHUD(); updateWebHUD();
   $('bCam').textContent=camMode===1?'👁 1st':'👁 3rd'; $('bCam').classList.toggle('on',camMode===3);
 }
@@ -1727,6 +1735,7 @@ function doBreak(){
   if(sjK&&sjK.sim&&!demo){ toast('🎭 This is a Reality Theater program. Simulated blocks are force fields: they can\'t be broken.'); return; }
   if(hrK&&!demo&&curPlace()==='heart'){ toast('💠 The Heart was built to last forever. Nothing here can be broken.'); return; }
   if(wwK&&!demo&&curPlace()==='western'){ toast('🤠 Silver Creek\'s buildings belong to the townsfolk, so you can\'t break them.'); return; }
+  if(vpK&&!demo&&curPlace()==='verdania'){ toast('👑 Everything on Verdania Prime belongs to the royal family. Please don\'t break the palace.'); return; }
   if(B[target.b].hull&&curPlace()==='roamer'){ toast('🚐 That\'s part of the Star Roamer. Rex would rather you didn\'t poke holes in his RV. It\'s in SPACE.'); return; }
   if(B[target.b].hull){ toast('🛡️ That\'s part of the Wayfinder. Starship plating is far too tough to break.'); return; }
   if(target.b===ID.pframe){ removeGateway(target.x,target.y,target.z); burst(target.x,target.y,target.z,B[ID.pframe].avg); return; }
@@ -1746,6 +1755,7 @@ function placeAction(){
   if(drive||riding())return;
   if(sjK&&sjK.sim&&!demo&&!aimNPC){ if(target)toast('🎭 You can\'t build inside a Reality Theater program.'); return; }
   if(hrK&&!demo&&curPlace()==='heart'&&!aimNPC){ if(target)toast('💠 You can\'t build in the Heart of the Network.'); return; }
+  if(vpK&&!demo&&curPlace()==='verdania'&&!aimNPC&&!(B[sel]&&B[sel].portal)){ if(target)toast('👑 You can only place portal blocks on Verdania Prime.'); return; }
   if(srK&&!demo&&curPlace()==='roamer'&&!aimNPC&&!(B[sel]&&B[sel].portal)){ if(target)toast('🚐 The Roamer is full of furniture already. You can only place portal blocks aboard.'); return; }
   if(wwK&&!demo&&curPlace()==='western'&&!aimNPC&&!(B[sel]&&B[sel].portal)){ if(target)toast('🤠 You can only place portal blocks in Silver Creek.'); return; }
   if(aimFruit){ pickFruit(aimFruit); return; }
@@ -1967,6 +1977,7 @@ function toggleFly(){
   if(curPlace()==='western'&&!fly&&wwK&&!wwK.done.ch1){ toast('🤠 No flying in Silver Creek yet! Finish Chapter 1 first. (Try a horse!)'); return; }
   if(wwK&&wwK.ride&&!fly){ toast('🐴 Get off your horse first.'); return; }
   if(curPlace()==='heart'&&!fly&&hrK&&!hrK.done.ch9){ toast('💠 No flying in the Heart until the mission is done: its gravity bubble would throw you out into space!'); return; }
+  if(curPlace()==='verdania'&&!fly&&vpK&&!vpK.done.ch2){ toast('👑 No flying on Verdania Prime yet: it makes the royal guards nervous. Finish Chapter 2 first!'); return; }
   if(curPlace()==='roamer'&&!fly){ toast('🚐 No flying inside the Star Roamer: there\'s barely room to stand up. Take the wheel in the cockpit instead!'); return; }
   if(curPlace()==='wayfinder'&&!fly){ toast('🚀 No flying aboard the Wayfinder: the artificial gravity is set to exactly 1 g.'); return; }
   if(!fly&&webbed>=WEB_FALL&&overWorld()){ toast('🕸️ Too much web to fly! Land in water to wash it off.'); return; }
@@ -1975,7 +1986,7 @@ const OUT_MAX=70;
 function outsideDist(){ const ox=Math.max(0,-pl.p[0],pl.p[0]-W), oz=Math.max(0,-pl.p[2],pl.p[2]-D); return Math.hypot(ox,oz); }
 let viewF=-1;
 function updateViewRange(dt){ // fog thins out as you fly away so the whole landscape stays visible
-  if(curPlace()==='drag'||curPlace()==='mansion'||curPlace()==='odyssey'||curPlace()==='matrix'||curPlace()==='la'||curPlace()==='elf'||curPlace()==='viking'||curPlace()==='verona'||curPlace()==='hawaii'||curPlace()==='hawaii2'||curPlace()==='wayfinder'||curPlace()==='aurelia'||curPlace()==='vanthara'||curPlace()==='heart'||curPlace()==='western'||curPlace()==='roamer'||curPlace()==='petshop'){ viewF=0; return; }
+  if(curPlace()==='drag'||curPlace()==='mansion'||curPlace()==='odyssey'||curPlace()==='matrix'||curPlace()==='la'||curPlace()==='elf'||curPlace()==='viking'||curPlace()==='verona'||curPlace()==='hawaii'||curPlace()==='hawaii2'||curPlace()==='wayfinder'||curPlace()==='aurelia'||curPlace()==='vanthara'||curPlace()==='heart'||curPlace()==='western'||curPlace()==='roamer'||curPlace()==='verdania'||curPlace()==='petshop'){ viewF=0; return; }
   const want=Math.min(1,outsideDist()/12); const f=viewF<0?want:viewF+(want-viewF)*Math.min(1,dt*2);
   if(Math.abs(f-viewF)<0.001)return; viewF=f;
   const big=curPlace()==='ranch'?2:1; scene.fog.near=40*big+f*130; scene.fog.far=90*big+f*260; camera.far=big>1?600:200+f*220; camera.updateProjectionMatrix(); }
@@ -2134,6 +2145,7 @@ function openNewGame(fromTitle){
     '<div class="item"><div class="ic">💠</div><div class="tx"><b>Space Journey: The Heart</b><div class="fx">'+PLACES.heart.blurb+(hrOpen()?' Your Survival world stays safe.':' 🔒 Beam into it in Chapter 9 of Space Journey to unlock it.')+'</div></div><button class="ibtn" data-newcity="heart">'+(hrOpen()?'Start':'🔒 Locked')+'</button></div>'+
     '<div class="item"><div class="ic">🤠</div><div class="tx"><b>Western World: Silver Creek</b><div class="fx">'+PLACES.western.blurb+' Your Survival world stays safe.</div></div><button class="ibtn" data-newcity="western">Start</button></div>'+
     '<div class="item"><div class="ic">🚐</div><div class="tx"><b>Star Roamer: A Space Comedy</b><div class="fx">'+PLACES.roamer.blurb+' Your Survival world stays safe.</div></div><button class="ibtn" data-newcity="roamer">Start</button></div>'+
+    '<div class="item"><div class="ic">👑</div><div class="tx"><b>Star Roamer: Verdania Prime</b><div class="fx">'+PLACES.verdania.blurb+(vpOpen()?' Your Survival world stays safe.':' 🔒 Land there at the end of Chapter 1 of Star Roamer and step outside to unlock it.')+'</div></div><button class="ibtn" data-newcity="verdania">'+(vpOpen()?'Start':'🔒 Locked')+'</button></div>'+
     '<div class="item"><div class="ic">🦃</div><div class="tx"><b>Thanksgiving Mansion</b><div class="fx">'+PLACES.mansion.blurb+' Your Survival world stays safe.</div></div><button class="ibtn" data-newcity="mansion">Start</button></div>'+
     '<div class="item"><div class="ic">🏁</div><div class="tx"><b>Car World</b><div class="fx">'+PLACES.drag.blurb+' Your Survival world stays safe.</div></div><button class="ibtn" data-newcity="drag">Start</button></div>'+
     '<div class="row"><button class="mbtn gold" id="nSave">💾 Save current game first</button><button class="mbtn gray" id="nBack">Back</button></div>';
@@ -2141,14 +2153,14 @@ function openNewGame(fromTitle){
   $('mbox').querySelectorAll('[data-new]').forEach(b=>onClick(b,()=>{
     if(!confirm('Start a new Survival game? The game you are playing now will be replaced.'))return;
     closeMenu(); startSurvival(); toast('🌍 Fresh world!'); }));
-  $('mbox').querySelectorAll('[data-newcity]').forEach(b=>onClick(b,()=>{ const k=b.dataset.newcity; if(k==='aurelia'&&!auOpen()){ toast('🔒 Aurelia-9 is waiting to be discovered! Beam down to it in Chapter 2 of Space Journey to unlock it.'); return; } if(k==='vanthara'&&!vnOpen()){ toast('🔒 Vanthara is a lost world! Beam down to it in Chapter 7 of Space Journey to unlock it.'); return; } if(k==='heart'&&!hrOpen()){ toast('🔒 The Heart of the Network is far away! Beam into it in Chapter 9 of Space Journey to unlock it.'); return; } if(k==='hawaii2'&&!hwSecretOpen()){ toast('🔒 The Hidden Coast is a secret! Pass Kai\'s surf challenge in Magnus PI: Hawaii to unlock it.'); return; } // a new city game; your Survival world is kept
+  $('mbox').querySelectorAll('[data-newcity]').forEach(b=>onClick(b,()=>{ const k=b.dataset.newcity; if(k==='verdania'&&!vpOpen()){ toast('🔒 Verdania Prime is waiting! Fly there at the end of Chapter 1 of Star Roamer and step outside to unlock it.'); return; } if(k==='aurelia'&&!auOpen()){ toast('🔒 Aurelia-9 is waiting to be discovered! Beam down to it in Chapter 2 of Space Journey to unlock it.'); return; } if(k==='vanthara'&&!vnOpen()){ toast('🔒 Vanthara is a lost world! Beam down to it in Chapter 7 of Space Journey to unlock it.'); return; } if(k==='heart'&&!hrOpen()){ toast('🔒 The Heart of the Network is far away! Beam into it in Chapter 9 of Space Journey to unlock it.'); return; } if(k==='hawaii2'&&!hwSecretOpen()){ toast('🔒 The Hidden Coast is a secret! Pass Kai\'s surf challenge in Magnus PI: Hawaii to unlock it.'); return; } // a new city game; your Survival world is kept
     if(citySaved(k)&&!confirm('Start a new game in '+PLACES[k].name+'? Your saved '+PLACES[k].name+' will be rebuilt from scratch. Your Survival world stays safe.'))return;
-    if(k==='wayfinder')sjFresh(); if(k==='roamer')try{ localStorage.removeItem('blockstar_roamer'); }catch(e){} goCity(k,true); }));
+    if(k==='wayfinder')sjFresh(); if(k==='roamer')try{ localStorage.removeItem('blockstar_roamer'); localStorage.removeItem('blockstar_verdania_world'); }catch(e){} goCity(k,true); }));
   tap($('nSave'),()=>openSaves(mode)); tap($('nBack'),()=>{ if(titleOn){ $('modal').style.display='none'; } else openMenu(); });
 }
 
 // ================= GAME MODES =================
-function clearEntities(){ if(titleOn)hideTitle(); clearRanchLife(); clearDragLife(); clearMansionLife(); clearOdyLife(); odStage=null; clearMxLife(); clearBrLife(); clearElfLife(); clearWfLife(); clearRjLife(); clearHwLife(); clearHw2Life(); clearSjLife(); clearAuLife(); clearVnLife(); clearHrLife(); clearWwLife(); clearSrLife(); clearRkLife(); clearPetShopLife(); petsClear(); fishClear(); if(drive&&freeVehicles.includes(drive))exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); clearApples(); for(const m of mobs.slice())removeMob(m); for(const c of drops)scene.remove(c.m); drops.length=0;
+function clearEntities(){ if(titleOn)hideTitle(); clearRanchLife(); clearDragLife(); clearMansionLife(); clearOdyLife(); odStage=null; clearMxLife(); clearBrLife(); clearElfLife(); clearWfLife(); clearRjLife(); clearHwLife(); clearHw2Life(); clearSjLife(); clearAuLife(); clearVnLife(); clearHrLife(); clearWwLife(); clearSrLife(); clearVpLife(); clearRkLife(); clearPetShopLife(); petsClear(); fishClear(); if(drive&&freeVehicles.includes(drive))exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); clearApples(); for(const m of mobs.slice())removeMob(m); for(const c of drops)scene.remove(c.m); drops.length=0;
   for(const sh of shots.slice())freeShot(sh); if(boom){ scene.remove(boom.mesh); boom=null; refreshHeld(); } }
 function applyMode(){ merchant.g.visible=place==='survival'; flintPlace(); $('coins').style.display=''; scene.background.setHex(SKY); scene.fog.color.setHex(SKY); for(const c of clouds)c.visible=true;
   lastOffer=Math.floor(coins/5); lastCoins=-1; updateHUD(); refreshArrowBtn();
@@ -2669,7 +2681,7 @@ function autoSing(beat){ if(Math.floor(beat/16)%4===3)return 0;
 // Line up scenes, pick a song and the game plays itself (great for recording a video). A scene is: what the hero does,
 // the time of day, the weather, the land, the camera, how many seconds it lasts and an optional caption.
 const DEMO_KEY='blockstar_demo';
-const DM_ACT={sr1:'🚐 Star Roamer 1: A Very Long Ship',showcase:'🕺 Show off my character',explore:'🚶 Explore',build:'🏠 Build a house',wonder:'🏛️ Build a wonder',chop:'🪓 Chop down trees',city:'🏙️ City life',fight:'⚔️ Fight monsters',concert:'🎤 Night club concert',stadium:'🏟️ Outdoor concert (giant band)',fire:'🔥 Fire concert (burn a giant statue)',ride:'🐴 Horse ride (mountain ranch)',drag:'🏁 Drag race (Car World)',thanks:'🦃 Thanksgiving dinner (mansion)',petshop:'🐾 Pet shop: make a pet',petranch:'🐶 A day at the ranch with your dog',od1:'🏛️ Odyssey 1: The Fall of Troy',od2:'🏛️ Odyssey 2: The Great Voyage',od3:'🏛️ Odyssey 3: The Land of the Cyclops',od4:'🏛️ Odyssey 4: Circe and the Pigs',od5:'🏛️ Odyssey 5: The Sirens',od6:'🏛️ Odyssey 6: The Underworld',od7:'🏛️ Odyssey 7: Scylla and Charybdis',od8:'🏛️ Odyssey 8: The Island of the Sun God',od9:'🏛️ Odyssey 9: Calypso\'s Island',od10:'🏛️ Odyssey 10: The Return to Ithaca',mx1:'💊 Matrix 1: Follow the White Rabbit',mx2:'💊 Matrix 2: The Agents',mx3:'💊 Matrix 3: The Red Pill',mx4:'💊 Matrix 4: The Real World',mx5:'💊 Matrix 5: Training',mx6:'💊 Matrix 6: The Oracle',mx7:'💊 Matrix 7: The Trap',mx8:'💊 Matrix 8: The Rescue',mx9:'💊 Matrix 9: The One',mx10:'💊 Matrix 10: Free Your Mind',rk1:"🥊 Rocky 1: Rocky's Neighborhood",rk2:'🥊 Rocky 2: Adrian and Butkus',rk3:"🥊 Rocky 3: Mickey's Gym",rk4:'🥊 Rocky 4: The Ice Rink',rk5:"🥊 Rocky 5: The Champion's Challenge",rk6:'🥊 Rocky 6: The Meat Locker',rk7:'🥊 Rocky 7: The Training Montage',rk8:'🥊 Rocky 8: The Museum Steps',rk9:'🥊 Rocky 9: Fight Night',rk10:'🥊 Rocky 10: The Last Round',br1:'🌃 Blade Runner 1: The Eye of the Future',br2:'🌃 Blade Runner 2: The Blade Runner Returns',br3:'🌃 Blade Runner 3: The Tyrell Corporation',br4:'🌃 Blade Runner 4: The Hunt Through the City',br5:'🌃 Blade Runner 5: The Artificial Human',br6:'🌃 Blade Runner 6: The Strange World of J.F. Sebastian',br7:'🌃 Blade Runner 7: The Creator and His Creation',br8:'🌃 Blade Runner 8: The Final Hunt at the Bradbury',br9:'🌃 Blade Runner 9: The Rooftop and the Last Moments',br10:'🌃 Blade Runner 10: The Final Escape',el1:'🎄 Elf 1: The North Pole and the Mysterious Baby',el2:'🎄 Elf 2: Buddy Discovers the Truth',el3:'🎄 Elf 3: The Journey to New York',el4:'🎄 Elf 4: The Department Store',el5:'🎄 Elf 5: The Christmas Spaghetti',el6:'🎄 Elf 6: The Snowball Fight',el7:'🎄 Elf 7: The Mail Room and the Fake Santa',el8:'🎄 Elf 8: The Family Trouble',el9:"🎄 Elf 9: Santa's Sleigh Crashes",el10:'🎄 Elf 10: The Great Christmas Flight',wf1:'🛡️ Beowulf 1: The Kingdom of the Vikings',wf2:'🛡️ Beowulf 2: Grendel Attacks the Mead Hall',wf3:'🛡️ Beowulf 3: Beowulf Arrives',wf4:'🛡️ Beowulf 4: The Night of the Monster',wf5:'🛡️ Beowulf 5: The Defeat of Grendel',wf6:"🛡️ Beowulf 6: The Revenge of Grendel's Mother",wf7:'🛡️ Beowulf 7: The Underwater Monster Lair',wf8:'🛡️ Beowulf 8: The Return of the Hero',wf9:'🛡️ Beowulf 9: The Dragon Awakens',wf10:'🛡️ Beowulf 10: The Last Battle of Beowulf',rj1:'🌹 Romeo and Juliet 1: The City of Verona',rj2:'🌹 Romeo and Juliet 2: The Masked Ball',rj3:'🌹 Romeo and Juliet 3: The Balcony Scene',rj4:'🌹 Romeo and Juliet 4: The Secret Wedding',rj5:'🌹 Romeo and Juliet 5: The Street Fight',rj6:'🌹 Romeo and Juliet 6: The Night of Separation',rj7:'🌹 Romeo and Juliet 7: The Dangerous Plan',rj8:'🌹 Romeo and Juliet 8: The False Death',rj9:'🌹 Romeo and Juliet 9: The Tomb of the Capulets',rj10:'🌹 Romeo and Juliet 10: The End of the Feud',hw1:'🌺 Magnus PI 1: Arrival at the Palm Royale',hw2:'🌺 Magnus PI 2: The Chess Championship',hw3:'🌺 Magnus PI 3: The Murder at the Chess Tournament',hw4:'🌺 Magnus PI 4: The Surfing Detective',hw5:'🌺 Magnus PI 5: The Helicopter and the Volcano',hw6:'🌺 Magnus PI 6: The SunBlocka Show',hw7:'🌺 Magnus PI 7: The Secret of the Marina',hw8:'🌺 Magnus PI 8: Everyone Has a Secret',hw9:'🌺 Magnus PI 9: The Final Deduction',hw10:'🌺 Magnus PI 10: The Champion of Hawaii',fly:'🪽 Fly over the world',shortmow:'🚜 Short: Mower vs. Everything',cubemovies:'🧊 Short: One Cube. Nine Movies.',liberty:'🗽 Liberty Blockbuster (build it, fly it, blow it up)',tajmahal:'🕌 Timeline Tragedy: Taj Mahal (Void Reaper)',earthdec:'🌍 The Void Reaper: Earth Declared',kaiju1:'🦖 Kaiju Protocol 1: Tokyo Under Attack',side:'🔭 Rock layers (side view)',flint:'🧔 Visit Flint\'s shop'};
+const DM_ACT={sr1:'🚐 Star Roamer 1: A Very Long Ship',sr2:'👑 Star Roamer 2: The Princess and the Shield',showcase:'🕺 Show off my character',explore:'🚶 Explore',build:'🏠 Build a house',wonder:'🏛️ Build a wonder',chop:'🪓 Chop down trees',city:'🏙️ City life',fight:'⚔️ Fight monsters',concert:'🎤 Night club concert',stadium:'🏟️ Outdoor concert (giant band)',fire:'🔥 Fire concert (burn a giant statue)',ride:'🐴 Horse ride (mountain ranch)',drag:'🏁 Drag race (Car World)',thanks:'🦃 Thanksgiving dinner (mansion)',petshop:'🐾 Pet shop: make a pet',petranch:'🐶 A day at the ranch with your dog',od1:'🏛️ Odyssey 1: The Fall of Troy',od2:'🏛️ Odyssey 2: The Great Voyage',od3:'🏛️ Odyssey 3: The Land of the Cyclops',od4:'🏛️ Odyssey 4: Circe and the Pigs',od5:'🏛️ Odyssey 5: The Sirens',od6:'🏛️ Odyssey 6: The Underworld',od7:'🏛️ Odyssey 7: Scylla and Charybdis',od8:'🏛️ Odyssey 8: The Island of the Sun God',od9:'🏛️ Odyssey 9: Calypso\'s Island',od10:'🏛️ Odyssey 10: The Return to Ithaca',mx1:'💊 Matrix 1: Follow the White Rabbit',mx2:'💊 Matrix 2: The Agents',mx3:'💊 Matrix 3: The Red Pill',mx4:'💊 Matrix 4: The Real World',mx5:'💊 Matrix 5: Training',mx6:'💊 Matrix 6: The Oracle',mx7:'💊 Matrix 7: The Trap',mx8:'💊 Matrix 8: The Rescue',mx9:'💊 Matrix 9: The One',mx10:'💊 Matrix 10: Free Your Mind',rk1:"🥊 Rocky 1: Rocky's Neighborhood",rk2:'🥊 Rocky 2: Adrian and Butkus',rk3:"🥊 Rocky 3: Mickey's Gym",rk4:'🥊 Rocky 4: The Ice Rink',rk5:"🥊 Rocky 5: The Champion's Challenge",rk6:'🥊 Rocky 6: The Meat Locker',rk7:'🥊 Rocky 7: The Training Montage',rk8:'🥊 Rocky 8: The Museum Steps',rk9:'🥊 Rocky 9: Fight Night',rk10:'🥊 Rocky 10: The Last Round',br1:'🌃 Blade Runner 1: The Eye of the Future',br2:'🌃 Blade Runner 2: The Blade Runner Returns',br3:'🌃 Blade Runner 3: The Tyrell Corporation',br4:'🌃 Blade Runner 4: The Hunt Through the City',br5:'🌃 Blade Runner 5: The Artificial Human',br6:'🌃 Blade Runner 6: The Strange World of J.F. Sebastian',br7:'🌃 Blade Runner 7: The Creator and His Creation',br8:'🌃 Blade Runner 8: The Final Hunt at the Bradbury',br9:'🌃 Blade Runner 9: The Rooftop and the Last Moments',br10:'🌃 Blade Runner 10: The Final Escape',el1:'🎄 Elf 1: The North Pole and the Mysterious Baby',el2:'🎄 Elf 2: Buddy Discovers the Truth',el3:'🎄 Elf 3: The Journey to New York',el4:'🎄 Elf 4: The Department Store',el5:'🎄 Elf 5: The Christmas Spaghetti',el6:'🎄 Elf 6: The Snowball Fight',el7:'🎄 Elf 7: The Mail Room and the Fake Santa',el8:'🎄 Elf 8: The Family Trouble',el9:"🎄 Elf 9: Santa's Sleigh Crashes",el10:'🎄 Elf 10: The Great Christmas Flight',wf1:'🛡️ Beowulf 1: The Kingdom of the Vikings',wf2:'🛡️ Beowulf 2: Grendel Attacks the Mead Hall',wf3:'🛡️ Beowulf 3: Beowulf Arrives',wf4:'🛡️ Beowulf 4: The Night of the Monster',wf5:'🛡️ Beowulf 5: The Defeat of Grendel',wf6:"🛡️ Beowulf 6: The Revenge of Grendel's Mother",wf7:'🛡️ Beowulf 7: The Underwater Monster Lair',wf8:'🛡️ Beowulf 8: The Return of the Hero',wf9:'🛡️ Beowulf 9: The Dragon Awakens',wf10:'🛡️ Beowulf 10: The Last Battle of Beowulf',rj1:'🌹 Romeo and Juliet 1: The City of Verona',rj2:'🌹 Romeo and Juliet 2: The Masked Ball',rj3:'🌹 Romeo and Juliet 3: The Balcony Scene',rj4:'🌹 Romeo and Juliet 4: The Secret Wedding',rj5:'🌹 Romeo and Juliet 5: The Street Fight',rj6:'🌹 Romeo and Juliet 6: The Night of Separation',rj7:'🌹 Romeo and Juliet 7: The Dangerous Plan',rj8:'🌹 Romeo and Juliet 8: The False Death',rj9:'🌹 Romeo and Juliet 9: The Tomb of the Capulets',rj10:'🌹 Romeo and Juliet 10: The End of the Feud',hw1:'🌺 Magnus PI 1: Arrival at the Palm Royale',hw2:'🌺 Magnus PI 2: The Chess Championship',hw3:'🌺 Magnus PI 3: The Murder at the Chess Tournament',hw4:'🌺 Magnus PI 4: The Surfing Detective',hw5:'🌺 Magnus PI 5: The Helicopter and the Volcano',hw6:'🌺 Magnus PI 6: The SunBlocka Show',hw7:'🌺 Magnus PI 7: The Secret of the Marina',hw8:'🌺 Magnus PI 8: Everyone Has a Secret',hw9:'🌺 Magnus PI 9: The Final Deduction',hw10:'🌺 Magnus PI 10: The Champion of Hawaii',fly:'🪽 Fly over the world',shortmow:'🚜 Short: Mower vs. Everything',cubemovies:'🧊 Short: One Cube. Nine Movies.',liberty:'🗽 Liberty Blockbuster (build it, fly it, blow it up)',tajmahal:'🕌 Timeline Tragedy: Taj Mahal (Void Reaper)',earthdec:'🌍 The Void Reaper: Earth Declared',kaiju1:'🦖 Kaiju Protocol 1: Tokyo Under Attack',side:'🔭 Rock layers (side view)',flint:'🧔 Visit Flint\'s shop'};
 const DM_TIME={day:'☀️ Day',sunset:'🌅 Sunset',night:'🌙 Night'};
 const DM_WX={clear:'Clear',rain:'🌧️ Rain',snow:'❄️ Snow'};
 const DM_LAND={normal:'🌳 Green',snowy:'⛄ Snowy',desert:'🏜️ Desert'};
@@ -2793,9 +2805,9 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
       s.act==='ride'?'<label>Story'+sel(DM_RSTORY,'rstory',i,s.rstory)+'</label><label>Horse'+sel(DM_HORSE,'horse',i,s.horse)+'</label><label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label>':
       s.act==='city'?'<label>City'+sel(Object.assign({},DM_CITY,...CITY_PLACES.map(k=>({[k]:PLACES[k].icon+' '+PLACES[k].name}))),'dcity',i,s.dcity)+'</label><label>Which city'+sel(DM_DSRC,'dsrc',i,s.dsrc)+'</label>':
       (s.act==='wonder'?'<label>Wonder'+sel(DM_WON,'wonder',i,s.wonder)+'</label><label>Monsters'+sel(DM_WMON,'wmon',i,s.wmon)+'</label>':'')+'<label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label><label>Land'+sel(DM_LAND,'land',i,s.land)+'</label>')+
-    (s.act==='stadium'||s.act==='fire'||s.act==='ride'||s.act==='drag'||s.act==='thanks'||isFilm(s)||s.act==='petshop'||s.act==='petranch'||s.act==='liberty'||s.act==='tajmahal'||s.act==='earthdec'||s.act==='kaiju1'||s.act==='sr1'?'':'<label>Camera'+sel(DM_CAM,'cam',i,s.cam)+'</label>')+'<label>Color look'+sel(DM_FXS,'fx',i,s.fx)+'</label><label>Seconds<input type="number" min="3" max="300" data-i="'+i+'" data-k="secs" value="'+s.secs+'"></label></div>'+
+    (s.act==='stadium'||s.act==='fire'||s.act==='ride'||s.act==='drag'||s.act==='thanks'||isFilm(s)||s.act==='petshop'||s.act==='petranch'||s.act==='liberty'||s.act==='tajmahal'||s.act==='earthdec'||s.act==='kaiju1'||s.act==='sr1'||s.act==='sr2'?'':'<label>Camera'+sel(DM_CAM,'cam',i,s.cam)+'</label>')+'<label>Color look'+sel(DM_FXS,'fx',i,s.fx)+'</label><label>Seconds<input type="number" min="3" max="300" data-i="'+i+'" data-k="secs" value="'+s.secs+'"></label></div>'+
     '<label class="dmCapL">Caption (leave blank for none)<input maxlength="80" data-i="'+i+'" data-k="cap" value="'+esc(s.cap)+'" placeholder="Words that fade in at the bottom"></label></div>'; });
-  h+='<div class="row"><button class="mbtn gray" id="dmAdd">＋ Add a scene</button><button class="mbtn gray" id="dmReset">↺ Example scenes</button></div><div class="row"><button class="mbtn gold" id="dmOdyssey">🏛️ Load the whole Odyssey (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMatrix">💊 Load the whole Matrix (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRocky">🥊 Load the whole Rocky (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBlade">🌃 Load the whole Blade Runner (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmElf">🎄 Load the whole Elf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBeowulf">🛡️ Load the whole Beowulf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRomeo">🌹 Load the whole Romeo and Juliet (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMagnus">🌺 Load the whole Magnus PI (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRoamer">🚐 Load Star Roamer (Chapter 1)</button></div>';
+  h+='<div class="row"><button class="mbtn gray" id="dmAdd">＋ Add a scene</button><button class="mbtn gray" id="dmReset">↺ Example scenes</button></div><div class="row"><button class="mbtn gold" id="dmOdyssey">🏛️ Load the whole Odyssey (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMatrix">💊 Load the whole Matrix (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRocky">🥊 Load the whole Rocky (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBlade">🌃 Load the whole Blade Runner (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmElf">🎄 Load the whole Elf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBeowulf">🛡️ Load the whole Beowulf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRomeo">🌹 Load the whole Romeo and Juliet (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMagnus">🌺 Load the whole Magnus PI (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRoamer">🚐 Load Star Roamer (Chapters 1 and 2)</button></div>';
   h+='<h3>🎵 Song</h3><div class="chips">'+[['none','🔇 No music'],['tune','🎹 Built-in tune'],['mp3','📁 My song file'],['yt','▶️ YouTube link']].map(([k,l])=>'<div class="chip'+(mus.src===k?' on':'')+'" data-src="'+k+'">'+l+'</div>').join('')+'</div>';
   if(mus.src==='tune')h+='<div class="dmRow"><select id="dmTune">'+Object.entries(TUNES).map(([k,t])=>'<option value="'+k+'"'+(k===mus.tune?' selected':'')+'>'+t.name+'</option>').join('')+'</select><button class="ibtn" id="dmPrev">'+(musOnNow?'■ Stop':'▶ Listen')+'</button></div>';
   if(mus.src==='mp3')h+='<div class="dmRow"><button class="ibtn" id="dmPick">📁 Choose a song file</button><span id="dmMp3" class="fx">'+(mp3Name?esc(mp3Name):'No song picked yet')+'</span><button class="ibtn gray" id="dmPrev">'+(musOnNow?'■ Stop':'▶ Listen')+'</button></div><div class="fx">MP3, M4A, WAV or OGG. It stays in this browser, so you only pick it once.</div>';
@@ -2831,7 +2843,7 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
   onClick($('dmElf'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Elf (about 8 minutes)?'))return; loadElf(); redraw(); });
   onClick($('dmBeowulf'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Beowulf (about 8 minutes)?'))return; loadBeowulf(); redraw(); });
   onClick($('dmRomeo'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Romeo and Juliet (about 10 minutes)?'))return; loadRomeo(); redraw(); });
-  onClick($('dmRoamer'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with Star Roamer, Chapter 1 (1 minute)?'))return; dmCfg.scenes=[cleanScene({act:'sr1',time:'night',wx:'clear',land:'normal',cam:'cine',secs:60,cap:''})]; saveDemo(); redraw(); });
+  onClick($('dmRoamer'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with Star Roamer, Chapters 1 and 2 (2 minutes)?'))return; dmCfg.scenes=[cleanScene({act:'sr1',time:'night',wx:'clear',land:'normal',cam:'cine',secs:60,cap:''}),cleanScene({act:'sr2',time:'day',wx:'clear',land:'normal',cam:'cine',secs:60,cap:''})]; saveDemo(); redraw(); });
   onClick($('dmMagnus'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Magnus PI (about 11 minutes)?'))return; loadMagnus(); redraw(); });
   onClick($('dmBlade'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Blade Runner (about 7 minutes)?'))return; loadBlade(); redraw(); });
   onClick($('dmRocky'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Rocky (about 6½ minutes)?'))return; loadRocky(); redraw(); });
@@ -2905,10 +2917,10 @@ function groundY(x,z){ const s=surfaceAt(Math.floor(x),Math.floor(z)); return s.
 function landSpot(cx,cz,r){ for(let k=0;k<40;k++){ const a=Math.random()*Math.PI*2, d=Math.random()*r, x=Math.floor(cx+Math.cos(a)*d), z=Math.floor(cz+Math.sin(a)*d);
   if(x<3||z<3||x>=W-3||z>=D-3)continue; const s=surfaceAt(x,z); if(s.y<0||s.id===ID.water||s.id===ID.lava||s.id===ID.leaves||!B[s.id].solid)continue; return [x+0.5,s.y+1,z+0.5]; } return [CX+0.5,groundY(CX,CZ+2),CZ+2.5]; }
 function demoSetup(sc){ dirBackClear(); if(isFilm(sc)){ if(musOnNow==='tune'){ tuneStop(); musOnNow=''; demo.tunePaused=true; } } else if(demo.tunePaused){ demo.tunePaused=false; musicPlay(); } // the stories bring their own soundtrack
-  if(drive)exitVehicle(true,true); petsClear(); storyReset(); if(riding())dismount(true); if((demo.cityWorld&&sc.act!=='city')||(demo.ranchWorld&&sc.act!=='ride')||(demo.dragWorld&&sc.act!=='drag')||(demo.mansionWorld&&sc.act!=='thanks')||(demo.odyWorld&&!isOdy(sc))||(demo.mxWorld&&!isMx(sc))||(demo.rkWorld&&!isRk(sc))||(demo.brWorld&&!isBr(sc))||(demo.elWorld&&!isElf(sc))||(demo.wfWorld&&!isWf(sc))||(demo.rjWorld&&!isRj(sc))||(demo.hwWorld&&!isHw(sc))||(demo.petWorld&&sc.act!=='petshop')||(demo.libWorld&&sc.act!=='liberty')||(demo.tjWorld&&sc.act!=='tajmahal')||(demo.edWorld&&sc.act!=='earthdec')||(demo.kpWorld&&sc.act!=='kaiju1')||(demo.srWorld&&sc.act!=='sr1'))demoBaseWorld(); dressHero(); setTime(sc.time); setLand(sc.land); setWeather(sc.wx);
+  if(drive)exitVehicle(true,true); petsClear(); storyReset(); if(riding())dismount(true); if((demo.cityWorld&&sc.act!=='city')||(demo.ranchWorld&&sc.act!=='ride')||(demo.dragWorld&&sc.act!=='drag')||(demo.mansionWorld&&sc.act!=='thanks')||(demo.odyWorld&&!isOdy(sc))||(demo.mxWorld&&!isMx(sc))||(demo.rkWorld&&!isRk(sc))||(demo.brWorld&&!isBr(sc))||(demo.elWorld&&!isElf(sc))||(demo.wfWorld&&!isWf(sc))||(demo.rjWorld&&!isRj(sc))||(demo.hwWorld&&!isHw(sc))||(demo.petWorld&&sc.act!=='petshop')||(demo.libWorld&&sc.act!=='liberty')||(demo.tjWorld&&sc.act!=='tajmahal')||(demo.edWorld&&sc.act!=='earthdec')||(demo.kpWorld&&sc.act!=='kaiju1')||(demo.srWorld&&sc.act!=='sr1')||(demo.vpWorld&&sc.act!=='sr2'))demoBaseWorld(); dressHero(); setTime(sc.time); setLand(sc.land); setWeather(sc.wx);
   for(const m of mobs.slice())removeMob(m); for(const c of drops)scene.remove(c.m); drops.length=0; if(boom){ scene.remove(boom.mesh); boom=null; }
   hp=MAXHP; dead=false; burning=0; clearWeb(false); setFly(false,false); pl.v=[0,0,0]; pl.kb=[0,0,0]; pitch=-0.1;
-  weapon=!isFilm(sc)&&dmCfg.dirWeapon&&dmCfg.dirWeapon!=='fists'&&!isConc(sc)&&!['chop','thanks','shortmow','cubemovies','liberty','tajmahal','earthdec','kaiju1','sr1'].includes(sc.act)?DIR_GAME_WP[dmCfg.dirWeapon]:sc.act==='fight'?'diamond':isConc(sc)||sc.act==='chop'||sc.act==='thanks'||sc.act==='shortmow'||sc.act==='cubemovies'||sc.act==='liberty'||sc.act==='tajmahal'||sc.act==='kaiju1'||sc.act==='sr1'?'fists':demo.was.weapon; refreshWeapon(); camMode=sc.cam==='first'&&sc.act!=='stadium'&&sc.act!=='fire'?1:3;
+  weapon=!isFilm(sc)&&dmCfg.dirWeapon&&dmCfg.dirWeapon!=='fists'&&!isConc(sc)&&!['chop','thanks','shortmow','cubemovies','liberty','tajmahal','earthdec','kaiju1','sr1','sr2'].includes(sc.act)?DIR_GAME_WP[dmCfg.dirWeapon]:sc.act==='fight'?'diamond':isConc(sc)||sc.act==='chop'||sc.act==='thanks'||sc.act==='shortmow'||sc.act==='cubemovies'||sc.act==='liberty'||sc.act==='tajmahal'||sc.act==='kaiju1'||sc.act==='sr1'?'fists':demo.was.weapon; refreshWeapon(); camMode=sc.cam==='first'&&sc.act!=='stadium'&&sc.act!=='fire'?1:3;
   const P=demo.pil={t:0,d:1e9,up:0,side:0,n:0,wp:null,wpT:0,jT:2+Math.random()*2};
   demo.puppet=false; club.visible=false; merchant.g.visible=sc.act==='flint'; /* Flint only appears in his own scene */ model.rotation.z=0; setMouth(rig,0); viewF=-1; for(const b of brickPool){ b.on=false; b.m.visible=false; }
   if(sc.act==='fight'||sc.act==='wonder')arrows.explode=999; // bomb arrows for the show (nothing the demo does is saved)
@@ -2920,6 +2932,7 @@ function demoSetup(sc){ dirBackClear(); if(isFilm(sc)){ if(musOnNow==='tune'){ t
   if(sc.act==='earthdec'){ edSetup(sc,P); return; }
   if(sc.act==='kaiju1'){ kpSetup(sc,P); return; }
   if(sc.act==='sr1'){ srDemoSetup(sc,P); return; }
+  if(sc.act==='sr2'){ vpDemoSetup(sc,P); return; }
   if(sc.act==='city'){ demoCitySetup(sc,P); return; }
   if(sc.act==='concert'){ concertSetup(sc,P); return; }
   if(sc.act==='stadium'){ stadiumSetup(sc,P); return; }
@@ -2965,6 +2978,7 @@ function demoPilot(dt){ const sc=demo.sc, P=demo.pil; demoUp=demoDown=false; if(
   if(sc.act==='earthdec')return edPilot(dt,P);
   if(sc.act==='kaiju1')return kpPilot(dt,P);
   if(sc.act==='sr1')return srDemoPilot(dt,P);
+  if(sc.act==='sr2')return vpDemoPilot(dt,P);
   if(sc.act==='city')return demoCityPilot(dt,P);
   if(sc.act==='drag'){ dragPilot(dt,P); return {ix:0,iz:0}; }
   if(sc.act==='thanks')return mansionPilot(dt,P);
@@ -2991,7 +3005,7 @@ function demoPilot(dt){ const sc=demo.sc, P=demo.pil; demoUp=demoDown=false; if(
     turnTo(pl.p[0]-5,pl.p[2],dt,2); P.wave=true; return {ix:0,iz:0}; } // done: turn round and wave, with the house behind
   return {ix:0,iz:0}; }
 // the camera: smooth moves around the hero. Cinematic sways from side to side behind them (in front for show-off scenes)
-function demoCamera(dt){ if(isFilm(demo.sc)){ odyCam(dt); return; } if(demo.sc.act==='petshop'||demo.sc.act==='petranch'){ petDemoCam(dt); return; } if(demo.sc.act==='drag'){ dragDemoCam(dt); return; } if(demo.sc.act==='thanks'){ mansionDemoCam(dt); return; } if(demo.sc.act==='shortmow'){ shortCam(dt); return; } if(demo.sc.act==='cubemovies'){ cbCam(dt); return; } if(demo.sc.act==='liberty'){ libCam(dt); return; } if(demo.sc.act==='tajmahal'){ tjCam(dt); return; } if(demo.sc.act==='earthdec'){ edCam(dt); return; } if(demo.sc.act==='kaiju1'){ kpCam(dt); return; } if(demo.sc.act==='sr1'){ srDemoCam(dt); return; } if(demo.sc.act==='concert'){ concertCam(dt); return; } if(demo.sc.act==='stadium'){ stadiumCam(dt); return; } if(demo.sc.act==='fire'){ fireCam(dt); return; } if(demo.sc.act==='ride'){ const P=demo.pil; if(P.story&&!riding())storyCam(dt,P); else if(P.view>0)vistaCam(dt,P); else rideDemoCam(dt); return; } if(demo.sc.act==='wonder'&&demo.sc.cam!=='follow'&&demo.pil.phase!=='fight'){ wonderCam(dt); return; } // in the fight, the camera follows the hero
+function demoCamera(dt){ if(isFilm(demo.sc)){ odyCam(dt); return; } if(demo.sc.act==='petshop'||demo.sc.act==='petranch'){ petDemoCam(dt); return; } if(demo.sc.act==='drag'){ dragDemoCam(dt); return; } if(demo.sc.act==='thanks'){ mansionDemoCam(dt); return; } if(demo.sc.act==='shortmow'){ shortCam(dt); return; } if(demo.sc.act==='cubemovies'){ cbCam(dt); return; } if(demo.sc.act==='liberty'){ libCam(dt); return; } if(demo.sc.act==='tajmahal'){ tjCam(dt); return; } if(demo.sc.act==='earthdec'){ edCam(dt); return; } if(demo.sc.act==='kaiju1'){ kpCam(dt); return; } if(demo.sc.act==='sr1'){ srDemoCam(dt); return; } if(demo.sc.act==='sr2'){ vpDemoCam(dt); return; } if(demo.sc.act==='concert'){ concertCam(dt); return; } if(demo.sc.act==='stadium'){ stadiumCam(dt); return; } if(demo.sc.act==='fire'){ fireCam(dt); return; } if(demo.sc.act==='ride'){ const P=demo.pil; if(P.story&&!riding())storyCam(dt,P); else if(P.view>0)vistaCam(dt,P); else rideDemoCam(dt); return; } if(demo.sc.act==='wonder'&&demo.sc.cam!=='follow'&&demo.pil.phase!=='fight'){ wonderCam(dt); return; } // in the fight, the camera follows the hero
   const sc=demo.sc, T=demo.t, k=sc.cam, front=sc.act==='showcase'||(sc.act==='flint'&&demo.pil.wave)||(sc.act==='build'&&demo.pil.k>=demo.pil.plan.length);
   const tgt=new THREE.Vector3(pl.p[0],pl.p[1]+1.15,pl.p[2]); const base=yaw+(front?Math.PI:0);
   if(!demo.cam)demo.cam={a:base,p:null,l:tgt.clone(),orb:base};
@@ -4201,7 +4215,7 @@ function dodgeTick(K,p,dt){ if(p.gone)return; const px=p.g.position.x, pz=p.g.po
   else if(p.off){ p.off[0]*=Math.max(0,1-dt*1.2); p.off[1]*=Math.max(0,1-dt*1.2); if(Math.hypot(p.off[0],p.off[1])<0.02)p.off=null; } // drift back onto the sidewalk
   if(p.heyT>0){ p.heyT-=dt; if(p.heyT<=0&&p.hey)p.hey.visible=false; } }
 // what's near you to do? (the E key, the yellow button on touch screens, or Y on a controller)
-function nearAction(){ if(drive&&odyK){ const r=odLassoAction(); if(r)return r; } if(drive)return {label:'🚪 Get out',fn:()=>exitVehicle()}; if(!demo&&merchant.g.visible&&(merchant.here||place==='survival')&&Math.hypot(pl.p[0]-merchant.p[0],pl.p[2]-merchant.p[2])<2.6&&Math.abs(pl.p[1]-merchant.p[1])<2)return {label:'🛍️ Flint\'s Shop',fn:openShop}; { const c=coralAction(); if(c)return c; } { const c=weedAction(); if(c)return c; } if(ranchK){ const r=ranchAction(); if(r)return r; } if(mansionK){ const r=mansionAction(); if(r)return r; } if(odyK){ const r=odyAction(); if(r)return r; } if(mxK){ const r=mxAction(); if(r)return r; } if(brK){ const r=brAction(); if(r)return r; } if(elK){ const r=elAction(); if(r)return r; } if(wfK){ const r=wfAction(); if(r)return r; } if(rjK){ const r=rjAction(); if(r)return r; } if(hwK){ const r=hwAction(); if(r)return r; } if(hw2K){ const r=hw2Action(); if(r)return r; } if(auK){ const r=auAction(); if(r)return r; } if(vnK){ const r=vnAction(); if(r)return r; } if(hrK){ const r=hrAction(); if(r)return r; } if(wwK){ const r=wwAction(); if(r)return r; } if(srK){ const r=srAction(); if(r)return r; } if(sjK){ const r=sjAction(); if(r)return r; }
+function nearAction(){ if(drive&&odyK){ const r=odLassoAction(); if(r)return r; } if(drive)return {label:'🚪 Get out',fn:()=>exitVehicle()}; if(!demo&&merchant.g.visible&&(merchant.here||place==='survival')&&Math.hypot(pl.p[0]-merchant.p[0],pl.p[2]-merchant.p[2])<2.6&&Math.abs(pl.p[1]-merchant.p[1])<2)return {label:'🛍️ Flint\'s Shop',fn:openShop}; { const c=coralAction(); if(c)return c; } { const c=weedAction(); if(c)return c; } if(ranchK){ const r=ranchAction(); if(r)return r; } if(mansionK){ const r=mansionAction(); if(r)return r; } if(odyK){ const r=odyAction(); if(r)return r; } if(mxK){ const r=mxAction(); if(r)return r; } if(brK){ const r=brAction(); if(r)return r; } if(elK){ const r=elAction(); if(r)return r; } if(wfK){ const r=wfAction(); if(r)return r; } if(rjK){ const r=rjAction(); if(r)return r; } if(hwK){ const r=hwAction(); if(r)return r; } if(hw2K){ const r=hw2Action(); if(r)return r; } if(auK){ const r=auAction(); if(r)return r; } if(vnK){ const r=vnAction(); if(r)return r; } if(hrK){ const r=hrAction(); if(r)return r; } if(wwK){ const r=wwAction(); if(r)return r; } if(srK){ const r=srAction(); if(r)return r; } if(vpK){ const r=vpAction(); if(r)return r; } if(sjK){ const r=sjAction(); if(r)return r; }
   if(nearMerchant())return {label:'💬 Talk',fn:openShop};
   let best=null, bd=1e9;
   for(const v of vehList()){ if(v.npc||v.driver||v.wrecked||v.towed)continue; const d=Math.hypot(pl.p[0]-v.p[0],pl.p[2]-v.p[2])-v.V.len/2; if(d<1.8&&d<bd&&Math.abs(pl.p[1]-v.p[1])<2.5){ bd=d; best=v; } }
@@ -4430,7 +4444,7 @@ function demoCitySetup(sc,P){ if(demo.ranchWorld){ clearRanchLife(); clearApples
   activeW.clear(); activeL.clear(); fires.clear(); rebuildAll(); refreshPortals(); buildCityLife(); applyPlaceSky(); citySpawn(); yaw=0; pitch=-0.05;
   Object.assign(P,{c:{mode:'pick',t:0,last:''}}); }
 // leave a city scene: put back the demo's usual world for the next scene
-function demoBaseWorld(){ if(drive)exitVehicle(true,true); if(demo.ranchWorld){ clearRanchLife(); clearApples(); demo.ranchWorld=false; } if(demo.dragWorld){ clearDragLife(); demo.dragWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mansionWorld){ clearMansionLife(); demo.mansionWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.odyWorld){ odStageClear(); clearOdyLife(); demo.odyWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.petWorld){ clearPetShopLife(); demo.petWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mxWorld){ clearMxLife(); demo.mxWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.rkWorld){ clearRkLife(); demo.rkWorld=false; demo.vplace=null; } if(demo.brWorld){ clearBrLife(); demo.brWorld=false; demo.vplace=null; } if(demo.elWorld){ clearElfLife(); demo.elWorld=false; demo.vplace=null; } if(demo.wfWorld){ clearWfLife(); demo.wfWorld=false; demo.vplace=null; } if(demo.rjWorld){ clearRjLife(); demo.rjWorld=false; demo.vplace=null; } if(demo.hwWorld){ hwFilmClear(); clearHwLife(); demo.hwWorld=false; demo.vplace=null; } if(demo.libWorld){ libEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.tjWorld){ tjEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.edWorld){ edEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.kpWorld){ kpEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.srWorld){ srDemoEnd(); demo.vplace=null; applyPlaceSky(); } clearCityLife(); clearInteriorLife(); demo.cityKey=null; demo.vplace=null; demo.inKind=null; demo.stack=[]; demo.cityWorld=false;
+function demoBaseWorld(){ if(drive)exitVehicle(true,true); if(demo.ranchWorld){ clearRanchLife(); clearApples(); demo.ranchWorld=false; } if(demo.dragWorld){ clearDragLife(); demo.dragWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mansionWorld){ clearMansionLife(); demo.mansionWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.odyWorld){ odStageClear(); clearOdyLife(); demo.odyWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.petWorld){ clearPetShopLife(); demo.petWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mxWorld){ clearMxLife(); demo.mxWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.rkWorld){ clearRkLife(); demo.rkWorld=false; demo.vplace=null; } if(demo.brWorld){ clearBrLife(); demo.brWorld=false; demo.vplace=null; } if(demo.elWorld){ clearElfLife(); demo.elWorld=false; demo.vplace=null; } if(demo.wfWorld){ clearWfLife(); demo.wfWorld=false; demo.vplace=null; } if(demo.rjWorld){ clearRjLife(); demo.rjWorld=false; demo.vplace=null; } if(demo.hwWorld){ hwFilmClear(); clearHwLife(); demo.hwWorld=false; demo.vplace=null; } if(demo.libWorld){ libEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.tjWorld){ tjEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.edWorld){ edEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.kpWorld){ kpEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.srWorld){ srDemoEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.vpWorld){ vpDemoEnd(); demo.vplace=null; applyPlaceSky(); } clearCityLife(); clearInteriorLife(); demo.cityKey=null; demo.vplace=null; demo.inKind=null; demo.stack=[]; demo.cityWorld=false;
   let ok=false; if(dmCfg.world==='mine')try{ const s=JSON.parse(localStorage.getItem(PLACES[place].key)||'null'); if(s&&rleOK(s.w)){ const dm=s.dims||[96,48,96]; setWorldSize(dm[0],dm[1],dm[2]); world=rleDecode(s.w); meta=rleDecode(s.m); ok=true; } }catch(e){}
   if(!ok){ setWorldSize(96,48,96); generate(dmCfg.seed); } rebuildAll(); refreshPortals(); }
 // --- going in and out of buildings (the city or hallway waits, exactly as it was)
@@ -4548,10 +4562,11 @@ const PLACES={survival:{name:'Survival world',icon:'🌳',key:'blockstar_v2',dim
   vanthara:{name:'planet Vanthara',icon:'🏛️',key:'blockstar_vanthara_world',dims:[160,64,160],col:[255,196,90],vanthara:true,blurb:'Space Journey, Chapter 7: the lost world of the Architects. Giant ruins, floating stones, a deep canyon with waterfalls, glowing mushroom forests, strange animals and ancient tunnels under the city.'},
   heart:{name:'the Heart of the Network',icon:'💠',key:'blockstar_heart_world',dims:[96,48,128],col:[127,240,255],heart:true,blurb:'Space Journey, Chapter 9: the floating control center of the Meridian Network, at the edge of a vast gravitational anomaly. A gravity bridge, the Hall of Gates, abandoned ships, a gravity lift and the domed chamber of the Architect.'},
   roamer:{name:'Star Roamer',icon:'🚐',key:'blockstar_roamer_world',dims:[64,32,112],col:[240,150,50],roamer:true,blurb:'Chapter 1, A Very Long Ship. A space comedy: you are Rex Rambler, driving a flying RV through space with Snarlf, your huge and hungry co-pilot. Fly through an asteroid field, meet a ship that never ends, and take a job rescuing a princess.'},
+  verdania:{name:'Verdania Prime',icon:'👑',key:'blockstar_verdania_world',dims:[128,48,128],col:[120,200,140],verdania:true,blurb:'Star Roamer Chapter 2, The Princess and the Shield. A royal planet with a palace, gardens and a waterfall. Disguise a princess, fix the royal shield, sneak past security droids and escape the Huffalon Empire.'},
   western:{name:'Western World: Silver Creek',icon:'🤠',key:'blockstar_western_world2',dims:[160,48,160],col:[214,150,80],western:true,blurb:'Chapter 1, Check In, Cowboy! A vacation in a frontier town: ride the train in, check in at the hotel, dress up, ride a horse, work jobs like Soda Jerk and Ranch Hand, and notice that something in Silver Creek isn\'t quite right.'},
   drag:{name:'Drag Strip',icon:'🏁',key:'blockstar_drag',dims:[96,40,880],col:[255,200,60],drag:true,blurb:'A quarter-mile drag strip at night, high above a big city. Pick any car, truck or motorcycle in the pits and race!'}};
 const CITY_PLACES=['city','newyork','sanfran','orlando','philly'];
-const DESTS=['survival','city','newyork','sanfran','orlando','out','in_house1','in_house2','in_house3','in_house4','in_dealer','in_school','in_chem','in_english','in_math','in_history','in_club','ranch','drag','mansion','odyssey','petshop','matrix','philly','la','elf','viking','verona','hawaii','hawaii2','wayfinder','aurelia','vanthara','heart','western','roamer']; // a portal's meta is (index in this list)*2 + which way it faces. Only ever add to the end
+const DESTS=['survival','city','newyork','sanfran','orlando','out','in_house1','in_house2','in_house3','in_house4','in_dealer','in_school','in_chem','in_english','in_math','in_history','in_club','ranch','drag','mansion','odyssey','petshop','matrix','philly','la','elf','viking','verona','hawaii','hawaii2','wayfinder','aurelia','vanthara','heart','western','roamer','verdania']; // a portal's meta is (index in this list)*2 + which way it faces. Only ever add to the end
 const PLACE_KEY='blockstar_place';
 function loadPlace(k){ try{ const s=JSON.parse(localStorage.getItem(PLACES[k].key)||'null'); if(!validSave(s)||(s.place||'survival')!==k)return false; if(PLACES[k].city&&s.cityVer!==CITY_VER)return false; if(PLACES[k].interior&&s.intVer!==INT_VER)return false; /* an older city: build it fresh */ applySnapshot(s); return true; }catch(e){ return false; } }
 // --- the cities. Same kit, different style: a grid of roads every 32 blocks, sidewalks, blocks of buildings, parks,
@@ -4735,6 +4750,7 @@ function applyPlaceSky(){ const ck=cityKey(), cp=curPlace(), I=PLACES[cp]&&PLACE
   if(cp==='heart'){ hrSky(); return; }
   if(cp==='western'){ wwSky(); return; }
   if(cp==='roamer'){ srSky(); return; }
+  if(cp==='verdania'){ vpSkyNow(vpK); return; }
   if(cp==='petshop'){ scene.background.setHex(0xfff2e0); scene.fog.color.setHex(0xfff2e0); scene.fog.near=60; scene.fog.far=200; for(const c of clouds)c.visible=false; setWeather('clear'); return; }
   if(cp==='ranch'){ scene.fog.near=80; scene.fog.far=190; if(camera.far<600){ camera.far=600; camera.updateProjectionMatrix(); } setWeather('clear'); return; } // see the mountains from far away
   if(!ck){ setWeather('clear'); return; } const S=CITY_STYLES[ck];
@@ -4782,7 +4798,7 @@ let portalArmed=false, portalSafe=null, traveling=false;
 function portalCheck(){ if(demo||traveling||dead||drive)return; const x=Math.floor(pl.p[0]), z=Math.floor(pl.p[2]); let g=-1;
   for(const dy of [0.3,1.2]){ const y=Math.floor(pl.p[1]+dy); if(get(x,y,z)===ID.pgate){ g=meta[idx(x,y,z)]; break; } }
   if(g<0){ portalArmed=true; portalSafe=[pl.p[0],pl.p[1],pl.p[2]]; return; } // you've stepped out: the next portal you touch takes you
-  const id=resolveDest(DESTS[g>>1]); if(id==='hawaii2'&&!hwSecretOpen()){ if(portalArmed){ portalArmed=false; toast('🔒 The Hidden Coast portal is sealed. Pass Kai\'s surf challenge in Magnus PI: Hawaii to open it!'); } return; } if(id==='heart'&&!hrOpen()){ if(portalArmed){ portalArmed=false; toast('🔒 The Heart portal is sealed. Beam into the Heart in Chapter 9 of Space Journey to open it!'); } return; } if(id==='vanthara'&&!vnOpen()){ if(portalArmed){ portalArmed=false; toast('🔒 The Vanthara portal is sealed. Beam down to Vanthara in Chapter 7 of Space Journey to open it!'); } return; } if(id==='aurelia'&&!auOpen()){ if(portalArmed){ portalArmed=false; toast('🔒 The Aurelia-9 portal is sealed. Beam down to Aurelia-9 in Chapter 2 of Space Journey to open it!'); } return; } if(portalArmed&&id)travel(id); }
+  const id=resolveDest(DESTS[g>>1]); if(id==='hawaii2'&&!hwSecretOpen()){ if(portalArmed){ portalArmed=false; toast('🔒 The Hidden Coast portal is sealed. Pass Kai\'s surf challenge in Magnus PI: Hawaii to open it!'); } return; } if(id==='heart'&&!hrOpen()){ if(portalArmed){ portalArmed=false; toast('🔒 The Heart portal is sealed. Beam into the Heart in Chapter 9 of Space Journey to open it!'); } return; } if(id==='vanthara'&&!vnOpen()){ if(portalArmed){ portalArmed=false; toast('🔒 The Vanthara portal is sealed. Beam down to Vanthara in Chapter 7 of Space Journey to open it!'); } return; } if(id==='aurelia'&&!auOpen()){ if(portalArmed){ portalArmed=false; toast('🔒 The Aurelia-9 portal is sealed. Beam down to Aurelia-9 in Chapter 2 of Space Journey to open it!'); } return; } if(id==='verdania'&&!vpOpen()){ if(portalArmed){ portalArmed=false; toast('🔒 The Verdania Prime portal is sealed. Land there in Star Roamer and step outside to open it!'); } return; } if(portalArmed&&id)travel(id); }
 function travel(dest){ if(dest===place)return; traveling=true; sfx('zap'); warpEl.classList.add('on');
   setTimeout(()=>{ try{ const from=place, kit={coins,owned:owned.slice(),weapon,arrows:{...arrows},hp}, carry=drive?{type:drive.type,dmg:drive.dmg||0}:null; if(drive){ const dv=drive; exitVehicle(true,true); removeVehicle(dv); } // your vehicle comes too
     petsLeaving(); if(portalSafe)pl.p=portalSafe.slice(); yaw+=Math.PI; saveNow(); // step back out of the doorway and turn round, so you come back facing away from it
@@ -4793,12 +4809,12 @@ function travel(dest){ if(dest===place)return; traveling=true; sfx('zap'); warpE
     if(PLACES[dest])toast(PLACES[dest].icon+' '+(PLACES[dest].interior?PLACES[dest].name:'Welcome to '+(PLACES[dest].city?'':'the ')+PLACES[dest].name+'!')); },650); }
 // the first visit to a place: make it, and put a portal back where you came from just behind you
 function newPlace(dest,from){ clearEntities(); placed.clear(); setWorldSize(...PLACES[dest].dims); place=dest; const inner=PLACES[dest].interior; let sp=null;
-  if(inner)sp=generateInterior(inner); else if(PLACES[dest].ranch){ generateRanch((Math.random()*1e9)|0); pl.p=[RANCH.spawn[0],FY,RANCH.spawn[1]]; } else if(PLACES[dest].drag){ generateDrag((Math.random()*1e9)|0); pl.p=[DR.spawn[0],DR.GY,DR.spawn[1]]; } else if(PLACES[dest].mansion){ generateMansion((Math.random()*1e9)|0); pl.p=MN.spawn.slice(); } else if(PLACES[dest].odyssey){ generateOdyssey((Math.random()*1e9)|0); pl.p=[64.5,15,176.5]; } else if(PLACES[dest].matrix){ generateMatrix((Math.random()*1e9)|0); pl.p=MXC.spawn.slice(); } else if(PLACES[dest].la){ generateLA((Math.random()*1e9)|0); pl.p=BRC.spawn.slice(); } else if(PLACES[dest].elf){ generateElf((Math.random()*1e9)|0); pl.p=ELC.spawn.slice(); } else if(PLACES[dest].viking){ generateViking((Math.random()*1e9)|0); pl.p=WFC.spawn.slice(); } else if(PLACES[dest].verona){ generateVerona((Math.random()*1e9)|0); pl.p=RJC.spawn.slice(); } else if(PLACES[dest].hawaii){ generateHawaii((Math.random()*1e9)|0); pl.p=HWC.spawn.slice(); } else if(PLACES[dest].hawaii2){ generateHawaii2((Math.random()*1e9)|0); pl.p=HW2C.spawn.slice(); } else if(PLACES[dest].wayfinder){ sjBuild=true; generateWayfinder((Math.random()*1e9)|0); sjBuild=false; } else if(PLACES[dest].aurelia){ generateAurelia((Math.random()*1e9)|0); pl.p=AUC.spawn.slice(); } else if(PLACES[dest].vanthara){ generateVanthara((Math.random()*1e9)|0); pl.p=VNC.spawn.slice(); } else if(PLACES[dest].heart){ generateHeart((Math.random()*1e9)|0); pl.p=HRC.spawn.slice(); } else if(PLACES[dest].western){ generateWestern((Math.random()*1e9)|0); pl.p=WWC.spawn.slice(); } else if(PLACES[dest].roamer){ generateRoamer((Math.random()*1e9)|0); pl.p=SRC.spawn.slice(); } else if(PLACES[dest].petshop){ generatePetShop((Math.random()*1e9)|0); pl.p=PS.spawn.slice(); } else if(PLACES[dest].city){ generateCity((Math.random()*1e9)|0); cityExtras(PLACES[dest].city); citySpawn(); } else { generate((Math.random()*1e9)|0); pl.p=[CX+0.5,SPAWN_H,CZ+2.5]; }
-  if(sp)pl.p=sp.p.slice(); const city=!!PLACES[dest].city||!!PLACES[dest].ranch||!!PLACES[dest].drag||!!PLACES[dest].mansion||!!PLACES[dest].odyssey||!!PLACES[dest].matrix||!!PLACES[dest].la||!!PLACES[dest].elf||!!PLACES[dest].viking||!!PLACES[dest].verona||!!PLACES[dest].hawaii||!!PLACES[dest].hawaii2||!!PLACES[dest].wayfinder||!!PLACES[dest].aurelia||!!PLACES[dest].vanthara||!!PLACES[dest].heart||!!PLACES[dest].western||!!PLACES[dest].roamer||!!PLACES[dest].petshop; pl.v=[0,0,0]; pl.kb=[0,0,0]; yaw=sp?sp.yaw:city?0:Math.PI; pitch=-0.1; setFly(false,false); unstick(pl); // in a city you face up the street towards the garage
-  if(!inner&&from&&PLACES[from]&&!((dest==='aurelia'||dest==='vanthara'||dest==='heart')&&from==='wayfinder')){ const gx=Math.floor(pl.p[0])-1, gz=Math.floor(pl.p[2])+(city?(PLACES[dest].ranch?7:3):-4); let gy=Math.floor(pl.p[1]); // the way back, just behind you (turn round to see it)
+  if(inner)sp=generateInterior(inner); else if(PLACES[dest].ranch){ generateRanch((Math.random()*1e9)|0); pl.p=[RANCH.spawn[0],FY,RANCH.spawn[1]]; } else if(PLACES[dest].drag){ generateDrag((Math.random()*1e9)|0); pl.p=[DR.spawn[0],DR.GY,DR.spawn[1]]; } else if(PLACES[dest].mansion){ generateMansion((Math.random()*1e9)|0); pl.p=MN.spawn.slice(); } else if(PLACES[dest].odyssey){ generateOdyssey((Math.random()*1e9)|0); pl.p=[64.5,15,176.5]; } else if(PLACES[dest].matrix){ generateMatrix((Math.random()*1e9)|0); pl.p=MXC.spawn.slice(); } else if(PLACES[dest].la){ generateLA((Math.random()*1e9)|0); pl.p=BRC.spawn.slice(); } else if(PLACES[dest].elf){ generateElf((Math.random()*1e9)|0); pl.p=ELC.spawn.slice(); } else if(PLACES[dest].viking){ generateViking((Math.random()*1e9)|0); pl.p=WFC.spawn.slice(); } else if(PLACES[dest].verona){ generateVerona((Math.random()*1e9)|0); pl.p=RJC.spawn.slice(); } else if(PLACES[dest].hawaii){ generateHawaii((Math.random()*1e9)|0); pl.p=HWC.spawn.slice(); } else if(PLACES[dest].hawaii2){ generateHawaii2((Math.random()*1e9)|0); pl.p=HW2C.spawn.slice(); } else if(PLACES[dest].wayfinder){ sjBuild=true; generateWayfinder((Math.random()*1e9)|0); sjBuild=false; } else if(PLACES[dest].aurelia){ generateAurelia((Math.random()*1e9)|0); pl.p=AUC.spawn.slice(); } else if(PLACES[dest].vanthara){ generateVanthara((Math.random()*1e9)|0); pl.p=VNC.spawn.slice(); } else if(PLACES[dest].heart){ generateHeart((Math.random()*1e9)|0); pl.p=HRC.spawn.slice(); } else if(PLACES[dest].western){ generateWestern((Math.random()*1e9)|0); pl.p=WWC.spawn.slice(); } else if(PLACES[dest].roamer){ generateRoamer((Math.random()*1e9)|0); pl.p=SRC.spawn.slice(); } else if(PLACES[dest].verdania){ generateVerdania((Math.random()*1e9)|0); pl.p=VPC.spawn.slice(); } else if(PLACES[dest].petshop){ generatePetShop((Math.random()*1e9)|0); pl.p=PS.spawn.slice(); } else if(PLACES[dest].city){ generateCity((Math.random()*1e9)|0); cityExtras(PLACES[dest].city); citySpawn(); } else { generate((Math.random()*1e9)|0); pl.p=[CX+0.5,SPAWN_H,CZ+2.5]; }
+  if(sp)pl.p=sp.p.slice(); const city=!!PLACES[dest].city||!!PLACES[dest].ranch||!!PLACES[dest].drag||!!PLACES[dest].mansion||!!PLACES[dest].odyssey||!!PLACES[dest].matrix||!!PLACES[dest].la||!!PLACES[dest].elf||!!PLACES[dest].viking||!!PLACES[dest].verona||!!PLACES[dest].hawaii||!!PLACES[dest].hawaii2||!!PLACES[dest].wayfinder||!!PLACES[dest].aurelia||!!PLACES[dest].vanthara||!!PLACES[dest].heart||!!PLACES[dest].western||!!PLACES[dest].roamer||!!PLACES[dest].verdania||!!PLACES[dest].petshop; pl.v=[0,0,0]; pl.kb=[0,0,0]; yaw=sp?sp.yaw:city?0:Math.PI; pitch=-0.1; setFly(false,false); unstick(pl); // in a city you face up the street towards the garage
+  if(!inner&&from&&PLACES[from]&&!((dest==='aurelia'||dest==='vanthara'||dest==='heart')&&from==='wayfinder')&&!((dest==='verdania'&&from==='roamer')||(dest==='roamer'&&from==='verdania'))){ const gx=Math.floor(pl.p[0])-1, gz=Math.floor(pl.p[2])+(city?(PLACES[dest].ranch?7:3):-4); let gy=Math.floor(pl.p[1]); // the way back, just behind you (turn round to see it)
     for(let i=-1;i<=2;i++)for(let j=0;j<=4;j++){ const X=gx+i, Y=gy+j; if(inB(X,Y,gz)&&get(X,Y,gz))setBlock(X,Y,gz,0); }
     makeGateway(gx,gy,gz,true,from); }
-  applyMode(); rebuildAll(); refreshPortals(); buildCityLife(); buildInteriorLife(); if(place==='ranch'){ buildRanchLife(null); dressHero(); } if(place==='drag')buildDragLife(null); if(place==='mansion')buildMansionLife(null); if(place==='odyssey')buildOdyLife(); if(place==='matrix')buildMxLife(); if(place==='la')buildBrLife(); if(place==='elf')buildElfLife(); if(place==='viking')buildWfLife(); if(place==='verona')buildRjLife(); if(place==='hawaii')buildHwLife(); if(place==='hawaii2')buildHw2Life(); if(place==='wayfinder')buildSjLife(); if(place==='aurelia')buildAuLife(); if(place==='vanthara')buildVnLife(); if(place==='heart')buildHrLife(); if(place==='western')buildWwLife(); if(place==='roamer')buildSrLife(); if(place==='philly')buildRkLife(); if(place==='petshop')buildPetShopLife(); petsWorldEnter(); }
+  applyMode(); rebuildAll(); refreshPortals(); buildCityLife(); buildInteriorLife(); if(place==='ranch'){ buildRanchLife(null); dressHero(); } if(place==='drag')buildDragLife(null); if(place==='mansion')buildMansionLife(null); if(place==='odyssey')buildOdyLife(); if(place==='matrix')buildMxLife(); if(place==='la')buildBrLife(); if(place==='elf')buildElfLife(); if(place==='viking')buildWfLife(); if(place==='verona')buildRjLife(); if(place==='hawaii')buildHwLife(); if(place==='hawaii2')buildHw2Life(); if(place==='wayfinder')buildSjLife(); if(place==='aurelia')buildAuLife(); if(place==='vanthara')buildVnLife(); if(place==='heart')buildHrLife(); if(place==='western')buildWwLife(); if(place==='roamer')buildSrLife(); if(place==='verdania')buildVpLife(); if(place==='philly')buildRkLife(); if(place==='petshop')buildPetShopLife(); petsWorldEnter(); }
 
 // --- picking a city from the title screen (or the menu)
 function citySaved(k){ try{ const s=JSON.parse(localStorage.getItem(PLACES[k].key)||'null'); return !!s&&s.cityVer===CITY_VER; }catch(e){ return false; } }
@@ -5057,7 +5073,7 @@ function chairMesh(){ const g=new THREE.Group(), w=lm(0x8a5a2e), dk=lm(0x6b4220)
   g.rotation.order='YXZ'; return g; }
 function onRanch(){ return curPlace()==='ranch'&&!!ranchK; }
 function riding(){ return !!(ranchK&&ranchK.ride); }
-function heroLook(){ if(shortK&&shortK.look)return shortK.look; if(!demo&&wwK&&curPlace()==='western')return wwK.look; if(!demo&&srK&&curPlace()==='roamer')return cleanLook(SR_REX); if(!demo&&sjK&&sjK.cap&&curPlace()==='wayfinder')return sjCapLook(sjK.cap.look); if(!demo&&auK&&auK.cap&&curPlace()==='aurelia')return sjCapLook(auK.cap.look); if(!demo&&vnK&&vnK.cap&&curPlace()==='vanthara')return sjCapLook(vnK.cap.look); if(!demo&&hrK&&hrK.cap&&curPlace()==='heart')return sjCapLook(hrK.cap.look); if(!demo&&hw2K&&curPlace()==='hawaii2')return Object.assign({},look,HW_MAGNUS); if(!demo&&hwK&&curPlace()==='hawaii')return Object.assign({},look,HW_MAGNUS,hwK.souv==='visor'?{hat:'cap',hatC:'#f2c230'}:{}); // in Hawaii you are Magnus
+function heroLook(){ if(shortK&&shortK.look)return shortK.look; if(!demo&&wwK&&curPlace()==='western')return wwK.look; if(!demo&&srK&&curPlace()==='roamer')return cleanLook(SR_REX); if(!demo&&vpK&&curPlace()==='verdania')return cleanLook(SR_REX); if(!demo&&sjK&&sjK.cap&&curPlace()==='wayfinder')return sjCapLook(sjK.cap.look); if(!demo&&auK&&auK.cap&&curPlace()==='aurelia')return sjCapLook(auK.cap.look); if(!demo&&vnK&&vnK.cap&&curPlace()==='vanthara')return sjCapLook(vnK.cap.look); if(!demo&&hrK&&hrK.cap&&curPlace()==='heart')return sjCapLook(hrK.cap.look); if(!demo&&hw2K&&curPlace()==='hawaii2')return Object.assign({},look,HW_MAGNUS); if(!demo&&hwK&&curPlace()==='hawaii')return Object.assign({},look,HW_MAGNUS,hwK.souv==='visor'?{hat:'cap',hatC:'#f2c230'}:{}); // in Hawaii you are Magnus
   if(demo&&demo.sc&&demo.sc.act==='ride')return Object.assign({},look,COWBOY); // the demo always rides as a cowboy
   if(demo&&demo.sc&&typeof movieOf==='function'){ const k=movieOf(demo.sc); if(k){ const L=Object.assign({},costumeFor(k).look); if(k==='beowulf'&&wfAgeOld())Object.assign(L,WF_OLD); return L; } } // a movie's hero: the director's costume, or the suggested one
   if(curPlace()==='ranch'&&ranchK){ const L=Object.assign({},look); for(const [k] of GEAR)if(ranchK.gear[k])L[k]=COWBOY[k]; if(ranchK.gear.neck)L.neckC=COWBOY.neckC;
@@ -5563,6 +5579,7 @@ function updatePlayer(dt){
   if(hrK&&!demo){ const r6=hrUpdate(dt); if(r6)return r6; }
   if(wwK&&!demo){ const r7=wwUpdate(dt); if(r7)return r7; }
   if(srK&&!demo){ const r8=srUpdate(dt); if(r8)return r8; }
+  if(vpK&&!demo){ const r9=vpUpdate(dt); if(r9)return r9; }
   if(hw2K&&!demo){ const r2=hw2Update(dt); if(r2)return r2; } if(hwK&&!demo&&hwK.rent&&hwK.rent.ride)return hwBoatUpdate(dt); if(hwK&&!demo&&hwK.aboard)return hwAboardUpdate(dt);
   if(hwK&&!demo&&hwK.fly&&hwK.fly.ride)return hwHeliUpdate(dt); if(hwK&&!demo&&hwK.surf)return hwSurfUpdate(dt);
   if(mxK&&mxK.heli&&mxK.heli.ride)return mxHeliUpdate(dt);
@@ -5804,7 +5821,7 @@ function update(dt){
   if((cityK||ranchK)&&!drive&&!demo){ const gp=padRead(); if(gp.y&&!padYWas&&act)act.fn(); padYWas=gp.y; }
 
   if(!cityK)for(const v of vehList()){ if(v.V.siren)sirenTick(v,dt); vehSmoke(v,dt); }
-  portalCheck(); if(portalMeshes.length){ drawSwirls(dt); portalLabels(); } if(intK)interiorTick(dt); smokeTick(dt); if(saplings.length)saplingTick(dt); if(cityK)cityTick(dt); if(ranchK)ranchTick(dt); if(dragK)dragTick(dt); if(mansionK)mansionTick(dt); mowerTick(dt); coralTick(dt); weedTick(dt); if(odyK)odyTick(dt); if(mxK)mxTick(dt); if(brK)brTick(dt); brVkTick(dt); flyVehButtons(); if(elK)elTick(dt); if(wfK)wfTick(dt); if(rjK)rjTick(dt); if(hwK)hwTick(dt); if(hw2K)hw2Tick(dt); if(sjK)sjTick(dt); if(auK)auTick(dt); if(vnK)vnTick(dt); if(hrK)hrTick(dt); if(wwK)wwTick(dt); if(srK)srTick(dt); if(demo&&!(demo.sc&&demo.sc.act==='flint'))merchant.g.visible=false; /* Flint stays out of every demo scene but his own */ elToyTick(dt); if(rkK)rkTick(dt); rkBallTick(dt); petsTick(dt); fishTick(dt); dashTick(dt); if(!demo&&wxPts)updateWeather(dt);
+  portalCheck(); if(portalMeshes.length){ drawSwirls(dt); portalLabels(); } if(intK)interiorTick(dt); smokeTick(dt); if(saplings.length)saplingTick(dt); if(cityK)cityTick(dt); if(ranchK)ranchTick(dt); if(dragK)dragTick(dt); if(mansionK)mansionTick(dt); mowerTick(dt); coralTick(dt); weedTick(dt); if(odyK)odyTick(dt); if(mxK)mxTick(dt); if(brK)brTick(dt); brVkTick(dt); flyVehButtons(); if(elK)elTick(dt); if(wfK)wfTick(dt); if(rjK)rjTick(dt); if(hwK)hwTick(dt); if(hw2K)hw2Tick(dt); if(sjK)sjTick(dt); if(auK)auTick(dt); if(vnK)vnTick(dt); if(hrK)hrTick(dt); if(wwK)wwTick(dt); if(srK)srTick(dt); if(vpK)vpTick(dt); if(demo&&!(demo.sc&&demo.sc.act==='flint'))merchant.g.visible=false; /* Flint stays out of every demo scene but his own */ elToyTick(dt); if(rkK)rkTick(dt); rkBallTick(dt); petsTick(dt); fishTick(dt); dashTick(dt); if(!demo&&wxPts)updateWeather(dt);
   updateMobs(dt); updateShots(dt); updateBoomerang(dt); updateDrops(dt); updateTarget();
 
   // world sim
@@ -15661,7 +15678,7 @@ function hwAction6(){ const K=hwK, me=pl.p; if(!K.coffin||demo)return null; cons
 // leads to the Hidden Coast (a second Hawaii world). Iron gates keep it closed until you have passed Kai's surf challenge.
 function hwSecretOpen(){ if(hwK)return !!(hwK.done.c4_surf||(hwK.surfBest||0)>=300); try{ const s=JSON.parse(localStorage.getItem('blockstar_hawaii')||'null')||{}; return !!(s.done&&s.done.c4_surf)||(+s.surf||0)>=300; }catch(e){ return false; } }
 function hwSK(){ return hwK||hw2K; } // whichever Hawaii world you are in (for surfing)
-function hwCur(){ return hwK||hw2K||sjK||auK||vnK||hrK||wwK||srK; } // (for conversations)
+function hwCur(){ return hwK||hw2K||sjK||auK||vnK||hrK||wwK||srK||vpK; } // (for conversations)
 function hwTunnelBuild(P,get0){ const G=HWC.G;
   // the sea cliff at the east edge: a basalt headland with grass on top
   for(let x=244;x<=255;x++)for(let z=152;z<=204;z++){ const dz=Math.abs(z-178)/26, dx=(x-244)/11, top=G+Math.round(13*(1-dz*dz)*Math.min(1,0.45+dx)); if(top<G+1)continue;
@@ -20911,10 +20928,10 @@ function srSnarlfPose(S,dt,mv){ S.t+=dt; const t=S.t, m=S.mode, sw=mv?Math.sin(S
 // Rex Rambler: the look the player wears aboard (a sky-blue space-trucker jacket, a cream cowboy hat with a comet badge)
 const SR_REX={skin:'#d8a47a',eyes:'#3a5a2a',hair:'short',hairC:'#6a3a1a',beard:'stubble',top:'vest',topC:'#2a8ac8',bottom:'jeans',bottomC:'#3a4a6a',shoes:'cowboy',shoeC:'#7a3a1a',hat:'cowboy',hatC:'#efe2c0',hatBand:'#e07a20',belt:'buckle',neck:'bandana',neckC:'#f2b830',glasses:'none'};
 // --- saving, the life aboard, furniture
-let srK=null, srHudEl=null, srJBtn=null;
+let srK=null, srHudEl=null, srJBtn=null, srArrive=null;
 function onRoamer(){ return !!srK&&curPlace()==='roamer'; }
 function srLoad(){ try{ return JSON.parse(localStorage.getItem('blockstar_roamer')||'null')||{}; }catch(e){ return {}; } }
-function srSave(){ const K=srK; if(demo||!K)return; try{ localStorage.setItem('blockstar_roamer',JSON.stringify({done:K.done,found:K.found,met:K.met,best:K.best,eta:Math.round(K.eta||0)})); }catch(e){} }
+function srSave(){ const K=srK||vpK; if(demo||!K)return; try{ localStorage.setItem('blockstar_roamer',JSON.stringify({done:K.done,found:K.found,met:K.met,best:K.best,eta:Math.round(K.eta||0)})); }catch(e){} }
 function srSolid(x0,x1,z0,z1,h,y0){ const G=SRC.G+(y0||0); for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)for(let y=G;y<G+(h||1);y++)if(inB(x,y,z)&&!world[idx(x,y,z)])world[idx(x,y,z)]=ID.sjsolid; }
 function srAct(K,x,z,r,label,fn,o){ const a=Object.assign({x,z,r,label,fn,pri:0},o||{}); K.acts.push(a); return a; }
 // the hidden snacks for Snack Attack: where, what, and a little lid that pops open
@@ -20923,15 +20940,16 @@ const SR_SNACKS=[{x:23.9,y:0.55,z:31,n:'a bag of Moon Cheese Puffs, under the co
 const SR_SPOTS={fridge:[26,51.6,PI2,'eat'],bean:[37.5,37.5,Math.PI*0.75,'sit'],hammock:[38.6,66.8,Math.PI,'sleep'],window:[25.3,34.5,PI2,'idle'],copilot:[34.5,16.9,0,'sit'],tv:[33.5,33,Math.PI,'idle'],engine:[33.6,82,-PI2,'idle']};
 const SR_ROAM=['fridge','bean','window','hammock','tv','fridge','copilot','engine'];
 function clearSrLife(){ const K=srK; if(srFilm)srDemoClear(); if(!K)return; if(K.fly)srFlyEnd(K,true); if(K.cine)srCineEnd(true); if(K.ui){ K.ui.remove(); K.ui=null; } srHud(false); srAnn(''); scene.remove(K.root); odFree(K.root); srK=null;
-  if(hwCv&&!hwK&&!hw2K&&!sjK&&!auK&&!vnK&&!hrK&&!wwK){ hwCv=null; if(hwCvEl){ hwCvEl.remove(); hwCvEl=null; } } blockMat.color.setRGB(1,1,1); waterMat.color.setRGB(1,1,1); $('tint').style.opacity=0; $('tint').style.background=''; if(typeof rig!=='undefined'&&rig)dressHero(); }
+  if(hwCv&&!hwK&&!hw2K&&!sjK&&!auK&&!vnK&&!hrK&&!wwK&&!vpK){ hwCv=null; if(hwCvEl){ hwCvEl.remove(); hwCvEl=null; } } blockMat.color.setRGB(1,1,1); waterMat.color.setRGB(1,1,1); $('tint').style.opacity=0; $('tint').style.background=''; if(typeof rig!=='undefined'&&rig)dressHero(); }
 function buildSrLife(){ clearSrLife(); const root=new THREE.Group(); scene.add(root); const sv=demo?{}:srLoad();
   const K=srK={root,t:0,speak:[],acts:[],snk:[],done:Object.assign({},sv.done||{}),found:Object.assign({},sv.found||{}),met:Object.assign({},sv.met||{}),best:Object.assign({},sv.best||{}),eta:+sv.eta||0,cruise:8,annT:40,annI:0,sit:null,ui:null,disco:0};
   K.me={g:model}; K.speak.push(K.me); K.meName='Rex';
   srSpace(K); srDecor(K); K.sn=srSnarlf(root,26,SRC.G,51.6,PI2); K.speak.push(K.sn); K.sn.spot='fridge'; K.sn.roam=0; K.sn.roamT=45; srSnarlfPlace(K,'fridge');
-  srVaultSync(K); if(!demo)dressHero();
+  srVaultSync(K); if(!demo)dressHero(); srCrew2(K); srLanded(K,true);
+  if(srArrive&&!demo){ const a=srArrive; srArrive=null; if(a==='hatch'){ pl.p=[31.5,SRC.G,97.5]; pl.v=[0,0,0]; yaw=0; pitch=-0.05; } else if(a==='escape')setTimeout(()=>{ if(srK===K)srEscape(K); },500); }
   if(!demo&&!K.done.intro)setTimeout(()=>{ if(srK===K)srIntro(); },400);
   else if(!demo&&!K.done.c1_wake)setTimeout(()=>{ if(srK===K)srWake(K); },500); }
-function srSky(){ scene.background.setHex(0x03020a); scene.fog.color.setHex(0x03020a); scene.fog.near=200; scene.fog.far=1600; blockMat.color.setRGB(1,0.97,0.93); waterMat.color.setRGB(1,1,1); for(const c of clouds)c.visible=false;
+function srSky(){ const land=!!(srK&&srK.landOn); scene.background.setHex(land?0xa8dcf4:0x03020a); scene.fog.color.setHex(land?0xa8dcf4:0x03020a); scene.fog.near=land?150:200; scene.fog.far=land?900:1600; blockMat.color.setRGB(1,0.97,0.93); waterMat.color.setRGB(1,1,1); for(const c of clouds)c.visible=false;
   if(camera.far<2600){ camera.far=2600; camera.updateProjectionMatrix(); } setWeather('clear'); if(stars)stars.visible=false; }
 // the furniture: meshes, plus invisible solid blocks so you can't walk through the big pieces
 function srDecor(K){ const r=K.root, G=SRC.G, M=c=>sjM(c), L=c=>sjG(c), wood=M(0x8a5a32), cream=M(0xf2ead6), orange=M(0xe07a20), brown=M(0x6a3a1a), metal=M(0x9aa2ae), dk=M(0x2a2e36), teal=M(0x2a8a8a);
@@ -21006,7 +21024,7 @@ function srSnarlfTick(K,dt){ const S=K.sn, G=SRC.G; let mv=false;
   srSnarlfPose(S,dt,mv); if(S.bub)S.bub.position.y=2.95; }
 function srSnarlfPlan(K,dt){ const S=K.sn, D=K.done; if(K.cine||demo)return; if(K.fly){ if(S.spot!=='copilot')srSnarlfPlace(K,'copilot'); S.follow=false; return; }
   let want=null; S.follow=false;
-  if(!D.c1_snarlf)want='fridge'; else if(D.c1_call&&!D.c1_snack)S.follow=true; else if(D.c1_snack&&!D.ch1)want='copilot';
+  if(!D.c1_snarlf)want='fridge'; else if(D.c1_call&&!D.c1_snack)S.follow=true; else if(D.c1_snack&&!D.ch1)want='copilot'; else if(D.c2_run&&!D.ch2)want='copilot';
   if(S.follow)return; if(want){ if(S.spot!==want&&!S.path)srSnarlfGo(K,want); return; }
   S.roamT-=dt; if(S.roamT<=0){ S.roamT=40+Math.random()*25; S.roam=(S.roam+1)%SR_ROAM.length; srSnarlfGo(K,SR_ROAM[S.roam]); } }
 // --- ROVER's announcements over the ship's speakers (a banner at the top of the screen)
@@ -21059,8 +21077,10 @@ function srPilot(K){ const D=K.done;
   if(D.c1_snack&&!D.ch1){ hwConvo([[K.me,'Next stop: Verdania Prime. Follow the beacons in, Snarlf.'],[K.sn,'Beacons! Like a trail of snacks, but shiny!'],[null,'🌍 Fly through the royal navigation beacons all the way to Verdania Prime.']],()=>srFlyStart(K,'druid')); return; }
   if(!D.c1_comp){ toast('🛞 The wheel won\'t move: ROVER needs a course first. Use the navigation computer on the right.'); return; }
   if(!D.ch1){ toast('🛞 You\'re cruising on autopilot for now. Follow the gold arrow.'); return; }
+  if(D.c2_run&&!D.ch2){ hwConvo([[K.me,'Hang on, everybody!'],[null,'🚨 Escape! Fly through the gap in the shield, then dodge the Huffalon fighters and their lasers.']],()=>srFlyStart(K,'escape')); return; }
+  if(!D.c2_run){ toast('🛞 The Roamer is parked on Verdania Prime. The adventure is outside: take the back hatch at the end of the Maintenance Bay.'); return; }
   const el=srOverlay('<div style="font:900 18px sans-serif">🛞 Take the wheel</div><div style="margin:4px 0 8px">Practice runs. Nothing breaks, except your pride.</div><div style="display:flex;flex-direction:column;gap:6px">'+
-    '<button class="mbtn gold" data-f="pAst">🌠 Asteroid Dodge · best: '+(K.best.ast||0)+' items</button><button class="mbtn" data-f="pNav">🧭 Navigation rings · best: '+(K.best.nav?K.best.nav.toFixed(1)+' s':'none')+'</button><button class="mbtn gray" data-x="1">Not now</button></div>','#e07a20');
+    '<button class="mbtn gold" data-f="pAst">🌠 Asteroid Dodge · best: '+(K.best.ast||0)+' items</button><button class="mbtn" data-f="pNav">🧭 Navigation rings · best: '+(K.best.nav?K.best.nav.toFixed(1)+' s':'none')+'</button>'+(D.ch2?'<button class="mbtn" data-f="pEsc">🚨 Huffalon Escape · best: '+(K.best.esc||0)+' of 5 hull left</button>':'')+'<button class="mbtn gray" data-x="1">Not now</button></div>','#e07a20');
   el.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); el.close(); srFlyStart(K,b.dataset.f); })); }
 // --- the emergency transmission from Verdania Prime
 function srCall(K){ const D=K.done; if(D.c1_call)return; K.comBeep=0; const R=K.rover, S=K.sn, ch={nm:'Lord Chamberlain Fizzwhistle',g:K.comScr.parent}, ve={nm:'Princess Vespera',g:K.comScr.parent}, dot={nm:'Dot-9',g:K.comScr.parent};
@@ -21110,7 +21130,7 @@ function srVault(K){ if(!K.knock){ K.knock=1; toast('🔍 Knock knock... these s
 function srVaultSync(K){ const o=!!K.found.vault; for(let x=37;x<=38;x++)for(let y=SRC.G;y<=SRC.G+2;y++)world[idx(x,y,46)]=o?0:ID.sjsolid; K.vaultP.position.x=o?39.3:37.9; K.vaultP.rotation.y=o?-1.2:0; }
 function srSitDown(K,p,ry,k){ K.sit={p,yaw:ry,k}; yaw=ry; pitch=-0.1; toast('Press E (or tap ▶) to stand up.'); }
 // --- overlays (they freeze you while open)
-function srOverlay(html,col,modal){ const K=srK; if(K&&K.ui){ K.ui.remove(); K.ui=null; } const el=hwOverlay(html,col||'#e07a20'), bx=el.querySelector('.hwbox'); bx.style.background='#fdf6e8'; bx.style.color='#2a1a0a';
+function srOverlay(html,col,modal){ const K=srK||vpK; if(K&&K.ui){ K.ui.remove(); K.ui=null; } const el=hwOverlay(html,col||'#e07a20'), bx=el.querySelector('.hwbox'); bx.style.background='#fdf6e8'; bx.style.color='#2a1a0a';
   if(K)K.ui=el; const close=()=>{ el.remove(); if(K&&K.ui===el)K.ui=null; }; el.close=close; el.addEventListener('click',e=>{ if(e.target===el&&!modal)close(); });
   el.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); close(); })); return el; }
 const SRX='<button class="mbtn gray" data-x="1" style="position:sticky;top:0;float:right;flex:none;min-width:0;height:auto;padding:4px 10px;z-index:2">✕</button>';
@@ -21122,22 +21142,28 @@ function srGoal(K){ const D=K.done, G=SRC.G, sn=K.sn.g.position;
   if(!D.c1_snack){ const n=SR_SNACKS.filter((s,i)=>K.found['snack'+i]).length, m=Math.floor(K.eta/60), s=Math.floor(K.eta%60); const t='🍪 Snack Attack: '+n+'/6 found · arrival in '+m+':'+(s<10?'0':'')+s;
     if(K.sniff){ const q=SR_SNACKS[K.sniff.i]; return {t:t+' · follow your nose!',p:[q.x,G+q.y-1,q.z]}; } return {t:t+' · talk to Snarlf to sniff',p:[sn.x,G,sn.z]}; }
   if(!D.ch1)return {t:'Sit in the pilot seat and fly to Verdania Prime',p:[SRC.seat[0],G,SRC.seat[1]]};
-  return {t:'Explore the Star Roamer! Practice flying from the pilot seat. Chapter 2 is coming soon.'}; }
+  if(!D.c2_run)return {t:'Step outside onto Verdania Prime: the back hatch, at the end of the Maintenance Bay',p:[31.5,G,99]};
+  if(!D.ch2)return {t:'Sit in the pilot seat and escape the Huffalon Empire!',p:[SRC.seat[0],G,SRC.seat[1]]};
+  return {t:'Explore the Star Roamer with your new crew! Practice flying from the pilot seat. Chapter 3 is coming soon.'}; }
 function srBeaconTick(K,dt){ if(!K.beacon){ const b=K.beacon=grp(K.root,0,0,0); const cone=new THREE.Mesh(new THREE.ConeGeometry(0.3,0.7,10),glowM(0xffd23a)); cone.material.userData.own=true; cone.rotation.x=Math.PI; cone.position.y=0.35; b.add(cone); }
   const g=srGoal(K), b=K.beacon, p=g.p; b.visible=!!p&&!hwCv&&!K.ui&&!K.fly&&!K.cine; if(p)b.position.set(p[0],Math.min(p[1]+2.4,SRC.G+4.2)+Math.sin(K.t*3)*0.12,p[2]); }
 function srHud(show){ if(!srHudEl){ if(!show)return; srHudEl=document.createElement('div'); srHudEl.className='ui'; srHudEl.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(98px + env(safe-area-inset-top));z-index:6;font:800 12px sans-serif;color:#fff4e0;background:rgba(58,30,10,.88);border:2px solid #e07a20;border-radius:12px;padding:5px 10px;display:none;pointer-events:none;max-width:min(70vw,360px)'; document.body.appendChild(srHudEl);
     srJBtn=document.createElement('button'); srJBtn.className='ui'; srJBtn.textContent='📓 Journal'; srJBtn.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(156px + env(safe-area-inset-top));z-index:6;font:800 13px sans-serif;padding:6px 10px;border-radius:12px;border:2px solid #e07a20;background:rgba(140,70,20,.94);color:#fff;display:none';
-    srJBtn.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); if(srK&&!srK.ui&&!srK.cine&&!srK.fly)srJournal(srK); }); document.body.appendChild(srJBtn); }
-  const K=srK, on=show&&!!K&&!K.cine&&!K.fly; srHudEl.style.display=on?'block':'none'; srJBtn.style.display=on?'block':'none'; if(!on)return;
-  const g=srGoal(K), head='🚐 STAR ROAMER · '+srWhere(), key=head+'|'+g.t; if(srHudEl.dataset.k!==key){ srHudEl.dataset.k=key; srHudEl.innerHTML='<div style="white-space:nowrap">'+head+'</div><div style="font-weight:700;margin-top:2px;color:#ffd890">➜ '+esc(g.t)+'</div>'; } }
+    srJBtn.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); const K=srK||vpK; if(K&&!K.ui&&!K.cine&&!K.fly)srJournal(K); }); document.body.appendChild(srJBtn); }
+  const K=srK||vpK, on=show&&!!K&&!K.cine&&!K.fly; srHudEl.style.display=on?'block':'none'; srJBtn.style.display=on?'block':'none'; if(!on)return;
+  const g=srK?srGoal(K):vpGoal(K), head=srK?'🚐 STAR ROAMER · '+srWhere():'👑 VERDANIA PRIME · '+vpWhere(), key=head+'|'+g.t; if(srHudEl.dataset.k!==key){ srHudEl.dataset.k=key; srHudEl.innerHTML='<div style="white-space:nowrap">'+head+'</div><div style="font-weight:700;margin-top:2px;color:#ffd890">➜ '+esc(g.t)+'</div>'; } }
+const SR_STEPS2=[['c2_out','Step outside onto Verdania Prime'],['c2_ves','Meet Princess Vespera'],['c2_dot','Royal Disguise: help Dot-9 disguise the princess'],['c2_guards','Ask the royal guards about the shield'],['c2_shield','Shield Control: balance the royal shield'],['c2_sneak','Palace Security: sneak past the droids'],['c2_holo','Search the Prince\'s hangar'],['c2_run','Run for the Star Roamer'],['ch2','Escape the Huffalon Empire']];
 const SR_STEPS=[['c1_snarlf','Find Snarlf'],['c1_comp','Plot a course with ROVER'],['c1_fly','Fly the Roamer: rings and the asteroid field'],['c1_call','Answer the emergency call'],['c1_snack','Snack Attack: find 6 hidden snacks'],['ch1','Fly to Verdania Prime']];
-function srJournal(K){ const D=K.done; const tab=K.jTab||'story';
-  let h=SRX+'<div style="font:900 13px sans-serif;letter-spacing:3px;color:#c8641a">STAR ROAMER</div><div style="font:900 20px sans-serif;margin:2px 0 6px">📓 Rex\'s Journal</div><div style="display:flex;gap:6px;margin-bottom:8px">'+['story','crew','ship'].map(t=>'<button class="mbtn '+(t===tab?'gold':'gray')+'" data-t="'+t+'" style="flex:1;min-width:0">'+({story:'📜 Chapter 1',crew:'👥 Crew',ship:'🗺️ The Roamer'})[t]+'</button>').join('')+'</div>';
+function srJournal(K){ const D=K.done; const tab=K.jTab||(D.ch1?'story2':'story');
+  let h=SRX+'<div style="font:900 13px sans-serif;letter-spacing:3px;color:#c8641a">STAR ROAMER</div><div style="font:900 20px sans-serif;margin:2px 0 6px">📓 Rex\'s Journal</div><div style="display:flex;gap:6px;margin-bottom:8px">'+(D.ch1?['story','story2','crew','ship']:['story','crew','ship']).map(t=>'<button class="mbtn '+(t===tab?'gold':'gray')+'" data-t="'+t+'" style="flex:1;min-width:0;padding-left:4px;padding-right:4px">'+({story:D.ch1?'📜 Ch. 1':'📜 Chapter 1',story2:'📜 Ch. 2',crew:'👥 Crew',ship:'🗺️ The Roamer'})[t]+'</button>').join('')+'</div>';
   if(tab==='story'){ h+='<div style="font:900 16px sans-serif">Chapter 1: A Very Long Ship</div><div style="margin:4px 0 8px;opacity:.85">A quiet day in space. A hungry co-pilot. And something enormous coming up behind you.</div>';
     for(const [k,n] of SR_STEPS)h+='<div style="margin:4px 0;font-weight:700">'+(D[k]?'✅':'⬜')+' '+n+'</div>';
     const odd=['vault','duck','btn'].filter(k=>K.found[k]).length; h+='<div style="margin-top:10px;font-size:13px;opacity:.85">Odd discoveries aboard: <b>'+odd+'</b> (keep poking around)</div>'+(K.best.ast?'<div style="font-size:13px">🌠 Best Asteroid Dodge: '+K.best.ast+' items</div>':''); }
+  else if(tab==='story2'){ h+='<div style="font:900 16px sans-serif">Chapter 2: The Princess and the Shield</div><div style="margin:4px 0 8px;opacity:.85">A royal planet, a wedding nobody wants, a flickering shield, and the Huffalon Empire at the door.</div>';
+    for(const [k,n] of SR_STEPS2)h+='<div style="margin:4px 0;font-weight:700">'+(D[k]?'✅':'⬜')+' '+n+'</div>';
+    const cl=['gate','pad','post'].filter(k=>K.found['c2g_'+k]).length; h+='<div style="margin-top:10px;font-size:13px;opacity:.85">Guard clues: <b>'+cl+'/3</b>'+(K.best.shield?' · 🛡️ Shield balanced in '+K.best.shield+' pulls (best is 5)':'')+(K.found.caught?' · 🤖 Caught by droids: '+K.found.caught:'')+'</div>'+(K.best.esc?'<div style="font-size:13px">🚨 Best Huffalon Escape: '+K.best.esc+' of 5 hull left</div>':''); }
   else if(tab==='crew'){ const C=[['🤠','Rex Rambler (you)','Space trucker, mostly retired. Owns one flying RV, one cowboy hat and a lot of debt.',1],['🐾','Snarlf','Co-pilot from the jungle moon of Grumbel. Huge, furry, loyal, always hungry. His nose can find hidden food, secret doors and anyone up to no good.',K.met.snarlf],
-      ['🖥️','ROVER','The Roamer\'s onboard computer. Helpful, polite, and quietly tired of everyone.',1],['🎩','Lord Chamberlain Fizzwhistle','Royal Chamberlain of Verdania Prime. Very tall wig. Very worried.',K.met.fizz],['👑','Princess Vespera','Princess of Verdania Prime. The only one who knows the shield codes. Says she does not need rescuing.',K.met.vespera],['🤖','Dot-9','The princess\'s security droid. Has read your file. Was not impressed.',K.met.dot9]];
+      ['🖥️','ROVER','The Roamer\'s onboard computer. Helpful, polite, and quietly tired of everyone.',1],['🎩','Lord Chamberlain Fizzwhistle','Royal Chamberlain of Verdania Prime. Very tall wig. Very worried.',K.met.fizz],['👑','Princess Vespera','Princess of Verdania Prime. The only one who knows the shield codes. Says she does not need rescuing.',K.met.vespera],['🤖','Dot-9','The princess\'s security droid. Has read your file. Was not impressed.',K.met.dot9],['🤴','Prince Pomfrey Dullworth','Princess Vespera\'s husband-to-be. Very rich, very polite, very beige. Collects pebbles.',K.met.prince],['😤','Commandant Grimwald Sulk','Huffalon Empire. Wears a bubbling air tank and huffs when he is cross, which is always. Wants Verdania\'s air.',K.met.sulk],['🫖','Agent Teacup','A Huffalon spy somewhere in the palace. Small and round, with a lovely spout. Who is it?',K.met.sulk]];
     for(const [i,n,d,m] of C)h+='<div style="margin:6px 0;padding:6px 8px;background:#f6e6c8;border-radius:10px">'+(m?'<b>'+i+' '+n+'</b><div style="font-size:13px">'+d+'</div>':'<b>❔ ???</b><div style="font-size:13px">Not met yet.</div>')+'</div>'; }
   else { h+='<div style="font-weight:700;margin-bottom:6px">The Star Roamer, front to back:</div>'; const R=[['🛞','Cockpit','Pilot seat, co-pilot seat, ROVER (right), comms (left)'],['🛋️','Lounge','Couch by the big window, TV, dinette, Snarlf\'s beanbag'],['🍳','Kitchen','Counter, stove, fridge (one pickle), pantry'],['🚪','Hallway','Lockers. Bathroom on the left'],['🛏️','Sleeping Quarters','Bunks, your bed, Snarlf\'s hammock'],['⚛️','Engine Room','The reactor, the workbench, a red button'],['🛴','Maintenance Bay','Hover scooter, tools, the back window']];
     h+='<div style="border:3px solid #8a5a32;border-radius:40px 40px 14px 14px;padding:6px;background:#f2ead6">'+R.map(([i,n,d])=>'<div style="border-bottom:2px dashed #c8a070;padding:5px 6px"><b>'+i+' '+n+'</b>'+(srWhere()===n?' <span style="color:#c8202a">● you are here</span>':'')+'<div style="font-size:12px">'+d+'</div></div>').join('')+'</div>'; }
@@ -21148,10 +21174,33 @@ function srChapterCard(K){ const n=['vault','duck','btn'].filter(k=>K.found[k]).
     '<div style="background:#f6e6c8;border-radius:10px;padding:8px;margin:8px 0"><b>Coming next: Chapter 2, The Princess and the Shield.</b><br>Verdania Prime, a royal palace, a wedding nobody wants, and the Huffalon Empire at the door.</div>'+
     '<div style="font-size:13px;opacity:.85">Odd discoveries aboard: '+n+'/3. The Roamer is yours to explore.</div><button class="mbtn gold" data-x="1" style="margin-top:10px;width:100%">🚐 Keep exploring</button></div>','#f2c230',true);
   snd(()=>{ [523,659,784,1046].forEach((f,i)=>tone('square',f,f,0.4,0.05,i*0.15)); }); }
+// --- Chapter 2 aboard: Vespera and Dot-9 join the crew once you run for the Roamer. Until the escape they stand in the
+// cockpit; then Vespera takes the lounge window and Dot-9 parks next to ROVER (they do not get along).
+function srCrew2(K){ const D=K.done; if(!D.c2_run||K.ves||demo)return; const r=K.root, G=SRC.G; K.ves=odPerson(r,26.6,G,38.5,PI2,cleanLook(VP_LOOK.ves)); K.ves.nm='Princess Vespera'; K.dot=vpDot9(r,37.4,G,21.5,-PI2); K.speak.push(K.ves,K.dot);
+  if(!D.ch2){ K.ves.g.position.set(30.4,G,18.4); K.ves.g.rotation.y=0; K.dot.g.position.set(32.8,G,18.6); K.dot.g.rotation.y=0; }
+  srAct(K,26.6,38.5,2.4,'💬 Talk to Vespera',()=>{ K.ves.g.rotation.y=Math.atan2(-(pl.p[0]-K.ves.g.position.x),-(pl.p[2]-K.ves.g.position.z)); hwConvo([[K.ves,['So this is a space RV. There is a pickle in your fridge wearing a paper hat. Is that normal?','Commandant Sulk will not give up. Huffalons never give up. They just get puffier.','Somebody in my palace is Agent Teacup. When I find out who, they are getting a VERY stern letter.','Snarlf offered me half his sandwich. I think that means we are friends now.'][(K.vI=(K.vI||0)+1)%4]]]); },{when:()=>D.ch2,pri:1});
+  srAct(K,37.4,21.5,2.2,'💬 Talk to Dot-9',()=>{ const n=(K.dI=(K.dI||0)+1)%4; hwConvo(n===1?[[K.dot,'ROVER and I have agreed to disagree.'],[K.rover,'I do not disagree. I simply calculate differently.'],[K.dot,'See?']]:[[K.dot,['I have updated your file, Rex Rambler. Height: correct. Driving: improved. Slightly.','Beep. That was not a beep. I was only saying the word beep.','I have scanned this ship. There is a hollow wall behind the pantry. I am telling nobody.','I have kept my flowerpot. You never know when you need to be a flowerpot.'][n]]]); },{when:()=>D.ch2,pri:1}); }
+function srCrew2Spots(K){ if(!K.ves)return; K.ves.g.position.set(26.6,SRC.G,38.5); K.ves.g.rotation.y=PI2; K.dot.g.position.set(37.4,SRC.G,21.5); K.dot.g.rotation.y=-PI2; }
+function srCrew2Tick(K,dt){ if(!K.ves)return; animRig(K.ves.R,dt,0); vpDot9Tick(K.dot,dt,false); }
+function srEscape(K){ srCrew2(K); K.sit={p:[SRC.seat[0],SRC.G,SRC.seat[1]],yaw:0,k:'pilot'}; pl.p=K.sit.p.slice(); yaw=0; pitch=-0.1; srSnarlfPlace(K,'copilot'); $('tint').style.opacity=0; $('tint').style.background='';
+  hwConvo([[K.rover,'Welcome aboard, Your Highness. Please keep your crown inside the vehicle at all times.'],[K.ves,'Just FLY!'],[K.sn,'Snarlf is buckled in! Snarlf is buckled in TWICE!'],[K.dot,'Six Huffalon fighters are waiting above the clouds. Also a hole in the shield. Go through the hole first.'],
+    [null,'🚀 Take off! Fly through the gap in the shield, then dodge the Huffalon fighters and their lasers. Steer with W A S D, the arrow keys, or drag.']],()=>srFlyStart(K,'escape')); }
+// parked on Verdania Prime (after Chapter 1, until the escape): blue sky, grass and the palace outside instead of space
+function srLanded(K,force){ const D=K.done, on=!demo&&!!D.ch1&&!D.ch2&&!K.fly&&!K.cine; if(!force&&K.landOn===on)return; K.landOn=on;
+  if(on&&!K.land){ const g=K.land=new THREE.Group(); K.root.add(g); const gm=new THREE.MeshLambertMaterial({color:0x6ab85a}); gm.userData.own=true; const gr=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),gm); gr.rotation.x=-PI2; gr.position.set(31.5,SRC.G-2.7,56); g.add(gr);
+    const pm=new THREE.MeshLambertMaterial({color:0xf4f0e6}); pm.userData.own=true; const pad=new THREE.Mesh(new THREE.PlaneGeometry(70,140),pm); pad.rotation.x=-PI2; pad.position.set(31.5,SRC.G-2.65,56); g.add(pad);
+    const pal=grp(g,31.5,SRC.G-2.7,280), cr=sjM(0xf2eee2); mb(pal,130,22,40,cr,0,11,0); mb(pal,132,1.6,42,sjM(0xf2c230),0,18,0); for(const s of [-1,1]){ mb(pal,16,36,16,cr,s*64,18,0); const c=new THREE.Mesh(new THREE.ConeGeometry(10,16,8),sjM(0x2a8a5a)); c.position.set(s*64,44,0); pal.add(c); }
+    const d=msph(pal,16,sjM(0x2a8a5a),0,22,0,1,0.8,1); const rr=mulberry32(5); for(let i=0;i<44;i++){ const a=rr()*Math.PI*2, dd=120+rr()*220, x=31.5+Math.cos(a)*dd, z=56+Math.sin(a)*dd; mcyl(g,0.9,1.1,9,sjM(0x6a4426),x,SRC.G+1.8,z,6); msph(g,5.5,sjM(rr()<0.55?0xf4a0c8:0xe8c040),x,SRC.G+8,z,1,0.8,1); } }
+  if(K.land)K.land.visible=on; K.stars.visible=!on; K.dust.visible=!on; K.backEng.visible=!on; K.cruise=on?0:8; if(curPlace()==='roamer'&&!demo)srSky(); }
+function srChapterCard2(K){ srOverlay('<div style="text-align:center"><div style="font:900 13px sans-serif;letter-spacing:4px;color:#c8641a">STAR ROAMER</div><div style="font:900 26px sans-serif;color:#5a2a10;margin:4px 0">🏆 Chapter 2 complete!</div><div style="font:800 18px sans-serif;color:#c8641a">The Princess and the Shield</div>'+
+    '<div style="margin:10px 0;font-weight:600">You disguised a princess as a gardener and a droid as a flowerpot, fixed the royal shield, sneaked past the Prince\'s droids, fooled a Huffalon commandant (for a while) and got everyone off Verdania Prime.<br>🎁 +50 coins · 👑 the Verdania Prime Portal works from any world · 🚨 a new practice flight: Huffalon Escape · flying is allowed on Verdania Prime now.</div>'+
+    '<div style="background:#f6e6c8;border-radius:10px;padding:8px;margin:8px 0"><b>Coming next: Chapter 3.</b><br>Commandant Sulk is on your tail, and somewhere in the palace a spy called Agent Teacup is still hiding.</div>'+
+    '<button class="mbtn gold" data-x="1" style="margin-top:10px;width:100%">🚐 Keep exploring</button></div>','#f2c230',true);
+  snd(()=>{ [523,659,784,1046,1318].forEach((f,i)=>tone('square',f,f,0.4,0.05,i*0.15)); }); }
 // --- FLYING THE ROAMER: a chase-camera flight in a mesh scene high above the ship. The Roamer stays at z=0 and the world
 // streams past (+z). Phases: 'nav' (glowing rings), 'ast' (asteroid field: grab fuel and snacks, dodge rocks and space junk),
 // 'dread' (the Mega-Dreadnought overtakes you... for a long time), 'druid' (beacons to Verdania Prime).
-const SR_FLIGHTS={main:['nav','ast','dread'],druid:['druid'],pAst:['ast'],pNav:['nav']};
+const SR_FLIGHTS={main:['nav','ast','dread'],druid:['druid'],pAst:['ast'],pNav:['nav'],escape:['gap','esc'],pEsc:['esc']};
 function srFlyStart(K,mode){ if(K.fly)return; const g=grp(K.root,...SRC.fly), F=K.fly={mode,phases:SR_FLIGHTS[mode],pi:-1,g,x:0,y:0,vx:0,vy:0,obs:[],t:0,tt:0,hp:5,items:0,inv:0,y0:yaw,p0:pitch,sub:[],subT:0,shake:0};
   F.ship=srRoamerModel(g); F.ship.scale.setScalar(0.9); F.light=new THREE.DirectionalLight(0xffffff,0.9); F.light.position.set(60,80,40); g.add(F.light); g.add(new THREE.AmbientLight(0x8090b0,0.5));
   { const n=160, pos=new Float32Array(n*6), r=mulberry32(12); F.dustP=[]; for(let i=0;i<n;i++)F.dustP.push([-70+r()*140,-45+r()*90,-300+r()*340]); const gg=new THREE.BufferGeometry(); gg.setAttribute('position',new THREE.BufferAttribute(pos,3));
@@ -21168,6 +21217,8 @@ function srFlyNext(K){ const F=K.fly; F.pi++; for(const o of F.obs){ F.g.remove(
   if(F.ph==='ast'){ F.dur=40; F.items=0; srFlySay(F,[['ROVER','Entering the Gravel Belt. Grab the fuel cells and snacks. Avoid everything else.'],['Snarlf','Rocks! Rocks everywhere! Do not hit the rocks, Rex!']]); }
   if(F.ph==='dread'){ F.dur=27; F.dr=srDread(F.g); F.dr.position.set(0,30,140); F.dr.scale.setScalar(0.85); srFlySay(F,[['ROVER','Large object detected behind us.'],['ROVER','Correction: VERY large object.']]); F.ev={}; }
   if(F.ph==='druid'){ F.need=8; F.spawnRing=true; F.pl=srPlanet(F.g,170); F.pl.position.set(0,-40,-1100); srFlySay(F,[['ROVER','Royal navigation beacons ahead. Fly through them and they will guide us through the shield.'],['Snarlf','Pretty planet! It looks like a blueberry with broccoli on it!']]); }
+  if(F.ph==='gap'){ F.need=4; F.spawnRing=true; F.pl=srPlanet(F.g,240); F.pl.position.set(0,-290,60); srFlySay(F,[['Dot-9','The Huffalons blasted a hole in the royal shield. Fly through the rings: that is the way out.'],['Vespera','Mind the palace! And the waterfall! And the ducks!']]); }
+  if(F.ph==='esc'){ F.dur=34; F.items=0; F.pl=srPlanet(F.g,240); F.pl.position.set(80,-260,320); srFlySay(F,[['ROVER','Huffalon fighters. In front of us, behind us and, technically, above us.'],['Vespera','Fly lower! No, higher! No, the other lower!'],['Dot-9','Princess. He is the pilot.']]); F.ev={}; }
   if(F.ph==='nav'&&F.mode==='pNav')F.clock=0; }
 function srFlySpawn(F,kind){ const g=new THREE.Group(); F.g.add(g); const r=Math.random, o={m:g,kind,z:-280,x:(r()-0.5)*30,y:(r()-0.5)*16,vx:0,vy:0,spin:[(r()-0.5)*2,(r()-0.5)*2]};
   if(kind==='rock'){ o.r=1.2+r()*2.6; const geo=new THREE.DodecahedronGeometry(o.r,0), p=geo.attributes.position; for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)*(0.8+r()*0.4),p.getY(i)*(0.8+r()*0.4),p.getZ(i)*(0.8+r()*0.4)); geo.computeVertexNormals(); g.add(new THREE.Mesh(geo,sjM([0x7a6a5a,0x5a524a,0x8a7a62][Math.floor(r()*3)]))); }
@@ -21178,6 +21229,8 @@ function srFlySpawn(F,kind){ const g=new THREE.Group(); F.g.add(g); const r=Math
     else { mb(g,1.2,1.2,1.2,sjM(0xb8c0cc),0,0,0); for(const s of [-1,1])mb(g,2.2,0.05,1,sjM(0x2a4a8a),s*1.7,0,0); } } // a little satellite
   else if(kind==='fuel'){ o.r=1.1; const c=mcyl(g,0.45,0.45,1.3,new THREE.MeshBasicMaterial({color:0x5aff8a}),0,0,0,10); c.material.userData.own=true; mb(g,0.5,0.2,0.5,sjM(0x2a2a2a),0,0.75,0); }
   else if(kind==='snack'){ o.r=1.1; const m=new THREE.MeshBasicMaterial({color:0xffd040}); m.userData.own=true; for(let i=0;i<5;i++){ const b=box(0.35,1.0,0.25,m); b.position.set(Math.sin(i*1.2566)*0.35,Math.cos(i*1.2566)*0.35,0); b.rotation.z=-i*1.2566; g.add(b); } }
+  else if(kind==='fighter'){ o.r=1.7; vpFighter(g); g.rotation.y=Math.PI; o.x=(r()-0.5)*30; o.y=(r()-0.5)*14; o.vx=(r()-0.5)*10; o.spin=[0,0]; o.fire=-170+r()*60; }
+  else if(kind==='bolt'){ o.r=0.7; const m=new THREE.MeshBasicMaterial({color:0xff4a2a}); m.userData.own=true; const b=mcyl(g,0.2,0.2,3.4,m,0,0,0,6); b.rotation.x=PI2; o.spin=[0,0]; o.vz=55; }
   else if(kind==='ring'){ o.r=3.4; const m=new THREE.MeshBasicMaterial({color:0x6ae8ff}); m.userData.own=true; g.add(new THREE.Mesh(new THREE.TorusGeometry(3.4,0.28,8,28),m)); o.mat=m; o.spin=[0,0]; o.z=-240;
     const L=F.lastRing||[0,0]; o.x=Math.max(-14,Math.min(14,L[0]+(r()-0.5)*16)); o.y=Math.max(-8,Math.min(8,L[1]+(r()-0.5)*10)); F.lastRing=[o.x,o.y]; }
   g.position.set(o.x,o.y,o.z); F.obs.push(o); return o; }
@@ -21188,21 +21241,24 @@ function srFlyTick(K,dt){ const F=K.fly; if(!F)return; F.t+=dt; F.tt+=dt; if(F.c
   F.ship.position.set(F.x,F.y-1.4,0); F.ship.rotation.set(F.vy*0.02,0,-F.vx*0.025); srRoamerTick(F.ship,dt,0.6+Math.abs(ix)*0.2); F.inv-=dt; F.ship.visible=F.inv<=0||Math.floor(F.inv*12)%2===0;
   for(const p of F.dustP){ p[2]+=F.spd*dt*1.6; if(p[2]>40)p[2]-=340; } { const a=F.dust.geometry.attributes.position.array; F.dustP.forEach((p,i)=>{ a[i*6]=p[0]; a[i*6+1]=p[1]; a[i*6+2]=p[2]; a[i*6+3]=p[0]; a[i*6+4]=p[1]; a[i*6+5]=p[2]-2.5; }); F.dust.geometry.attributes.position.needsUpdate=true; }
   // spawning
-  if(ph==='nav'||ph==='druid'){ const pend=F.obs.filter(o=>o.kind==='ring'&&!o.done), last=pend[pend.length-1]; if(F.rings+pend.length<F.need&&(!last||last.z>-140))srFlySpawn(F,'ring'); }
+  if(ph==='esc'){ F.spawn-=dt; if(F.spawn<=0&&F.t<F.dur-4){ F.spawn=1.05; srFlySpawn(F,'fighter'); } }
+  if(ph==='nav'||ph==='druid'||ph==='gap'){ const pend=F.obs.filter(o=>o.kind==='ring'&&!o.done), last=pend[pend.length-1]; if(F.rings+pend.length<F.need&&(!last||last.z>-140))srFlySpawn(F,'ring'); }
   if(ph==='ast'){ F.spawn-=dt; if(F.spawn<=0&&F.t<F.dur-3){ F.spawn=0.32; const r=Math.random(); srFlySpawn(F,r<0.62?'rock':r<0.72?'junk':r<0.86?'fuel':'snack'); } }
   if(ph==='dread'){ F.spawn-=dt; if(F.spawn<=0){ F.spawn=0.9; const o=srFlySpawn(F,'rock'); o.x=(Math.random()<0.5?-1:1)*(22+Math.random()*20); } }
   // moving, hitting, collecting
   const sx=F.x, sy=F.y-1.4;
-  for(const o of F.obs.slice()){ o.z+=F.spd*dt; o.x+=o.vx*dt; o.m.position.set(o.x,o.y,o.z); o.m.rotation.x+=o.spin[0]*dt; o.m.rotation.y+=o.spin[1]*dt+(o.kind==='snack'||o.kind==='fuel'?dt*3:0);
+  for(const o of F.obs.slice()){ o.z+=(F.spd+(o.vz||0))*dt; o.x+=o.vx*dt; o.y+=(o.vy||0)*dt; if(o.kind==='fighter'){ if(Math.abs(o.x)>20)o.vx=-Math.sign(o.x)*Math.abs(o.vx); if(o.fire&&o.z>o.fire){ o.fire=0; const b=srFlySpawn(F,'bolt'); b.x=o.x; b.y=o.y; b.z=o.z+2.5; const T=Math.max(0.3,-b.z/(F.spd+b.vz)); b.vx=(sx-o.x)/T; b.vy=(sy-o.y)/T; snd(()=>tone('sawtooth',900,300,0.18,0.03)); } } o.m.position.set(o.x,o.y,o.z); o.m.rotation.x+=o.spin[0]*dt; o.m.rotation.y+=o.spin[1]*dt+(o.kind==='snack'||o.kind==='fuel'?dt*3:0);
     if(o.kind==='ring'){ const next=o===F.obs.find(q=>q.kind==='ring'); o.mat.color.setHex(next?0xffd040:0x6ae8ff); }
     const near=Math.abs(o.z)<4.4+o.r*0.6, d=Math.hypot(o.x-sx,(o.y-sy)*1.15);
     if(o.kind==='ring'&&o.z>0&&!o.done){ o.done=true; if(Math.hypot(o.x-sx,o.y-sy)<3.3){ F.rings++; sfx('coin'); burst(0,0,0,new THREE.Color(1,0.85,0.3),1); srFlyRing(K,o); } else { F.missed=(F.missed||0)+1; toast('Missed that one! Here comes another.'); } F.spawnRing=true; }
-    else if(near&&!o.hit&&(o.kind==='rock'||o.kind==='junk')&&d<o.r+1.3&&F.inv<=0){ o.hit=true; F.hp--; F.inv=1.2; F.shake=0.5; sfx('hit'); snd(()=>noise(300,0.4,0.15,'lowpass')); if(F.hp<=0){ srFlyCrash(K); return; } }
+    else if(near&&!o.hit&&(o.kind==='rock'||o.kind==='junk'||o.kind==='fighter'||o.kind==='bolt')&&d<o.r+1.3&&F.inv<=0){ o.hit=true; F.hp--; F.inv=1.2; F.shake=0.5; sfx('hit'); snd(()=>noise(300,0.4,0.15,'lowpass')); if(F.hp<=0){ srFlyCrash(K); return; } }
     else if(near&&!o.hit&&(o.kind==='fuel'||o.kind==='snack')&&d<o.r+1.8){ o.hit=true; F.items++; sfx('coin'); o.z=99; }
     if(o.z>30){ F.g.remove(o.m); odFree(o.m); F.obs.splice(F.obs.indexOf(o),1); } }
   // the phases' endings and events
-  if((ph==='nav'||ph==='druid')&&F.rings>=F.need&&!F.obs.some(o=>o.kind==='ring'&&!o.done)){ if(F.mode==='pNav'){ const tm=F.clock; if(!K.best.nav||tm<K.best.nav){ K.best.nav=tm; srSave(); } srFlyEnd(K,true); hwNote('🧭 Course complete in '+tm.toFixed(1)+' seconds'+(F.missed?' ('+F.missed+' missed)':'')+'. Best: '+K.best.nav.toFixed(1)+' s.'); return; }
-    if(ph==='druid'){ srFlyLand(K); return; } srFlySay(F,[['ROVER','Lined up. Here comes the asteroid field.']]); srFlyNext(K); return; }
+  if((ph==='nav'||ph==='druid'||ph==='gap')&&F.rings>=F.need&&!F.obs.some(o=>o.kind==='ring'&&!o.done)){ if(F.mode==='pNav'){ const tm=F.clock; if(!K.best.nav||tm<K.best.nav){ K.best.nav=tm; srSave(); } srFlyEnd(K,true); hwNote('🧭 Course complete in '+tm.toFixed(1)+' seconds'+(F.missed?' ('+F.missed+' missed)':'')+'. Best: '+K.best.nav.toFixed(1)+' s.'); return; }
+    if(ph==='druid'){ srFlyLand(K); return; } if(ph==='gap'){ srFlySay(F,[['ROVER','We are through the shield! ...And so are their fighters.']]); srFlyNext(K); return; } srFlySay(F,[['ROVER','Lined up. Here comes the asteroid field.']]); srFlyNext(K); return; }
+  if(ph==='esc'){ const ev=(k,at,fn)=>{ if(F.t>=at&&!F.ev[k]){ F.ev[k]=1; fn(); } }; ev('a',9,()=>srFlySay(F,[['Snarlf','Snarlf is holding the snacks! That is Snarlf\'s job!']])); ev('b',17,()=>srFlySay(F,[['Dot-9','Their lasers are slow. Watch where they point, then move.'],['ROVER','I would like to point out that this RV was not built for dogfights. It was built for camping.']])); ev('c',26,()=>srFlySay(F,[['Vespera','Almost out of range! Keep going!']]));
+    if(F.t>=F.dur){ if(F.mode==='pEsc'){ const n=F.hp; K.best.esc=Math.max(K.best.esc||0,n); srSave(); srFlyEnd(K,true); hwNote('🚨 You escaped with '+n+' of 5 hull left! Best: '+K.best.esc+'.'); return; } srFlyNext(K); return; } }
   if(ph==='ast'&&F.t>=F.dur){ if(F.mode==='pAst'){ const n=F.items; K.best.ast=Math.max(K.best.ast||0,n); srSave(); srFlyEnd(K,true); coins+=Math.min(10,n); updateHUD(); hwNote('🌠 You made it through! Items grabbed: '+n+'. Best: '+K.best.ast+'. 🪙 +'+Math.min(10,n)+' coins'); return; }
     K.astItems=F.items; srFlySay(F,[['ROVER','We made it through the Gravel Belt. Items collected: '+F.items+'. Hull status: '+F.hp+' out of 5. Snarlf status: hungry.']]); srFlyNext(K); return; }
   if(ph==='dread'){ const t=F.t, ev=(k,at,fn)=>{ if(t>=at&&!F.ev[k]){ F.ev[k]=1; fn(); } };
@@ -21213,15 +21269,19 @@ function srFlyTick(K,dt){ const F=K.fly; if(!F)return; F.t+=dt; F.tt+=dt; if(F.c
     if(t>=F.dur){ K.astItems=K.astItems||0; srFlyDone(K); return; } }
   // subtitles
   F.subT-=dt; if(F.subT<=0&&F.sub.length){ const [w,s]=F.sub.shift(); F.subT=3.4; const el=F.el.querySelector('#srFs'); el.style.display='block'; el.innerHTML='<span style="color:'+(w==='ROVER'?'#7fffb0':w==='Snarlf'?'#ffb060':'#8ad8ff')+'">'+w+':</span> '+esc(s); } else if(F.subT<=-1.5){ F.el.querySelector('#srFs').style.display='none'; }
-  const title={nav:'🧭 Follow the rings',ast:'🌠 Asteroid Dodge',dread:'🛸 ...What is THAT?',druid:'🌍 To Verdania Prime'}[ph], info=ph==='ast'?'❤️'.repeat(Math.max(0,F.hp))+'🖤'.repeat(5-Math.max(0,F.hp))+' · ⛽ '+F.items+' · '+Math.max(0,Math.ceil(F.dur-F.t))+' s':ph==='dread'?'':'Rings: '+F.rings+' / '+F.need+(F.clock!==undefined?' · '+F.clock.toFixed(1)+' s':'');
+  const title={nav:'🧭 Follow the rings',ast:'🌠 Asteroid Dodge',dread:'🛸 ...What is THAT?',druid:'🌍 To Verdania Prime',gap:'🛡️ Through the gap in the shield',esc:'🚨 Escape the Huffalon fighters'}[ph], info=(ph==='ast'||ph==='esc')?'❤️'.repeat(Math.max(0,F.hp))+'🖤'.repeat(5-Math.max(0,F.hp))+(ph==='ast'?' · ⛽ '+F.items:'')+' · '+Math.max(0,Math.ceil(F.dur-F.t))+' s':ph==='dread'?'':'Rings: '+F.rings+' / '+F.need+(F.clock!==undefined?' · '+F.clock.toFixed(1)+' s':'');
   const tt=F.el.querySelector('#srFt'), ti=F.el.querySelector('#srFi'); if(tt.textContent!==title)tt.textContent=title; if(ti.textContent!==info)ti.textContent=info; F.shake=Math.max(0,F.shake-dt); }
 function srFlyRing(K,o){ const m=o.m; m.scale.setScalar(1.4); }
-function srFlyCrash(K){ const F=K.fly; F.hp=5; F.t=0; F.items=0; F.inv=2; for(const o of F.obs){ F.g.remove(o.m); odFree(o.m); } F.obs=[]; F.sub=[]; srFlySay(F,[['Snarlf','We hit too many rocks! Snarlf patches the hull with chewing gum!'],['ROVER','Patched. Somehow. Let us try that again.']]); $('tint').style.background='#fff'; $('tint').style.opacity=0.8; setTimeout(()=>{ $('tint').style.opacity=0; $('tint').style.background=''; },300); }
+function srFlyCrash(K){ const F=K.fly; F.hp=5; F.t=0; F.items=0; F.inv=2; for(const o of F.obs){ F.g.remove(o.m); odFree(o.m); } F.obs=[]; F.sub=[]; srFlySay(F,F.ph==='esc'?[['Dot-9','Hull breach! I have patched it with the Prince\'s beige confetti.'],['ROVER','Let us try that escape again. The Huffalons are very patient.']]:[['Snarlf','We hit too many rocks! Snarlf patches the hull with chewing gum!'],['ROVER','Patched. Somehow. Let us try that again.']]); $('tint').style.background='#fff'; $('tint').style.opacity=0.8; setTimeout(()=>{ $('tint').style.opacity=0; $('tint').style.background=''; },300); }
 function srFlyLand(K){ const F=K.fly; F.landing=true; F.sub=[]; srFlySay(F,[['ROVER','Royal shield, open. Welcome to Verdania Prime.'],['Snarlf','We made it! Snarlf smells pie!']]); const t0=F.tt;
   const go=()=>{ if(!srK||srK.fly!==F)return; const k=Math.min(1,(F.tt-t0)/4); F.pl.position.z=-1100+k*700; F.spd=55+k*80; if(k>=0.75){ $('tint').style.background='#fff'; $('tint').style.opacity=(k-0.75)*4; } if(k<1){ requestAnimationFrame(go); return; }
     srFlyEnd(K,true); K.done.ch1=true; coins+=40; updateHUD(); srSave(); setTimeout(()=>{ $('tint').style.opacity=0; setTimeout(()=>{ $('tint').style.background=''; },500); if(srK===K)hwConvo([[K.sn,'Rex... we did it. We are here. And we are not even late!'],[K.me,'Verdania Prime. Let\'s go find ourselves a princess.'],[K.rover,'Landing in Chapter 2. Please remain seated until the vehicle has come to a complete stop. Snarlf, that means you.']],()=>srChapterCard(K)); },300); };
   requestAnimationFrame(go); }
 function srFlyDone(K){ const F=K.fly, D=K.done; const mode=F.mode; srFlyEnd(K,true);
+  if(mode==='escape'){ D.ch2=true; coins+=50; updateHUD(); srSave(); srLanded(K);
+    hwConvo([[K.ves,'We made it. Verdania is still down there. And so are the Huffalons.'],[K.dot,'They did not get the shield codes. They did not get the princess. They did, however, get the wedding pie.'],[K.sn,'NOOOOO.'],
+      [K.ves,'Commandant Sulk will come after us. And somebody called Agent Teacup is still hiding in my palace.'],[K.me,'Then we find out who. Welcome aboard the Star Roamer, Your Highness.'],[K.ves,'Thank you. Why is there a hammock in the engine room?'],[K.me,'Don\'t ask Snarlf about the hammock.'],[K.sn,'Snarlf does not want to talk about the hammock.']],
+      ()=>{ srCrew2Spots(K); srChapterCard2(K); }); return; }
   if(mode==='main'){ D.c1_fly=true; srSave(); K.comBeep=1; K.sn.mode='shock'; K.sn.react=3;
     hwConvo([[K.sn,'That ship... was SO LONG. Snarlf got hungry just looking at it.'],[K.me,'Huffalon Empire. Nothing good ever comes from an empire with a gift shop.'],[null,'BEEP. BEEP. BEEP. The comms screen is lighting up!',()=>srAnn('Incoming emergency transmission. Priority: ROYAL. Also: URGENT. Also: please hurry.')],[null,'🎯 Answer the comms screen on the left side of the cockpit.']]); } }
 function srFlyEnd(K,quiet){ const F=K.fly; if(!F)return; K.fly=null; F.el.remove(); F.quit.remove(); document.body.classList.remove('sjcine'); $('cross').style.visibility=''; K.root.remove(F.g); odFree(F.g); yaw=F.y0; pitch=F.p0; K.sit={p:[SRC.seat[0],SRC.G,SRC.seat[1]],yaw:0,k:'pilot'}; pl.p=[SRC.seat[0],SRC.G,SRC.seat[1]]; camera.fov=75; camera.updateProjectionMatrix(); }
@@ -21231,12 +21291,12 @@ function srFlyCam(K){ const F=K.fly, o=F.g.position, s=F.ship.position, sh=F.sha
 function srTick(dt){ const K=srK; K.t+=dt; const play=!demo&&onRoamer(), D=K.done;
   if(K.cine)srCineTick(K,dt); if(!srK)return; srSpaceTick(K,dt); srSnarlfPlan(K,dt); srSnarlfTick(K,dt);
   for(const p of K.speak)if(p.bubT>0){ p.bubT-=dt; if(p.bubT<=0)odBubOff(p.g,p); }
-  if(K.fly)srFlyTick(K,dt);
+  if(K.fly)srFlyTick(K,dt); srLanded(K); srCrew2Tick(K,dt);
   K.core.rotation.y+=dt*0.6; K.core.material.opacity=0.55+Math.sin(K.t*3)*0.12; K.dice.rotation.z=Math.sin(K.t*1.3)*0.15; if(K.bobT>0){ K.bobT-=dt; K.bob.rotation.x=Math.sin(K.t*14)*0.4*K.bobT; }
   K.ball.rotation.y+=dt; if(K.disco>0){ K.disco-=dt; const c=new THREE.Color().setHSL((K.t*0.8)%1,0.8,0.6); blockMat.color.setRGB(0.6+c.r*0.6,0.6+c.g*0.6,0.6+c.b*0.6); if(K.disco<=0)blockMat.color.setRGB(1,0.97,0.93); }
   if(K.comBeep&&!D.c1_call){ K.comLed.material=Math.floor(K.t*3)%2?sjG(0xff3030):sjG(0x401010); K.comScr.material.map=Math.floor(K.t*1.5)%2?sjTxt(['INCOMING','TRANSMISSION'],'#3a0a0a','#ffd0a0',384,128):sjTxt(['!!!','ROYAL PRIORITY'],'#3a0a0a','#ffd0a0',384,128); K.comScr.material.needsUpdate=true; if(play&&Math.floor(K.t*1.5)!==Math.floor((K.t-dt)*1.5)&&Math.hypot(pl.p[0]-SRC.com[0],pl.p[2]-SRC.com[1])<20)snd(()=>tone('square',990,990,0.08,0.03)); }
   else if(K.comLed.material!==K.ledOk){ K.ledOk=sjG(0x40ff80); K.comLed.material=K.ledOk; }
-  K.planet.visible=!!(D.c1_snack||K.planetOn)&&!K.fly&&!K.cine; if(K.planet.visible){ const n=SR_SNACKS.filter((s,i)=>K.found['snack'+i]).length; K.planet.position.set(40,-30,-500-(D.ch1?0:200)); }
+  K.planet.visible=!!(D.c1_snack||K.planetOn)&&!K.fly&&!K.cine&&!K.landOn; if(K.planet.visible)K.planet.position.set(40,-30,D.ch2?520:-500-(D.ch1?0:200));
   if(!play){ srHud(false); return; }
   if(D.c1_call&&!D.c1_snack&&!hwCv&&!K.ui){ K.eta-=dt; if(K.eta<=0){ K.eta=120; srAnn('Arrival delayed by two minutes. Snarlf has hidden the steering wheel. Again.'); } }
   if(K.sniff){ K.sniff.t-=dt; const S=K.sn.g.position, q=SR_SNACKS[K.sniff.i]; if(Math.random()<dt*6){ const u=Math.random(); burst(S.x+(q.x-S.x)*u-0.5,SRC.G+1+u*(q.y-1)*0.5,S.z+(q.z-S.z)*u-0.5,new THREE.Color(0.5,1,0.4),2); } if(K.sniff.t<=0)K.sniff=null; }
@@ -21253,6 +21313,7 @@ function srAction(){ const K=srK; if(!K||!onRoamer()||demo)return null; if(hwCv)
   // story steps first
   if(D.c1_wake&&!D.c1_snarlf&&sd<3.4)return {label:'💬 Talk to Snarlf',fn:()=>srSnarlfTalk(K)};
   if(D.c1_call&&!D.c1_snack){ for(let i=0;i<SR_SNACKS.length;i++){ const s=SR_SNACKS[i]; if(!K.found['snack'+i]&&near(s.x,s.z,1.9))return {label:'🔍 Search here',fn:()=>srSnackGet(K,i)}; } if(sd<3.2)return {label:'👃 Ask Snarlf to sniff',fn:()=>srSniff(K)}; }
+  if(near(31.5,99.2,2.4)&&D.ch1&&!D.c2_run)return {label:'🚪 Open the back hatch and step outside',fn:()=>{ vpArrive=true; portalSafe=[31.5,SRC.G,97.5]; travel('verdania'); }};
   if(near(SRC.com[0]+0.6,SRC.com[1],2.2)&&D.c1_fly&&!D.c1_call)return {label:'📡 Answer the transmission',fn:()=>srCall(K)};
   if(near(SRC.nav[0]-0.6,SRC.nav[1],2.2))return {label:D.c1_comp?'🖥️ Talk to ROVER':'🖥️ Use the navigation computer',fn:()=>srComputer(K)};
   if(near(SRC.seat[0],SRC.seat[1]+0.3,1.6))return {label:'🛞 Sit in the pilot seat',fn:()=>{ srSitDown(K,[SRC.seat[0],SRC.G,SRC.seat[1]],0,'pilot'); srPilot(K); }};
@@ -21320,6 +21381,470 @@ function srThemeTick(T,C){ try{ if(AC.state!=='running'){ if(!T.asked){ T.asked=
     else { if(b%4===0)srNote(T,'sawtooth',36,t,SR_BEAT*1.6,0.13,500); if(b%4===2)srNote(T,'sawtooth',37,t,SR_BEAT*1.6,0.13,500); if(b%8===0)for(const m of [48,51,55])srNote(T,'sawtooth',m,t,SR_BEAT*6,0.02,700);
       if(b%16===12&&u>25){ for(let i=0;i<4;i++){ const o=srNote(T,'sawtooth',58-i,t+i*SR_BEAT*0.5,i===3?SR_BEAT*1.6:SR_BEAT*0.45,0.06,1200); if(i===3){ o.frequency.setValueAtTime(sjHz(55),t+1.5*SR_BEAT); o.frequency.linearRampToValueAtTime(sjHz(53),t+3*SR_BEAT); } } } } } }catch(e){} }
 function srThemeStop(T){ if(!T||!AC)return; try{ const now=AC.currentTime; T.out.gain.cancelScheduledValues(now); T.out.gain.setTargetAtTime(0.0001,now,0.3); setTimeout(()=>{ try{ T.out.disconnect(); }catch(e){} },1600); }catch(e){} }
+// ================= STAR ROAMER: VERDANIA PRIME (Chapter 2, The Princess and the Shield) =================
+// The royal planet. The Star Roamer lands on the Royal Landing Platform (south). North of it: the Royal Gardens (the
+// fountain, the wedding lawn in the west, the gazebo by the pond and the waterfall in the east), then the palace: the
+// Entrance Hall, the Great Hall with the throne, the Royal Archives and the Royal Wardrobe (west wing), the Shield Control
+// Room and the Guard Station (east wing). From the Wardrobe a locked service door leads into the Service Corridor, patrolled
+// by the Prince's security droids (the stealth game), which runs south to the Royal Hangar beside the landing platform.
+// Everything here is made up. State is in vpK, saved with the Roamer's progress (localStorage blockstar_roamer).
+const VPC={G:16,spawn:[56.5,16,97.5],out:[64.5,16,97.6],rv:[64,111],hatch:[64.5,99.2],pal:[36,92,12,60],gate:[62,66],
+  cor:[12,18,55,91],pass:[19,35,55,57],hang:[6,36,92,124],shut:[101,115],
+  niches:[[-1,66],[1,66],[-1,74],[1,74],[-1,82],[1,82],[1,59]],
+  fountain:[64.5,78.5],arch:[47.5,64.5],gazebo:[84.5,72.5],pond:[94,72,6,8],fall:[101,70,72],cliff:101,
+  proj:[20.5,108.5],btn:[34.2,99.5],shield:[86.5,22.5],fizz:[64.5,19.5],prince:[58.5,22.5],trunk:[40.5,47.5],sdoor:[36,55,57],
+  guards:[[60.5,61.8,0,'gate'],[68.5,61.8,0,'gate2'],[50.5,97.5,Math.PI*0.75,'pad'],[86.5,51.5,-Math.PI/2,'post']],
+  pylons:[[22,30],[112,16],[108,116],[24,8]]};
+function vpWhere(){ const x=pl.p[0], z=pl.p[2], In=(a,b,c,d)=>x>=a&&x<=b+1&&z>=c&&z<=d+1;
+  if(In(6,36,92,124))return 'Royal Hangar'; if(In(8,22,54,91)||In(19,35,54,58))return 'Service Corridor';
+  if(In(48,80,13,42))return 'Great Hall'; if(In(48,80,44,59))return 'Entrance Hall'; if(In(37,46,13,42))return 'Royal Archives'; if(In(37,46,44,59))return 'Royal Wardrobe';
+  if(In(82,91,13,42))return 'Shield Control Room'; if(In(82,91,44,59))return 'Guard Station'; if(In(42,86,95,124))return 'Landing Platform';
+  if(In(36,99,61,94))return x<58?'Wedding Lawn':x>78?'Waterfall Garden':'Royal Gardens'; if(x>100)return 'The Cliffs'; return 'Verdania Prime'; }
+function generateVerdania(s){ seed=s; world=new Uint8Array(N); meta=new Uint8Array(N); activeW.clear(); activeL.clear(); lavaSet.clear(); fires.clear(); lavaArr=null;
+  const G=VPC.G, I=ID, r=mulberry32(s|0), P=(x,y,z,id)=>{ if(inB(x,y,z))world[idx(x,y,z)]=id; },
+    F=(x0,y0,z0,x1,y1,z1,id)=>{ for(let x=Math.max(0,Math.min(x0,x1));x<=Math.min(W-1,Math.max(x0,x1));x++)for(let y=Math.max(0,y0);y<=Math.min(H-1,y1);y++)for(let z=Math.max(0,Math.min(z0,z1));z<=Math.min(D-1,Math.max(z0,z1));z++)P(x,y,z,id); };
+  // the ground: grass over dirt over limestone
+  for(let x=0;x<W;x++)for(let z=0;z<D;z++){ P(x,0,z,I.basalt); for(let y=1;y<G-3;y++)P(x,y,z,I.limestone); P(x,G-3,z,I.dirt); P(x,G-2,z,I.dirt); P(x,G-1,z,I.grass); }
+  // the east cliffs: a steep wall of pale rock 13 blocks high, with a river on top that pours over as the waterfall
+  for(let x=VPC.cliff;x<W;x++)for(let z=22;z<=108;z++){ const t=Math.min(1,(z-22)/7,(108-z)/7), h=Math.floor(13*t+(x-VPC.cliff)*0.15); if(h<=0)continue;
+    for(let y=G;y<G+h;y++)P(x,y,z,y===G+h-1?I.grass:(y+z+x)%7===0?I.granite:I.limestone); }
+  { const [fx,z0,z1]=VPC.fall, top=G+12; for(let x=fx;x<W;x++)for(let z=z0-1;z<=z1+1;z++){ const edge=z===z0-1||z===z1+1; if(!edge){ P(x,top,z,I.water); P(x,top-1,z,I.sand); } else P(x,top,z,I.limestone); }
+    for(let z=z0;z<=z1;z++)for(let y=G-1;y<=top;y++)P(fx-1,y,z,I.water); } // the falling water itself (a still column, it doesn't spread)
+  // the pond below the falls
+  { const [cx,cz,rx,rz]=VPC.pond; for(let x=cx-rx-1;x<=cx+rx+1;x++)for(let z=cz-rz-1;z<=cz+rz+1;z++){ const d=((x-cx)/rx)**2+((z-cz)/rz)**2; if(x>=VPC.cliff-1)continue;
+      if(d<=1){ P(x,G-1,z,I.water); P(x,G-2,z,I.water); P(x,G-3,z,I.sand); } else if(d<=1.45)P(x,G-1,z,I.sand); } }
+  // the landing platform: white marble with a gold rim and a landing circle
+  F(42,G-1,95,86,G-1,124,I.marble); for(let x=42;x<=86;x++){ P(x,G-1,95,I.gold); P(x,G-1,124,I.gold); } for(let z=95;z<=124;z++){ P(42,G-1,z,I.gold); P(86,G-1,z,I.gold); }
+  for(let a=0;a<64;a++){ const x=Math.round(64+Math.cos(a/64*Math.PI*2)*11), z=Math.round(110+Math.sin(a/64*Math.PI*2)*11); P(x,G-1,z,I.marble_inlay); }
+  for(const [x,z] of [[44,97],[84,97],[44,122],[84,122]]){ F(x,G,z,x,G,z,I.gold); P(x,G+1,z,I.sjlight); }
+  // the palace: cream stone walls, a gold band, battlements, towers on the corners
+  const [px0,px1,pz0,pz1]=VPC.pal; F(px0,G-1,pz0,px1,G-1,pz1,I.vpfloor);
+  const wall=(x0,z0,x1,z1,h,id)=>F(x0,G,z0,x1,G+(h||9),z1,id||I.vpwall), hole=(x0,z0,x1,z1,h)=>F(x0,G,z0,x1,G+h-1,z1,0);
+  wall(px0,pz0,px1,pz0); wall(px0,pz1,px1,pz1); wall(px0,pz0,px0,pz1); wall(px1,pz0,px1,pz1);
+  for(let x=px0;x<=px1;x++)for(const z of [pz0,pz1]){ P(x,G+8,z,I.gold); if(x%2===0)P(x,G+10,z,I.vpwall); } for(let z=pz0;z<=pz1;z++)for(const x of [px0,px1]){ P(x,G+8,z,I.gold); if(z%2===0)P(x,G+10,z,I.vpwall); }
+  wall(37,43,91,43); wall(47,13,47,59); wall(81,13,81,59); // the inside walls
+  hole(62,43,66,43,6); hole(47,49,47,52,4); hole(47,26,47,28,4); hole(81,22,81,24,4); hole(81,50,81,52,4); // doorways
+  hole(62,pz1,66,pz1,7); for(let x=62;x<=66;x++)P(x,G+7,pz1,I.gold); // the main gate
+  hole(36,55,36,57,3); // the service door (kept shut by vpDoorSync until you're allowed through)
+  // the roof: glass over the halls, stone over the wings (with lights)
+  for(let x=px0+1;x<px1;x++)for(let z=pz0+1;z<pz1;z++){ const mid=x>47&&x<81; P(x,G+10,z,mid?((x+z)%6===0?I.gold:I.glass):(x%4===2&&z%4===2?I.sjlight:I.vpwall)); }
+  for(const [x0,z0] of [[px0-2,pz0-2],[px1-2,pz0-2],[px0-2,pz1-2],[px1-2,pz1-2]]){ F(x0,G,z0,x0+4,G+14,z0+4,I.vpwall); for(let x=x0;x<=x0+4;x++)for(let z=z0;z<=z0+4;z++)if((x===x0||x===x0+4||z===z0||z===z0+4)&&(x+z)%2===0)P(x,G+15,z,I.vpwall); F(x0,G+12,z0,x0+4,G+12,z0+4,I.gold); F(x0+1,G,z0+1,x0+3,G+11,z0+3,I.vpwall); }
+  // the Great Hall: two rows of marble pillars, the raised throne dais at the north end
+  for(const x of [52,76])for(const z of [18,24,30,36])F(x,G,z,x,G+9,z,I.marble);
+  F(58,G,13,70,G,16,I.vpfloor); F(60,G,17,68,G,17,I.vpfloor); for(let x=58;x<=70;x++)P(x,G,16,I.gold);
+  // the Royal Archives: bookshelves; the Wardrobe and the Guard Station get their furniture as meshes (vpBuild)
+  for(let z=14;z<=41;z++){ if(z>=25&&z<=29)continue; F(37,G,z,37,G+3,z,I.bookshelf); } for(const z of [18,24,32,38])F(41,G,z,43,G+2,z,I.bookshelf);
+  // the Service Corridor: a long stone hallway with a low roof and shallow niches in the walls, then the passage to the Wardrobe
+  { const [x0,x1,z0,z1]=VPC.cor; F(x0-1,G-1,z0-1,x1+1,G+5,z1,I.vpwall); F(x0,G-1,z0,x1,G-1,z1,I.vpfloor); F(x0,G,z0,x1,G+4,z1,0);
+    for(let z=z0;z<=z1;z++)if(z%6===2){ P(x0,G+4,z,I.sjlight); P(x1,G+4,z,I.sjlight); }
+    for(const [sd,z] of VPC.niches){ const xa=sd<0?x0-3:x1+1, xb=sd<0?x0-1:x1+3; F(xa-(sd<0?1:0),G-1,z-1,xb+(sd>0?1:0),G+5,z+2,I.vpwall); F(xa,G-1,z,xb,G-1,z+1,I.vpfloor); F(xa,G,z,xb,G+3,z+1,0); }
+    const [qx0,qx1,qz0,qz1]=VPC.pass; F(qx0,G-1,qz0-1,qx1,G+5,qz1+1,I.vpwall); F(qx0,G-1,qz0,qx1,G-1,qz1,I.vpfloor); F(qx0,G,qz0,qx1,G+3,qz1,0); }
+  // the Royal Hangar: tall walls, a metal roof, the big shutter onto the landing platform, the corridor door in the north wall
+  { const [x0,x1,z0,z1]=VPC.hang; F(x0,G-1,z0,x1,G-1,z1,I.concrete); wall(x0,z0,x1,z0,12); wall(x0,z1,x1,z1,12); wall(x0,z0,x0,z1,12); wall(x1,z0,x1,z1,12); F(x0,G+12,z0,x1,G+12,z1,I.iron);
+    for(let x=x0+3;x<x1;x+=5)for(let z=z0+3;z<z1;z+=5)P(x,G+12,z,I.sjlight); hole(13,z0,17,z0,4); F(x1,G,VPC.shut[0],x1,G+7,VPC.shut[1],I.iron); for(let z=VPC.shut[0];z<=VPC.shut[1];z++)P(x1,G+8,z,I.gold);
+    for(const [x,z] of [[9,96],[10,96],[9,97],[30,120],[31,120],[30,121],[31,121],[9,118],[9,119],[10,119]]){ P(x,G,z,I.crate); if((x+z)%2)P(x,G+1,z,I.crate); } }
+  // garden paths: the main walk from the gate to the platform, round the fountain, and across to the wedding lawn and the gazebo
+  F(62,G-1,61,66,G-1,94,I.marble); F(38,G-1,77,86,G-1,79,I.marble); F(46,G-1,63,48,G-1,92,I.marble); F(78,G-1,71,84,G-1,73,I.marble);
+  { const [cx,cz]=VPC.fountain; for(let x=cx-8;x<=cx+8;x++)for(let z=cz-8;z<=cz+8;z++){ const d=Math.hypot(x+0.5-cx,z+0.5-cz); if(d<7)P(Math.floor(x),G-1,Math.floor(z),I.marble);
+      if(d<4.6){ P(Math.floor(x),G-1,Math.floor(z),I.water); P(Math.floor(x),G-2,Math.floor(z),I.marble); } else if(d<5.6)P(Math.floor(x),G,Math.floor(z),I.marble); }
+    F(Math.floor(cx),G-1,Math.floor(cz),Math.floor(cx),G+1,Math.floor(cz),I.marble); }
+  // hedges: low walls of hedge along the paths, round the flower beds and round the gardens
+  const hedge=(x0,z0,x1,z1)=>{ for(let x=Math.min(x0,x1);x<=Math.max(x0,x1);x++)for(let z=Math.min(z0,z1);z<=Math.max(z0,z1);z++)if(get(x,G-1,z)===I.grass&&!get(x,G,z))P(x,G,z,I.vphedge); };
+  hedge(61,63,61,70); hedge(67,63,67,70); hedge(61,87,61,94); hedge(67,87,67,94); hedge(36,61,36,94); hedge(36,94,41,94); hedge(68,61,80,61); hedge(48,61,60,61);
+  for(const [x,z] of [[52,68],[52,86],[72,66],[72,88],[58,84],[70,84]]){ hedge(x-2,z-2,x+2,z-2); hedge(x-2,z+2,x+2,z+2); hedge(x-2,z-2,x-2,z+2); hedge(x+2,z-2,x+2,z+2); }
+  // the shield pylons: tall white towers with a crystal on top (the crystal and its beam are meshes)
+  for(const [x,z] of VPC.pylons){ const y0=get(x,G,z)?G+13:G; F(x-1,y0,z-1,x+1,y0,z+1,I.marble); F(x,y0+1,z,x,y0+7,z,I.quartz); P(x,y0+8,z,I.gold); }
+  // trees round the edges: pink blossom and gold-leaf trees
+  const tree=(x,z,h,lv)=>{ if(get(x,G,z)||get(x,G-1,z)!==I.grass)return; F(x,G,z,x,G+h-1,z,I.log); for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)for(let dy=-1;dy<=2;dy++){ if(Math.abs(dx)+Math.abs(dz)+Math.abs(dy)*1.3>3.3)continue; const X=x+dx,Y=G+h+dy,Z=z+dz; if(inB(X,Y,Z)&&!world[idx(X,Y,Z)])P(X,Y,Z,lv); } };
+  for(let i=0;i<70;i++){ const x=2+Math.floor(r()*124), z=2+Math.floor(r()*124); const inside=(x>32&&x<96&&z>8&&z<96)||(x>3&&x<39&&z>50&&z<127)||(x>39&&x<89&&z>92); if(inside||x>=VPC.cliff-2)continue; tree(x,z,4+Math.floor(r()*3),r()<0.6?I.leaves_pink:I.leaves_gold); }
+  for(const [x,z] of [[40,66],[54,90],[74,92],[90,88],[80,64]])tree(x,z,5,I.leaves_pink);
+  F(61,G,101,66,G+3,119,I.sjsolid); } // the parked Star Roamer (the RV itself is a mesh)
+// --- the people of Verdania Prime and the Huffalon Empire (all made up)
+const VP_LOOK={
+  ves:{skin:'#c88a6a',eyes:'#6a3a9a',hair:'braids',hairC:'#ece4f4',top:'long',topC:'#7a3ab8',bottom:'dress',bottomC:'#6a2aa8',shoes:'shoes',shoeC:'#e8c040',hat:'crown',hatC:'#f2c230',belt:'belt',glasses:'none',beard:'none'},
+  vesD:{skin:'#c88a6a',eyes:'#6a3a9a',hair:'bun',hairC:'#ece4f4',top:'tee',topC:'#6a8a3a',bottom:'jeans',bottomC:'#4a6a3a',shoes:'boots',shoeC:'#5a3a1a',hat:'cowboy',hatC:'#e0c070',hatBand:'#6a8a3a',glasses:'none',beard:'none'},
+  fizz:{skin:'#f0c8a8',eyes:'#3a5a8a',hair:'curly',hairC:'#f6f6f6',top:'long',topC:'#2a6a4a',bottom:'pants',bottomC:'#f0e8d0',shoes:'shoes',shoeC:'#2a2a2a',glasses:'round',beard:'none',belt:'buckle'},
+  prince:{skin:'#f2d0b0',eyes:'#8a7a5a',hair:'short',hairC:'#c8b08a',top:'jacket',topC:'#d8c8a8',bottom:'pants',bottomC:'#d0c0a0',shoes:'shoes',shoeC:'#a89878',hat:'tophat',hatC:'#d8c8a8',beard:'mustache',beardC:'#c8b08a',glasses:'none'},
+  guard:{skin:'#d8a47a',top:'jacket',topC:'#2a7a4a',bottom:'pants',bottomC:'#f2f2ea',shoes:'boots',shoeC:'#1a1a1a',hat:'tophat',hatC:'#1a3a2a',belt:'wide',glasses:'none'}};
+const VP_GUARDS={gate:{nm:'Sergeant Bramblewick',skin:'#8a5a3a',beard:'mustache'},gate2:{nm:'Guard Tumbleby',skin:'#f0c8a8',beard:'none'},pad:{nm:'Guard Ottoline Quill',skin:'#c88a6a',hair:'ponytail',beard:'none'},post:{nm:'Captain Marrowby',skin:'#e0b08a',beard:'full'}};
+function vpPerson(par,x,z,ry,look,nm,o){ const P=odPerson(par,x,VPC.G,z,ry,cleanLook(look)); P.nm=nm; P.home=[x,z,ry]; Object.assign(P,o||{}); return P; }
+// a royal guard's tall plume and ceremonial spear
+function vpGuardGear(P){ const h=P.R.head, gold=sjM(0xf2c230); mb(h,0.1,0.5,0.32,sjM(0xe8e8f0),0,1.0,0.02); mb(h,0.12,0.12,0.12,gold,0,0.74,-0.05);
+  const s=grp(P.R.armR,0.06,-0.62,-0.1); mcyl(s,0.03,0.03,2.3,sjM(0x6a4426),0,0.5,0,6); const tip=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.32,6),gold); tip.position.y=1.8; s.add(tip); mb(s,0.36,0.05,0.05,gold,0,1.6,0); }
+// Lord Chamberlain Fizzwhistle's famous wig: very tall, very white, a little bit tilted
+function vpWig(P){ const h=P.R.head, w=sjM(0xf8f8f8); mb(h,0.5,0.34,0.5,w,0,0.62,0.02); mb(h,0.42,0.3,0.42,w,0.03,0.92,0.02).rotation.z=0.08; mb(h,0.32,0.26,0.32,w,0.07,1.18,0.02).rotation.z=0.16; msph(h,0.13,w,0.1,1.38,0.02); for(const s of [-1,1])msph(h,0.12,w,s*0.3,0.42,0.02,1,1.3,1); }
+// Verdanians: little antennae with glowing tips
+function vpAntennae(P,c){ for(const s of [-1,1]){ const a=mcyl(P.R.head,0.025,0.025,0.42,sjM(0x2a2a2a),s*0.13,0.66,0,5); a.rotation.z=-s*0.35; msph(P.R.head,0.06,sjG(c),s*0.21,0.86,0); } }
+// Dot-9: the princess's security droid. A white ball that hovers, a teal band, one big blue eye, little arms, a pink bow.
+function vpDot9(par,x,y,z,ry){ const g=grp(par,x,y,z,ry||0), b=grp(g,0,1.15,0), D={g,b,nm:'Dot-9',t:Math.random()*6,mode:'idle'};
+  msph(b,0.34,sjM(0xf4f6f8),0,0,0); const band=mcyl(b,0.35,0.35,0.1,sjM(0x2a9a9a),0,0,0,18); band.rotation.x=0;
+  D.eye=msph(b,0.13,new THREE.MeshBasicMaterial({color:0x5ad8ff}),0,0.06,-0.28,1,1,0.5); D.eye.material.userData.own=true; msph(b,0.05,sjM(0x0a1a2a),0,0.07,-0.33,1,1,0.5);
+  D.armL=grp(b,-0.36,-0.04,0); D.armR=grp(b,0.36,-0.04,0); for(const a of [D.armL,D.armR]){ mb(a,0.06,0.28,0.06,sjM(0xb8c0c8),0,-0.14,0); msph(a,0.05,sjM(0x2a9a9a),0,-0.3,0); }
+  D.bow=grp(b,0,0.33,0.02); for(const s of [-1,1]){ const w=mb(D.bow,0.16,0.12,0.06,sjM(0xff7ab8),s*0.09,0,0); w.rotation.z=s*0.3; } msph(D.bow,0.05,sjM(0xe04a90),0,0,0);
+  D.ant=mcyl(b,0.015,0.015,0.24,sjM(0x2a2a2a),0.14,0.38,0,5); D.antT=msph(b,0.04,new THREE.MeshBasicMaterial({color:0xff5050}),0.14,0.52,0); D.antT.material.userData.own=true;
+  D.glow=new THREE.Mesh(new THREE.CircleGeometry(0.3,14),new THREE.MeshBasicMaterial({color:0x5ad8ff,transparent:true,opacity:0.35,depthWrite:false})); D.glow.material.userData.own=true; D.glow.rotation.x=-PI2; D.glow.position.y=0.04; g.add(D.glow);
+  return D; }
+function vpDot9Disguise(D,on){ if(D.dis){ D.b.remove(D.dis); D.dis=null; } D.bow.visible=!on; if(!on)return; const d=D.dis=grp(D.b,0,0,0);
+  const pot=mcyl(d,0.22,0.3,0.36,sjM(0xc8642a),0,0.46,0,12); mcyl(d,0.32,0.32,0.06,sjM(0xa8501e),0,0.3,0,12); const lf=sjM(0x4aa83a); for(let i=0;i<5;i++){ const l=mb(d,0.08,0.3,0.03,lf,Math.sin(i*1.26)*0.08,0.74,Math.cos(i*1.26)*0.08); l.rotation.z=Math.sin(i*1.26)*0.5; l.rotation.x=Math.cos(i*1.26)*0.5; } // an upside-down flowerpot... with a plant on top anyway
+  for(const s of [-1,1])mb(d,0.12,0.07,0.03,sjM(0x111111),s*0.07,0.08,-0.34); mb(d,0.06,0.02,0.02,sjM(0x111111),0,0.09,-0.34); } // tiny sunglasses
+function vpDot9Tick(D,dt,mv){ D.t+=dt; const t=D.t; D.b.position.y=1.15+Math.sin(t*2.4)*0.08; D.b.rotation.z=mv?Math.sin(t*6)*0.08:0; D.b.rotation.x=mv?0.18:0;
+  D.armL.rotation.x=Math.sin(t*3)*0.3; D.armR.rotation.x=D.mode==='wave'?-2.6+Math.sin(t*10)*0.3:-Math.sin(t*3)*0.3; D.antT.material.color.setHex(Math.floor(t*2)%2?0xff5050:0x501010);
+  D.eye.material.color.setHex(D.mode==='scan'?(Math.floor(t*8)%2?0xff4a4a:0x5ad8ff):0x5ad8ff); D.glow.material.opacity=0.25+Math.sin(t*2.4)*0.08; }
+// Commandant Grimwald Sulk of the Huffalon Empire. The Huffalons' planet is running out of air, so every Huffalon wears a big
+// bubbling air tank on the back and a breathing mask, and huffs and puffs when upset (which is always). Sulk: tall, broad,
+// slate-grey armour with orange trim, a frowning mask with three vents, a short cape, and a tank of green air. hol=a hologram.
+function vpSulk(par,hol){ const g=new THREE.Group(); par.add(g); let M;
+  if(hol){ const m=new THREE.MeshBasicMaterial({color:0x4ac0ff,transparent:true,opacity:0.6,depthWrite:false}); m.userData.own=true; M=()=>m; }
+  else M=c=>sjM(c);
+  const arm=M(0x4a525e), dk=M(0x24282e), org=M(0xe0702a), tank=hol?M():(()=>{ const m=new THREE.MeshLambertMaterial({color:0x7aff9a,emissive:0x1a6a2a,transparent:true,opacity:0.85}); m.userData.own=true; return m; })();
+  const S={g,t:0,hol}; const piv=(p,x,y,z)=>grp(p,x,y,z);
+  S.legL=piv(g,-0.22,0.95,0); S.legR=piv(g,0.22,0.95,0); for(const l of [S.legL,S.legR]){ mb(l,0.3,0.9,0.34,arm,0,-0.45,0); mb(l,0.36,0.14,0.5,dk,0,-0.9,-0.06); mb(l,0.32,0.2,0.36,org,0,-0.48,-0.02); }
+  S.body=piv(g,0,0.95,0); mb(S.body,0.86,0.9,0.5,arm,0,0.45,0); mb(S.body,0.9,0.12,0.54,org,0,0.05,0); mb(S.body,0.4,0.3,0.06,dk,0,0.55,-0.27);
+  for(const s of [-1,1]){ const p=mb(S.body,0.5,0.22,0.6,org,s*0.55,0.92,0); p.rotation.z=s*0.25; } // big shoulder plates
+  mcyl(S.body,0.26,0.26,0.86,tank,0,0.55,0.44,12); mb(S.body,0.6,0.1,0.14,dk,0,0.14,0.44); mb(S.body,0.6,0.1,0.14,dk,0,0.96,0.44); // the air tank on his back
+  S.bubbles=[]; for(let i=0;i<5;i++)S.bubbles.push(msph(S.body,0.05,hol?M():sjG(0xd8ffe0),(i%2-0.5)*0.12,0.2+i*0.15,0.44));
+  const cape=mb(S.body,0.84,1.1,0.05,hol?M():M(0x5a1a1a),0,0.38,0.7); cape.rotation.x=0.08;
+  S.armL=piv(S.body,-0.58,0.82,0); S.armR=piv(S.body,0.58,0.82,0); for(const a of [S.armL,S.armR]){ mb(a,0.26,0.78,0.28,arm,0,-0.38,0); mb(a,0.3,0.24,0.32,dk,0,-0.82,0); }
+  S.head=piv(S.body,0,0.98,0); mb(S.head,0.56,0.56,0.54,arm,0,0.3,0); mb(S.head,0.5,0.2,0.08,dk,0,0.32,-0.28); // the helmet and the visor strip
+  for(const s of [-1,1]){ const b=mb(S.head,0.2,0.05,0.04,hol?M():sjG(0xff5a2a),s*0.12,0.36,-0.33); b.rotation.z=s*0.35; } // angry glowing eye-slits
+  S.mask=mb(S.head,0.36,0.22,0.12,org,0,0.1,-0.3); for(const k of [-1,0,1])mb(S.head,0.05,0.14,0.04,dk,k*0.1,0.1,-0.37); // the frowning breathing mask with three vents
+  const hose=mcyl(S.head,0.04,0.04,0.6,dk,0.22,0.0,0.05,6); hose.rotation.x=1.1;
+  mb(S.head,0.08,0.3,0.5,org,0,0.68,0.04); // a crest along the top of the helmet
+  return S; }
+function vpSulkPose(S,dt,mode){ S.t+=dt; const t=S.t; S.legL.rotation.x=S.legR.rotation.x=0; S.armL.rotation.set(0,0,0.1); S.armR.rotation.set(0,0,-0.1); S.head.rotation.set(0,0,0); S.body.rotation.set(0,0,0);
+  const huff=Math.max(0,Math.sin(t*(mode==='angry'?7:2.2))); S.body.scale.set(1+huff*0.03,1+huff*0.04,1+huff*0.03); S.mask.scale.set(1,1+huff*0.25,1);
+  if(mode==='point'){ S.armR.rotation.set(-1.5,0,-0.1); S.head.rotation.y=Math.sin(t*0.8)*0.1; }
+  else if(mode==='angry'){ S.armL.rotation.set(-2.4+Math.sin(t*12)*0.3,0,0.3); S.armR.rotation.set(-2.4-Math.sin(t*12)*0.3,0,-0.3); S.head.rotation.x=Math.sin(t*9)*0.08; }
+  else if(mode==='lean'){ S.body.rotation.x=0.25; S.head.rotation.x=0.2; S.armR.rotation.set(-0.6,0,-0.1); }
+  else { S.armR.rotation.x=Math.sin(t*1.3)*0.1; S.head.rotation.y=Math.sin(t*0.7)*0.15; }
+  S.bubbles.forEach((b,i)=>{ b.position.y=0.15+((t*0.5+i*0.17)%0.8); });
+  if(S.hol)S.g.children.length&&(S.g.visible=Math.random()>0.03); }
+// a Huffalon dropship (in the sky over the palace during the attack) and a Huff-fighter (the escape flight)
+function vpDropship(par){ const g=new THREE.Group(); par.add(g); const hull=sjM(0x5a626e), dk=sjM(0x2a2e36), org=sjM(0xe0702a);
+  mb(g,7,2.2,14,hull,0,0,0); mb(g,5,1.6,4,hull,0,0.4,-8); mb(g,7.2,0.4,14.2,org,0,0.6,0); for(const s of [-1,1]){ mb(g,5,0.5,7,dk,s*5.5,-0.2,1); mcyl(g,1.1,1.3,3,dk,s*7.5,-0.2,5,12).rotation.x=PI2; const f=new THREE.Mesh(new THREE.CircleGeometry(1,14),sjG(0xff9a4a)); f.position.set(s*7.5,-0.2,6.55); g.add(f); }
+  const tk=msph(g,2,(()=>{ const m=new THREE.MeshLambertMaterial({color:0x7aff9a,emissive:0x1a6a2a,transparent:true,opacity:0.8}); m.userData.own=true; return m; })(),0,1.6,2); tk.scale.set(1,0.6,1.4);
+  for(let i=0;i<4;i++)mb(g,0.5,0.3,0.2,sjG(0xffe080),(i-1.5)*1.4,0.1,-10.05); return g; }
+function vpFighter(par){ const g=new THREE.Group(); par.add(g); const hull=sjM(0x5a626e), org=sjM(0xe0702a);
+  const nose=new THREE.Mesh(new THREE.ConeGeometry(1.1,3.2,4),hull); nose.rotation.x=-PI2; nose.rotation.y=Math.PI/4; nose.position.z=-1.4; g.add(nose); mb(g,1.6,0.7,2.4,hull,0,0,0.6);
+  for(const s of [-1,1]){ const w=mb(g,2.4,0.15,1.4,org,s*1.8,0,0.8); w.rotation.z=s*0.2; } const tk=msph(g,0.7,(()=>{ const m=new THREE.MeshLambertMaterial({color:0x7aff9a,emissive:0x2a8a3a}); m.userData.own=true; return m; })(),0,0.6,0.6); tk.scale.set(1,0.7,1.3);
+  const f=new THREE.Mesh(new THREE.CircleGeometry(0.45,12),sjG(0xff7a3a)); f.position.set(0,0,1.85); g.add(f); return g; }
+// --- life on Verdania Prime
+let vpK=null, vpArrive=false;
+function vpOpen(){ try{ return !!((JSON.parse(localStorage.getItem('blockstar_roamer')||'null')||{}).done||{}).c2_out; }catch(e){ return false; } }
+function onVerdania(){ return !!vpK&&curPlace()==='verdania'; }
+function clearVpLife(){ const K=vpK; if(vpFilm)vpDemoClear(); if(!K)return; if(K.ui){ K.ui.remove(); K.ui=null; } srHud(false); srAnn(''); scene.remove(K.root); odFree(K.root); vpK=null;
+  if(hwCv&&!hwK&&!hw2K&&!sjK&&!auK&&!vnK&&!hrK&&!wwK&&!srK){ hwCv=null; if(hwCvEl){ hwCvEl.remove(); hwCvEl=null; } }
+  blockMat.color.setRGB(1,1,1); waterMat.color.setRGB(1,1,1); $('tint').style.opacity=0; $('tint').style.background=''; if(typeof rig!=='undefined'&&rig)dressHero(); }
+function buildVpLife(){ clearVpLife(); const root=new THREE.Group(); scene.add(root); const sv=demo?{}:srLoad();
+  const K=vpK={root,t:0,speak:[],acts:[],done:Object.assign({},sv.done||{}),found:Object.assign({},sv.found||{}),met:Object.assign({},sv.met||{}),best:Object.assign({},sv.best||{}),eta:+sv.eta||0,ui:null,trail:[],sh:3,talkI:{}};
+  K.me={g:model}; K.speak.push(K.me); K.meName='Rex';
+  vpBuild(K); vpPeople(K); vpDoorSync(K); if(!demo)dressHero();
+  if(vpArrive&&!demo){ vpArrive=false; pl.p=VPC.out.slice(); pl.v=[0,0,0]; yaw=0; pitch=-0.05; }
+  vpStage(K); vpSkyNow(K);
+  if(!demo&&!K.done.c2_out)setTimeout(()=>{ if(vpK===K)vpLanding(K); },900); }
+function vpSky(){ scene.background.setHex(0xa8dcf4); scene.fog.color.setHex(0xa8dcf4); scene.fog.near=90; scene.fog.far=330; blockMat.color.setRGB(1.03,1.0,0.97); waterMat.color.setRGB(0.8,1.15,1.25); for(const c of clouds)c.visible=true;
+  if(camera.far<900){ camera.far=900; camera.updateProjectionMatrix(); } setWeather('clear'); if(stars)stars.visible=false; }
+function vpSkyNow(K){ vpSky(); if(K&&K.atk){ scene.background.setHex(0xe89a6a); scene.fog.color.setHex(0xe89a6a); scene.fog.near=60; scene.fog.far=240; blockMat.color.setRGB(1.08,0.86,0.76); } }
+// the meshes: the parked Roamer, the moons, the shield dome, pylon crystals, the fountain's spray, the gazebo, the wedding arch
+// and chairs, the throne, the wardrobe furniture, the shield console, the guard station, the hangar's crates and projector
+function vpBuild(K){ const r=K.root, G=VPC.G, M=c=>sjM(c), L=c=>sjG(c), gold=M(0xf2c230), white=M(0xf4f0e6), wood=M(0x8a5a32), dk=M(0x2a2e36);
+  const act=(x,z,rr,label,fn,o)=>srAct(K,x,z,rr,label,fn,o);
+  // the Star Roamer, parked on the landing platform, its back hatch facing the palace
+  K.rv=srRoamerModel(r); K.rv.scale.setScalar(1.5); K.rv.position.set(VPC.rv[0],G+0.38,VPC.rv[1]); K.rv.rotation.y=Math.PI;
+  // two moons and the faint royal shield overhead
+  { const m=new THREE.MeshBasicMaterial({color:0xffd8e8,fog:false}); m.userData.own=true; const a=new THREE.Mesh(new THREE.SphereGeometry(40,24,16),m); a.position.set(-300,260,-420); r.add(a);
+    const m2=new THREE.MeshBasicMaterial({color:0xd8e8ff,fog:false}); m2.userData.own=true; const b=new THREE.Mesh(new THREE.SphereGeometry(18,20,12),m2); b.position.set(260,180,-460); r.add(b); }
+  { const m=new THREE.MeshBasicMaterial({color:0x8af0ff,transparent:true,opacity:0.08,side:THREE.BackSide,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}); m.userData.own=true;
+    K.dome=new THREE.Mesh(new THREE.SphereGeometry(190,40,20,0,Math.PI*2,0,Math.PI/2),m); K.dome.position.set(64,G-20,64); r.add(K.dome); }
+  K.cry=[]; for(const [x,z] of VPC.pylons){ const c=new THREE.Mesh(new THREE.OctahedronGeometry(0.9,0),new THREE.MeshBasicMaterial({color:0x8af0ff})); c.material.userData.own=true; c.position.set(x+0.5,G+10.2,z+0.5); r.add(c); K.cry.push(c);
+    const bm=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,60,6,1,true),new THREE.MeshBasicMaterial({color:0x8af0ff,transparent:true,opacity:0.25,depthWrite:false,blending:THREE.AdditiveBlending})); bm.material.userData.own=true; bm.position.set(x+0.5,G+41,z+0.5); r.add(bm); c.userData.beam=bm; }
+  // the fountain's spray and the waterfall's mist
+  { const sp=K.spray=[]; const m=new THREE.MeshBasicMaterial({color:0xd8f4ff,transparent:true,opacity:0.6}); m.userData.own=true; for(let i=0;i<24;i++){ const d=new THREE.Mesh(new THREE.SphereGeometry(0.09,5,4),m); r.add(d); sp.push({m:d,t:i/24}); } }
+  { const m=new THREE.SpriteMaterial({map:sjGlowTex(230,245,255),transparent:true,opacity:0.6,depthWrite:false}); m.userData.own=true; for(const dz of [-1,0.6,2]){ const s=new THREE.Sprite(m); s.scale.set(7,4,1); s.position.set(VPC.fall[0]-1.5,G+1,VPC.fall[1]+dz); r.add(s); } }
+  // the gazebo by the pond: a round floor, eight thin columns, a gold dome
+  { const [x,z]=VPC.gazebo, g=grp(r,x,G,z); mcyl(g,3.4,3.6,0.3,white,0,0.15,0,20); for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; mcyl(g,0.12,0.12,3.4,white,Math.cos(a)*3,1.9,Math.sin(a)*3,8); }
+    mcyl(g,3.6,3.6,0.3,white,0,3.7,0,20); const d=msph(g,3.3,gold,0,3.8,0,1,0.6,1); d.scale.y=0.55; msph(g,0.25,gold,0,5.8,0); }
+  // the wedding lawn: a flowered arch, rows of white chairs, a banner, the (enormous) wedding pie
+  { const [x,z]=VPC.arch, g=grp(r,x,G,z); for(const s of [-1,1])mb(g,0.3,3.6,0.3,white,s*2.2,1.8,0); for(let i=0;i<=10;i++){ const a=i/10*Math.PI; mb(g,0.5,0.5,0.4,i%2?M(0xff8ac0):M(0xffe8f4),Math.cos(a)*2.2,3.6+Math.sin(a)*1.3,0); }
+    const ban=hwPlane(g,hwSignTex(['THE ROYAL WEDDING','Princess Vespera & Prince Pomfrey','sunset today'],'#fff4fa','#a8307a',512,160),0,5.6,0,0,6,1.9,true); ban.position.z=0.05; }
+  for(let row=0;row<6;row++)for(const s of [-1,1])for(let c=0;c<3;c++){ const cx=VPC.arch[0]+s*(2.2+c*1.2), cz=VPC.arch[1]+5+row*2.2, ch=grp(r,cx,G,cz,Math.PI); mb(ch,0.7,0.1,0.7,white,0,0.5,0); mb(ch,0.7,0.8,0.1,white,0,0.9,0.32); for(const a of [-0.3,0.3])for(const b of [-0.3,0.3])mb(ch,0.06,0.5,0.06,white,a,0.25,b); }
+  { const g=grp(r,54.5,G,74.5); mcyl(g,0.8,0.8,1,white,0,0.5,0,12); mcyl(g,2.4,2.6,0.9,M(0xd8963a),0,1.45,0,24); mcyl(g,2.5,2.5,0.2,M(0xf8e8c8),0,1.95,0,24); for(let i=0;i<10;i++){ const a=i/10*Math.PI*2; msph(g,0.25,M(0xc82a4a),Math.cos(a)*1.9,2.1,Math.sin(a)*1.9); }
+    K.pie=g; act(54.5,74.5,3.2,'🥧 Look at the wedding pie',()=>vpPie(K)); }
+  // the throne, the banners in the Great Hall, a long red carpet
+  { const g=grp(r,64.5,G+1,14.6); mb(g,2.2,0.6,1.6,gold,0,0.3,0); mb(g,2.2,3.2,0.3,gold,0,1.6,-0.7); mb(g,1.8,0.25,1.3,M(0x7a2aa8),0,0.68,0.1); for(const s of [-1,1])mb(g,0.3,1.0,1.4,gold,s*1.1,0.9,0); msph(g,0.3,M(0x8af0ff),0,3.4,-0.7); }
+  { const m=M(0xa82a3a); const c=mb(r,3,0.04,24,m,64.5,G+0.02,30); c.material=m; }
+  for(const [x,z] of [[48.2,20],[48.2,34],[80.8,20],[80.8,34]]){ const b=hwPlane(r,hwSignTex(['✦'],'#7a3ab8','#f2c230',128,256),x,G+5,z,x<60?PI2:-PI2,2,4,true); }
+  // the Royal Wardrobe: wardrobes, a long mirror, a dressing screen and Dot-9's disguise trunk
+  for(const z of [45.2,58.8]){ const ry=z<50?0:Math.PI; for(const x of [39.5,43]){ const w=grp(r,x,G,z,ry); mb(w,2.4,3.2,1,wood,0,1.6,0.3); mb(w,0.08,2.8,0.04,gold,0,1.6,-0.21); } }
+  { const g=grp(r,46.4,G,54.5,-PI2); mb(g,1.4,2.8,0.1,gold,0,1.5,0); const m=new THREE.MeshBasicMaterial({color:0xcfe8f4}); m.userData.own=true; mb(g,1.2,2.6,0.12,m,0,1.5,0); }
+  { const [x,z]=VPC.trunk, g=grp(r,x,G,z); mb(g,1.8,0.9,1,M(0x7a3ab8),0,0.45,0); mb(g,1.84,0.12,1.04,gold,0,0.9,0); mb(g,0.2,0.24,0.05,gold,0,0.7,-0.52); K.trunkLid=mb(g,1.8,0.12,1,M(0x6a2aa8),0,0.98,0); }
+  // the service door in the Wardrobe's west wall: heavy wood with iron bands (opens once you know where the chip's signal went)
+  { const g=K.sdoor=grp(r,36.5,G,56.5); mb(g,0.3,3,3,M(0x5a3a1e),0,1.5,0); for(const y of [0.6,2.4])mb(g,0.34,0.18,3,M(0x3a3a40),0,y,0); mb(g,0.4,0.3,0.3,gold,0.2,1.5,0.9);
+    hwPlane(r,hwSignTex(['STAFF ONLY','Service Corridor'],'#3a2a1a','#f2c230',256,96),36.85,G+3.4,56.5,PI2,1.6,0.6,true); }
+  // the Shield Control Room: a curved console, a holographic globe of Verdania with the shield's four sectors
+  { const [x,z]=VPC.shield, g=grp(r,x,G,z); mb(g,4,1,1,dk,0,0.5,0); const scr=mb(g,4,0.1,0.9,M(0x0e2a36),0,1.05,-0.05); scr.rotation.x=-0.4; for(let i=0;i<8;i++)mb(g,0.25,0.08,0.18,L([0x40ff80,0xffd040,0xff5050,0x5ad8ff][i%4]),-1.6+i*0.45,1.12,0);
+    K.globe=new THREE.Group(); K.globe.position.set(x,G+3.2,z-4.5); r.add(K.globe); const pm=new THREE.MeshBasicMaterial({color:0x4a9ad8,transparent:true,opacity:0.5}); pm.userData.own=true; K.globe.add(new THREE.Mesh(new THREE.SphereGeometry(1.2,20,14),pm));
+    K.gSec=[]; for(let i=0;i<4;i++){ const m=new THREE.MeshBasicMaterial({color:0x40ff80,transparent:true,opacity:0.35,side:THREE.DoubleSide,depthWrite:false}); m.userData.own=true; const s=new THREE.Mesh(new THREE.SphereGeometry(1.7,12,8,i*Math.PI/2,Math.PI/2-0.08,0,Math.PI/2),m); K.globe.add(s); K.gSec.push(s); }
+    mcyl(r,0.8,1,0.6,dk,x,G+0.3,z-4.5,14); hwPlane(r,hwSignTex(['SHIELD CONTROL','authorized royals only'],'#0e2a36','#8af0ff',384,96),x,G+5.6,13.2,0,3.6,0.9,true); }
+  // the Guard Station: a table, a rack of ceremonial spears, a duty board
+  { const g=grp(r,86.5,G,47); mb(g,3,0.15,1.4,wood,0,0.9,0); for(const a of [-1.3,1.3])for(const b of [-0.6,0.6])mb(g,0.12,0.9,0.12,wood,a,0.45,b); mb(g,0.4,0.3,0.3,M(0xf4f0e6),0.5,1.1,0); }
+  for(let i=0;i<5;i++){ mcyl(r,0.03,0.03,2.4,M(0x6a4426),90.6,G+1.2,52+i*0.6,6); }
+  hwPlane(r,hwSignTex(['DUTY BOARD','Gate: Bramblewick, Tumbleby','Platform: Quill','Snack run: NOBODY (see: last time)'],'#f4ecd8','#2a4a2a',512,200),91.4,G+2.4,46,-PI2,2.8,1.1,true);
+  // the Royal Hangar: the Prince's private shuttle (beige, of course), labelled crates, the hologram projector, the shutter button
+  { const g=grp(r,24,G,118.5,PI2); for(let x=19;x<=29;x++)for(let z=116;z<=121;z++)for(let y=G;y<G+3;y++)if(!world[idx(x,y,z)])world[idx(x,y,z)]=ID.sjsolid; mb(g,4,2.6,10,M(0xd8c8a8),0,1.7,0); const n=new THREE.Mesh(new THREE.ConeGeometry(2,3.4,4),M(0xd8c8a8)); n.rotation.x=-PI2; n.rotation.y=Math.PI/4; n.position.set(0,1.7,-6.6); g.add(n); for(const s of [-1,1])mb(g,3,0.3,3,M(0xc8b898),s*3.2,1.2,2); mb(g,3,0.9,0.1,L(0x8ac8e8),0,2.4,-5.02);
+    hwPlane(g,hwSignTex(['THE BEIGE ONE'],'#d8c8a8','#8a7a5a',256,64),2.02,1.8,0,PI2,3,0.75,true); }
+  for(const [x,z,t] of [[10,97,['WEDDING GIFTS','definitely NOT weapons']],[31,121,['MORE GIFTS','also not weapons']],[10,119.5,['FRAGILE','fresh air tanks (empty)']]])hwPlane(r,hwSignTex(t,'#c8a070','#3a2a1a',256,96),x,G+1.5,z-0.02-(z>110?0:-1.05),z>110?Math.PI:0,1.9,0.7,true);
+  { const [x,z]=VPC.proj, g=grp(r,x,G,z); mcyl(g,0.9,1.1,0.9,dk,0,0.45,0,14); mcyl(g,0.6,0.6,0.1,L(0x6ad8ff),0,0.95,0,14); for(let i=0;i<3;i++){ const a=i/3*Math.PI*2; mb(g,0.12,0.6,0.12,M(0xe0702a),Math.cos(a)*0.8,1.1,Math.sin(a)*0.8); } K.proj=g; }
+  { const [x,z]=VPC.btn, g=grp(r,x+0.3,G,z); mb(g,0.3,1.4,0.8,dk,0,0.7,0); K.btn=mb(g,0.12,0.5,0.5,M(0xe03a3a),-0.2,1.1,0); }
+  // signs pointing the way
+  hwPlane(r,hwSignTex(['▲ PALACE','◀ WEDDING LAWN   WATERFALL ▶'],'#f4f0e6','#2a6a4a',512,128),61.2,G+2,94.4,0,3.2,0.8);
+  mcyl(r,0.06,0.06,2,dk,61.2,G+1,94.5,6); act(61.5,94.5,1.6,'🪧 Read the sign',()=>toast('🪧 "Welcome to Verdania Prime. Home of the oldest waterfall in the system (it is also the only one). Please do not feed the hedges."'));
+  // the fountain, the throne, the pond: small things to poke at
+  act(VPC.fountain[0],VPC.fountain[1],6,'🪙 Toss a coin in the fountain',()=>{ if(coins<1){ toast('🪙 You have no coins to toss. The fountain looks disappointed.'); return; } coins--; updateHUD(); sfx('coin'); burst(VPC.fountain[0]-0.5,G+0.5,VPC.fountain[1]-0.5,new THREE.Color(1,0.85,0.3),10); K.found.wish=(K.found.wish||0)+1; srSave(); toast(['🪙 Plink! You wish for a quiet day. The universe laughs politely.','🪙 Plink! A fish in the fountain catches the coin and swims off with it.','🪙 Plink! You wish Snarlf would stop eating the steering wheel. The fountain says "no promises".'][(K.found.wish-1)%3]); });
+  act(64.5,17.6,2.2,'👑 Look at the throne',()=>toast('👑 The Throne of Verdania. Carved from one giant crystal. There is a cushion on it that says "PROPERTY OF THE QUEEN. VESPERA, GET OFF."'));
+  act(85,79,3,'🦆 Look into the pond',()=>toast('🦆 A family of six-legged ducks paddles past. The smallest one is wearing a tiny crown. Nobody knows where it got it.'),{when:()=>!K.atk});
+  act(VPC.hatch[0],VPC.hatch[1],2.6,'🚐 Board the Star Roamer',()=>vpBoard(K),{pri:2}); }
+// the people
+const VP_CHAT=['Have you seen the wedding pie? It\'s the size of a small moon!','The shield flickered again this morning. My hat fell off.','The Prince brought his own confetti. It\'s beige.','I heard the princess turned the Prince down three times. He didn\'t notice.','They say this is the oldest waterfall in the system. It\'s also the only one.','Six-legged ducks are lucky. Unless they step on your foot. Then they are six times unlucky.','Lovely day for a wedding. Lovely day for anything, really, as long as the shield holds.','Somebody saw a little round droid shaped like a teapot near the hangar last night. Odd.'];
+const VP_WALK=[[[64,63],[64,90]],[[40,78],[84,78]],[[47,64],[47,92]],[[80,72],[64,72],[64,85],[80,85]],[[56,92],[72,92]],[[70,66],[70,90]]];
+function vpPeople(K){ const r=K.root, G=VPC.G;
+  K.fizz=vpPerson(r,VPC.fizz[0],VPC.fizz[1],0,VP_LOOK.fizz,'Lord Chamberlain Fizzwhistle'); vpWig(K.fizz);
+  K.ves=vpPerson(r,VPC.gazebo[0],VPC.gazebo[1],-PI2,VP_LOOK.ves,'Princess Vespera');
+  K.prince=vpPerson(r,VPC.prince[0],VPC.prince[1],0.4,VP_LOOK.prince,'Prince Pomfrey Dullworth');
+  K.dot=vpDot9(r,VPC.trunk[0]+1.6,G,VPC.trunk[1]+0.4,Math.PI); K.sn=srSnarlf(r,VPC.out[0]-1.6,G,VPC.out[2]+0.6,0); K.sn.nm='Snarlf';
+  K.guards={}; for(const [x,z,ry,k] of VPC.guards){ const q=VP_GUARDS[k], P=vpPerson(r,x,z,ry,Object.assign({},VP_LOOK.guard,{skin:q.skin,beard:q.beard,hair:q.hair||'short'}),q.nm,{key:k}); vpGuardGear(P); K.guards[k]=P; }
+  K.folk=[]; const SK=['#8ad0a0','#a8a0e8','#e8a0c0','#90c8e8','#e8d08a','#a8e8c8'];
+  VP_WALK.forEach((path,i)=>{ const lk=odLook(); lk.skin=SK[i%SK.length]; const P=vpPerson(r,path[0][0]+0.5,path[0][1]+0.5,0,lk,'Verdanian'); vpAntennae(P,[0xff8ac0,0x8affc0,0xffe08a][i%3]); P.path=path; P.wi=1; P.wait=Math.random()*3; K.folk.push(P); });
+  for(const p of [K.fizz,K.ves,K.prince,K.dot,K.sn,...Object.values(K.guards),...K.folk])K.speak.push(p); }
+// where everyone belongs for the story step you're on
+function vpStage(K){ const D=K.done, G=VPC.G, put=(P,x,z,ry)=>{ P.g.position.set(x,G,z); P.g.rotation.y=ry||0; };
+  K.fol=[]; K.wait=null;
+  if(!D.c2_out)put(K.fizz,VPC.out[0]-3,VPC.out[2]-5,Math.PI); else put(K.fizz,VPC.fizz[0],VPC.fizz[1]+1.5,0.2);
+  const att=D.c2_holo&&!D.c2_run, done=D.c2_run;
+  K.ves.g.visible=!done; K.dot.g.visible=!done; if(D.c2_dot&&!K.vesD){ K.vesD=true; vpRedress(K.ves,VP_LOOK.vesD); vpDot9Disguise(K.dot,true); }
+  if(!D.c2_ves)put(K.ves,VPC.gazebo[0],VPC.gazebo[1],-PI2);
+  if(!D.c2_dot)put(K.dot,VPC.trunk[0]+1.6,VPC.trunk[1]+0.6,Math.PI);
+  if(att){ put(K.ves,30.5,104.5,PI2); put(K.dot,30.5,106.5,PI2); put(K.sn,30.5,102.5,PI2); vpAttackStart(K,true); }
+  else if(D.c2_shield&&!D.c2_sneak){ K.wait=true; put(K.ves,41.5,53.5,-PI2); put(K.dot,41.5,55.5,-PI2); put(K.sn,43,50,-PI2); }
+  else if(D.c2_sneak&&!D.c2_holo){ K.wait=true; put(K.ves,41.5,53.5,-PI2); put(K.dot,41.5,55.5,-PI2); put(K.sn,43,50,-PI2); }
+  if(!done){ if(D.c2_ves&&!K.wait)K.fol.push({o:K.ves,gap:3,k:'p'}); if(D.c2_dot&&!K.wait)K.fol.push({o:K.dot,gap:5,k:'d'}); if(D.c2_out&&!K.wait)K.fol.push({o:K.sn,gap:D.c2_dot?7:D.c2_ves?5:3,k:'s'}); }
+  else { put(K.sn,VPC.out[0]-1.6,VPC.out[2]+0.6,0); K.fol.push({o:K.sn,gap:3,k:'s'}); }
+  for(const f of K.fol){ const p=f.o.g.position; if(Math.hypot(p.x-pl.p[0],p.z-pl.p[2])>14)p.set(pl.p[0]+(Math.random()-0.5)*2,pl.p[1],pl.p[2]+1.5); }
+  K.trail=[]; }
+function vpRedress(P,look){ const R=P.R, g=P.g; while(R.root.children.length){ const c=R.root.children[0]; R.root.remove(c); } const nR=makeRig(g); Object.assign(R,nR); dressRig(R,cleanLook(look)); }
+// followers walk along your footsteps (a trail of points), so they follow you through doorways and round corners
+function vpFollowTick(K,dt){ const tr=K.trail, me=pl.p, last=tr[tr.length-1];
+  if(!last||Math.hypot(me[0]-last[0],me[2]-last[2])>0.7){ tr.push([me[0],me[1],me[2]]); if(tr.length>80)tr.shift(); }
+  for(const f of K.fol){ const o=f.o, p=o.g.position, tgt=tr[Math.max(0,tr.length-1-f.gap)]; let mv=false;
+    if(tgt){ const dx=tgt[0]-p.x, dz=tgt[2]-p.z, d=Math.hypot(dx,dz); if(d>20){ p.set(tgt[0],tgt[1],tgt[2]); }
+      else if(d>0.35&&Math.hypot(me[0]-p.x,me[2]-p.z)>1.6){ const sp=Math.min(d,(d>4?7:4.6)*dt); p.x+=dx/d*sp; p.z+=dz/d*sp; p.y+=(tgt[1]-p.y)*Math.min(1,dt*8); o.g.rotation.y=Math.atan2(-dx,-dz); mv=true; } }
+    f.mv=mv; } }
+function vpAnimPeople(K,dt){ if(!vpFilm){ for(const f of K.fol){ if(f.k==='p')animRig(f.o.R,dt,f.mv?4:0); }
+  const fm=o=>{ const f=K.fol.find(q=>q.o===o); return f&&f.mv; };
+  if(!K.fol.some(f=>f.o===K.ves))animRig(K.ves.R,dt,0); animRig(K.fizz.R,dt,0); animRig(K.prince.R,dt,0); for(const k in K.guards)animRig(K.guards[k].R,dt,0);
+  vpDot9Tick(K.dot,dt,fm(K.dot)); if(K.sn.react>0){ K.sn.react-=dt; if(K.sn.react<=0)K.sn.mode='idle'; } if(fm(K.sn)&&K.sn.mode!=='shock')K.sn.mode='walk'; else if(K.sn.mode==='walk')K.sn.mode='idle'; srSnarlfPose(K.sn,dt,fm(K.sn)); }
+  // the townsfolk stroll the garden paths and chat
+  for(const P of K.folk){ if(K.atk){ animRig(P.R,dt,0); continue; } let mv=false; if(P.wait>0)P.wait-=dt; else { const w=P.path[P.wi], p=P.g.position, dx=w[0]+0.5-p.x, dz=w[1]+0.5-p.z, d=Math.hypot(dx,dz), sp=1.3*dt;
+      if(d<=sp){ P.wi=(P.wi+1)%P.path.length; P.wait=2+Math.random()*4; if(Math.random()<0.35&&Math.hypot(pl.p[0]-p.x,pl.p[2]-p.z)<10){ odSay(K,P,VP_CHAT[Math.floor(Math.random()*VP_CHAT.length)]); } } else { p.x+=dx/d*sp; p.z+=dz/d*sp; P.g.rotation.y=Math.atan2(-dx,-dz); mv=true; } }
+    animRig(P.R,dt,mv?1.3:0); } }
+// --- Chapter 2's story steps (K.done.c2_*)
+function vpFace(P){ const p=P.g.position; P.g.rotation.y=Math.atan2(-(pl.p[0]-p.x),-(pl.p[2]-p.z)); }
+function vpLanding(K){ if(K.done.c2_out)return; const F=K.fizz, S=K.sn; F.g.position.set(VPC.out[0]-1.5,VPC.G,VPC.out[2]-3.2); vpFace(F); K.met.fizz=1;
+  hwConvo([[F,'Welcome, welcome, WELCOME! Lord Chamberlain Fizzwhistle. Keeper of the Royal Calendar, the Royal Napkins, and the Royal Worrying.'],[K.me,'Rex Rambler. Space trucker. And this is Snarlf.'],[S,'Hello! Is that pie Snarlf smells?',()=>{ S.mode='sniff'; S.react=3; }],
+    [F,'That is the WEDDING pie. For the WEDDING. At sunset. Which is in, oh dear, about two hours.'],[F,'And the royal shield keeps flickering, like a lamp with the hiccups. Her Highness is sure somebody is up to something sneaky.'],
+    [F,'She is waiting in the Waterfall Garden, at the gazebo by the pond. East of the fountain. Please hurry. And please, PLEASE, nobody eat the pie.'],[S,'Snarlf promises nothing.']],
+    ()=>{ K.done.c2_out=true; srSave(); vpStage(K); hwNote('🎯 Find Princess Vespera at the gazebo in the Waterfall Garden (follow the gold arrow). Snarlf comes with you.'); }); }
+function vpVespera(K){ const V=K.ves, S=K.sn; vpFace(V); K.met.vespera=1;
+  hwConvo([[V,'So you are the space trucker. You are shorter than your file said.'],[K.me,'My file has my HEIGHT in it?'],[V,'Dot-9 wrote it. She is very thorough. Listen: at sunset I am supposed to marry Prince Pomfrey Dullworth.'],
+    [V,'He is very rich and very polite. Yesterday he showed me his collection of beige pebbles. For three hours. Every pebble has a name.'],[S,'Snarlf would also like a pebble with a name.'],
+    [V,'But that is not why I called you. I am the only one who knows the shield codes, and somebody has been fiddling with the shield.'],
+    [V,'I want to look at the Shield Control Room myself. But before the wedding the whole palace watches me every second. Somebody is always fixing my hair.'],
+    [V,'Dot-9 is in the Royal Wardrobe, in the west wing of the palace. She will know how to get me out of sight. Come on.']],
+    ()=>{ K.done.c2_ves=true; srSave(); vpStage(K); hwNote('🎯 Go to the Royal Wardrobe: through the palace gate, then left (the west wing). Vespera follows you.'); }); }
+function vpDotMeet(K){ const Dt=K.dot, V=K.ves; Dt.mode='scan'; K.met.dot9=1; if(K.trunkLid)K.trunkLid.rotation.x=0;
+  hwConvo([[Dt,'BEEP. Princess detected. Space trucker detected. Large orange creature detected. I have read your file, Rex Rambler.'],[K.me,'And?'],
+    [Dt,'Driving record: eleven pages. Parking tickets: forty-one. One of them on a moon that does not have any parking spaces.',()=>{ Dt.mode='idle'; }],[V,'Dot, we need disguises. Nobody can recognize me on the way to the Shield Control Room.'],
+    [Dt,'Excellent. I keep a disguise trunk for emergencies. Also for costume parties. Mostly for costume parties.',()=>{ if(K.trunkLid){ K.trunkLid.position.z=0.4; K.trunkLid.rotation.x=-1.2; } }]],
+    ()=>vpDisguiseGame(K,()=>{ K.done.c2_dot=true; srSave(); vpStage(K); sfx('buy'); burst(pl.p[0]-0.5,VPC.G+1,pl.p[2]-1.5,new THREE.Color(1,0.6,0.9),20);
+      hwConvo([[V,'A gardener. Nobody ever looks twice at a gardener. Perfect.'],[Dt,'I am a flowerpot. A flowerpot with sunglasses. I have never felt so undercover.'],[K.sn,'What is Snarlf\'s disguise?'],[Dt,'You are disguised as a large orange dog. It requires no changes.'],
+        [V,'Now we need to know what happened to the shield. Ask the royal guards: they see everything. Three of them are on duty: at the main gate, on the landing platform, and in the Guard Station (east wing).']],
+        ()=>hwNote('🎯 Ask the three royal guards about the shield. 💂 Main gate · Landing platform · Guard Station')); })); }
+const VP_CLUE={gate:['The shield? It went out completely this morning, for one whole second. The exact second the Prince\'s private hangar opened its big door.','Odd, that. I wrote it in my notebook. Then I drew a little sad face next to it.'],
+  pad:['The Prince brought his own security droids for the wedding. Nasty, beady-eyed things. They patrol the old Service Corridor, between the Wardrobe and his hangar.','Nobody else is allowed in there. Not even the royal mice. The mice are furious.'],
+  post:['Somebody has been in the Shield Control Room. All four shield sectors are out of balance. My engineers say it looks like someone sat on the control panel. On purpose.','The panel is in the east wing, through the Great Hall. Only royals may touch it, of course.']};
+function vpGuardTalk(K,k){ const P=K.guards[k], D=K.done; vpFace(P); P.R&&0;
+  if(k==='gate2'){ hwConvo([[P,['Zzz... I am not asleep. I am guarding with my eyes closed. It is an advanced technique.','Zzz... halt... who goes... zzz.','Zzz... five more minutes, Sergeant.'][(K.talkI.g2=(K.talkI.g2||0)+1)%3]]]); return; }
+  if(!D.c2_dot||D.c2_guards){ const L={gate:['Welcome to the palace! Please wipe your boots. And your large orange friend.','The wedding\'s at sunset. I\'ve got my best plume on.'],pad:['Nice RV. Is it supposed to have a hammock hanging out of the window?','Landing Platform Two is closed. It\'s just a lawn with a sign on it.'],post:['Captain Marrowby, at your service. If you need anything guarded, I am your man.','Back to the duty roster. Somebody keeps writing "nap" in every box.']}[k];
+    hwConvo([[P,L[(K.talkI[k]=(K.talkI[k]||0)+1)%2]]]); return; }
+  if(K.found['c2g_'+k]){ hwConvo([[P,VP_CLUE[k][1]]]); return; }
+  const pre={gate:'Morning, gardener. Lovely hat. What can I do for you?',pad:'Oh, hello. Is that flowerpot... floating? Never mind, not my business.',post:'Gardeners in the Guard Station? Well, all right. You look trustworthy.'}[k];
+  hwConvo([[P,pre],[K.me,'We heard the royal shield has been acting strange.'],[P,VP_CLUE[k][0]],[P,VP_CLUE[k][1]]],()=>{ K.found['c2g_'+k]=1; const n=['gate','pad','post'].filter(q=>K.found['c2g_'+q]).length; srSave();
+    if(n<3){ hwNote('🔎 Clue '+n+' of 3 found. '+(3-n)+' more guard'+(3-n>1?'s':'')+' to ask.'); return; }
+    K.done.c2_guards=true; srSave(); hwConvo([[K.ves,'The shield went out when the hangar door opened. The Prince\'s droids guard the corridor to his hangar. And someone messed with the shield controls.'],[K.dot,'Recommendation: fix the shield first. Then find out who broke it. Then scold them.'],[K.ves,'The Shield Control Room is in the east wing, past the throne. Let\'s go.']],()=>hwNote('🎯 Go to the Shield Control Room (east wing) and use the control panel.')); }); }
+function vpShield(K){ const V=K.ves;
+  hwConvo([[V,'I know the codes. You work the panel, Rex, my hands are covered in pretend garden dirt.'],[null,'🛡️ The shield has four sectors: North, East, South and West. Each lever powers up two neighbouring sectors. Get all four to the green line.']],
+    ()=>vpShieldGame(K,()=>{ K.done.c2_shield=true; srSave(); K.dome.material.opacity=0.08; snd(()=>{ [392,523,659,784].forEach((f,i)=>tone('sine',f,f,0.5,0.06,i*0.12)); });
+      hwConvo([[null,'The four sectors hum back into balance and the flickering stops... then a tiny chip pops out from behind the panel and clatters to the floor.'],[K.dot,'Scanning the chip. It carries a tiny emblem: a puffed-up cloud with angry eyebrows. The mark of the Huffalon Empire.',()=>{ K.dot.mode='scan'; }],
+        [V,'The Huffalons! Their own planet is running out of air. They have been trying to buy ours for years. We always say no.'],[K.dot,'The chip was sending a signal. Destination: the Prince\'s private hangar.',()=>{ K.dot.mode='idle'; }],
+        [V,'Then we go to the hangar. The Service Corridor starts in the Royal Wardrobe, and I have the key.',()=>{ vpDoorSync(K); }],[K.dot,'Warning: the Prince\'s droids patrol that corridor. They do not know about our disguises, and they have very good eyes.'],
+        [K.sn,'Snarlf is big and orange. Snarlf is not good at hiding.'],[V,'Then we wait in the Wardrobe and Rex goes alone. Hide in the little niches in the walls whenever a droid looks your way.']],
+        ()=>{ vpStage(K); hwNote('🕵️ Palace Security: sneak through the Service Corridor (the door in the Royal Wardrobe) to the hangar. Stay out of the droids\' red search beams. Hide in the wall niches!'); }); })); }
+function vpPie(K){ const n=K.found.pie=(K.found.pie||0)+1; srSave(); const S=K.sn;
+  if(n===1&&K.fol.some(f=>f.o===S)){ S.mode='eat'; S.react=2.5; hwConvo([[S,'Snarlf is only LOOKING at the pie.'],[S,'With his mouth.'],[K.me,'Snarlf!'],[S,'...Snarlf took one tiny bite. From the back. Nobody will know.']]); return; }
+  toast(['🥧 The Royal Wedding Pie: forty layers, nine fillings, one very small bite missing from the back.','🥧 A note on the pie: "Do NOT eat. This means you, everybody." — Fizzwhistle','🥧 Somebody has drawn a tiny sad face in the frosting. It might be the bite.'][(n-1)%3]); }
+// the hologram in the hangar: Commandant Grimwald Sulk of the Huffalon Empire thinks you are his spy, Agent Teacup
+function vpHolo(K){ if(K.holo)return; const [x,z]=VPC.proj, S=K.holo=vpSulk(K.root,true); S.g.position.set(x,VPC.G+1,z); S.g.scale.setScalar(1.25); S.g.rotation.y=Math.atan2(-(pl.p[0]-x),-(pl.p[2]-z)); S.nm='Commandant Sulk (hologram)'; S.mode='idle'; K.speak.push(S); K.met.sulk=1;
+  snd(()=>{ tone('sawtooth',90,180,0.6,0.08); noise(2000,0.4,0.05,'highpass'); }); burst(x-0.5,VPC.G+1.5,z-0.5,new THREE.Color(0.4,0.85,1),20);
+  const m=k=>()=>{ S.mode=k; };
+  hwConvo([[S,'*HUFF*... *PUFF*... Agent Teacup! Finally! Report!'],[K.me,'Uh... Teacup here. Everything is going... great.'],[S,'Excellent. It is I, Commandant Grimwald Sulk of the Huffalon Empire. As you know. Because I tell you every single time. *HUFF*',m('point')],
+    [S,'At sunset, while everyone is busy with that ridiculous wedding, your chip switches off the shield. My troops land. We take the princess.',m('lean')],
+    [S,'She is the only one who knows the shield codes. With her, all of Verdania\'s lovely fresh air is OURS. Pipes! Tanks! Huge balloons! We shall finally breathe EASY! *HUFF*',m('idle')],
+    [S,'...Agent Teacup. Why are you wearing a cowboy hat?'],[K.me,'It\'s... a disguise?'],[S,'You are NOT Agent Teacup! Agent Teacup is a small round droid with a lovely spout! WHO ARE YOU?!',m('angry')],
+    [K.me,'Rex Rambler. Space trucker. Your chip is in my pocket, by the way.'],[S,'*HUFF HUFF HUFF* Then we skip the sneaky part! ALL SHIPS: ATTACK NOW! ATTACK! *wheeze*',m('angry')]],
+    ()=>{ K.root.remove(S.g); odFree(S.g); const i=K.speak.indexOf(S); if(i>=0)K.speak.splice(i,1); K.holo=null; K.done.c2_holo=true; srSave(); vpStage(K); vpSkyNow(K);
+      hwConvo([[K.ves,'Rex! The alarms are going off all over the palace! Huffalon ships are coming down through the clouds!'],[K.dot,'They are not waiting for the chip. They are simply shooting at the shield until it breaks. Very rude.'],[K.me,'The Roamer\'s parked right outside. Everybody, into the RV!'],
+        [K.ves,'I am not running away from my own planet!'],[K.dot,'Princess. If they catch you, they get the shield codes and the whole planet\'s air. If they do not catch you, they get nothing at all.'],[K.ves,'...Fine. But I am bringing my droid, and nobody is allowed to call this a rescue.'],
+        [null,'🚨 Press the big red button by the hangar shutter, then run to the Star Roamer! Red circles on the ground show where the lasers will hit.']]); }); }
+function vpDoorSync(K){ const D=K.done, G=VPC.G, op=!!D.c2_shield; for(let z=VPC.sdoor[1];z<=VPC.sdoor[2];z++)for(let y=G;y<G+3;y++)world[idx(VPC.sdoor[0],y,z)]=op?0:ID.sjsolid;
+  if(K.sdoor){ K.sdoor.position.z=op?58.4:56.5; K.sdoor.rotation.y=op?-1.3:0; }
+  if(D.c2_open){ const x=VPC.hang[1]; let ch=false; for(let z=VPC.shut[0];z<=VPC.shut[1];z++)for(let y=G;y<=G+7;y++)if(world[idx(x,y,z)]){ world[idx(x,y,z)]=0; ch=true; } if(ch)for(let z=VPC.shut[0];z<=VPC.shut[1];z++)markDirty(x,z); } }
+// --- THE ATTACK: Huffalon dropships over the palace, lasers raining on the landing platform. Run to the Roamer.
+function vpAttackStart(K,quiet){ if(K.atk)return; const A=K.atk={t:0,next:1.5,shots:[],ships:[],cp:[32.5,VPC.G,108.5]}; K.dome.visible=false;
+  for(const [x,z,y] of [[60,40,52],[96,96,44],[20,70,48]]){ const s=vpDropship(K.root); s.position.set(x,VPC.G+y,z); s.rotation.y=Math.random()*6; A.ships.push({g:s,x,z,y,ph:Math.random()*6}); }
+  for(const P of K.folk)P.g.visible=false; vpSkyNow(K); }
+function vpAttackTick(K,dt){ const A=K.atk, G=VPC.G; if(!A)return; A.t+=dt;
+  for(const s of A.ships){ s.ph+=dt*0.4; s.g.position.set(s.x+Math.sin(s.ph)*8,G+s.y+Math.sin(s.ph*1.7)*1.5,s.z+Math.cos(s.ph)*6); s.g.rotation.y+=dt*0.1; }
+  if(Math.floor(A.t*0.5)!==Math.floor((A.t-dt)*0.5)&&!K.ui)snd(()=>{ tone('sawtooth',620,880,0.5,0.03); tone('sawtooth',880,620,0.5,0.03,0.5); });
+  const play=onVerdania()&&!hwCv&&!K.ui;
+  if(play&&K.done.c2_open&&!K.boarding){ A.next-=dt; const inRun=pl.p[0]>VPC.hang[1]-1&&pl.p[2]>94;
+    if(A.next<=0&&inRun){ A.next=0.55+Math.random()*0.35; const lead=Math.random()<0.35?1.7:0.4, tx=pl.p[0]+pl.v[0]*lead+(Math.random()-0.5)*5, tz=pl.p[2]+pl.v[2]*lead+(Math.random()-0.5)*5;
+      const ring=new THREE.Mesh(new THREE.RingGeometry(1.1,1.5,20),new THREE.MeshBasicMaterial({color:0xff3a2a,transparent:true,opacity:0.8,side:THREE.DoubleSide,depthWrite:false})); ring.material.userData.own=true; ring.rotation.x=-PI2; ring.position.set(tx,G+0.06,tz); K.root.add(ring);
+      A.shots.push({x:tx,z:tz,t:1.15,ring}); } }
+  for(const s of A.shots.slice()){ s.t-=dt; s.ring.scale.setScalar(0.6+Math.max(0,s.t)*0.4); s.ring.material.opacity=0.5+Math.sin(s.t*30)*0.3;
+    if(s.t<=0&&!s.hit){ s.hit=true; K.root.remove(s.ring); odFree(s.ring); const b=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.25,40,6),new THREE.MeshBasicMaterial({color:0xff5a3a,transparent:true,opacity:0.9})); b.material.userData.own=true; b.position.set(s.x,G+20,s.z); K.root.add(b); s.beam=b; s.bt=0.18;
+      burst(s.x-0.5,G+0.4,s.z-0.5,new THREE.Color(1,0.5,0.2),16); snd(()=>{ noise(400,0.35,0.16,'lowpass'); tone('sawtooth',300,60,0.3,0.07); });
+      if(onVerdania()&&Math.hypot(pl.p[0]-s.x,pl.p[2]-s.z)<1.5&&!K.boarding){ K.sh--; pl.v[1]=6; const d=Math.hypot(pl.p[0]-s.x,pl.p[2]-s.z)||1; pl.v[0]+=(pl.p[0]-s.x)/d*6; pl.v[2]+=(pl.p[2]-s.z)/d*6; sfx('hit'); $('tint').style.background='#ff5020'; $('tint').style.opacity=0.45; setTimeout(()=>{ $('tint').style.opacity=0; },180);
+        if(K.sh<=0){ K.sh=3; setTimeout(()=>{ if(vpK!==K)return; pl.p=A.cp.slice(); pl.v=[0,0,0]; yaw=-PI2; K.trail=[]; for(const f of K.fol)f.o.g.position.set(A.cp[0]-1,G,A.cp[2]+(Math.random()-0.5)*3); hwNote('💥 Too many hits! Snarlf scoops you up and carries you back to the hangar. Try again, and keep moving!'); },250); } } }
+    if(s.beam){ s.bt-=dt; if(s.bt<=0){ K.root.remove(s.beam); odFree(s.beam); s.beam=null; A.shots.splice(A.shots.indexOf(s),1); } } } }
+function vpShutter(K){ if(K.done.c2_open)return; K.btn.position.x=-0.12; sfx('place'); K.done.c2_open=true; srSave(); snd(()=>{ noise(120,1.6,0.12,'lowpass'); tone('square',80,60,1.5,0.04); });
+  $('tint').style.background='#fff'; $('tint').style.opacity=0.5; setTimeout(()=>{ vpDoorSync(K); $('tint').style.opacity=0; },250); K.atk.cp=[32.5,VPC.G,108.5];
+  hwConvo([[K.sn,'The door is open! RUN, Rex! Snarlf will carry the snacks!'],[null,'🏃 Run to the Star Roamer\'s back hatch! Dodge the red circles. 🛡️ Your suit shield takes 3 hits.']]); }
+function vpBoard(K){ const D=K.done; if(K.boarding)return;
+  if(D.c2_holo&&!D.c2_run){ if(!D.c2_open){ toast('🚪 Open the hangar shutter first!'); return; } K.boarding=true; D.c2_run=true; srSave(); sfx('zap'); srArrive='escape'; portalSafe=[VPC.out[0],VPC.G,VPC.out[2]-1.5]; $('tint').style.background='#000'; $('tint').style.opacity=0.6; setTimeout(()=>{ if(vpK===K)travel('roamer'); },350); return; }
+  if(!D.c2_out){ toast('🚐 Talk to Lord Chamberlain Fizzwhistle first!'); return; }
+  srArrive='hatch'; portalSafe=[VPC.out[0],VPC.G,VPC.out[2]-1.5]; travel('roamer'); }
+// --- PALACE SECURITY: the Service Corridor's patrol droids. Four droids stand in rows across the corridor and walk from wall
+// to wall, sweeping a red search beam ahead of them. If you're in a beam (in range, inside the cone, and no wall between
+// you), you're caught and sent back to the start. Slip past behind a droid while it looks at the other wall, then hide in
+// the niches in the walls between the rows (a beam can't reach into a niche).
+const VP_DROIDS=[[63,0],[71,0.6],[79,0.25],[87,0.85]]; // each droid's row (z) and where it starts across the corridor
+const VP_SEE={r:6.5,a:0.55}, VP_DX=[13,18];
+function vpDroidBuild(K){ if(K.droids)return; K.droids=VP_DROIDS.map(([z,f],i)=>{ const g=grp(K.root,VP_DX[0]+(VP_DX[1]-VP_DX[0])*f,VPC.G,z+0.5), b=grp(g,0,1.3,0);
+    msph(b,0.42,sjM(0x3a3e48),0,0,0,1,0.8,1); mb(b,0.9,0.12,0.12,sjM(0xe0702a),0,0,0); const eye=msph(b,0.14,sjG(0xff3a2a),0,0.05,-0.36,1.2,0.8,0.6); mcyl(g,0.08,0.3,1.0,sjM(0x2a2e36),0,0.5,0,8);
+    const cm=new THREE.MeshBasicMaterial({color:0xff3a2a,transparent:true,opacity:0.3,side:THREE.DoubleSide,depthWrite:false}); cm.userData.own=true; const cone=new THREE.Mesh(new THREE.CircleGeometry(VP_SEE.r,20,PI2-VP_SEE.a,VP_SEE.a*2),cm); cone.rotation.x=-PI2; cone.position.y=0.07; g.add(cone);
+    return {g,b,eye,cone,f,dir:i%2?-1:1,wait:0,look:0,i}; }); }
+function vpDroidTick(K,dt){ if(!K.droids)vpDroidBuild(K); const on=K.done.c2_shield&&!K.done.c2_sneak, G=VPC.G, face=d=>d.dir>0?-PI2:PI2;
+  for(const d of K.droids){ d.cone.visible=on; const p=d.g.position;
+    if(d.wait>0){ d.wait-=dt; d.look+=dt*2; d.g.rotation.y=-face(d)+Math.sin(d.look)*0.3; if(d.wait<=0)d.g.rotation.y=face(d); }
+    else { p.x+=d.dir*1.2*dt; d.g.rotation.y=face(d); if(p.x>=VP_DX[1]||p.x<=VP_DX[0]){ p.x=Math.max(VP_DX[0],Math.min(VP_DX[1],p.x)); d.dir=-d.dir; d.wait=1.6; d.look=0; } }
+    d.b.position.y=1.3+Math.sin(K.t*3+d.i)*0.06; }
+  if(!on||!onVerdania()||hwCv||K.ui||K.caught)return; const me=pl.p; if(me[0]>22||me[2]<55||me[2]>91.5)return;
+  for(const d of K.droids){ const p=d.g.position, dx=me[0]-p.x, dz=me[2]-p.z, dist=Math.hypot(dx,dz); if(dist>VP_SEE.r)continue;
+    const fwd=d.g.rotation.y, fx=-Math.sin(fwd), fz=-Math.cos(fwd), ang=Math.acos(Math.max(-1,Math.min(1,(dx*fx+dz*fz)/(dist||1))));
+    if(dist>1.3&&ang>VP_SEE.a)continue; let blocked=false; for(let s=0.4;s<dist;s+=0.3){ const x=Math.floor(p.x+dx/dist*s), z=Math.floor(p.z+dz/dist*s); if(get(x,G+1,z)&&get(x,G+1,z)!==ID.sjsolid){ blocked=true; break; } } if(blocked)continue;
+    // caught!
+    K.caught=true; d.eye.material=sjG(0xffffff); snd(()=>{ tone('square',880,880,0.12,0.06); tone('square',660,660,0.12,0.06,0.15); tone('square',880,880,0.12,0.06,0.3); });
+    toast('🚨 BEEP BEEP! "INTRUDER! Please return to the start of the corridor. Thank you for your cooperation."'); $('tint').style.background='#ff2020'; $('tint').style.opacity=0.35;
+    setTimeout(()=>{ if(vpK!==K)return; $('tint').style.opacity=0; d.eye.material=sjG(0xff3a2a); pl.p=[30.5,G,56.5]; pl.v=[0,0,0]; yaw=PI2; K.caught=false; K.trail=[]; K.found.caught=(K.found.caught||0)+1; srSave();
+      for(const q of K.droids){ q.g.position.x=VP_DX[0]+(VP_DX[1]-VP_DX[0])*q.f; q.wait=0; } toast('🤖 Caught! Wait in a niche until the droid turns away, then move.'); },700); return; }
+  if(me[2]>=91.2&&!K.done.c2_sneak){ K.done.c2_sneak=true; srSave(); sfx('coin'); hwNote('🕵️ You slipped past every droid! You\'re in the Prince\'s private hangar. Search it for whatever the chip was talking to.'); } }
+// --- ROYAL DISGUISE: pick one piece from each row so the disguise hides everything the palace staff look out for, without
+// looking so strange that people stare. Two rounds: the princess, then Dot-9.
+const VP_DISG=[{who:'Princess Vespera',look:['👑 a tiara','💜 the royal purple gown','✨ silver braids'],max:0,
+    rows:[['Head',[['👒','Gardener\'s straw hat',[0,2],0],['💡','Lampshade',[0],2],['🍎','Fruit bowl',[0],2]]],['Body',[['🧑‍🌾','Muddy overalls',[1],0],['🛡️','Suit of armor',[1,2],2],['👻','Bedsheet ghost',[0,1,2],3]]],['Carry',[['🚿','Watering can',[],-1],['🦆','Rubber duck',[],1],['🥸','Fake mustache',[],1]]]]},
+  {who:'Dot-9',look:['🔵 a glowing blue eye','🎀 a pink bow','📢 loud beeping'],max:1,
+    rows:[['Top',[['🪴','Upside-down flowerpot',[1],0],['🥳','Party hat',[1],1],['🚧','Traffic cone',[1],2]]],['Front',[['🕶️','Tiny sunglasses',[0],0],['🏴‍☠️','Eye patch',[0],1],['🙂','Smiley sticker',[0],2]]],['Sound',[['🔇','Mute button',[2],0],['🎺','Kazoo',[2],2],['🦜','Talk like a parrot',[2],2]]]]}];
+function vpDisguiseGame(K,cb){ let round=0, pick=[-1,-1,-1], tries=0;
+  const draw=()=>{ const R=VP_DISG[round]; let h='<div style="font:900 13px sans-serif;letter-spacing:3px;color:#a8307a">ROYAL DISGUISE · '+(round+1)+' of 2</div><div style="font:900 20px sans-serif;margin:2px 0 4px">👗 Disguise '+R.who+'</div>'+
+      '<div style="font-size:14px;margin-bottom:6px">The palace staff are watching for: <b>'+R.look.join(' · ')+'</b>. Hide all of them, but don\'t look so strange that people stare.</div>';
+    R.rows.forEach(([name,opts],ri)=>{ h+='<div style="font-weight:800;margin:6px 0 3px">'+name+'</div><div style="display:flex;gap:6px">'+opts.map((o,oi)=>'<button class="mbtn '+(pick[ri]===oi?'gold':'gray')+'" data-p="'+ri+','+oi+'" style="flex:1;min-width:0;font-size:13px;padding:6px 4px">'+o[0]+'<br>'+o[1]+'</button>').join('')+'</div>'; });
+    let sus=0; pick.forEach((oi,ri)=>{ if(oi>=0)sus+=R.rows[ri][1][oi][3]; }); const n=Math.max(0,Math.min(4,sus+1));
+    h+='<div style="margin:8px 0 4px;font-weight:800">Strangeness: '+'🟥'.repeat(n)+'⬜'.repeat(4-n)+'</div><div id="vpDsay" style="min-height:40px;font-size:14px;background:#f6e6f0;border-radius:10px;padding:6px 8px">'+(K.dsay||'Pick one from each row, then try it on.')+'</div>'+
+      '<button class="mbtn gold" id="vpDgo" style="width:100%;margin-top:8px"'+(pick.includes(-1)?' disabled':'')+'>🪞 Try it on</button>';
+    const el=srOverlay(h,'#d050a0',true); el.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); const [ri,oi]=b.dataset.p.split(',').map(Number); pick[ri]=oi; K.dsay=null; sfx('place'); el.close(); draw(); }));
+    el.querySelector('#vpDgo').addEventListener('click',e=>{ e.stopPropagation(); if(pick.includes(-1))return; tries++; const R=VP_DISG[round], hid=new Set(); let s=0; pick.forEach((oi,ri)=>{ const o=R.rows[ri][1][oi]; o[2].forEach(t=>hid.add(t)); s+=o[3]; });
+      const miss=R.look.filter((t,i)=>!hid.has(i));
+      if(miss.length){ K.dsay='🧐 A maid squints: "Is that... '+miss[0].replace(/^\S+ /,'')+'? Under there?" Something still gives '+(round?'her':'her')+' away.'; sfx('hit'); el.close(); draw(); return; }
+      if(s>R.max){ K.dsay='👀 Everything is hidden... but it\'s SO strange that three courtiers stop to stare and one takes a picture. Tone it down!'; sfx('hit'); el.close(); draw(); return; }
+      el.close(); K.dsay=null; sfx('coin'); if(round===0){ round=1; pick=[-1,-1,-1]; hwConvo([[K.dot,'Analysis: you look exactly like a gardener. A gardener who has never touched a plant. It will do.']],()=>draw()); return; }
+      K.best.disg=Math.min(K.best.disg||99,tries); srSave(); cb(); }); };
+  draw(); }
+// --- SHIELD CONTROL: four sectors, each with a power level 0 to 4. Every lever adds one to two neighbouring sectors (4 goes
+// round to 0). Get all four to 3 (the green line). Starts at 1,4,0,2: five pulls is the shortest answer.
+function vpShieldGame(K,cb){ const N=['North','East','South','West'], lv=[1,4,0,2]; let moves=0;
+  const draw=()=>{ let h=SRX+'<div style="font:900 13px sans-serif;letter-spacing:3px;color:#1a8aa8">SHIELD CONTROL</div><div style="font:900 20px sans-serif;margin:2px 0 6px">🛡️ Balance the royal shield</div>'+
+      '<div style="font-size:14px;margin-bottom:8px">Each lever powers up the two sectors it connects by 1 (after 4 comes 0). Get all four sectors to the green line (3).</div><div style="display:flex;gap:8px;justify-content:center;align-items:flex-end;height:130px;background:#0e2a36;border-radius:12px;padding:8px">';
+    lv.forEach((v,i)=>{ h+='<div style="text-align:center;color:#bff;font:800 12px sans-serif;width:60px"><div style="position:relative;height:90px;background:#123;border-radius:6px;overflow:hidden"><div style="position:absolute;left:0;right:0;bottom:'+(3/4*100)+'%;height:3px;background:#40ff80"></div><div style="position:absolute;left:6px;right:6px;bottom:0;height:'+(v/4*100)+'%;background:'+(v===3?'#40ff80':v>3?'#ff8a3a':'#5ad8ff')+';border-radius:4px 4px 0 0;transition:height .2s"></div></div>'+N[i]+' '+v+'</div>'; });
+    h+='</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px">'+[[0,1],[1,2],[2,3],[3,0]].map(([a,b],i)=>'<button class="mbtn" data-l="'+i+'" style="min-width:0">⚡ '+N[a]+' + '+N[b]+'</button>').join('')+'</div>'+
+      '<div style="display:flex;gap:6px;margin-top:8px;align-items:center"><div style="flex:1;font-weight:700">Lever pulls: '+moves+'</div><button class="mbtn gray" id="vpSr" style="min-width:0">↺ Reset</button></div>';
+    const el=srOverlay(h,'#1a8aa8',false);
+    el.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); const i=+b.dataset.l, a=i, c=(i+1)%4; lv[a]=(lv[a]+1)%5; lv[c]=(lv[c]+1)%5; moves++; snd(()=>tone('square',300+lv[a]*80,300+lv[c]*80,0.12,0.05)); vpGlobe(K,lv); el.close();
+      if(lv.every(v=>v===3)){ K.best.shield=Math.min(K.best.shield||99,moves); srSave(); toast('🛡️ Shield balanced in '+moves+' pulls!'+(moves===5?' That\'s the fastest way!':'')); cb(); return; } draw(); }));
+    el.querySelector('#vpSr').addEventListener('click',e=>{ e.stopPropagation(); lv.splice(0,4,1,4,0,2); moves=0; vpGlobe(K,lv); el.close(); draw(); }); };
+  vpGlobe(K,lv); draw(); }
+function vpGlobe(K,lv){ if(!K.gSec)return; K.gSec.forEach((s,i)=>{ const v=lv?lv[i]:3; s.material.color.setHex(v===3?0x40ff80:v>3?0xff8a3a:0x5ad8ff); s.material.opacity=0.12+v*0.08; }); }
+// ---- every frame
+function vpTick(dt){ const K=vpK; K.t+=dt; const D=K.done, G=VPC.G, play=!demo&&onVerdania();
+  for(const p of K.speak)if(p.bubT>0){ p.bubT-=dt; if(p.bubT<=0)odBubOff(p.g,p); }
+  if(play&&!K.ui)vpFollowTick(K,dt); vpAnimPeople(K,dt); vpDroidTick(K,dt); if(K.holo)vpSulkPose(K.holo,dt,K.holo.mode);
+  for(const s of K.spray){ s.t=(s.t+dt*0.7)%1; const a=s.t*Math.PI*2*7.3, rr=s.t*2.6; s.m.position.set(VPC.fountain[0]+Math.cos(a)*rr,G+2.2+s.t*2.2-s.t*s.t*4.4,VPC.fountain[1]+Math.sin(a)*rr); }
+  for(const c of K.cry){ c.rotation.y+=dt; c.position.y=G+10.2+Math.sin(K.t*1.5+c.position.x)*0.2; c.visible=!K.atk; c.userData.beam.visible=!K.atk; }
+  if(!D.c2_shield&&!K.atk){ const f=Math.random()<dt*0.5; K.dome.material.opacity=f?0.2:0.06+Math.sin(K.t*7)*0.02; if(f&&play&&Math.random()<0.3)snd(()=>tone('sine',220,110,0.3,0.03)); } else if(!K.atk)K.dome.material.opacity=0.08;
+  if(K.globe){ K.globe.rotation.y+=dt*0.4; if(!K.ui&&D.c2_shield)vpGlobe(K,null); else if(!K.ui&&!D.c2_shield&&Math.floor(K.t)!==Math.floor(K.t-dt))vpGlobe(K,[1,4,0,2]); }
+  if(K.atk)vpAttackTick(K,dt);
+  if(!play){ srHud(false); return; }
+  if(D.c2_holo&&!D.c2_run&&K.atk&&D.c2_open&&!K.boarding&&Math.hypot(pl.p[0]-VPC.hatch[0],pl.p[2]-VPC.hatch[1])<2.4)vpBoard(K);
+  vpBeaconTick(K,dt); srHud(true); }
+function vpUpdate(dt){ const K=vpK; if(!K||demo||curPlace()!=='verdania')return null; if(K.ui||K.caught||K.boarding){ pl.v=[0,0,0]; return {hs:0}; } return null; }
+function vpPose(dt){ }
+function vpNearP(P,r){ const p=P.g.position; return P.g.visible&&Math.hypot(pl.p[0]-p.x,pl.p[2]-p.z)<r; }
+function vpAction(){ const K=vpK; if(!K||!onVerdania()||demo)return null; if(hwCv)return {label:'▶ Continue',fn:hwCvNext}; if(K.ui||K.boarding)return null;
+  const D=K.done, me=pl.p, near=(x,z,r)=>Math.hypot(me[0]-x,me[2]-z)<r;
+  // story steps first
+  if(!D.c2_out&&vpNearP(K.fizz,4))return {label:'💬 Talk to Lord Chamberlain Fizzwhistle',fn:()=>vpLanding(K)};
+  if(D.c2_out&&!D.c2_ves&&vpNearP(K.ves,4))return {label:'💬 Talk to Princess Vespera',fn:()=>vpVespera(K)};
+  if(D.c2_ves&&!D.c2_dot&&(vpNearP(K.dot,3.2)||near(VPC.trunk[0],VPC.trunk[1],2.4)))return {label:'💬 Talk to Dot-9',fn:()=>vpDotMeet(K)};
+  if(D.c2_guards&&!D.c2_shield&&near(VPC.shield[0],VPC.shield[1]+0.6,2.6))return {label:'🛡️ Use the shield control panel',fn:()=>vpShield(K)};
+  if(D.c2_sneak&&!D.c2_holo&&near(VPC.proj[0],VPC.proj[1],2.8))return {label:'📡 Switch on the hologram projector',fn:()=>vpHolo(K)};
+  if(D.c2_holo&&!D.c2_open&&near(VPC.btn[0],VPC.btn[1],2.2))return {label:'🔴 Press the shutter button',fn:()=>vpShutter(K)};
+  if(D.c2_dot&&!D.c2_guards){ let best=null, bd=4; for(const k of ['gate','pad','post']){ const P=K.guards[k]; if(K.found['c2g_'+k])continue; const p=P.g.position, d=Math.hypot(me[0]-p.x,me[2]-p.z); if(d<bd){ bd=d; best=k; } } if(best)return {label:'💬 Ask '+K.guards[best].nm+' about the shield',fn:()=>vpGuardTalk(K,best)}; }
+  if(D.c2_sneak&&!D.c2_holo){ if(near(10,97,2.4))return {label:'📦 Read the crate',fn:()=>toast('📦 "WEDDING GIFTS. Definitely NOT weapons." Inside: forty Huffalon air tanks, empty, and one very large hose.')}; if(near(31,121,2.6))return {label:'📦 Read the crate',fn:()=>toast('📦 "MORE GIFTS. Also not weapons." Inside: a map of the palace with the Shield Control Room circled nine times.')}; }
+  // people and things: whoever or whatever is nearest
+  let best=null, bd=1e9; const consider=(d,a)=>{ if(d<bd){ bd=d; best=a; } };
+  for(const a of K.acts){ if(a.when&&!a.when())continue; const d=Math.hypot(me[0]-a.x,me[2]-a.z); if(d<a.r)consider(d-a.pri,a); }
+  const talk=(P,r,label,fn)=>{ if(!P.g.visible)return; const p=P.g.position, d=Math.hypot(me[0]-p.x,me[2]-p.z); if(d<r)consider(d,{label,fn}); };
+  if(D.c2_out)talk(K.fizz,3,'💬 Talk to Fizzwhistle',()=>{ vpFace(K.fizz); hwConvo([[K.fizz,['I have checked the seating chart nine times. The Prince\'s mother is sitting next to a cactus. I cannot remember why.','Do NOT touch the pie. Have you touched the pie? Has the orange one touched the pie?','If the shield goes out during the vows, I shall simply faint. I have practiced. I am very good at it.'][(K.talkI.f=(K.talkI.f||0)+1)%3]]]); });
+  talk(K.prince,3,'💬 Talk to Prince Pomfrey',()=>{ vpFace(K.prince); K.met.prince=1; srSave(); hwConvo([[K.prince,['Good day. Did you know beige is not one colour, but forty-two? I have named them all. This one is Tuesday.','This pebble is called Gerald. He is my favourite. He is beige.','I am very excited about the wedding. On a scale of one to ten, I would say a four. Which, for me, is a lot.','My security droids are guarding my hangar. I do not know why. They came free with a very nice brochure.'][(K.talkI.p=(K.talkI.p||0)+1)%4]]]); });
+  for(const k in K.guards)talk(K.guards[k],3,'💬 Talk to '+K.guards[k].nm,()=>vpGuardTalk(K,k));
+  if(D.c2_ves&&!D.c2_run)talk(K.ves,2.6,'💬 Talk to Vespera',()=>{ hwConvo([[K.ves,D.c2_dot?['Stop calling me Your Highness. Gardeners do not have highnesses.','If anyone asks, I am an expert in hedges. I know nothing about hedges.','When this is over, I am never wearing a tiara again. Probably.'][(K.talkI.v=(K.talkI.v||0)+1)%3]:'The Wardrobe is in the west wing. Through the gate, then left.']]); });
+  if(D.c2_dot&&!D.c2_run)talk(K.dot,2.6,'💬 Talk to Dot-9',()=>{ hwConvo([[K.dot,['I am a flowerpot. Flowerpots do not talk. Beep.','Probability of this plan working: 34 percent. That is much higher than your usual plans, according to your file.','Your co-pilot has eaten part of the pie. I have recorded this.'][(K.talkI.d=(K.talkI.d||0)+1)%3]]]); });
+  talk(K.sn,2.6,'💬 Talk to Snarlf',()=>{ hwConvo([[K.sn,['Snarlf likes this planet. The grass smells like mint and the hedges smell like more mint.','Rex, the ducks have six legs. Snarlf counted twice.','Snarlf did not eat the pie. Snarlf only tested it. For safety.'][(K.talkI.s=(K.talkI.s||0)+1)%3]]]); });
+  for(const P of K.folk)talk(P,2.4,'💬 Talk to the Verdanian',()=>{ vpFace(P); odSay(K,P,VP_CHAT[Math.floor(Math.random()*VP_CHAT.length)]); });
+  return best?{label:best.label,fn:best.fn}:null; }
+// ---- the goal, the gold arrow, the HUD
+function vpGoal(K){ const D=K.done, G=VPC.G, pos=P=>[P.g.position.x,G,P.g.position.z];
+  if(!D.c2_out)return {t:'Talk to Lord Chamberlain Fizzwhistle',p:pos(K.fizz)}; if(!D.c2_ves)return {t:'Find Princess Vespera at the gazebo in the Waterfall Garden',p:pos(K.ves)};
+  if(!D.c2_dot)return {t:'Find Dot-9 in the Royal Wardrobe (palace, west wing)',p:[VPC.trunk[0],G,VPC.trunk[1]]};
+  if(!D.c2_guards){ const left=['gate','pad','post'].filter(k=>!K.found['c2g_'+k]); let b=null, bd=1e9; for(const k of left){ const p=K.guards[k].g.position, d=Math.hypot(pl.p[0]-p.x,pl.p[2]-p.z); if(d<bd){ bd=d; b=k; } }
+    return {t:'Ask the royal guards about the shield ('+(3-left.length)+'/3)',p:b?pos(K.guards[b]):null}; }
+  if(!D.c2_shield)return {t:'Fix the shield in the Shield Control Room (east wing)',p:[VPC.shield[0],G,VPC.shield[1]+1]};
+  if(!D.c2_sneak){ const inC=pl.p[0]<36&&pl.p[2]>54&&pl.p[2]<92; return {t:'🕵️ Sneak through the Service Corridor to the hangar. Stay out of the red beams!',p:inC?[15.5,G,92]:[VPC.sdoor[0]+0.5,G,56.5]}; }
+  if(!D.c2_holo)return {t:'Search the Prince\'s hangar',p:[VPC.proj[0],G,VPC.proj[1]]};
+  if(!D.c2_open)return {t:'🚨 Press the red button by the hangar shutter!',p:[VPC.btn[0],G,VPC.btn[1]]};
+  if(!D.c2_run)return {t:'🚨 Run to the Star Roamer! Dodge the red circles. 🛡️'+'●'.repeat(K.sh)+'○'.repeat(3-K.sh),p:[VPC.hatch[0],G,VPC.hatch[1]]};
+  return {t:D.ch2?'Explore Verdania Prime! Board the Roamer at the landing platform. Chapter 3 is coming soon.':'Board the Star Roamer!',p:D.ch2?null:[VPC.hatch[0],G,VPC.hatch[1]]}; }
+function vpBeaconTick(K,dt){ if(!K.beacon){ const b=K.beacon=grp(K.root,0,0,0); const cone=new THREE.Mesh(new THREE.ConeGeometry(0.35,0.8,10),glowM(0xffd23a)); cone.material.userData.own=true; cone.rotation.x=Math.PI; cone.position.y=0.4; b.add(cone); }
+  const g=vpGoal(K), b=K.beacon, p=g.p; b.visible=!!p&&!hwCv&&!K.ui; if(p)b.position.set(p[0],p[1]+2.8+Math.sin(K.t*3)*0.15,p[2]); }
 // ================= STAR ROAMER IN DEMO MODE =================
 // Act 'sr1': Chapter 1 as a 60-second movie (srDemoSetup / srDemoPilot / srDemoCam). It uses the Roamer world and its life,
 // plus film meshes: the Roamer outside, the Mega-Dreadnought, an asteroid field, Verdania Prime, and two actors (Rex, Snarlf).
@@ -21369,6 +21894,81 @@ function srDemoCam(dt){ const S=srFilm, K=srK; if(!S||!K)return; const t=S.t, B=
   else if(t<56){ p=V(31.8,SRC.G+2.7,22.4); l=V(31.6,SRC.G+1.3,15.4); }
   else { p=V(R.x+4,R.y+3,R.z+16); l=V(S.pl.position.x,S.pl.position.y+60,S.pl.position.z); }
   camera.position.copy(p); camera.lookAt(l); camera.updateProjectionMatrix(); model.visible=false; fpHolder.visible=false; }
+// Act 'sr2': Chapter 2 as a 60-second movie (vpDemoSetup / vpDemoPilot / vpDemoCam), in the Verdania Prime world with its
+// life (vpK) plus a Rex actor. Landing, Fizzwhistle, the princess, the disguises, the droid corridor, Sulk's hologram, the
+// attack and the take-off. The movie's people are moved by the script (vpAnimPeople leaves the main cast alone while vpFilm).
+let vpFilm=null;
+function vpDemoSetup(sc,P){ if(drive)exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); petsClear(); shortMusic(); clearCityLife(); clearInteriorLife(); clearApples(); demo.cityKey=null;
+  if(!demo.vpWorld||!vpK){ demo.vpWorld=true; demo.vplace='verdania'; setWorldSize(...PLACES.verdania.dims); generateVerdania(dmCfg.seed+313); rebuildAll(); refreshPortals(); buildVpLife(); } demo.vplace='verdania';
+  vpDemoClear(); const K=vpK, G=VPC.G; K.done={}; K.fol=[]; K.wait=null;
+  if(K.vesD){ K.vesD=false; vpRedress(K.ves,VP_LOOK.ves); vpDot9Disguise(K.dot,false); } vpDemoCalm(K);
+  const S=vpFilm={t:0,ev:{},grp:grp(K.root,0,0,0),speak:K.speak,last:new Map()}; S.rex=odPerson(S.grp,64.5,G,97.6,0,cleanLook(SR_REX)); S.rex.nm='Rex'; K.speak.push(S.rex);
+  K.ves.g.visible=K.dot.g.visible=true; vpSkyNow(K); for(const c of clouds)c.visible=true;
+  pl.p=[64,G,150]; yaw=0; pitch=0; Object.assign(P,{hs:0}); demo.puppet=true; setFly(false,false); demo.cam=null; model.visible=false; }
+// put the world back the way it was before the attack (the dropships, the orange sky, a hologram left over)
+function vpDemoCalm(K){ if(K.atk){ for(const s of K.atk.ships){ K.root.remove(s.g); odFree(s.g); } for(const s of K.atk.shots){ if(s.ring){ K.root.remove(s.ring); odFree(s.ring); } if(s.beam){ K.root.remove(s.beam); odFree(s.beam); } } K.atk=null; }
+  if(K.holo){ const i=K.speak.indexOf(K.holo); if(i>=0)K.speak.splice(i,1); K.root.remove(K.holo.g); odFree(K.holo.g); K.holo=null; }
+  K.dome.visible=true; for(const P of K.folk)P.g.visible=true; K.rv.position.set(VPC.rv[0],VPC.G+0.38,VPC.rv[1]); K.rv.rotation.set(0,Math.PI,0); vpSkyNow(K); }
+function vpDemoClear(){ const S=vpFilm; if(!S)return; vpFilm=null; if(vpK){ for(const p of S.speak.slice())if(p.bub&&p.g)odBubOff(p.g,p); const i=vpK.speak.indexOf(S.rex); if(i>=0)vpK.speak.splice(i,1); vpK.root.remove(S.grp); vpDemoCalm(vpK); } odFree(S.grp); if(S.theme)srThemeStop(S.theme); wfNarr(''); rkTitle('',false); $('dmFade').style.opacity=0; model.visible=true; }
+function vpDemoEnd(){ vpDemoClear(); clearVpLife(); demo.vpWorld=false; }
+function vpDemoPilot(dt,P){ const S=vpFilm, K=vpK; if(!S||!K)return {ix:0,iz:0}; const k=demo.sc.secs/60, t=S.t=demo.st/k, G=VPC.G, at=(n,tt,fn)=>{ if(t>=tt&&!S.ev[n]){ S.ev[n]=1; fn(); } }, say=(who,txt,s)=>{ odSay(S,who,txt,1.1); who.bubT=s||3.2; };
+  if(!S.theme&&!odUserSong()&&t<1)S.theme=srThemeStart(); if(S.theme)srThemeTick(S.theme,{t:Math.min(t,18),u:t}); if(S.theme&&t>16.5&&!S.thStop){ S.thStop=1; srThemeStop(S.theme); S.theme=null; }
+  model.visible=false; const R=S.rex, V=K.ves, Dt=K.dot, Sn=K.sn, F=K.fizz, L=(a,b,u)=>a+(b-a)*Math.max(0,Math.min(1,u)), put=(P,x,z,ry)=>{ P.g.position.set(x,G,z); if(ry!==undefined)P.g.rotation.y=ry; },
+    walk=(P,x0,z0,x1,z1,t0,t1)=>{ const u=(t-t0)/(t1-t0); P.g.position.set(L(x0,x1,u),G,L(z0,z1,u)); if(u>0&&u<1)P.g.rotation.y=Math.atan2(-(x1-x0),-(z1-z0)); };
+  // 0-11: Verdania from the air, then the Roamer comes down on the landing circle
+  if(t<11){ const u=Math.max(0,(t-6)/4); K.rv.position.set(VPC.rv[0],G+0.38+Math.pow(1-u,2)*40,VPC.rv[1]+(1-u)*20); K.rv.rotation.x=(1-u)*0.25; srRoamerTick(K.rv,dt,1-u*0.6); R.g.visible=false; put(Sn,62.9,98.4,0); Sn.g.visible=false; put(F,62,86,Math.PI); }
+  at('n1',0.5,()=>wfNarr('Verdania Prime. A royal palace, a royal waterfall, and a royal wedding that nobody wants.')); at('n1x',5.6,()=>wfNarr(''));
+  at('n2',6.4,()=>wfNarr('Then a very ordinary flying RV parked right on the royal landing circle.')); at('n2x',10.6,()=>wfNarr(''));
+  at('land',10,()=>{ burst(VPC.rv[0]-0.5,G+0.5,VPC.rv[1]-0.5,new THREE.Color(0.9,0.9,0.8),20); snd(()=>noise(200,0.5,0.1,'lowpass')); });
+  // 11-17: Rex and Snarlf step out; Fizzwhistle hurries over
+  if(t>=11&&t<17){ R.g.visible=true; Sn.g.visible=true; put(R,64.5,97.6,0.25); put(Sn,62.6,98.6,0.2); walk(F,62,86,62.6,94.8,11,12.6); if(t>12.6)F.g.rotation.y=Math.PI*0.95; }
+  at('f1',12.7,()=>say(F,'Welcome! The wedding is at sunset, and the royal shield keeps HICCUPING!',2.8)); at('f2',15.4,()=>{ Sn.mode='sniff'; say(Sn,'Is that... PIE Snarlf smells?',1.6); });
+  // 17-23: the princess at the gazebo, then the Prince and his pebbles
+  if(t>=17&&t<23){ put(R,77.2,72.5,-PI2); put(V,80.4,72.5,PI2); put(Sn,76.6,70.4,-PI2); Sn.mode='idle'; put(K.prince,58.5,22.5,0.25); }
+  at('v1',17.4,()=>say(V,'I am NOT marrying a man who gives his pebbles names.',2.8)); at('p1',20.4,()=>say(K.prince,'This pebble is called Gerald. He is beige.',2.5));
+  // 23-30: Dot-9 in the Wardrobe, then the disguises
+  if(t>=23&&t<30){ put(R,44.4,50.6,Math.PI*0.75); put(V,41.2,51.4,Math.PI*1.25); put(Dt,42.7,48.6,0); put(Sn,45.8,48.4,PI2*1.2); }
+  at('d1',23.4,()=>{ Dt.mode='scan'; say(Dt,'BEEP. Space trucker. Parking tickets: forty-one.',2.8); });
+  at('d2',26.3,()=>{ Dt.mode='idle'; burst(42-0.5,G+1,50-0.5,new THREE.Color(1,0.6,0.9),24); sfx('buy'); K.vesD=true; vpRedress(V,VP_LOOK.vesD); vpDot9Disguise(Dt,true); });
+  at('d3',26.8,()=>say(Dt,'I am a flowerpot. I have never felt so undercover.',2.8));
+  // 30-37: Palace Security: past the Prince's droids in the Service Corridor
+  if(t>=30&&t<37){ K.done.c2_shield=true; const W=[[30,15.5,57.5],[30.8,12.6,58],[32.2,12.6,66.6],[32.8,10,67],[34.2,10,67],[34.8,12.6,67.4],[36,12.6,74.6],[37,10,75]]; let a=W[0], b=W[0];
+    for(let i=0;i<W.length-1;i++)if(t>=W[i][0]){ a=W[i]; b=W[i+1]; } walk(R,a[1],a[2],b[1],b[2],a[0],b[0]); V.g.visible=Dt.g.visible=Sn.g.visible=false; } else K.done.c2_shield=false;
+  at('c1',30.3,()=>wfNarr('Palace Security: the Prince\'s droids see everything... almost.')); at('c1x',34.4,()=>wfNarr(''));
+  // 37-45: the hangar and Commandant Sulk's hologram
+  if(t>=37&&t<45){ put(R,23.2,106.6,Math.atan2(-(20.5-23.2),-(108.5-106.6))); }
+  at('h0',37.4,()=>{ const [x,z]=VPC.proj, H=K.holo=vpSulk(K.root,true); H.g.position.set(x,G+1,z); H.g.scale.setScalar(1.25); H.g.rotation.y=Math.atan2(-(23.2-x),-(106.6-z)); H.nm='Sulk'; H.mode='point'; K.speak.push(H); burst(x-0.5,G+1.5,z-0.5,new THREE.Color(0.4,0.85,1),20); snd(()=>tone('sawtooth',90,180,0.6,0.08)); });
+  at('h1',38,()=>say(K.holo,'*HUFF*... Agent Teacup! Report!',2.6)); at('h2',40.7,()=>say(R,'Uh... Teacup here. Everything\'s great.',1.9));
+  at('h3',42.6,()=>{ K.holo.mode='angry'; say(K.holo,'You are NOT Agent Teacup! ATTACK! ATTACK NOW!',2.2); });
+  at('h4',44.9,()=>{ const H=K.holo; if(!H)return; const i=K.speak.indexOf(H); if(i>=0)K.speak.splice(i,1); K.root.remove(H.g); odFree(H.g); K.holo=null; });
+  // 45-53: the attack: everybody runs for the Roamer through the laser fire
+  at('a0',45,()=>{ vpAttackStart(K); V.g.visible=Dt.g.visible=Sn.g.visible=true; });
+  if(t>=45&&t<53){ walk(R,33,108,64.4,99.6,45.4,51.6); walk(V,33,110,63.2,100.2,45.7,52.2); walk(Dt,33,106.5,65.8,100.4,46,52.4); walk(Sn,33,111.5,62.4,101,46.2,52.6);
+    S.fire=(S.fire||0)-dt; if(S.fire<=0&&t<51.5){ S.fire=0.42; const p=R.g.position, a=Math.random()*6.28, d=2.2+Math.random()*3; const ring=new THREE.Mesh(new THREE.RingGeometry(1.1,1.5,20),new THREE.MeshBasicMaterial({color:0xff3a2a,transparent:true,opacity:0.8,side:THREE.DoubleSide,depthWrite:false})); ring.material.userData.own=true; ring.rotation.x=-PI2; const x=p.x+3+Math.cos(a)*d, z=p.z+Math.sin(a)*d; ring.position.set(x,G+0.06,z); K.root.add(ring); K.atk.shots.push({x,z,t:0.9,ring}); } }
+  at('a1',46,()=>say(V,'Nobody is allowed to call this a rescue!',2.4)); at('a2',49,()=>say(Sn,'Snarlf has the snacks! RUN!',2));
+  // 53-60: the Roamer takes off and punches out through the shield
+  if(t>=53){ R.g.visible=V.g.visible=Dt.g.visible=Sn.g.visible=false; const u=Math.max(0,t-53.6); K.rv.position.set(VPC.rv[0],G+0.38+u*u*2.4,VPC.rv[1]+u*u*1.4); K.rv.rotation.x=-Math.min(0.5,u*0.18); srRoamerTick(K.rv,dt,1); if(t>55.5&&t<56.4){ K.dome.visible=true; K.dome.material.opacity=0.35+Math.random()*0.2; } }
+  at('t0',53.6,()=>snd(()=>{ noise(120,2.2,0.16,'lowpass'); tone('sawtooth',60,200,2,0.06); }));
+  at('ti',56.4,()=>{ K.dome.material.opacity=0.08; rkTitle('<div style="color:#ffb040">STAR ROAMER</div><div style="font-size:.4em;letter-spacing:.2em">CHAPTER 2 · THE PRINCESS AND THE SHIELD</div>',true); });
+  // animate the cast: legs swing while they move
+  for(const P of [R,V,F,K.prince]){ const p=P.g.position, q=S.last.get(P), sp=q?Math.hypot(p.x-q[0],p.z-q[1])/Math.max(dt,1e-3):0; S.last.set(P,[p.x,p.z]); animRig(P.R,dt,sp>0.3?Math.min(6,sp):0); }
+  { const p=Sn.g.position, q=S.last.get(Sn), mv=q&&Math.hypot(p.x-q[0],p.z-q[1])>dt*0.3; S.last.set(Sn,[p.x,p.z]); srSnarlfPose(Sn,dt,!!mv); }
+  { const p=Dt.g.position, q=S.last.get(Dt), mv=q&&Math.hypot(p.x-q[0],p.z-q[1])>dt*0.3; S.last.set(Dt,[p.x,p.z]); vpDot9Tick(Dt,dt,!!mv); }
+  for(const k in K.guards)animRig(K.guards[k].R,dt,0);
+  return {ix:0,iz:0}; }
+function vpDemoCam(dt){ const S=vpFilm, K=vpK; if(!S||!K)return; const t=S.t, G=VPC.G, V=(x,y,z)=>new THREE.Vector3(x,y,z), rv=K.rv.position, rx=S.rex.g.position; let p, l; camera.fov=62;
+  if(t<6){ const a=0.35+t*0.07; p=V(64+Math.sin(a)*78,G+40,66+Math.cos(a)*78); l=V(64,G+2,60); }
+  else if(t<11){ p=V(64.5,G+3.2,87); l=V(rv.x,rv.y+2,rv.z); }
+  else if(t<17){ p=V(59,G+2.3,92.6); l=V(64,G+1.5,97.4); }
+  else if(t<20.3){ p=V(78.8,G+2.1,77.4); l=V(78.8,G+1.6,72.2); }
+  else if(t<23){ p=V(60.2,G+2.1,26.8); l=V(58.5,G+1.8,22.5); }
+  else if(t<30){ p=V(43,G+2.3,55.6); l=V(42.8,G+1.2,49.4); }
+  else if(t<37){ p=V(15.5,G+4.1,rx.z-6.5); l=V(14.5,G+0.6,rx.z+4); }
+  else if(t<45){ p=V(25.8,G+2.2,112); l=V(21.6,G+2.2,107.6); }
+  else if(t<53){ p=V(rx.x+9,G+3.4,rx.z-6.5); l=V(rx.x-2,G+1.2,rx.z+1.5); }
+  else { p=V(46,G+2.5,92); l=V(rv.x,rv.y+3,rv.z); }
+  camera.position.copy(p); camera.lookAt(l); camera.updateProjectionMatrix(); model.visible=false; fpHolder.visible=false; }
+function vpLerp(a,b,u){ return a+(b-a)*Math.max(0,Math.min(1,u)); }
 // ================= PETS =================
 // Make a cat or a dog at the Pet Shop and it follows you everywhere, through portals too (one at a time). Tap it to say Sit,
 // again for Stay, again to call it back. It guards you from monsters (dogs bite harder than cats) and can get hurt: out of
