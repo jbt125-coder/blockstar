@@ -482,6 +482,10 @@ makeTile('portal_western',202,(x,y,r)=>{ const sky=y<10?[250-y*6,150+y*4,90+y*3]
 { const furrow=(base,dk,r,x,y)=>{ let c=y%4<2?nz(base,r,.1):nz(dk,r,.1); if(r()<.05)c=mul(c,0.8); return c; };
   makeTile('farm_dry',111,(x,y,r)=>furrow([128,90,58],[100,68,44],r,x,y)); makeTile('farm_wet',112,(x,y,r)=>furrow([84,56,36],[64,42,28],r,x,y));
   makeTile('farm_rich',113,(x,y,r)=>{ const c=furrow([92,66,44],[70,50,34],r,x,y); return r()<.12?[40,30,22]:c; }); makeTile('farm_rich_wet',114,(x,y,r)=>{ const c=furrow([62,44,30],[46,32,22],r,x,y); return r()<.12?[28,20,14]:c; }); }
+makeTile('sr_wall',203,(x,y,r)=>{ if(y>=10&&y<=11)return nz([230,120,40],r,.05); if(y===12)return nz([120,60,30],r,.05); if(x%5===0)return nz([110,74,44],r,.08); const g=Math.sin(y*0.7+x*2.3)*0.07; return nz([176*(1+g),128*(1+g),84*(1+g)],r,.06); }); // Star Roamer: warm wood paneling with an orange stripe
+makeTile('sr_carpet',204,(x,y,r)=>{ if((x*7+y*13)%11===0)return nz([250,200,90],r,.1); return ((x>>2)+(y>>2))%2?nz([196,96,40],r,.12):nz([168,78,34],r,.12); }); // seventies shag carpet
+makeTile('sr_lino',205,(x,y,r)=>((x>>2)+(y>>2))%2?nz([236,232,216],r,.05):nz([70,140,128],r,.06)); // checkerboard kitchen floor
+makeTile('portal_roamer',206,(x,y,r)=>{ let c=r()<0.05?[255,255,255]:nz([16,10,40],r,.2); if(y>=5&&y<=10&&x>=2&&x<=12)c=y<=6?nz([224,120,40],r,.05):nz([240,232,214],r,.05); if(y===8&&x>=3&&x<=11)c=[240,184,48]; if(y>=5&&y<=6&&x>=3&&x<=5)c=[60,80,120]; if(x>=13&&x<=14&&y>=6&&y<=9)c=nz([120,220,255],r,.1); if(y===11&&(x===4||x===10))c=[20,20,24]; return c; }); // a little RV flying through space
 const CAT={ Plants:{c:'#8fe07a'}, Portal:{c:'#ff7ae8'}, Soil:{c:'#9be07a'}, Igneous:{c:'#ff9d6e'}, Sedimentary:{c:'#f2cf8a'}, Metamorphic:{c:'#c9a5ff'},
   Mineral:{c:'#8fe4ff'}, Building:{c:'#d0d4dc'}, Fluid:{c:'#7fb6ff'} };
 const B=[null]; const ID={};
@@ -626,6 +630,10 @@ addBlock('barnwood','Weathered Boards','Building','Old wooden boards, dried by t
 addBlock('redboard','Barn-Red Boards','Building','Painted red boards. Barns were often painted red because red paint made from rust (iron oxide) was cheap and protected the wood.',{t:'redboard'});
 addBlock('adobe','Adobe','Building','Adobe bricks are made of mud and straw dried in the sun. Thick adobe walls stay cool in the day and warm at night.',{t:'adobe'});
 addBlock('portal_western','Western World Portal','Portal','A doorway to Silver Creek, a frontier town with a train station, a saloon and horses to ride. Fun fact: a cowboy hat\'s wide brim was made to keep off sun and rain, and some cowboys used it to scoop water for their horses!',{t:'portal_western'},{portal:'western'});
+addBlock('srwall','Wood Paneling','Building','The cozy walls of the Star Roamer. Real wood paneling was a favorite in 1970s motor homes, because it was light and cheap.',{t:'sr_wall'},{hidden:true,hull:true});
+addBlock('srcarpet','Shag Carpet','Building','Orange shag carpet, very fashionable in the 1970s. On a real spacecraft loose fibers would float into the air filters!',{top:'sr_carpet',side:'sr_wall',bottom:'sj_ceil'},{hidden:true,hull:true});
+addBlock('srlino','Checkerboard Floor','Building','The Star Roamer\'s kitchen floor. Linoleum is made from linseed oil (from flax seeds), cork dust and wood flour.',{top:'sr_lino',side:'sr_wall',bottom:'sj_ceil'},{hidden:true,hull:true});
+addBlock('portal_roamer','Star Roamer Portal','Portal','A doorway aboard the Star Roamer, a flying RV with a kitchen, a bathroom, a reactor and a very hungry co-pilot (made up). Real fact: astronauts on the International Space Station eat tortillas instead of bread, because bread crumbs float away and get into the equipment.',{t:'portal_roamer'},{portal:'roamer'});
 const isFlam=id=>id&&B[id].flammable;
 
 B.forEach(b=>{ if(!b)return; const id=b.side; const d=actx.getImageData((id%COLS)*T,Math.floor(id/COLS)*T,T,T).data;
@@ -980,7 +988,7 @@ function applySnapshot(s){
   if(Array.isArray(s.apples)) for(const a of s.apples){ if(!Array.isArray(a.c))continue; const tr={x:a.x,ty:a.ty,z:a.z,cand:a.c,grow:+a.g||30,slots:[]}; appleTrees.push(tr);
     for(const [c,st,t] of (a.s||[])) if(tr.cand[c]) addFruit(tr,c,st,t); }
   setFly(!!s.fly,false);
-  applyMode(); edgeOpen=mode==='survival'; unstick(pl); edgeOpen=false; rebuildAll(); refreshPortals(); buildCityLife(); buildInteriorLife(); if(place==='ranch'){ buildRanchLife(s.ranch); dressHero(); } if(place==='drag')buildDragLife(s.drag); if(place==='mansion')buildMansionLife(s.mansion); if(place==='odyssey')buildOdyLife(); if(place==='matrix')buildMxLife(); if(place==='la')buildBrLife(); if(place==='elf')buildElfLife(); if(place==='viking')buildWfLife(); if(place==='verona')buildRjLife(); if(place==='hawaii')buildHwLife(); if(place==='hawaii2')buildHw2Life(); if(place==='wayfinder')buildSjLife(); if(place==='aurelia')buildAuLife(); if(place==='vanthara')buildVnLife(); if(place==='heart')buildHrLife(); if(place==='western')buildWwLife(); if(place==='philly')buildRkLife(); if(place==='petshop')buildPetShopLife(); petsWorldEnter(); fishLoadList(s.fish);
+  applyMode(); edgeOpen=mode==='survival'; unstick(pl); edgeOpen=false; rebuildAll(); refreshPortals(); buildCityLife(); buildInteriorLife(); if(place==='ranch'){ buildRanchLife(s.ranch); dressHero(); } if(place==='drag')buildDragLife(s.drag); if(place==='mansion')buildMansionLife(s.mansion); if(place==='odyssey')buildOdyLife(); if(place==='matrix')buildMxLife(); if(place==='la')buildBrLife(); if(place==='elf')buildElfLife(); if(place==='viking')buildWfLife(); if(place==='verona')buildRjLife(); if(place==='hawaii')buildHwLife(); if(place==='hawaii2')buildHw2Life(); if(place==='wayfinder')buildSjLife(); if(place==='aurelia')buildAuLife(); if(place==='vanthara')buildVnLife(); if(place==='heart')buildHrLife(); if(place==='western')buildWwLife(); if(place==='roamer')buildSrLife(); if(place==='philly')buildRkLife(); if(place==='petshop')buildPetShopLife(); petsWorldEnter(); fishLoadList(s.fish);
   select(sel,false); refreshWeapon(); updateHUD(); updateWebHUD();
   $('bCam').textContent=camMode===1?'👁 1st':'👁 3rd'; $('bCam').classList.toggle('on',camMode===3);
 }
@@ -1719,6 +1727,7 @@ function doBreak(){
   if(sjK&&sjK.sim&&!demo){ toast('🎭 This is a Reality Theater program. Simulated blocks are force fields: they can\'t be broken.'); return; }
   if(hrK&&!demo&&curPlace()==='heart'){ toast('💠 The Heart was built to last forever. Nothing here can be broken.'); return; }
   if(wwK&&!demo&&curPlace()==='western'){ toast('🤠 Silver Creek\'s buildings belong to the townsfolk, so you can\'t break them.'); return; }
+  if(B[target.b].hull&&curPlace()==='roamer'){ toast('🚐 That\'s part of the Star Roamer. Rex would rather you didn\'t poke holes in his RV. It\'s in SPACE.'); return; }
   if(B[target.b].hull){ toast('🛡️ That\'s part of the Wayfinder. Starship plating is far too tough to break.'); return; }
   if(target.b===ID.pframe){ removeGateway(target.x,target.y,target.z); burst(target.x,target.y,target.z,B[ID.pframe].avg); return; }
   weedSync(); for(const w of weeds.slice())if(w.y===target.y+1&&Math.floor(w.x)===target.x&&Math.floor(w.z)===target.z){ weeds.splice(weeds.indexOf(w),1); weedDirty=true; } // seaweed growing on top goes with it
@@ -1737,6 +1746,7 @@ function placeAction(){
   if(drive||riding())return;
   if(sjK&&sjK.sim&&!demo&&!aimNPC){ if(target)toast('🎭 You can\'t build inside a Reality Theater program.'); return; }
   if(hrK&&!demo&&curPlace()==='heart'&&!aimNPC){ if(target)toast('💠 You can\'t build in the Heart of the Network.'); return; }
+  if(srK&&!demo&&curPlace()==='roamer'&&!aimNPC&&!(B[sel]&&B[sel].portal)){ if(target)toast('🚐 The Roamer is full of furniture already. You can only place portal blocks aboard.'); return; }
   if(wwK&&!demo&&curPlace()==='western'&&!aimNPC&&!(B[sel]&&B[sel].portal)){ if(target)toast('🤠 You can only place portal blocks in Silver Creek.'); return; }
   if(aimFruit){ pickFruit(aimFruit); return; }
   if(aimNPC){ openShop(); return; }
@@ -1957,6 +1967,7 @@ function toggleFly(){
   if(curPlace()==='western'&&!fly&&wwK&&!wwK.done.ch1){ toast('🤠 No flying in Silver Creek yet! Finish Chapter 1 first. (Try a horse!)'); return; }
   if(wwK&&wwK.ride&&!fly){ toast('🐴 Get off your horse first.'); return; }
   if(curPlace()==='heart'&&!fly&&hrK&&!hrK.done.ch9){ toast('💠 No flying in the Heart until the mission is done: its gravity bubble would throw you out into space!'); return; }
+  if(curPlace()==='roamer'&&!fly){ toast('🚐 No flying inside the Star Roamer: there\'s barely room to stand up. Take the wheel in the cockpit instead!'); return; }
   if(curPlace()==='wayfinder'&&!fly){ toast('🚀 No flying aboard the Wayfinder: the artificial gravity is set to exactly 1 g.'); return; }
   if(!fly&&webbed>=WEB_FALL&&overWorld()){ toast('🕸️ Too much web to fly! Land in water to wash it off.'); return; }
   if(fly&&outsideDist()>0){ toast('You can\'t land out here. Fly back over the world first!'); return; } setFly(!fly,true); }
@@ -1964,7 +1975,7 @@ const OUT_MAX=70;
 function outsideDist(){ const ox=Math.max(0,-pl.p[0],pl.p[0]-W), oz=Math.max(0,-pl.p[2],pl.p[2]-D); return Math.hypot(ox,oz); }
 let viewF=-1;
 function updateViewRange(dt){ // fog thins out as you fly away so the whole landscape stays visible
-  if(curPlace()==='drag'||curPlace()==='mansion'||curPlace()==='odyssey'||curPlace()==='matrix'||curPlace()==='la'||curPlace()==='elf'||curPlace()==='viking'||curPlace()==='verona'||curPlace()==='hawaii'||curPlace()==='hawaii2'||curPlace()==='wayfinder'||curPlace()==='aurelia'||curPlace()==='vanthara'||curPlace()==='heart'||curPlace()==='western'||curPlace()==='petshop'){ viewF=0; return; }
+  if(curPlace()==='drag'||curPlace()==='mansion'||curPlace()==='odyssey'||curPlace()==='matrix'||curPlace()==='la'||curPlace()==='elf'||curPlace()==='viking'||curPlace()==='verona'||curPlace()==='hawaii'||curPlace()==='hawaii2'||curPlace()==='wayfinder'||curPlace()==='aurelia'||curPlace()==='vanthara'||curPlace()==='heart'||curPlace()==='western'||curPlace()==='roamer'||curPlace()==='petshop'){ viewF=0; return; }
   const want=Math.min(1,outsideDist()/12); const f=viewF<0?want:viewF+(want-viewF)*Math.min(1,dt*2);
   if(Math.abs(f-viewF)<0.001)return; viewF=f;
   const big=curPlace()==='ranch'?2:1; scene.fog.near=40*big+f*130; scene.fog.far=90*big+f*260; camera.far=big>1?600:200+f*220; camera.updateProjectionMatrix(); }
@@ -2122,6 +2133,7 @@ function openNewGame(fromTitle){
     '<div class="item"><div class="ic">🏛️</div><div class="tx"><b>Space Journey: Vanthara</b><div class="fx">'+PLACES.vanthara.blurb+(vnOpen()?' Your Survival world stays safe.':' 🔒 Beam down to it in Chapter 7 of Space Journey to unlock it.')+'</div></div><button class="ibtn" data-newcity="vanthara">'+(vnOpen()?'Start':'🔒 Locked')+'</button></div>'+
     '<div class="item"><div class="ic">💠</div><div class="tx"><b>Space Journey: The Heart</b><div class="fx">'+PLACES.heart.blurb+(hrOpen()?' Your Survival world stays safe.':' 🔒 Beam into it in Chapter 9 of Space Journey to unlock it.')+'</div></div><button class="ibtn" data-newcity="heart">'+(hrOpen()?'Start':'🔒 Locked')+'</button></div>'+
     '<div class="item"><div class="ic">🤠</div><div class="tx"><b>Western World: Silver Creek</b><div class="fx">'+PLACES.western.blurb+' Your Survival world stays safe.</div></div><button class="ibtn" data-newcity="western">Start</button></div>'+
+    '<div class="item"><div class="ic">🚐</div><div class="tx"><b>Star Roamer: A Space Comedy</b><div class="fx">'+PLACES.roamer.blurb+' Your Survival world stays safe.</div></div><button class="ibtn" data-newcity="roamer">Start</button></div>'+
     '<div class="item"><div class="ic">🦃</div><div class="tx"><b>Thanksgiving Mansion</b><div class="fx">'+PLACES.mansion.blurb+' Your Survival world stays safe.</div></div><button class="ibtn" data-newcity="mansion">Start</button></div>'+
     '<div class="item"><div class="ic">🏁</div><div class="tx"><b>Car World</b><div class="fx">'+PLACES.drag.blurb+' Your Survival world stays safe.</div></div><button class="ibtn" data-newcity="drag">Start</button></div>'+
     '<div class="row"><button class="mbtn gold" id="nSave">💾 Save current game first</button><button class="mbtn gray" id="nBack">Back</button></div>';
@@ -2131,12 +2143,12 @@ function openNewGame(fromTitle){
     closeMenu(); startSurvival(); toast('🌍 Fresh world!'); }));
   $('mbox').querySelectorAll('[data-newcity]').forEach(b=>onClick(b,()=>{ const k=b.dataset.newcity; if(k==='aurelia'&&!auOpen()){ toast('🔒 Aurelia-9 is waiting to be discovered! Beam down to it in Chapter 2 of Space Journey to unlock it.'); return; } if(k==='vanthara'&&!vnOpen()){ toast('🔒 Vanthara is a lost world! Beam down to it in Chapter 7 of Space Journey to unlock it.'); return; } if(k==='heart'&&!hrOpen()){ toast('🔒 The Heart of the Network is far away! Beam into it in Chapter 9 of Space Journey to unlock it.'); return; } if(k==='hawaii2'&&!hwSecretOpen()){ toast('🔒 The Hidden Coast is a secret! Pass Kai\'s surf challenge in Magnus PI: Hawaii to unlock it.'); return; } // a new city game; your Survival world is kept
     if(citySaved(k)&&!confirm('Start a new game in '+PLACES[k].name+'? Your saved '+PLACES[k].name+' will be rebuilt from scratch. Your Survival world stays safe.'))return;
-    if(k==='wayfinder')sjFresh(); goCity(k,true); }));
+    if(k==='wayfinder')sjFresh(); if(k==='roamer')try{ localStorage.removeItem('blockstar_roamer'); }catch(e){} goCity(k,true); }));
   tap($('nSave'),()=>openSaves(mode)); tap($('nBack'),()=>{ if(titleOn){ $('modal').style.display='none'; } else openMenu(); });
 }
 
 // ================= GAME MODES =================
-function clearEntities(){ if(titleOn)hideTitle(); clearRanchLife(); clearDragLife(); clearMansionLife(); clearOdyLife(); odStage=null; clearMxLife(); clearBrLife(); clearElfLife(); clearWfLife(); clearRjLife(); clearHwLife(); clearHw2Life(); clearSjLife(); clearAuLife(); clearVnLife(); clearHrLife(); clearWwLife(); clearRkLife(); clearPetShopLife(); petsClear(); fishClear(); if(drive&&freeVehicles.includes(drive))exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); clearApples(); for(const m of mobs.slice())removeMob(m); for(const c of drops)scene.remove(c.m); drops.length=0;
+function clearEntities(){ if(titleOn)hideTitle(); clearRanchLife(); clearDragLife(); clearMansionLife(); clearOdyLife(); odStage=null; clearMxLife(); clearBrLife(); clearElfLife(); clearWfLife(); clearRjLife(); clearHwLife(); clearHw2Life(); clearSjLife(); clearAuLife(); clearVnLife(); clearHrLife(); clearWwLife(); clearSrLife(); clearRkLife(); clearPetShopLife(); petsClear(); fishClear(); if(drive&&freeVehicles.includes(drive))exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); clearApples(); for(const m of mobs.slice())removeMob(m); for(const c of drops)scene.remove(c.m); drops.length=0;
   for(const sh of shots.slice())freeShot(sh); if(boom){ scene.remove(boom.mesh); boom=null; refreshHeld(); } }
 function applyMode(){ merchant.g.visible=place==='survival'; flintPlace(); $('coins').style.display=''; scene.background.setHex(SKY); scene.fog.color.setHex(SKY); for(const c of clouds)c.visible=true;
   lastOffer=Math.floor(coins/5); lastCoins=-1; updateHUD(); refreshArrowBtn();
@@ -2657,7 +2669,7 @@ function autoSing(beat){ if(Math.floor(beat/16)%4===3)return 0;
 // Line up scenes, pick a song and the game plays itself (great for recording a video). A scene is: what the hero does,
 // the time of day, the weather, the land, the camera, how many seconds it lasts and an optional caption.
 const DEMO_KEY='blockstar_demo';
-const DM_ACT={showcase:'🕺 Show off my character',explore:'🚶 Explore',build:'🏠 Build a house',wonder:'🏛️ Build a wonder',chop:'🪓 Chop down trees',city:'🏙️ City life',fight:'⚔️ Fight monsters',concert:'🎤 Night club concert',stadium:'🏟️ Outdoor concert (giant band)',fire:'🔥 Fire concert (burn a giant statue)',ride:'🐴 Horse ride (mountain ranch)',drag:'🏁 Drag race (Car World)',thanks:'🦃 Thanksgiving dinner (mansion)',petshop:'🐾 Pet shop: make a pet',petranch:'🐶 A day at the ranch with your dog',od1:'🏛️ Odyssey 1: The Fall of Troy',od2:'🏛️ Odyssey 2: The Great Voyage',od3:'🏛️ Odyssey 3: The Land of the Cyclops',od4:'🏛️ Odyssey 4: Circe and the Pigs',od5:'🏛️ Odyssey 5: The Sirens',od6:'🏛️ Odyssey 6: The Underworld',od7:'🏛️ Odyssey 7: Scylla and Charybdis',od8:'🏛️ Odyssey 8: The Island of the Sun God',od9:'🏛️ Odyssey 9: Calypso\'s Island',od10:'🏛️ Odyssey 10: The Return to Ithaca',mx1:'💊 Matrix 1: Follow the White Rabbit',mx2:'💊 Matrix 2: The Agents',mx3:'💊 Matrix 3: The Red Pill',mx4:'💊 Matrix 4: The Real World',mx5:'💊 Matrix 5: Training',mx6:'💊 Matrix 6: The Oracle',mx7:'💊 Matrix 7: The Trap',mx8:'💊 Matrix 8: The Rescue',mx9:'💊 Matrix 9: The One',mx10:'💊 Matrix 10: Free Your Mind',rk1:"🥊 Rocky 1: Rocky's Neighborhood",rk2:'🥊 Rocky 2: Adrian and Butkus',rk3:"🥊 Rocky 3: Mickey's Gym",rk4:'🥊 Rocky 4: The Ice Rink',rk5:"🥊 Rocky 5: The Champion's Challenge",rk6:'🥊 Rocky 6: The Meat Locker',rk7:'🥊 Rocky 7: The Training Montage',rk8:'🥊 Rocky 8: The Museum Steps',rk9:'🥊 Rocky 9: Fight Night',rk10:'🥊 Rocky 10: The Last Round',br1:'🌃 Blade Runner 1: The Eye of the Future',br2:'🌃 Blade Runner 2: The Blade Runner Returns',br3:'🌃 Blade Runner 3: The Tyrell Corporation',br4:'🌃 Blade Runner 4: The Hunt Through the City',br5:'🌃 Blade Runner 5: The Artificial Human',br6:'🌃 Blade Runner 6: The Strange World of J.F. Sebastian',br7:'🌃 Blade Runner 7: The Creator and His Creation',br8:'🌃 Blade Runner 8: The Final Hunt at the Bradbury',br9:'🌃 Blade Runner 9: The Rooftop and the Last Moments',br10:'🌃 Blade Runner 10: The Final Escape',el1:'🎄 Elf 1: The North Pole and the Mysterious Baby',el2:'🎄 Elf 2: Buddy Discovers the Truth',el3:'🎄 Elf 3: The Journey to New York',el4:'🎄 Elf 4: The Department Store',el5:'🎄 Elf 5: The Christmas Spaghetti',el6:'🎄 Elf 6: The Snowball Fight',el7:'🎄 Elf 7: The Mail Room and the Fake Santa',el8:'🎄 Elf 8: The Family Trouble',el9:"🎄 Elf 9: Santa's Sleigh Crashes",el10:'🎄 Elf 10: The Great Christmas Flight',wf1:'🛡️ Beowulf 1: The Kingdom of the Vikings',wf2:'🛡️ Beowulf 2: Grendel Attacks the Mead Hall',wf3:'🛡️ Beowulf 3: Beowulf Arrives',wf4:'🛡️ Beowulf 4: The Night of the Monster',wf5:'🛡️ Beowulf 5: The Defeat of Grendel',wf6:"🛡️ Beowulf 6: The Revenge of Grendel's Mother",wf7:'🛡️ Beowulf 7: The Underwater Monster Lair',wf8:'🛡️ Beowulf 8: The Return of the Hero',wf9:'🛡️ Beowulf 9: The Dragon Awakens',wf10:'🛡️ Beowulf 10: The Last Battle of Beowulf',rj1:'🌹 Romeo and Juliet 1: The City of Verona',rj2:'🌹 Romeo and Juliet 2: The Masked Ball',rj3:'🌹 Romeo and Juliet 3: The Balcony Scene',rj4:'🌹 Romeo and Juliet 4: The Secret Wedding',rj5:'🌹 Romeo and Juliet 5: The Street Fight',rj6:'🌹 Romeo and Juliet 6: The Night of Separation',rj7:'🌹 Romeo and Juliet 7: The Dangerous Plan',rj8:'🌹 Romeo and Juliet 8: The False Death',rj9:'🌹 Romeo and Juliet 9: The Tomb of the Capulets',rj10:'🌹 Romeo and Juliet 10: The End of the Feud',hw1:'🌺 Magnus PI 1: Arrival at the Palm Royale',hw2:'🌺 Magnus PI 2: The Chess Championship',hw3:'🌺 Magnus PI 3: The Murder at the Chess Tournament',hw4:'🌺 Magnus PI 4: The Surfing Detective',hw5:'🌺 Magnus PI 5: The Helicopter and the Volcano',hw6:'🌺 Magnus PI 6: The SunBlocka Show',hw7:'🌺 Magnus PI 7: The Secret of the Marina',hw8:'🌺 Magnus PI 8: Everyone Has a Secret',hw9:'🌺 Magnus PI 9: The Final Deduction',hw10:'🌺 Magnus PI 10: The Champion of Hawaii',fly:'🪽 Fly over the world',shortmow:'🚜 Short: Mower vs. Everything',cubemovies:'🧊 Short: One Cube. Nine Movies.',liberty:'🗽 Liberty Blockbuster (build it, fly it, blow it up)',tajmahal:'🕌 Timeline Tragedy: Taj Mahal (Void Reaper)',earthdec:'🌍 The Void Reaper: Earth Declared',kaiju1:'🦖 Kaiju Protocol 1: Tokyo Under Attack',side:'🔭 Rock layers (side view)',flint:'🧔 Visit Flint\'s shop'};
+const DM_ACT={sr1:'🚐 Star Roamer 1: A Very Long Ship',showcase:'🕺 Show off my character',explore:'🚶 Explore',build:'🏠 Build a house',wonder:'🏛️ Build a wonder',chop:'🪓 Chop down trees',city:'🏙️ City life',fight:'⚔️ Fight monsters',concert:'🎤 Night club concert',stadium:'🏟️ Outdoor concert (giant band)',fire:'🔥 Fire concert (burn a giant statue)',ride:'🐴 Horse ride (mountain ranch)',drag:'🏁 Drag race (Car World)',thanks:'🦃 Thanksgiving dinner (mansion)',petshop:'🐾 Pet shop: make a pet',petranch:'🐶 A day at the ranch with your dog',od1:'🏛️ Odyssey 1: The Fall of Troy',od2:'🏛️ Odyssey 2: The Great Voyage',od3:'🏛️ Odyssey 3: The Land of the Cyclops',od4:'🏛️ Odyssey 4: Circe and the Pigs',od5:'🏛️ Odyssey 5: The Sirens',od6:'🏛️ Odyssey 6: The Underworld',od7:'🏛️ Odyssey 7: Scylla and Charybdis',od8:'🏛️ Odyssey 8: The Island of the Sun God',od9:'🏛️ Odyssey 9: Calypso\'s Island',od10:'🏛️ Odyssey 10: The Return to Ithaca',mx1:'💊 Matrix 1: Follow the White Rabbit',mx2:'💊 Matrix 2: The Agents',mx3:'💊 Matrix 3: The Red Pill',mx4:'💊 Matrix 4: The Real World',mx5:'💊 Matrix 5: Training',mx6:'💊 Matrix 6: The Oracle',mx7:'💊 Matrix 7: The Trap',mx8:'💊 Matrix 8: The Rescue',mx9:'💊 Matrix 9: The One',mx10:'💊 Matrix 10: Free Your Mind',rk1:"🥊 Rocky 1: Rocky's Neighborhood",rk2:'🥊 Rocky 2: Adrian and Butkus',rk3:"🥊 Rocky 3: Mickey's Gym",rk4:'🥊 Rocky 4: The Ice Rink',rk5:"🥊 Rocky 5: The Champion's Challenge",rk6:'🥊 Rocky 6: The Meat Locker',rk7:'🥊 Rocky 7: The Training Montage',rk8:'🥊 Rocky 8: The Museum Steps',rk9:'🥊 Rocky 9: Fight Night',rk10:'🥊 Rocky 10: The Last Round',br1:'🌃 Blade Runner 1: The Eye of the Future',br2:'🌃 Blade Runner 2: The Blade Runner Returns',br3:'🌃 Blade Runner 3: The Tyrell Corporation',br4:'🌃 Blade Runner 4: The Hunt Through the City',br5:'🌃 Blade Runner 5: The Artificial Human',br6:'🌃 Blade Runner 6: The Strange World of J.F. Sebastian',br7:'🌃 Blade Runner 7: The Creator and His Creation',br8:'🌃 Blade Runner 8: The Final Hunt at the Bradbury',br9:'🌃 Blade Runner 9: The Rooftop and the Last Moments',br10:'🌃 Blade Runner 10: The Final Escape',el1:'🎄 Elf 1: The North Pole and the Mysterious Baby',el2:'🎄 Elf 2: Buddy Discovers the Truth',el3:'🎄 Elf 3: The Journey to New York',el4:'🎄 Elf 4: The Department Store',el5:'🎄 Elf 5: The Christmas Spaghetti',el6:'🎄 Elf 6: The Snowball Fight',el7:'🎄 Elf 7: The Mail Room and the Fake Santa',el8:'🎄 Elf 8: The Family Trouble',el9:"🎄 Elf 9: Santa's Sleigh Crashes",el10:'🎄 Elf 10: The Great Christmas Flight',wf1:'🛡️ Beowulf 1: The Kingdom of the Vikings',wf2:'🛡️ Beowulf 2: Grendel Attacks the Mead Hall',wf3:'🛡️ Beowulf 3: Beowulf Arrives',wf4:'🛡️ Beowulf 4: The Night of the Monster',wf5:'🛡️ Beowulf 5: The Defeat of Grendel',wf6:"🛡️ Beowulf 6: The Revenge of Grendel's Mother",wf7:'🛡️ Beowulf 7: The Underwater Monster Lair',wf8:'🛡️ Beowulf 8: The Return of the Hero',wf9:'🛡️ Beowulf 9: The Dragon Awakens',wf10:'🛡️ Beowulf 10: The Last Battle of Beowulf',rj1:'🌹 Romeo and Juliet 1: The City of Verona',rj2:'🌹 Romeo and Juliet 2: The Masked Ball',rj3:'🌹 Romeo and Juliet 3: The Balcony Scene',rj4:'🌹 Romeo and Juliet 4: The Secret Wedding',rj5:'🌹 Romeo and Juliet 5: The Street Fight',rj6:'🌹 Romeo and Juliet 6: The Night of Separation',rj7:'🌹 Romeo and Juliet 7: The Dangerous Plan',rj8:'🌹 Romeo and Juliet 8: The False Death',rj9:'🌹 Romeo and Juliet 9: The Tomb of the Capulets',rj10:'🌹 Romeo and Juliet 10: The End of the Feud',hw1:'🌺 Magnus PI 1: Arrival at the Palm Royale',hw2:'🌺 Magnus PI 2: The Chess Championship',hw3:'🌺 Magnus PI 3: The Murder at the Chess Tournament',hw4:'🌺 Magnus PI 4: The Surfing Detective',hw5:'🌺 Magnus PI 5: The Helicopter and the Volcano',hw6:'🌺 Magnus PI 6: The SunBlocka Show',hw7:'🌺 Magnus PI 7: The Secret of the Marina',hw8:'🌺 Magnus PI 8: Everyone Has a Secret',hw9:'🌺 Magnus PI 9: The Final Deduction',hw10:'🌺 Magnus PI 10: The Champion of Hawaii',fly:'🪽 Fly over the world',shortmow:'🚜 Short: Mower vs. Everything',cubemovies:'🧊 Short: One Cube. Nine Movies.',liberty:'🗽 Liberty Blockbuster (build it, fly it, blow it up)',tajmahal:'🕌 Timeline Tragedy: Taj Mahal (Void Reaper)',earthdec:'🌍 The Void Reaper: Earth Declared',kaiju1:'🦖 Kaiju Protocol 1: Tokyo Under Attack',side:'🔭 Rock layers (side view)',flint:'🧔 Visit Flint\'s shop'};
 const DM_TIME={day:'☀️ Day',sunset:'🌅 Sunset',night:'🌙 Night'};
 const DM_WX={clear:'Clear',rain:'🌧️ Rain',snow:'❄️ Snow'};
 const DM_LAND={normal:'🌳 Green',snowy:'⛄ Snowy',desert:'🏜️ Desert'};
@@ -2781,9 +2793,9 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
       s.act==='ride'?'<label>Story'+sel(DM_RSTORY,'rstory',i,s.rstory)+'</label><label>Horse'+sel(DM_HORSE,'horse',i,s.horse)+'</label><label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label>':
       s.act==='city'?'<label>City'+sel(Object.assign({},DM_CITY,...CITY_PLACES.map(k=>({[k]:PLACES[k].icon+' '+PLACES[k].name}))),'dcity',i,s.dcity)+'</label><label>Which city'+sel(DM_DSRC,'dsrc',i,s.dsrc)+'</label>':
       (s.act==='wonder'?'<label>Wonder'+sel(DM_WON,'wonder',i,s.wonder)+'</label><label>Monsters'+sel(DM_WMON,'wmon',i,s.wmon)+'</label>':'')+'<label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label><label>Land'+sel(DM_LAND,'land',i,s.land)+'</label>')+
-    (s.act==='stadium'||s.act==='fire'||s.act==='ride'||s.act==='drag'||s.act==='thanks'||isFilm(s)||s.act==='petshop'||s.act==='petranch'||s.act==='liberty'||s.act==='tajmahal'||s.act==='earthdec'||s.act==='kaiju1'?'':'<label>Camera'+sel(DM_CAM,'cam',i,s.cam)+'</label>')+'<label>Color look'+sel(DM_FXS,'fx',i,s.fx)+'</label><label>Seconds<input type="number" min="3" max="300" data-i="'+i+'" data-k="secs" value="'+s.secs+'"></label></div>'+
+    (s.act==='stadium'||s.act==='fire'||s.act==='ride'||s.act==='drag'||s.act==='thanks'||isFilm(s)||s.act==='petshop'||s.act==='petranch'||s.act==='liberty'||s.act==='tajmahal'||s.act==='earthdec'||s.act==='kaiju1'||s.act==='sr1'?'':'<label>Camera'+sel(DM_CAM,'cam',i,s.cam)+'</label>')+'<label>Color look'+sel(DM_FXS,'fx',i,s.fx)+'</label><label>Seconds<input type="number" min="3" max="300" data-i="'+i+'" data-k="secs" value="'+s.secs+'"></label></div>'+
     '<label class="dmCapL">Caption (leave blank for none)<input maxlength="80" data-i="'+i+'" data-k="cap" value="'+esc(s.cap)+'" placeholder="Words that fade in at the bottom"></label></div>'; });
-  h+='<div class="row"><button class="mbtn gray" id="dmAdd">＋ Add a scene</button><button class="mbtn gray" id="dmReset">↺ Example scenes</button></div><div class="row"><button class="mbtn gold" id="dmOdyssey">🏛️ Load the whole Odyssey (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMatrix">💊 Load the whole Matrix (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRocky">🥊 Load the whole Rocky (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBlade">🌃 Load the whole Blade Runner (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmElf">🎄 Load the whole Elf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBeowulf">🛡️ Load the whole Beowulf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRomeo">🌹 Load the whole Romeo and Juliet (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMagnus">🌺 Load the whole Magnus PI (10 chapters)</button></div>';
+  h+='<div class="row"><button class="mbtn gray" id="dmAdd">＋ Add a scene</button><button class="mbtn gray" id="dmReset">↺ Example scenes</button></div><div class="row"><button class="mbtn gold" id="dmOdyssey">🏛️ Load the whole Odyssey (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMatrix">💊 Load the whole Matrix (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRocky">🥊 Load the whole Rocky (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBlade">🌃 Load the whole Blade Runner (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmElf">🎄 Load the whole Elf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBeowulf">🛡️ Load the whole Beowulf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRomeo">🌹 Load the whole Romeo and Juliet (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMagnus">🌺 Load the whole Magnus PI (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRoamer">🚐 Load Star Roamer (Chapter 1)</button></div>';
   h+='<h3>🎵 Song</h3><div class="chips">'+[['none','🔇 No music'],['tune','🎹 Built-in tune'],['mp3','📁 My song file'],['yt','▶️ YouTube link']].map(([k,l])=>'<div class="chip'+(mus.src===k?' on':'')+'" data-src="'+k+'">'+l+'</div>').join('')+'</div>';
   if(mus.src==='tune')h+='<div class="dmRow"><select id="dmTune">'+Object.entries(TUNES).map(([k,t])=>'<option value="'+k+'"'+(k===mus.tune?' selected':'')+'>'+t.name+'</option>').join('')+'</select><button class="ibtn" id="dmPrev">'+(musOnNow?'■ Stop':'▶ Listen')+'</button></div>';
   if(mus.src==='mp3')h+='<div class="dmRow"><button class="ibtn" id="dmPick">📁 Choose a song file</button><span id="dmMp3" class="fx">'+(mp3Name?esc(mp3Name):'No song picked yet')+'</span><button class="ibtn gray" id="dmPrev">'+(musOnNow?'■ Stop':'▶ Listen')+'</button></div><div class="fx">MP3, M4A, WAV or OGG. It stays in this browser, so you only pick it once.</div>';
@@ -2819,6 +2831,7 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
   onClick($('dmElf'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Elf (about 8 minutes)?'))return; loadElf(); redraw(); });
   onClick($('dmBeowulf'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Beowulf (about 8 minutes)?'))return; loadBeowulf(); redraw(); });
   onClick($('dmRomeo'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Romeo and Juliet (about 10 minutes)?'))return; loadRomeo(); redraw(); });
+  onClick($('dmRoamer'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with Star Roamer, Chapter 1 (1 minute)?'))return; dmCfg.scenes=[cleanScene({act:'sr1',time:'night',wx:'clear',land:'normal',cam:'cine',secs:60,cap:''})]; saveDemo(); redraw(); });
   onClick($('dmMagnus'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Magnus PI (about 11 minutes)?'))return; loadMagnus(); redraw(); });
   onClick($('dmBlade'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Blade Runner (about 7 minutes)?'))return; loadBlade(); redraw(); });
   onClick($('dmRocky'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Rocky (about 6½ minutes)?'))return; loadRocky(); redraw(); });
@@ -2892,10 +2905,10 @@ function groundY(x,z){ const s=surfaceAt(Math.floor(x),Math.floor(z)); return s.
 function landSpot(cx,cz,r){ for(let k=0;k<40;k++){ const a=Math.random()*Math.PI*2, d=Math.random()*r, x=Math.floor(cx+Math.cos(a)*d), z=Math.floor(cz+Math.sin(a)*d);
   if(x<3||z<3||x>=W-3||z>=D-3)continue; const s=surfaceAt(x,z); if(s.y<0||s.id===ID.water||s.id===ID.lava||s.id===ID.leaves||!B[s.id].solid)continue; return [x+0.5,s.y+1,z+0.5]; } return [CX+0.5,groundY(CX,CZ+2),CZ+2.5]; }
 function demoSetup(sc){ dirBackClear(); if(isFilm(sc)){ if(musOnNow==='tune'){ tuneStop(); musOnNow=''; demo.tunePaused=true; } } else if(demo.tunePaused){ demo.tunePaused=false; musicPlay(); } // the stories bring their own soundtrack
-  if(drive)exitVehicle(true,true); petsClear(); storyReset(); if(riding())dismount(true); if((demo.cityWorld&&sc.act!=='city')||(demo.ranchWorld&&sc.act!=='ride')||(demo.dragWorld&&sc.act!=='drag')||(demo.mansionWorld&&sc.act!=='thanks')||(demo.odyWorld&&!isOdy(sc))||(demo.mxWorld&&!isMx(sc))||(demo.rkWorld&&!isRk(sc))||(demo.brWorld&&!isBr(sc))||(demo.elWorld&&!isElf(sc))||(demo.wfWorld&&!isWf(sc))||(demo.rjWorld&&!isRj(sc))||(demo.hwWorld&&!isHw(sc))||(demo.petWorld&&sc.act!=='petshop')||(demo.libWorld&&sc.act!=='liberty')||(demo.tjWorld&&sc.act!=='tajmahal')||(demo.edWorld&&sc.act!=='earthdec')||(demo.kpWorld&&sc.act!=='kaiju1'))demoBaseWorld(); dressHero(); setTime(sc.time); setLand(sc.land); setWeather(sc.wx);
+  if(drive)exitVehicle(true,true); petsClear(); storyReset(); if(riding())dismount(true); if((demo.cityWorld&&sc.act!=='city')||(demo.ranchWorld&&sc.act!=='ride')||(demo.dragWorld&&sc.act!=='drag')||(demo.mansionWorld&&sc.act!=='thanks')||(demo.odyWorld&&!isOdy(sc))||(demo.mxWorld&&!isMx(sc))||(demo.rkWorld&&!isRk(sc))||(demo.brWorld&&!isBr(sc))||(demo.elWorld&&!isElf(sc))||(demo.wfWorld&&!isWf(sc))||(demo.rjWorld&&!isRj(sc))||(demo.hwWorld&&!isHw(sc))||(demo.petWorld&&sc.act!=='petshop')||(demo.libWorld&&sc.act!=='liberty')||(demo.tjWorld&&sc.act!=='tajmahal')||(demo.edWorld&&sc.act!=='earthdec')||(demo.kpWorld&&sc.act!=='kaiju1')||(demo.srWorld&&sc.act!=='sr1'))demoBaseWorld(); dressHero(); setTime(sc.time); setLand(sc.land); setWeather(sc.wx);
   for(const m of mobs.slice())removeMob(m); for(const c of drops)scene.remove(c.m); drops.length=0; if(boom){ scene.remove(boom.mesh); boom=null; }
   hp=MAXHP; dead=false; burning=0; clearWeb(false); setFly(false,false); pl.v=[0,0,0]; pl.kb=[0,0,0]; pitch=-0.1;
-  weapon=!isFilm(sc)&&dmCfg.dirWeapon&&dmCfg.dirWeapon!=='fists'&&!isConc(sc)&&!['chop','thanks','shortmow','cubemovies','liberty','tajmahal','earthdec','kaiju1'].includes(sc.act)?DIR_GAME_WP[dmCfg.dirWeapon]:sc.act==='fight'?'diamond':isConc(sc)||sc.act==='chop'||sc.act==='thanks'||sc.act==='shortmow'||sc.act==='cubemovies'||sc.act==='liberty'||sc.act==='tajmahal'||sc.act==='kaiju1'?'fists':demo.was.weapon; refreshWeapon(); camMode=sc.cam==='first'&&sc.act!=='stadium'&&sc.act!=='fire'?1:3;
+  weapon=!isFilm(sc)&&dmCfg.dirWeapon&&dmCfg.dirWeapon!=='fists'&&!isConc(sc)&&!['chop','thanks','shortmow','cubemovies','liberty','tajmahal','earthdec','kaiju1','sr1'].includes(sc.act)?DIR_GAME_WP[dmCfg.dirWeapon]:sc.act==='fight'?'diamond':isConc(sc)||sc.act==='chop'||sc.act==='thanks'||sc.act==='shortmow'||sc.act==='cubemovies'||sc.act==='liberty'||sc.act==='tajmahal'||sc.act==='kaiju1'||sc.act==='sr1'?'fists':demo.was.weapon; refreshWeapon(); camMode=sc.cam==='first'&&sc.act!=='stadium'&&sc.act!=='fire'?1:3;
   const P=demo.pil={t:0,d:1e9,up:0,side:0,n:0,wp:null,wpT:0,jT:2+Math.random()*2};
   demo.puppet=false; club.visible=false; merchant.g.visible=sc.act==='flint'; /* Flint only appears in his own scene */ model.rotation.z=0; setMouth(rig,0); viewF=-1; for(const b of brickPool){ b.on=false; b.m.visible=false; }
   if(sc.act==='fight'||sc.act==='wonder')arrows.explode=999; // bomb arrows for the show (nothing the demo does is saved)
@@ -2906,6 +2919,7 @@ function demoSetup(sc){ dirBackClear(); if(isFilm(sc)){ if(musOnNow==='tune'){ t
   if(sc.act==='tajmahal'){ tjSetup(sc,P); return; }
   if(sc.act==='earthdec'){ edSetup(sc,P); return; }
   if(sc.act==='kaiju1'){ kpSetup(sc,P); return; }
+  if(sc.act==='sr1'){ srDemoSetup(sc,P); return; }
   if(sc.act==='city'){ demoCitySetup(sc,P); return; }
   if(sc.act==='concert'){ concertSetup(sc,P); return; }
   if(sc.act==='stadium'){ stadiumSetup(sc,P); return; }
@@ -2950,6 +2964,7 @@ function demoPilot(dt){ const sc=demo.sc, P=demo.pil; demoUp=demoDown=false; if(
   if(sc.act==='tajmahal')return tjPilot(dt,P);
   if(sc.act==='earthdec')return edPilot(dt,P);
   if(sc.act==='kaiju1')return kpPilot(dt,P);
+  if(sc.act==='sr1')return srDemoPilot(dt,P);
   if(sc.act==='city')return demoCityPilot(dt,P);
   if(sc.act==='drag'){ dragPilot(dt,P); return {ix:0,iz:0}; }
   if(sc.act==='thanks')return mansionPilot(dt,P);
@@ -2976,7 +2991,7 @@ function demoPilot(dt){ const sc=demo.sc, P=demo.pil; demoUp=demoDown=false; if(
     turnTo(pl.p[0]-5,pl.p[2],dt,2); P.wave=true; return {ix:0,iz:0}; } // done: turn round and wave, with the house behind
   return {ix:0,iz:0}; }
 // the camera: smooth moves around the hero. Cinematic sways from side to side behind them (in front for show-off scenes)
-function demoCamera(dt){ if(isFilm(demo.sc)){ odyCam(dt); return; } if(demo.sc.act==='petshop'||demo.sc.act==='petranch'){ petDemoCam(dt); return; } if(demo.sc.act==='drag'){ dragDemoCam(dt); return; } if(demo.sc.act==='thanks'){ mansionDemoCam(dt); return; } if(demo.sc.act==='shortmow'){ shortCam(dt); return; } if(demo.sc.act==='cubemovies'){ cbCam(dt); return; } if(demo.sc.act==='liberty'){ libCam(dt); return; } if(demo.sc.act==='tajmahal'){ tjCam(dt); return; } if(demo.sc.act==='earthdec'){ edCam(dt); return; } if(demo.sc.act==='kaiju1'){ kpCam(dt); return; } if(demo.sc.act==='concert'){ concertCam(dt); return; } if(demo.sc.act==='stadium'){ stadiumCam(dt); return; } if(demo.sc.act==='fire'){ fireCam(dt); return; } if(demo.sc.act==='ride'){ const P=demo.pil; if(P.story&&!riding())storyCam(dt,P); else if(P.view>0)vistaCam(dt,P); else rideDemoCam(dt); return; } if(demo.sc.act==='wonder'&&demo.sc.cam!=='follow'&&demo.pil.phase!=='fight'){ wonderCam(dt); return; } // in the fight, the camera follows the hero
+function demoCamera(dt){ if(isFilm(demo.sc)){ odyCam(dt); return; } if(demo.sc.act==='petshop'||demo.sc.act==='petranch'){ petDemoCam(dt); return; } if(demo.sc.act==='drag'){ dragDemoCam(dt); return; } if(demo.sc.act==='thanks'){ mansionDemoCam(dt); return; } if(demo.sc.act==='shortmow'){ shortCam(dt); return; } if(demo.sc.act==='cubemovies'){ cbCam(dt); return; } if(demo.sc.act==='liberty'){ libCam(dt); return; } if(demo.sc.act==='tajmahal'){ tjCam(dt); return; } if(demo.sc.act==='earthdec'){ edCam(dt); return; } if(demo.sc.act==='kaiju1'){ kpCam(dt); return; } if(demo.sc.act==='sr1'){ srDemoCam(dt); return; } if(demo.sc.act==='concert'){ concertCam(dt); return; } if(demo.sc.act==='stadium'){ stadiumCam(dt); return; } if(demo.sc.act==='fire'){ fireCam(dt); return; } if(demo.sc.act==='ride'){ const P=demo.pil; if(P.story&&!riding())storyCam(dt,P); else if(P.view>0)vistaCam(dt,P); else rideDemoCam(dt); return; } if(demo.sc.act==='wonder'&&demo.sc.cam!=='follow'&&demo.pil.phase!=='fight'){ wonderCam(dt); return; } // in the fight, the camera follows the hero
   const sc=demo.sc, T=demo.t, k=sc.cam, front=sc.act==='showcase'||(sc.act==='flint'&&demo.pil.wave)||(sc.act==='build'&&demo.pil.k>=demo.pil.plan.length);
   const tgt=new THREE.Vector3(pl.p[0],pl.p[1]+1.15,pl.p[2]); const base=yaw+(front?Math.PI:0);
   if(!demo.cam)demo.cam={a:base,p:null,l:tgt.clone(),orb:base};
@@ -4186,7 +4201,7 @@ function dodgeTick(K,p,dt){ if(p.gone)return; const px=p.g.position.x, pz=p.g.po
   else if(p.off){ p.off[0]*=Math.max(0,1-dt*1.2); p.off[1]*=Math.max(0,1-dt*1.2); if(Math.hypot(p.off[0],p.off[1])<0.02)p.off=null; } // drift back onto the sidewalk
   if(p.heyT>0){ p.heyT-=dt; if(p.heyT<=0&&p.hey)p.hey.visible=false; } }
 // what's near you to do? (the E key, the yellow button on touch screens, or Y on a controller)
-function nearAction(){ if(drive&&odyK){ const r=odLassoAction(); if(r)return r; } if(drive)return {label:'🚪 Get out',fn:()=>exitVehicle()}; if(!demo&&merchant.g.visible&&(merchant.here||place==='survival')&&Math.hypot(pl.p[0]-merchant.p[0],pl.p[2]-merchant.p[2])<2.6&&Math.abs(pl.p[1]-merchant.p[1])<2)return {label:'🛍️ Flint\'s Shop',fn:openShop}; { const c=coralAction(); if(c)return c; } { const c=weedAction(); if(c)return c; } if(ranchK){ const r=ranchAction(); if(r)return r; } if(mansionK){ const r=mansionAction(); if(r)return r; } if(odyK){ const r=odyAction(); if(r)return r; } if(mxK){ const r=mxAction(); if(r)return r; } if(brK){ const r=brAction(); if(r)return r; } if(elK){ const r=elAction(); if(r)return r; } if(wfK){ const r=wfAction(); if(r)return r; } if(rjK){ const r=rjAction(); if(r)return r; } if(hwK){ const r=hwAction(); if(r)return r; } if(hw2K){ const r=hw2Action(); if(r)return r; } if(auK){ const r=auAction(); if(r)return r; } if(vnK){ const r=vnAction(); if(r)return r; } if(hrK){ const r=hrAction(); if(r)return r; } if(wwK){ const r=wwAction(); if(r)return r; } if(sjK){ const r=sjAction(); if(r)return r; }
+function nearAction(){ if(drive&&odyK){ const r=odLassoAction(); if(r)return r; } if(drive)return {label:'🚪 Get out',fn:()=>exitVehicle()}; if(!demo&&merchant.g.visible&&(merchant.here||place==='survival')&&Math.hypot(pl.p[0]-merchant.p[0],pl.p[2]-merchant.p[2])<2.6&&Math.abs(pl.p[1]-merchant.p[1])<2)return {label:'🛍️ Flint\'s Shop',fn:openShop}; { const c=coralAction(); if(c)return c; } { const c=weedAction(); if(c)return c; } if(ranchK){ const r=ranchAction(); if(r)return r; } if(mansionK){ const r=mansionAction(); if(r)return r; } if(odyK){ const r=odyAction(); if(r)return r; } if(mxK){ const r=mxAction(); if(r)return r; } if(brK){ const r=brAction(); if(r)return r; } if(elK){ const r=elAction(); if(r)return r; } if(wfK){ const r=wfAction(); if(r)return r; } if(rjK){ const r=rjAction(); if(r)return r; } if(hwK){ const r=hwAction(); if(r)return r; } if(hw2K){ const r=hw2Action(); if(r)return r; } if(auK){ const r=auAction(); if(r)return r; } if(vnK){ const r=vnAction(); if(r)return r; } if(hrK){ const r=hrAction(); if(r)return r; } if(wwK){ const r=wwAction(); if(r)return r; } if(srK){ const r=srAction(); if(r)return r; } if(sjK){ const r=sjAction(); if(r)return r; }
   if(nearMerchant())return {label:'💬 Talk',fn:openShop};
   let best=null, bd=1e9;
   for(const v of vehList()){ if(v.npc||v.driver||v.wrecked||v.towed)continue; const d=Math.hypot(pl.p[0]-v.p[0],pl.p[2]-v.p[2])-v.V.len/2; if(d<1.8&&d<bd&&Math.abs(pl.p[1]-v.p[1])<2.5){ bd=d; best=v; } }
@@ -4415,7 +4430,7 @@ function demoCitySetup(sc,P){ if(demo.ranchWorld){ clearRanchLife(); clearApples
   activeW.clear(); activeL.clear(); fires.clear(); rebuildAll(); refreshPortals(); buildCityLife(); applyPlaceSky(); citySpawn(); yaw=0; pitch=-0.05;
   Object.assign(P,{c:{mode:'pick',t:0,last:''}}); }
 // leave a city scene: put back the demo's usual world for the next scene
-function demoBaseWorld(){ if(drive)exitVehicle(true,true); if(demo.ranchWorld){ clearRanchLife(); clearApples(); demo.ranchWorld=false; } if(demo.dragWorld){ clearDragLife(); demo.dragWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mansionWorld){ clearMansionLife(); demo.mansionWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.odyWorld){ odStageClear(); clearOdyLife(); demo.odyWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.petWorld){ clearPetShopLife(); demo.petWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mxWorld){ clearMxLife(); demo.mxWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.rkWorld){ clearRkLife(); demo.rkWorld=false; demo.vplace=null; } if(demo.brWorld){ clearBrLife(); demo.brWorld=false; demo.vplace=null; } if(demo.elWorld){ clearElfLife(); demo.elWorld=false; demo.vplace=null; } if(demo.wfWorld){ clearWfLife(); demo.wfWorld=false; demo.vplace=null; } if(demo.rjWorld){ clearRjLife(); demo.rjWorld=false; demo.vplace=null; } if(demo.hwWorld){ hwFilmClear(); clearHwLife(); demo.hwWorld=false; demo.vplace=null; } if(demo.libWorld){ libEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.tjWorld){ tjEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.edWorld){ edEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.kpWorld){ kpEnd(); demo.vplace=null; applyPlaceSky(); } clearCityLife(); clearInteriorLife(); demo.cityKey=null; demo.vplace=null; demo.inKind=null; demo.stack=[]; demo.cityWorld=false;
+function demoBaseWorld(){ if(drive)exitVehicle(true,true); if(demo.ranchWorld){ clearRanchLife(); clearApples(); demo.ranchWorld=false; } if(demo.dragWorld){ clearDragLife(); demo.dragWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mansionWorld){ clearMansionLife(); demo.mansionWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.odyWorld){ odStageClear(); clearOdyLife(); demo.odyWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.petWorld){ clearPetShopLife(); demo.petWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.mxWorld){ clearMxLife(); demo.mxWorld=false; demo.vplace=null; applyPlaceSky(); } if(demo.rkWorld){ clearRkLife(); demo.rkWorld=false; demo.vplace=null; } if(demo.brWorld){ clearBrLife(); demo.brWorld=false; demo.vplace=null; } if(demo.elWorld){ clearElfLife(); demo.elWorld=false; demo.vplace=null; } if(demo.wfWorld){ clearWfLife(); demo.wfWorld=false; demo.vplace=null; } if(demo.rjWorld){ clearRjLife(); demo.rjWorld=false; demo.vplace=null; } if(demo.hwWorld){ hwFilmClear(); clearHwLife(); demo.hwWorld=false; demo.vplace=null; } if(demo.libWorld){ libEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.tjWorld){ tjEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.edWorld){ edEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.kpWorld){ kpEnd(); demo.vplace=null; applyPlaceSky(); } if(demo.srWorld){ srDemoEnd(); demo.vplace=null; applyPlaceSky(); } clearCityLife(); clearInteriorLife(); demo.cityKey=null; demo.vplace=null; demo.inKind=null; demo.stack=[]; demo.cityWorld=false;
   let ok=false; if(dmCfg.world==='mine')try{ const s=JSON.parse(localStorage.getItem(PLACES[place].key)||'null'); if(s&&rleOK(s.w)){ const dm=s.dims||[96,48,96]; setWorldSize(dm[0],dm[1],dm[2]); world=rleDecode(s.w); meta=rleDecode(s.m); ok=true; } }catch(e){}
   if(!ok){ setWorldSize(96,48,96); generate(dmCfg.seed); } rebuildAll(); refreshPortals(); }
 // --- going in and out of buildings (the city or hallway waits, exactly as it was)
@@ -4532,10 +4547,11 @@ const PLACES={survival:{name:'Survival world',icon:'🌳',key:'blockstar_v2',dim
   aurelia:{name:'planet Aurelia-9',icon:'🌏',key:'blockstar_aurelia_world',dims:[160,64,160],col:[110,210,190],aurelia:true,blurb:'Space Journey, Chapter 2: a living world in the Corvane Reach, with floating rocks, lantern trees, a river that glows, wild hoplings and drifters, and the crystal village of the Auralith, who speak in light and song.'},
   vanthara:{name:'planet Vanthara',icon:'🏛️',key:'blockstar_vanthara_world',dims:[160,64,160],col:[255,196,90],vanthara:true,blurb:'Space Journey, Chapter 7: the lost world of the Architects. Giant ruins, floating stones, a deep canyon with waterfalls, glowing mushroom forests, strange animals and ancient tunnels under the city.'},
   heart:{name:'the Heart of the Network',icon:'💠',key:'blockstar_heart_world',dims:[96,48,128],col:[127,240,255],heart:true,blurb:'Space Journey, Chapter 9: the floating control center of the Meridian Network, at the edge of a vast gravitational anomaly. A gravity bridge, the Hall of Gates, abandoned ships, a gravity lift and the domed chamber of the Architect.'},
+  roamer:{name:'Star Roamer',icon:'🚐',key:'blockstar_roamer_world',dims:[64,32,112],col:[240,150,50],roamer:true,blurb:'Chapter 1, A Very Long Ship. A space comedy: you are Rex Rambler, driving a flying RV through space with Snarlf, your huge and hungry co-pilot. Fly through an asteroid field, meet a ship that never ends, and take a job rescuing a princess.'},
   western:{name:'Western World: Silver Creek',icon:'🤠',key:'blockstar_western_world2',dims:[160,48,160],col:[214,150,80],western:true,blurb:'Chapter 1, Check In, Cowboy! A vacation in a frontier town: ride the train in, check in at the hotel, dress up, ride a horse, work jobs like Soda Jerk and Ranch Hand, and notice that something in Silver Creek isn\'t quite right.'},
   drag:{name:'Drag Strip',icon:'🏁',key:'blockstar_drag',dims:[96,40,880],col:[255,200,60],drag:true,blurb:'A quarter-mile drag strip at night, high above a big city. Pick any car, truck or motorcycle in the pits and race!'}};
 const CITY_PLACES=['city','newyork','sanfran','orlando','philly'];
-const DESTS=['survival','city','newyork','sanfran','orlando','out','in_house1','in_house2','in_house3','in_house4','in_dealer','in_school','in_chem','in_english','in_math','in_history','in_club','ranch','drag','mansion','odyssey','petshop','matrix','philly','la','elf','viking','verona','hawaii','hawaii2','wayfinder','aurelia','vanthara','heart','western']; // a portal's meta is (index in this list)*2 + which way it faces. Only ever add to the end
+const DESTS=['survival','city','newyork','sanfran','orlando','out','in_house1','in_house2','in_house3','in_house4','in_dealer','in_school','in_chem','in_english','in_math','in_history','in_club','ranch','drag','mansion','odyssey','petshop','matrix','philly','la','elf','viking','verona','hawaii','hawaii2','wayfinder','aurelia','vanthara','heart','western','roamer']; // a portal's meta is (index in this list)*2 + which way it faces. Only ever add to the end
 const PLACE_KEY='blockstar_place';
 function loadPlace(k){ try{ const s=JSON.parse(localStorage.getItem(PLACES[k].key)||'null'); if(!validSave(s)||(s.place||'survival')!==k)return false; if(PLACES[k].city&&s.cityVer!==CITY_VER)return false; if(PLACES[k].interior&&s.intVer!==INT_VER)return false; /* an older city: build it fresh */ applySnapshot(s); return true; }catch(e){ return false; } }
 // --- the cities. Same kit, different style: a grid of roads every 32 blocks, sidewalks, blocks of buildings, parks,
@@ -4718,6 +4734,7 @@ function applyPlaceSky(){ const ck=cityKey(), cp=curPlace(), I=PLACES[cp]&&PLACE
   if(cp==='vanthara'){ vnSky(); return; }
   if(cp==='heart'){ hrSky(); return; }
   if(cp==='western'){ wwSky(); return; }
+  if(cp==='roamer'){ srSky(); return; }
   if(cp==='petshop'){ scene.background.setHex(0xfff2e0); scene.fog.color.setHex(0xfff2e0); scene.fog.near=60; scene.fog.far=200; for(const c of clouds)c.visible=false; setWeather('clear'); return; }
   if(cp==='ranch'){ scene.fog.near=80; scene.fog.far=190; if(camera.far<600){ camera.far=600; camera.updateProjectionMatrix(); } setWeather('clear'); return; } // see the mountains from far away
   if(!ck){ setWeather('clear'); return; } const S=CITY_STYLES[ck];
@@ -4776,12 +4793,12 @@ function travel(dest){ if(dest===place)return; traveling=true; sfx('zap'); warpE
     if(PLACES[dest])toast(PLACES[dest].icon+' '+(PLACES[dest].interior?PLACES[dest].name:'Welcome to '+(PLACES[dest].city?'':'the ')+PLACES[dest].name+'!')); },650); }
 // the first visit to a place: make it, and put a portal back where you came from just behind you
 function newPlace(dest,from){ clearEntities(); placed.clear(); setWorldSize(...PLACES[dest].dims); place=dest; const inner=PLACES[dest].interior; let sp=null;
-  if(inner)sp=generateInterior(inner); else if(PLACES[dest].ranch){ generateRanch((Math.random()*1e9)|0); pl.p=[RANCH.spawn[0],FY,RANCH.spawn[1]]; } else if(PLACES[dest].drag){ generateDrag((Math.random()*1e9)|0); pl.p=[DR.spawn[0],DR.GY,DR.spawn[1]]; } else if(PLACES[dest].mansion){ generateMansion((Math.random()*1e9)|0); pl.p=MN.spawn.slice(); } else if(PLACES[dest].odyssey){ generateOdyssey((Math.random()*1e9)|0); pl.p=[64.5,15,176.5]; } else if(PLACES[dest].matrix){ generateMatrix((Math.random()*1e9)|0); pl.p=MXC.spawn.slice(); } else if(PLACES[dest].la){ generateLA((Math.random()*1e9)|0); pl.p=BRC.spawn.slice(); } else if(PLACES[dest].elf){ generateElf((Math.random()*1e9)|0); pl.p=ELC.spawn.slice(); } else if(PLACES[dest].viking){ generateViking((Math.random()*1e9)|0); pl.p=WFC.spawn.slice(); } else if(PLACES[dest].verona){ generateVerona((Math.random()*1e9)|0); pl.p=RJC.spawn.slice(); } else if(PLACES[dest].hawaii){ generateHawaii((Math.random()*1e9)|0); pl.p=HWC.spawn.slice(); } else if(PLACES[dest].hawaii2){ generateHawaii2((Math.random()*1e9)|0); pl.p=HW2C.spawn.slice(); } else if(PLACES[dest].wayfinder){ sjBuild=true; generateWayfinder((Math.random()*1e9)|0); sjBuild=false; } else if(PLACES[dest].aurelia){ generateAurelia((Math.random()*1e9)|0); pl.p=AUC.spawn.slice(); } else if(PLACES[dest].vanthara){ generateVanthara((Math.random()*1e9)|0); pl.p=VNC.spawn.slice(); } else if(PLACES[dest].heart){ generateHeart((Math.random()*1e9)|0); pl.p=HRC.spawn.slice(); } else if(PLACES[dest].western){ generateWestern((Math.random()*1e9)|0); pl.p=WWC.spawn.slice(); } else if(PLACES[dest].petshop){ generatePetShop((Math.random()*1e9)|0); pl.p=PS.spawn.slice(); } else if(PLACES[dest].city){ generateCity((Math.random()*1e9)|0); cityExtras(PLACES[dest].city); citySpawn(); } else { generate((Math.random()*1e9)|0); pl.p=[CX+0.5,SPAWN_H,CZ+2.5]; }
-  if(sp)pl.p=sp.p.slice(); const city=!!PLACES[dest].city||!!PLACES[dest].ranch||!!PLACES[dest].drag||!!PLACES[dest].mansion||!!PLACES[dest].odyssey||!!PLACES[dest].matrix||!!PLACES[dest].la||!!PLACES[dest].elf||!!PLACES[dest].viking||!!PLACES[dest].verona||!!PLACES[dest].hawaii||!!PLACES[dest].hawaii2||!!PLACES[dest].wayfinder||!!PLACES[dest].aurelia||!!PLACES[dest].vanthara||!!PLACES[dest].heart||!!PLACES[dest].western||!!PLACES[dest].petshop; pl.v=[0,0,0]; pl.kb=[0,0,0]; yaw=sp?sp.yaw:city?0:Math.PI; pitch=-0.1; setFly(false,false); unstick(pl); // in a city you face up the street towards the garage
+  if(inner)sp=generateInterior(inner); else if(PLACES[dest].ranch){ generateRanch((Math.random()*1e9)|0); pl.p=[RANCH.spawn[0],FY,RANCH.spawn[1]]; } else if(PLACES[dest].drag){ generateDrag((Math.random()*1e9)|0); pl.p=[DR.spawn[0],DR.GY,DR.spawn[1]]; } else if(PLACES[dest].mansion){ generateMansion((Math.random()*1e9)|0); pl.p=MN.spawn.slice(); } else if(PLACES[dest].odyssey){ generateOdyssey((Math.random()*1e9)|0); pl.p=[64.5,15,176.5]; } else if(PLACES[dest].matrix){ generateMatrix((Math.random()*1e9)|0); pl.p=MXC.spawn.slice(); } else if(PLACES[dest].la){ generateLA((Math.random()*1e9)|0); pl.p=BRC.spawn.slice(); } else if(PLACES[dest].elf){ generateElf((Math.random()*1e9)|0); pl.p=ELC.spawn.slice(); } else if(PLACES[dest].viking){ generateViking((Math.random()*1e9)|0); pl.p=WFC.spawn.slice(); } else if(PLACES[dest].verona){ generateVerona((Math.random()*1e9)|0); pl.p=RJC.spawn.slice(); } else if(PLACES[dest].hawaii){ generateHawaii((Math.random()*1e9)|0); pl.p=HWC.spawn.slice(); } else if(PLACES[dest].hawaii2){ generateHawaii2((Math.random()*1e9)|0); pl.p=HW2C.spawn.slice(); } else if(PLACES[dest].wayfinder){ sjBuild=true; generateWayfinder((Math.random()*1e9)|0); sjBuild=false; } else if(PLACES[dest].aurelia){ generateAurelia((Math.random()*1e9)|0); pl.p=AUC.spawn.slice(); } else if(PLACES[dest].vanthara){ generateVanthara((Math.random()*1e9)|0); pl.p=VNC.spawn.slice(); } else if(PLACES[dest].heart){ generateHeart((Math.random()*1e9)|0); pl.p=HRC.spawn.slice(); } else if(PLACES[dest].western){ generateWestern((Math.random()*1e9)|0); pl.p=WWC.spawn.slice(); } else if(PLACES[dest].roamer){ generateRoamer((Math.random()*1e9)|0); pl.p=SRC.spawn.slice(); } else if(PLACES[dest].petshop){ generatePetShop((Math.random()*1e9)|0); pl.p=PS.spawn.slice(); } else if(PLACES[dest].city){ generateCity((Math.random()*1e9)|0); cityExtras(PLACES[dest].city); citySpawn(); } else { generate((Math.random()*1e9)|0); pl.p=[CX+0.5,SPAWN_H,CZ+2.5]; }
+  if(sp)pl.p=sp.p.slice(); const city=!!PLACES[dest].city||!!PLACES[dest].ranch||!!PLACES[dest].drag||!!PLACES[dest].mansion||!!PLACES[dest].odyssey||!!PLACES[dest].matrix||!!PLACES[dest].la||!!PLACES[dest].elf||!!PLACES[dest].viking||!!PLACES[dest].verona||!!PLACES[dest].hawaii||!!PLACES[dest].hawaii2||!!PLACES[dest].wayfinder||!!PLACES[dest].aurelia||!!PLACES[dest].vanthara||!!PLACES[dest].heart||!!PLACES[dest].western||!!PLACES[dest].roamer||!!PLACES[dest].petshop; pl.v=[0,0,0]; pl.kb=[0,0,0]; yaw=sp?sp.yaw:city?0:Math.PI; pitch=-0.1; setFly(false,false); unstick(pl); // in a city you face up the street towards the garage
   if(!inner&&from&&PLACES[from]&&!((dest==='aurelia'||dest==='vanthara'||dest==='heart')&&from==='wayfinder')){ const gx=Math.floor(pl.p[0])-1, gz=Math.floor(pl.p[2])+(city?(PLACES[dest].ranch?7:3):-4); let gy=Math.floor(pl.p[1]); // the way back, just behind you (turn round to see it)
     for(let i=-1;i<=2;i++)for(let j=0;j<=4;j++){ const X=gx+i, Y=gy+j; if(inB(X,Y,gz)&&get(X,Y,gz))setBlock(X,Y,gz,0); }
     makeGateway(gx,gy,gz,true,from); }
-  applyMode(); rebuildAll(); refreshPortals(); buildCityLife(); buildInteriorLife(); if(place==='ranch'){ buildRanchLife(null); dressHero(); } if(place==='drag')buildDragLife(null); if(place==='mansion')buildMansionLife(null); if(place==='odyssey')buildOdyLife(); if(place==='matrix')buildMxLife(); if(place==='la')buildBrLife(); if(place==='elf')buildElfLife(); if(place==='viking')buildWfLife(); if(place==='verona')buildRjLife(); if(place==='hawaii')buildHwLife(); if(place==='hawaii2')buildHw2Life(); if(place==='wayfinder')buildSjLife(); if(place==='aurelia')buildAuLife(); if(place==='vanthara')buildVnLife(); if(place==='heart')buildHrLife(); if(place==='western')buildWwLife(); if(place==='philly')buildRkLife(); if(place==='petshop')buildPetShopLife(); petsWorldEnter(); }
+  applyMode(); rebuildAll(); refreshPortals(); buildCityLife(); buildInteriorLife(); if(place==='ranch'){ buildRanchLife(null); dressHero(); } if(place==='drag')buildDragLife(null); if(place==='mansion')buildMansionLife(null); if(place==='odyssey')buildOdyLife(); if(place==='matrix')buildMxLife(); if(place==='la')buildBrLife(); if(place==='elf')buildElfLife(); if(place==='viking')buildWfLife(); if(place==='verona')buildRjLife(); if(place==='hawaii')buildHwLife(); if(place==='hawaii2')buildHw2Life(); if(place==='wayfinder')buildSjLife(); if(place==='aurelia')buildAuLife(); if(place==='vanthara')buildVnLife(); if(place==='heart')buildHrLife(); if(place==='western')buildWwLife(); if(place==='roamer')buildSrLife(); if(place==='philly')buildRkLife(); if(place==='petshop')buildPetShopLife(); petsWorldEnter(); }
 
 // --- picking a city from the title screen (or the menu)
 function citySaved(k){ try{ const s=JSON.parse(localStorage.getItem(PLACES[k].key)||'null'); return !!s&&s.cityVer===CITY_VER; }catch(e){ return false; } }
@@ -5040,7 +5057,7 @@ function chairMesh(){ const g=new THREE.Group(), w=lm(0x8a5a2e), dk=lm(0x6b4220)
   g.rotation.order='YXZ'; return g; }
 function onRanch(){ return curPlace()==='ranch'&&!!ranchK; }
 function riding(){ return !!(ranchK&&ranchK.ride); }
-function heroLook(){ if(shortK&&shortK.look)return shortK.look; if(!demo&&wwK&&curPlace()==='western')return wwK.look; if(!demo&&sjK&&sjK.cap&&curPlace()==='wayfinder')return sjCapLook(sjK.cap.look); if(!demo&&auK&&auK.cap&&curPlace()==='aurelia')return sjCapLook(auK.cap.look); if(!demo&&vnK&&vnK.cap&&curPlace()==='vanthara')return sjCapLook(vnK.cap.look); if(!demo&&hrK&&hrK.cap&&curPlace()==='heart')return sjCapLook(hrK.cap.look); if(!demo&&hw2K&&curPlace()==='hawaii2')return Object.assign({},look,HW_MAGNUS); if(!demo&&hwK&&curPlace()==='hawaii')return Object.assign({},look,HW_MAGNUS,hwK.souv==='visor'?{hat:'cap',hatC:'#f2c230'}:{}); // in Hawaii you are Magnus
+function heroLook(){ if(shortK&&shortK.look)return shortK.look; if(!demo&&wwK&&curPlace()==='western')return wwK.look; if(!demo&&srK&&curPlace()==='roamer')return cleanLook(SR_REX); if(!demo&&sjK&&sjK.cap&&curPlace()==='wayfinder')return sjCapLook(sjK.cap.look); if(!demo&&auK&&auK.cap&&curPlace()==='aurelia')return sjCapLook(auK.cap.look); if(!demo&&vnK&&vnK.cap&&curPlace()==='vanthara')return sjCapLook(vnK.cap.look); if(!demo&&hrK&&hrK.cap&&curPlace()==='heart')return sjCapLook(hrK.cap.look); if(!demo&&hw2K&&curPlace()==='hawaii2')return Object.assign({},look,HW_MAGNUS); if(!demo&&hwK&&curPlace()==='hawaii')return Object.assign({},look,HW_MAGNUS,hwK.souv==='visor'?{hat:'cap',hatC:'#f2c230'}:{}); // in Hawaii you are Magnus
   if(demo&&demo.sc&&demo.sc.act==='ride')return Object.assign({},look,COWBOY); // the demo always rides as a cowboy
   if(demo&&demo.sc&&typeof movieOf==='function'){ const k=movieOf(demo.sc); if(k){ const L=Object.assign({},costumeFor(k).look); if(k==='beowulf'&&wfAgeOld())Object.assign(L,WF_OLD); return L; } } // a movie's hero: the director's costume, or the suggested one
   if(curPlace()==='ranch'&&ranchK){ const L=Object.assign({},look); for(const [k] of GEAR)if(ranchK.gear[k])L[k]=COWBOY[k]; if(ranchK.gear.neck)L.neckC=COWBOY.neckC;
@@ -5545,6 +5562,7 @@ function updatePlayer(dt){
   if(vnK&&!demo){ const r5=vnUpdate(dt); if(r5)return r5; }
   if(hrK&&!demo){ const r6=hrUpdate(dt); if(r6)return r6; }
   if(wwK&&!demo){ const r7=wwUpdate(dt); if(r7)return r7; }
+  if(srK&&!demo){ const r8=srUpdate(dt); if(r8)return r8; }
   if(hw2K&&!demo){ const r2=hw2Update(dt); if(r2)return r2; } if(hwK&&!demo&&hwK.rent&&hwK.rent.ride)return hwBoatUpdate(dt); if(hwK&&!demo&&hwK.aboard)return hwAboardUpdate(dt);
   if(hwK&&!demo&&hwK.fly&&hwK.fly.ride)return hwHeliUpdate(dt); if(hwK&&!demo&&hwK.surf)return hwSurfUpdate(dt);
   if(mxK&&mxK.heli&&mxK.heli.ride)return mxHeliUpdate(dt);
@@ -5776,7 +5794,7 @@ function update(dt){
   if(drive){ chaseCam(dt); seatHero(); fpHolder.visible=false; }
   if(riding()){ rideCam(dt); seatRider(); }
   if(demo&&demo.sc){ if(!demo.user){ if(demo.sc.cam!=='first')demoCamera(dt); } else if(demo.sc.act==='concert'&&!(demo.lookT>0))concertCam(dt); } // you're driving: the normal camera behind you
-  if(sjK)sjPose(dt); if(vnK)vnPose(dt); if(wwK)wwPose(dt);
+  if(sjK)sjPose(dt); if(vnK)vnPose(dt); if(wwK)wwPose(dt); if(srK)srPose(dt);
   camera.updateMatrixWorld();
 
   // merchant faces player
@@ -5786,7 +5804,7 @@ function update(dt){
   if((cityK||ranchK)&&!drive&&!demo){ const gp=padRead(); if(gp.y&&!padYWas&&act)act.fn(); padYWas=gp.y; }
 
   if(!cityK)for(const v of vehList()){ if(v.V.siren)sirenTick(v,dt); vehSmoke(v,dt); }
-  portalCheck(); if(portalMeshes.length){ drawSwirls(dt); portalLabels(); } if(intK)interiorTick(dt); smokeTick(dt); if(saplings.length)saplingTick(dt); if(cityK)cityTick(dt); if(ranchK)ranchTick(dt); if(dragK)dragTick(dt); if(mansionK)mansionTick(dt); mowerTick(dt); coralTick(dt); weedTick(dt); if(odyK)odyTick(dt); if(mxK)mxTick(dt); if(brK)brTick(dt); brVkTick(dt); flyVehButtons(); if(elK)elTick(dt); if(wfK)wfTick(dt); if(rjK)rjTick(dt); if(hwK)hwTick(dt); if(hw2K)hw2Tick(dt); if(sjK)sjTick(dt); if(auK)auTick(dt); if(vnK)vnTick(dt); if(hrK)hrTick(dt); if(wwK)wwTick(dt); if(demo&&!(demo.sc&&demo.sc.act==='flint'))merchant.g.visible=false; /* Flint stays out of every demo scene but his own */ elToyTick(dt); if(rkK)rkTick(dt); rkBallTick(dt); petsTick(dt); fishTick(dt); dashTick(dt); if(!demo&&wxPts)updateWeather(dt);
+  portalCheck(); if(portalMeshes.length){ drawSwirls(dt); portalLabels(); } if(intK)interiorTick(dt); smokeTick(dt); if(saplings.length)saplingTick(dt); if(cityK)cityTick(dt); if(ranchK)ranchTick(dt); if(dragK)dragTick(dt); if(mansionK)mansionTick(dt); mowerTick(dt); coralTick(dt); weedTick(dt); if(odyK)odyTick(dt); if(mxK)mxTick(dt); if(brK)brTick(dt); brVkTick(dt); flyVehButtons(); if(elK)elTick(dt); if(wfK)wfTick(dt); if(rjK)rjTick(dt); if(hwK)hwTick(dt); if(hw2K)hw2Tick(dt); if(sjK)sjTick(dt); if(auK)auTick(dt); if(vnK)vnTick(dt); if(hrK)hrTick(dt); if(wwK)wwTick(dt); if(srK)srTick(dt); if(demo&&!(demo.sc&&demo.sc.act==='flint'))merchant.g.visible=false; /* Flint stays out of every demo scene but his own */ elToyTick(dt); if(rkK)rkTick(dt); rkBallTick(dt); petsTick(dt); fishTick(dt); dashTick(dt); if(!demo&&wxPts)updateWeather(dt);
   updateMobs(dt); updateShots(dt); updateBoomerang(dt); updateDrops(dt); updateTarget();
 
   // world sim
@@ -15643,7 +15661,7 @@ function hwAction6(){ const K=hwK, me=pl.p; if(!K.coffin||demo)return null; cons
 // leads to the Hidden Coast (a second Hawaii world). Iron gates keep it closed until you have passed Kai's surf challenge.
 function hwSecretOpen(){ if(hwK)return !!(hwK.done.c4_surf||(hwK.surfBest||0)>=300); try{ const s=JSON.parse(localStorage.getItem('blockstar_hawaii')||'null')||{}; return !!(s.done&&s.done.c4_surf)||(+s.surf||0)>=300; }catch(e){ return false; } }
 function hwSK(){ return hwK||hw2K; } // whichever Hawaii world you are in (for surfing)
-function hwCur(){ return hwK||hw2K||sjK||auK||vnK||hrK||wwK; } // (for conversations)
+function hwCur(){ return hwK||hw2K||sjK||auK||vnK||hrK||wwK||srK; } // (for conversations)
 function hwTunnelBuild(P,get0){ const G=HWC.G;
   // the sea cliff at the east edge: a basalt headland with grass on top
   for(let x=244;x<=255;x++)for(let z=152;z<=204;z++){ const dz=Math.abs(z-178)/26, dx=(x-244)/11, top=G+Math.round(13*(1-dz*dz)*Math.min(1,0.45+dx)); if(top<G+1)continue;
@@ -20779,6 +20797,578 @@ function wwFarmAct(K){ const me=pl.p, G=WWC.G, b=K.bag; if(!K.farm||me[1]>G+2.5)
   if(f[1]<1)return {label:'🌽 Corn growing: '+Math.floor(f[1]*100)+'%',fn:()=>toast('🌽 Not ripe yet. Come back when you see yellow cobs.')};
   return {label:'🌽 Pick the corn',fn:()=>{ f[0]=1; f[1]=0; f[2]=0; b.corn=(b.corn||0)+3; done('🌽 3 ears of corn! Scatter some in the barn yard for the hens.','coin'); }}; }
 
+// ================= STAR ROAMER: A BLOCKSTAR SPACE COMEDY =================
+// An original space comedy. You are Rex Rambler, a space trucker who drives the Star Roamer, a flying RV, with his
+// big furry co-pilot Snarlf. Chapter 1 ("A Very Long Ship") is playable; Chapters 2-10 come later.
+// PLACES.roamer, layout constants in SRC (floor blocks at y=SRC.G-1, feet at G, 5 blocks of headroom), generated by
+// generateRoamer. State in srK; progress saved in localStorage 'blockstar_roamer' (srSave). The ship's walls are hull
+// blocks (hull:true), so nothing breaks; furniture uses the invisible sjsolid block (srSolid).
+// Story: srGoal (HUD and gold arrow), srAction (story first, then things, then Snarlf), srTick, srUpdate, srPose.
+// The 3D flight game is srFly* (a mesh scene far above the ship: rings, asteroids, space junk, the Mega-Dreadnought).
+// The title sequence is srIntro / srCineCam with its own synthesized theme (srTheme*). The demo movie is act 'sr1'.
+const SRC={G:11,x0:23,x1:40,z0:12,z1:100,walls:[25,42,54,62,76,89],spawn:[31.5,11,94.5],fly:[32,320,0],cine:[32,620,0],
+  seat:[29.5,16.6],co:[34.5,16.6],nav:[39.2,19],com:[23.8,19],
+  rooms:[['Cockpit',12,24],['Lounge',26,41],['Kitchen',43,53],['Hallway',55,61],['Sleeping Quarters',63,75],['Engine Room',77,88],['Maintenance Bay',90,100]]};
+function srWhere(){ const x=pl.p[0], z=pl.p[2]; if(x<29&&z>54&&z<62)return 'Bathroom'; if(x>35&&z>46&&z<54)return 'Pantry'; if(x>35&&z>42&&z<46)return '???'; for(const [n,a,b] of SRC.rooms)if(z>=a-0.5&&z<=b+0.5)return n; return 'Star Roamer'; }
+function generateRoamer(s){ seed=s; world=new Uint8Array(N); meta=new Uint8Array(N); activeW.clear(); activeL.clear(); lavaSet.clear(); fires.clear(); lavaArr=null;
+  const P=(x,y,z,id)=>{ if(inB(x,y,z))world[idx(x,y,z)]=id; }, F=(x0,y0,z0,x1,y1,z1,id)=>{ for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)P(x,y,z,id); };
+  const G=SRC.G; F(22,G-2,11,41,G+6,101,ID.hull); F(23,G,12,40,G+4,100,0);
+  for(const z of SRC.walls){ F(23,G,z,40,G+4,z,ID.hull); F(30,G,z,33,G+2,z,0); } // bulkheads, each with a doorway down the middle aisle
+  F(29,G,55,29,G+4,61,ID.hull); F(29,G,57,29,G+2,58,0); // the bathroom
+  F(35,G,43,35,G+4,53,ID.hull); F(35,G,50,35,G+2,51,0); F(36,G,46,40,G+4,46,ID.hull); // the pantry, and behind it... something
+  const inside=(x,y,z)=>x>=23&&x<=40&&y>=G&&y<=G+4&&z>=12&&z<=100&&!world[idx(x,y,z)];
+  const floorOf=(x,z)=>(z>=43&&z<=53)||(x<29&&z>=55&&z<=61)?ID.srlino:z>=77?ID.sjdeck:ID.srcarpet, out=[];
+  for(let y=G-2;y<=G+6;y++)for(let z=11;z<=101;z++)for(let x=22;x<=41;x++){ const i=idx(x,y,z); if(world[i]!==ID.hull)continue;
+    if(inside(x,y+1,z)){ out.push(i,floorOf(x,z)); continue; }
+    if(inside(x,y-1,z)){ out.push(i,(x===31||x===32)&&z%4===2?ID.sjlight:ID.sjceil); continue; }
+    if(inside(x+1,y,z)||inside(x-1,y,z)||inside(x,y,z+1)||inside(x,y,z-1))out.push(i,z>=77?ID.sjwall:ID.srwall); }
+  for(let k=0;k<out.length;k+=2)world[out[k]]=out[k+1];
+  // windows: the big windshield, side windows, the lounge's observation window and the back window
+  F(24,G+1,11,39,G+3,11,ID.hullglass); for(const x of [22,41])F(x,G+1,14,x,G+3,22,ID.hullglass); F(22,G+1,28,22,G+4,39,ID.hullglass); F(41,G+2,34,41,G+3,39,ID.hullglass);
+  F(22,G+2,48,22,G+3,51,ID.hullglass); for(const x of [22,41])F(x,G+2,65,x,G+3,68,ID.hullglass); F(27,G+1,101,36,G+3,101,ID.hullglass);
+  F(37,G,46,38,G+2,46,ID.sjsolid); } // a loose panel at the back of the pantry (srVaultSync)
+// --- the blocky Star Roamer's own look from outside: a boxy retro RV with stripes, a roof rack, a satellite dish, a lawn chair
+// and two big rocket engines. The front is -z. Used by the title sequence, the flight game and the demo movie.
+function srRoamerModel(par){ const g=new THREE.Group(); par.add(g); const M=c=>sjM(c), body=M(0xf2ead6), dk=M(0x3a3e48), chrome=M(0xc8ccd4), gl=sjG(0x2a3a5a);
+  mb(g,3.6,2.8,8.6,body,0,1.7,0.6); mb(g,3.6,1.9,2.2,body,0,1.15,-4.6); mb(g,3.6,0.95,1.9,body,0,2.62,-4.3); // the body, the cab and the bunk over the cab
+  const ws=mb(g,3.3,1.0,0.12,gl,0,1.55,-5.72); ws.rotation.x=-0.25; mb(g,3.64,0.22,11.2,M(0x7a3a12),0,1.0,-0.1); mb(g,3.64,0.22,11.2,M(0xe07a20),0,1.25,-0.1); mb(g,3.64,0.16,11.2,M(0xf2b830),0,1.47,-0.1);
+  for(const s of [-1,1]){ for(const z of [-1.8,0.6,3]){ mb(g,0.06,0.7,1.5,dk,s*1.82,2.3,z); mb(g,0.07,0.5,1.3,sjG(z===0.6?0xffd890:0x8ab8e0),s*1.83,2.3,z); } mb(g,0.1,0.6,0.5,sjG(0xfff4c0),s*1.2,1.0,-5.72); }
+  mb(g,0.06,1.9,0.9,M(0xd8d0bc),1.83,1.5,-2.8); mb(g,3.9,0.3,0.3,chrome,0,0.35,-5.8); mb(g,3.9,0.3,0.3,chrome,0,0.35,5.0); mb(g,0.9,0.4,0.05,sjG(0xf2d030),0,0.7,5.17);
+  const wheels=[]; for(const [x,z] of [[-1.6,-3.8],[1.6,-3.8],[-1.6,3.2],[1.6,3.2]]){ const w=mcyl(g,0.55,0.55,0.4,M(0x1a1a1e),x,0.3,z,12); w.rotation.z=PI2; wheels.push(w); }
+  mcyl(g,0.7,0.7,0.3,M(0x1a1a1e),0,1.8,5.1,12).rotation.x=PI2; // the spare tire on the back
+  // the roof: a luggage rack with suitcases, a satellite dish, a folding lawn chair and a little flag
+  mb(g,3.2,0.08,5,chrome,0,3.2,1); mb(g,1.2,0.6,0.9,M(0x8a4a2a),-0.7,3.5,2.2); mb(g,0.9,0.5,0.7,M(0x2a6a8a),0.6,3.45,2.6);
+  { const d=mcyl(g,0.9,0.2,0.3,chrome,0.8,3.9,-0.5,14); d.rotation.x=-0.9; mcyl(g,0.05,0.05,0.7,dk,0.8,3.45,-0.4,6); }
+  { const c=grp(g,-0.6,3.24,-0.6,0.4); mb(c,0.9,0.08,0.9,M(0x40a8d0),0,0.35,0); const bk=mb(c,0.9,0.9,0.08,M(0x40a8d0),0,0.75,0.45); bk.rotation.x=-0.3; for(const s of [-1,1])mb(c,0.05,0.4,0.05,chrome,s*0.42,0.15,0); }
+  mcyl(g,0.03,0.03,1.4,dk,1.4,3.9,4.4,5); mb(g,0.6,0.4,0.03,M(0xe03a3a),1.7,4.4,4.4);
+  // the rocket engines (glow pulses with the throttle)
+  const eng=[]; for(const s of [-1,1]){ mcyl(g,0.75,0.95,3.2,M(0x9aa2ae),s*2.15,1.5,5.6,14).rotation.x=PI2; mcyl(g,1.0,0.8,0.5,dk,s*2.15,1.5,7.3,14).rotation.x=PI2; const e=new THREE.Mesh(new THREE.CircleGeometry(0.5,16),new THREE.MeshBasicMaterial({color:0x7ad8ff})); e.material.userData.own=true; e.position.set(s*2.15,1.5,7.56); g.add(e); eng.push(e);
+    const fin=mb(g,0.12,1.2,1.6,M(0xe07a20),s*2.15,2.6,6.2); fin.rotation.x=-0.3; mb(g,0.5,0.3,2.6,body,s*1.95,1.5,4.6); }
+  g.userData={eng,wheels}; return g; }
+function srRoamerTick(g,dt,thr){ const u=g.userData; for(const e of u.eng){ e.material.color.setHSL(0.55-thr*0.05,0.9,0.45+Math.random()*0.1*thr); e.scale.setScalar(0.9+thr*0.3+Math.random()*0.08); } for(const w of u.wheels)w.rotation.x-=dt*6; }
+// --- the Mega-Dreadnought: an imperial ship so long it has a gift shop, a car wash and its own weather. Front is -z, length L.
+const SR_DL=1200;
+const SR_SIGNS=[['SECTION 1 OF 340'],['GIFT SHOP','THIS WAY →'],['CAR WASH','OPEN 24 HOURS'],['PARKING','LEVEL 87'],['YOU ARE HERE','(STILL)'],['HOW\'S MY FLYING?','CALL 1-800-EMPIRE'],['SECTION 211'],['EMPLOYEE OF THE MONTH','ADMIRAL NOBODY'],['LAUNDRY','BASEMENT 40'],['ARE WE THERE YET?'],['SECTION 339','ALMOST DONE'],['THIS END UP']];
+function srDread(par){ const g=new THREE.Group(); par.add(g); const M=c=>sjM(c), hull=M(0x5a6270), dk=M(0x353a44), lt=M(0x7c8594), red=M(0xb02a2a), win=sjG(0xffe2a0), blue=sjG(0x7ac8ff), org=sjG(0xff8a30), L=SR_DL;
+  const nose=new THREE.Mesh(new THREE.CylinderGeometry(0.5,33,100,4,1),hull); nose.rotation.x=-PI2; nose.rotation.y=Math.PI/4; nose.scale.set(1,1,0.55); nose.position.set(0,0,50); g.add(nose);
+  { const b=grp(g,0,15,90); mb(b,22,14,34,lt,0,6,0); mb(b,16,4,26,dk,0,15,0); mb(b,20,1.6,0.3,win,0,9,-17.2); mb(b,18,1.2,0.3,win,0,5.5,-17.2); mcyl(b,4,1,2,M(0xc8ccd4),6,19,6,12); for(const s of [-1,1])mcyl(b,0.3,0.3,8,dk,s*6,20,-6,6); }
+  for(let i=0,z=100;z<L-70;i++,z+=40){ const s=grp(g,0,0,z+20), t=i%5; mb(s,46,26,39.4,i%2?hull:lt,0,0,0); mb(s,46.4,1.4,39.6,red,0,4,0); mb(s,40,0.8,39.8,dk,0,13.2,0);
+    if(t===0){ for(const x of [-12,0,12]){ const tu=grp(s,x,13.5,0); mb(tu,6,3,6,dk,0,1.5,0); for(const k of [-1,1])mcyl(tu,0.5,0.5,9,M(0x2a2e36),k*1.3,2.2,-6,6).rotation.x=PI2; } }
+    else if(t===1){ for(const sd of [-1,1]){ mb(s,0.4,10,24,blue,sd*23.1,-4,0); mb(s,0.6,0.8,26,org,sd*23.2,2,0); } mb(s,30,0.4,24,blue,0,-13.1,0); }
+    else if(t===2){ for(const sd of [-1,1])for(let r=0;r<4;r++)for(let c=0;c<6;c++)if((r*7+c*3+i)%5)mb(s,0.3,1.2,3.2,win,sd*23.1,-9+r*4.2,-15+c*6); }
+    else if(t===3){ for(const sd of [-1,1]){ for(let c=0;c<4;c++){ mcyl(s,1.4,1.4,39,dk,sd*(18-c*3),13.8,0,8).rotation.x=PI2; } mb(s,0.4,5,30,org,sd*23.1,-6,0); } }
+    else { for(const sd of [-1,1])mb(s,0.3,6,34,sjG(0x9ad8f0),sd*23.1,-2,0); mb(s,10,4,30,lt,0,15,0); }
+    if(i%2===0){ const sg=SR_SIGNS[(i/2)%SR_SIGNS.length]; for(const sd of [-1,1])hwPlane(s,hwSignTex(sg,'#f2d030','#1a1a1a',512,sg.length>1?192:128),sd*23.3,-10,0,sd*PI2,18,sg.length>1?6.6:4.4,true); } }
+  { const s=grp(g,0,0,140); for(const sd of [-1,1])hwPlane(s,hwSignTex(['MEGA-DREADNOUGHT'],'#353a44','#f2f2f2',1024,128),sd*23.35,6,0,sd*PI2,52,6.5,true); }
+  { const t=grp(g,0,0,L-35); mb(t,54,32,70,dk,0,0,0); for(const [x,y] of [[-16,-8],[0,-8],[16,-8],[-16,8],[0,8],[16,8]]){ mcyl(t,7,8.5,10,lt,x,y,38,16).rotation.x=PI2; const e=new THREE.Mesh(new THREE.CircleGeometry(6.4,18),sjG(0xbfe8ff)); e.position.set(x,y,43.2); t.add(e); }
+    const m=new THREE.SpriteMaterial({map:sjGlowTex(150,210,255),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}); m.userData.own=true; const sp=new THREE.Sprite(m); sp.scale.set(110,70,1); sp.position.set(0,0,52); t.add(sp); g.userData.glow=sp; }
+  return g; }
+// --- space around the ship: stars, a soft nebula, dust streaks that show you're moving, and (late in the chapter) Verdania Prime
+function srSpace(K){ const root=K.root;
+  { const n=1400, pos=new Float32Array(n*3), r=mulberry32(77); for(let i=0;i<n;i++){ const a=r()*Math.PI*2, b=Math.acos(r()*2-1), R=900; pos[i*3]=Math.sin(b)*Math.cos(a)*R; pos[i*3+1]=Math.cos(b)*R; pos[i*3+2]=Math.sin(b)*Math.sin(a)*R; }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); const m=new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,fog:false}); m.userData.own=true; K.stars=new THREE.Points(g,m); K.stars.frustumCulled=false; root.add(K.stars); }
+  for(const [c,x,y,z,s] of [[[200,90,255],-500,200,-700,900],[[90,160,255],600,-150,-500,700],[[255,120,90],200,420,600,600]]){ const m=new THREE.SpriteMaterial({map:sjGlowTex(...c),transparent:true,opacity:0.5,depthWrite:false,fog:false}); m.userData.own=true; const sp=new THREE.Sprite(m); sp.scale.set(s,s*0.6,1); sp.position.set(x,y,z); root.add(sp); }
+  { const n=220, pos=new Float32Array(n*6), r=mulberry32(9); K.dustP=[]; for(let i=0;i<n;i++){ let x,y; do{ x=-80+r()*190; y=-50+r()*130; }while(x>16&&x<48&&y>2&&y<24); K.dustP.push([x,y,-260+r()*520]); }
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); const m=new THREE.LineBasicMaterial({color:0xcfe8ff,transparent:true,opacity:0.6,fog:false}); m.userData.own=true; K.dust=new THREE.LineSegments(g,m); K.dust.frustumCulled=false; root.add(K.dust); }
+  K.planet=srPlanet(root,150); K.planet.position.set(40,-60,-900); K.planet.visible=false;
+  // the Roamer's rocket engines, seen from the back window
+  const e=grp(root,31.5,SRC.G+2,104); for(const s of [-1,1]){ mcyl(e,2,2.4,6,sjM(0x9aa2ae),s*6,0,0,16).rotation.x=PI2; const d=new THREE.Mesh(new THREE.CircleGeometry(1.9,18),sjG(0x7ad8ff)); d.position.set(s*6,0,3.05); e.add(d); } K.backEng=e; }
+function srPlanet(par,R){ const c=canvasTex(512,256), x=c.x; x.fillStyle='#2a7ac8'; x.fillRect(0,0,512,256); const r=mulberry32(4);
+  for(let i=0;i<46;i++){ x.fillStyle=['#3aa05a','#5ab84a','#2a8a4a','#c8b070'][i%4]; x.beginPath(); x.ellipse(r()*512,30+r()*196,20+r()*60,10+r()*30,r()*3,0,7); x.fill(); }
+  x.fillStyle='rgba(255,255,255,.55)'; for(let i=0;i<40;i++){ x.beginPath(); x.ellipse(r()*512,r()*256,20+r()*70,4+r()*8,0,0,7); x.fill(); } c.t.needsUpdate=true;
+  const g=new THREE.Group(); par.add(g); const m=new THREE.MeshLambertMaterial({map:c.t,emissive:0x0a1a2a}); m.userData.own=true; const p=new THREE.Mesh(new THREE.SphereGeometry(R,32,20),m); g.add(p);
+  const sm=new THREE.MeshBasicMaterial({color:0x8ae8ff,transparent:true,opacity:0.16,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}); sm.userData.own=true; const sh=new THREE.Mesh(new THREE.SphereGeometry(R*1.08,32,20),sm); g.add(sh); g.userData={p,sh}; return g; }
+function srSpaceTick(K,dt){ const sp=K.cruise||8; for(const p of K.dustP){ p[2]+=sp*dt; if(p[2]>260)p[2]-=520; }
+  const a=K.dust.geometry.attributes.position.array, len=0.6+sp*0.06; K.dustP.forEach((p,i)=>{ a[i*6]=p[0]; a[i*6+1]=p[1]; a[i*6+2]=p[2]; a[i*6+3]=p[0]; a[i*6+4]=p[1]; a[i*6+5]=p[2]-len; }); K.dust.geometry.attributes.position.needsUpdate=true;
+  if(K.planet.visible)K.planet.userData.p.rotation.y+=dt*0.01; for(const c of K.backEng.children)if(c.geometry&&c.geometry.type==='CircleGeometry')c.material.color.setHSL(0.55,1,0.6+Math.random()*0.1); }
+// --- Snarlf: Rex's huge, shaggy, rust-orange co-pilot. Floppy ears, tusks, a red neckerchief, two glowing feelers on his head
+// and an extremely good nose. Built from boxes on pivots like the people, so he can walk, eat, sniff, gasp and dance.
+function srSnarlf(par,x,y,z,ry){ const g=grp(par,x,y,z,ry||0), M=c=>sjM(c), fur=M(0xc8742a), fur2=M(0xa85a20), belly=M(0xf0c890), dk=M(0x2a1a10), wh=M(0xf4f0e6);
+  const S={g,nm:'Snarlf',ph:0,mode:'idle',t:0}; const piv=(p,x,y,z)=>grp(p,x,y,z);
+  S.legL=piv(g,-0.32,0.8,0); S.legR=piv(g,0.32,0.8,0); for(const l of [S.legL,S.legR]){ mb(l,0.4,0.72,0.44,fur2,0,-0.36,0); mb(l,0.5,0.18,0.64,fur2,0,-0.72,-0.08); for(const k of [-1,0,1])mb(l,0.12,0.1,0.1,wh,k*0.15,-0.72,-0.42); }
+  S.body=piv(g,0,0.8,0); mb(S.body,1.2,1.05,0.86,fur,0,0.52,0); mb(S.body,0.76,0.74,0.06,belly,0,0.48,-0.44); const r=mulberry32(3);
+  for(let i=0;i<14;i++){ const t=mb(S.body,0.22,0.3,0.22,i%2?fur:fur2,(r()-0.5)*1.25,0.1+r()*0.95,(r()-0.5)*0.9); t.rotation.z=(r()-0.5)*0.8; }
+  mb(S.body,1.24,0.18,0.9,M(0xc8202a),0,1.04,0); mb(S.body,0.3,0.34,0.06,M(0xc8202a),0.18,0.86,-0.46).rotation.z=0.3; // the red neckerchief
+  S.armL=piv(S.body,-0.72,0.92,0); S.armR=piv(S.body,0.72,0.92,0); for(const a of [S.armL,S.armR]){ mb(a,0.32,0.92,0.36,fur,0,-0.44,0); mb(a,0.38,0.3,0.4,fur2,0,-0.96,0); }
+  S.head=piv(S.body,0,1.12,0); mb(S.head,0.94,0.72,0.84,fur,0,0.36,0); mb(S.head,0.56,0.34,0.4,belly,0,0.22,-0.56); S.nose=mb(S.head,0.24,0.16,0.12,dk,0,0.34,-0.78);
+  for(const s of [-1,1]){ mb(S.head,0.22,0.2,0.04,wh,s*0.22,0.52,-0.43); mb(S.head,0.1,0.12,0.04,dk,s*0.22,0.5,-0.455); mb(S.head,0.28,0.06,0.05,fur2,s*0.22,0.66,-0.44).rotation.z=-s*0.25; }
+  S.ears=[-1,1].map(s=>{ const e=piv(S.head,s*0.5,0.6,0); mb(e,0.16,0.7,0.36,fur2,s*0.06,-0.32,0); return e; });
+  S.jaw=piv(S.head,0,0.12,-0.3); mb(S.jaw,0.5,0.14,0.42,belly,0,-0.06,-0.24); for(const s of [-1,1])mb(S.jaw,0.06,0.16,0.06,wh,s*0.2,0.06,-0.42);
+  S.bulbs=[-1,1].map(s=>{ const st=mcyl(S.head,0.03,0.03,0.6,dk,s*0.2,0.98,0.05,5); st.rotation.z=-s*0.3; const b=new THREE.Mesh(new THREE.SphereGeometry(0.09,8,6),new THREE.MeshBasicMaterial({color:0x8affc0})); b.material.userData.own=true; b.position.set(s*0.29,1.27,0.05); S.head.add(b); return b; });
+  return S; }
+function srSnarlfPose(S,dt,mv){ S.t+=dt; const t=S.t, m=S.mode, sw=mv?Math.sin(S.ph)*0.55:0; if(mv)S.ph+=dt*7;
+  S.legL.rotation.x=sw; S.legR.rotation.x=-sw; S.armL.rotation.set(-sw*0.7,0,0.08); S.armR.rotation.set(sw*0.7,0,-0.08); S.body.position.y=0.8+(mv?Math.abs(Math.sin(S.ph))*0.06:Math.sin(t*2)*0.015);
+  S.head.rotation.set(0,0,0); S.jaw.rotation.x=0; S.g.rotation.z=0; S.body.rotation.set(0,0,0); for(const e of S.ears)e.rotation.z=Math.sin(t*3+e.position.x)*0.08+(mv?Math.sin(S.ph)*0.15:0);
+  if(m==='eat'){ S.armR.rotation.x=-2.2+Math.sin(t*9)*0.25; S.jaw.rotation.x=0.35+Math.sin(t*9)*0.3; }
+  else if(m==='sniff'){ S.head.rotation.x=0.15+Math.sin(t*14)*0.06; S.head.rotation.y=Math.sin(t*1.7)*0.5; S.nose.scale.setScalar(1+Math.abs(Math.sin(t*14))*0.25); }
+  else if(m==='shock'){ S.jaw.rotation.x=0.6; S.armL.rotation.set(-2.6,0,0.3); S.armR.rotation.set(-2.6,0,-0.3); for(const e of S.ears)e.rotation.z=e.position.x>0?-1.2:1.2; }
+  else if(m==='sit'){ S.legL.rotation.x=S.legR.rotation.x=1.45; S.body.position.y=0.55; S.armL.rotation.x=S.armR.rotation.x=-0.9; }
+  else if(m==='sleep'){ S.g.rotation.z=PI2; S.body.position.y=0.8; S.jaw.rotation.x=0.15+Math.sin(t*1.5)*0.1; }
+  else if(m==='dance'){ S.armL.rotation.set(-2.6+Math.sin(t*10)*0.5,0,0.4); S.armR.rotation.set(-2.6-Math.sin(t*10)*0.5,0,-0.4); S.body.rotation.z=Math.sin(t*5)*0.15; S.legL.rotation.x=Math.sin(t*10)*0.4; S.legR.rotation.x=-S.legL.rotation.x; }
+  else if(m==='wave'){ S.armR.rotation.set(-2.7,0,-0.3+Math.sin(t*8)*0.3); }
+  if(!S.nose.scale.x||m!=='sniff')S.nose.scale.setScalar(1);
+  const hue=m==='shock'?0:m==='eat'||m==='dance'?(t*0.3)%1:0.4; for(const b of S.bulbs)b.material.color.setHSL(hue,1,0.55+Math.sin(t*4)*0.15); }
+// Rex Rambler: the look the player wears aboard (a sky-blue space-trucker jacket, a cream cowboy hat with a comet badge)
+const SR_REX={skin:'#d8a47a',eyes:'#3a5a2a',hair:'short',hairC:'#6a3a1a',beard:'stubble',top:'vest',topC:'#2a8ac8',bottom:'jeans',bottomC:'#3a4a6a',shoes:'cowboy',shoeC:'#7a3a1a',hat:'cowboy',hatC:'#efe2c0',hatBand:'#e07a20',belt:'buckle',neck:'bandana',neckC:'#f2b830',glasses:'none'};
+// --- saving, the life aboard, furniture
+let srK=null, srHudEl=null, srJBtn=null;
+function onRoamer(){ return !!srK&&curPlace()==='roamer'; }
+function srLoad(){ try{ return JSON.parse(localStorage.getItem('blockstar_roamer')||'null')||{}; }catch(e){ return {}; } }
+function srSave(){ const K=srK; if(demo||!K)return; try{ localStorage.setItem('blockstar_roamer',JSON.stringify({done:K.done,found:K.found,met:K.met,best:K.best,eta:Math.round(K.eta||0)})); }catch(e){} }
+function srSolid(x0,x1,z0,z1,h,y0){ const G=SRC.G+(y0||0); for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)for(let y=G;y<G+(h||1);y++)if(inB(x,y,z)&&!world[idx(x,y,z)])world[idx(x,y,z)]=ID.sjsolid; }
+function srAct(K,x,z,r,label,fn,o){ const a=Object.assign({x,z,r,label,fn,pri:0},o||{}); K.acts.push(a); return a; }
+// the hidden snacks for Snack Attack: where, what, and a little lid that pops open
+const SR_SNACKS=[{x:23.9,y:0.55,z:31,n:'a bag of Moon Cheese Puffs, under the couch cushion'},{x:23.4,y:1.7,z:56.4,n:'Nebula Nachos, in the bathroom\'s medicine cabinet'},{x:23.8,y:1.15,z:85.6,n:'Asteroid Jerky, in the engine room toolbox'},
+  {x:29.5,y:2.7,z:13.9,n:'a Zero-G Pudding Cup, tucked behind the sun visor'},{x:38.8,y:0.3,z:74.2,n:'a Space Burrito (still warm, somehow), inside your left boot'},{x:36,y:1.05,z:95,n:'a box of Comet Crunch cereal, under the scooter\'s seat'}];
+const SR_SPOTS={fridge:[26,51.6,PI2,'eat'],bean:[37.5,37.5,Math.PI*0.75,'sit'],hammock:[38.6,66.8,Math.PI,'sleep'],window:[25.3,34.5,PI2,'idle'],copilot:[34.5,16.9,0,'sit'],tv:[33.5,33,Math.PI,'idle'],engine:[33.6,82,-PI2,'idle']};
+const SR_ROAM=['fridge','bean','window','hammock','tv','fridge','copilot','engine'];
+function clearSrLife(){ const K=srK; if(srFilm)srDemoClear(); if(!K)return; if(K.fly)srFlyEnd(K,true); if(K.cine)srCineEnd(true); if(K.ui){ K.ui.remove(); K.ui=null; } srHud(false); srAnn(''); scene.remove(K.root); odFree(K.root); srK=null;
+  if(hwCv&&!hwK&&!hw2K&&!sjK&&!auK&&!vnK&&!hrK&&!wwK){ hwCv=null; if(hwCvEl){ hwCvEl.remove(); hwCvEl=null; } } blockMat.color.setRGB(1,1,1); waterMat.color.setRGB(1,1,1); $('tint').style.opacity=0; $('tint').style.background=''; if(typeof rig!=='undefined'&&rig)dressHero(); }
+function buildSrLife(){ clearSrLife(); const root=new THREE.Group(); scene.add(root); const sv=demo?{}:srLoad();
+  const K=srK={root,t:0,speak:[],acts:[],snk:[],done:Object.assign({},sv.done||{}),found:Object.assign({},sv.found||{}),met:Object.assign({},sv.met||{}),best:Object.assign({},sv.best||{}),eta:+sv.eta||0,cruise:8,annT:40,annI:0,sit:null,ui:null,disco:0};
+  K.me={g:model}; K.speak.push(K.me); K.meName='Rex';
+  srSpace(K); srDecor(K); K.sn=srSnarlf(root,26,SRC.G,51.6,PI2); K.speak.push(K.sn); K.sn.spot='fridge'; K.sn.roam=0; K.sn.roamT=45; srSnarlfPlace(K,'fridge');
+  srVaultSync(K); if(!demo)dressHero();
+  if(!demo&&!K.done.intro)setTimeout(()=>{ if(srK===K)srIntro(); },400);
+  else if(!demo&&!K.done.c1_wake)setTimeout(()=>{ if(srK===K)srWake(K); },500); }
+function srSky(){ scene.background.setHex(0x03020a); scene.fog.color.setHex(0x03020a); scene.fog.near=200; scene.fog.far=1600; blockMat.color.setRGB(1,0.97,0.93); waterMat.color.setRGB(1,1,1); for(const c of clouds)c.visible=false;
+  if(camera.far<2600){ camera.far=2600; camera.updateProjectionMatrix(); } setWeather('clear'); if(stars)stars.visible=false; }
+// the furniture: meshes, plus invisible solid blocks so you can't walk through the big pieces
+function srDecor(K){ const r=K.root, G=SRC.G, M=c=>sjM(c), L=c=>sjG(c), wood=M(0x8a5a32), cream=M(0xf2ead6), orange=M(0xe07a20), brown=M(0x6a3a1a), metal=M(0x9aa2ae), dk=M(0x2a2e36), teal=M(0x2a8a8a);
+  // COCKPIT: the dashboard, two seats, the wheel, ROVER's screen, the comms screen, fuzzy dice and a Snarlf bobblehead
+  mb(r,16,1.2,1.6,M(0x4a3a2e),31.5,G+0.6,12.8); mb(r,16,0.12,1.7,M(0x2a1e16),31.5,G+1.24,12.8); srSolid(23,40,12,13,1);
+  for(let i=0;i<9;i++)mb(r,0.25,0.12,0.04,L([0xff4040,0x40ff80,0xffd040,0x40c0ff][i%4]),26+i*0.9,G+1.1,13.62);
+  for(const [x,c] of [[SRC.seat[0],0xc8742a],[SRC.co[0],0x2a8ac8]]){ const s=grp(r,x,G,SRC.seat[1]); mb(s,1.1,0.5,1.1,M(c),0,0.5,0); mb(s,1.1,1.4,0.25,M(c),0,1.2,0.5); mb(s,0.2,0.5,0.2,dk,0,0.15,0); }
+  { const w=grp(r,SRC.seat[0],G+1.35,14.2); w.rotation.x=-0.9; const ring=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.06,8,20),dk); w.add(ring); mb(w,0.84,0.08,0.08,dk,0,0,0); K.wheel=w; }
+  { const d=grp(r,33.8,G+3.4,13.2); for(const s of [-1,1]){ mcyl(d,0.01,0.01,0.5,M(0xffffff),s*0.12,0.25,0,4); const c=mb(d,0.22,0.22,0.22,M(s<0?0xff3a8a:0xffffff),s*0.12,0,0); c.rotation.set(0.4,0.6,0); } K.dice=d; }
+  { const b=grp(r,36.5,G+1.3,13); mb(b,0.18,0.25,0.15,M(0xc8742a),0,0.12,0); K.bob=mb(b,0.26,0.2,0.24,M(0xc8742a),0,0.36,0); mb(K.bob,0.1,0.06,0.04,M(0x2a1a10),0,0,-0.13); }
+  K.visor=mb(r,2,0.08,0.7,M(0x4a3a2e),29.5,G+3.15,13.9); K.visor.rotation.x=0.25;
+  { const c=grp(r,SRC.nav[0],G,SRC.nav[1],-PI2); mb(c,2.6,1,0.8,M(0x4a5462),0,0.5,0); const scr=hwPlane(c,sjTxt(['R.O.V.E.R.','ROAMER ONBOARD','VOICE & ENTERTAINMENT ROBOT'],'#0a1a24','#7fffb0',384,128),0,1.65,0.1,0,2.2,0.72,true); K.navScr=scr; srSolid(39,40,18,20,1); }
+  { const c=grp(r,SRC.com[0],G,SRC.com[1],PI2); mb(c,2.6,1,0.8,M(0x4a5462),0,0.5,0); K.comScr=hwPlane(c,sjTxt(['COMMS','NO NEW MESSAGES'],'#1a0a0a','#ffb080',384,128),0,1.65,0.1,0,2.2,0.72,true); K.comLed=mb(c,0.2,0.2,0.1,L(0x40ff80),1.0,1.1,0.3); srSolid(23,24,18,20,1); }
+  K.rover={g:grp(r,SRC.nav[0]-0.6,G+1.2,SRC.nav[1]),nm:'ROVER (the ship\'s computer)'}; K.speak.push(K.rover);
+  // LOUNGE: the couch under the big window, two recliners, the dinette, Snarlf's beanbag, the TV, a lamp and a plastic plant
+  mb(r,1.3,0.6,6,orange,23.9,G+0.3,30.5); mb(r,0.4,1.2,6,orange,23.35,G+0.6,30.5); for(let i=0;i<3;i++)mb(r,1.1,0.25,1.8,M(0xf2b830),24.1,G+0.72,28.6+i*2); srSolid(23,24,28,33,1);
+  for(const z of [36,38.4]){ const s=grp(r,24,G,z); mb(s,1.4,0.6,1.3,brown,0,0.3,0); mb(s,0.4,1.3,1.3,brown,-0.6,0.8,0); mb(s,1.4,0.3,0.3,brown,0,0.75,-0.6); } srSolid(23,24,35,39,1);
+  mb(r,2.6,0.12,2.2,wood,39,G+1.05,31); mcyl(r,0.12,0.12,1,metal,39,G+0.5,31,6); for(const z of [29.2,32.8])mb(r,2.6,0.9,0.8,teal,39.2,G+0.45,z); srSolid(38,40,29,33,1);
+  K.bean=msph(r,0.85,M(0x7a3aa8),37.5,G+0.45,37.5,1.1,0.6,1.1);
+  { const tv=grp(r,31.5,G,40.9); mb(tv,3.6,0.8,0.8,wood,0,0.4,0); mb(tv,3.2,1.9,0.2,dk,0,1.9,0.15); K.tv=hwPlane(tv,sjTxt(['SPACE COOKING','WITH CHEF GORP'],'#2a1a3a','#ffd0f0',384,192),0,1.9,0.03,Math.PI,3,1.7,true); srSolid(30,33,40,41,1); }
+  { const l=grp(r,39.5,G,40.4); mcyl(l,0.06,0.06,1.8,brown,0,0.9,0,6); mcyl(l,0.35,0.5,0.5,M(0xf2d890),0,1.9,0,10); const p=grp(r,23.6,G,40.4); mcyl(p,0.3,0.25,0.5,M(0xe07a20),0,0.25,0,8); for(let i=0;i<6;i++){ const lf=mb(p,0.12,0.8,0.4,M(0x3ac84a),0,0.8,0); lf.rotation.set(0.5,i,0.3); } }
+  // KITCHEN: the counter with a stove and sink, the fridge, and the pantry closet full of cans
+  mb(r,1.6,1,8.6,cream,23.8,G+0.5,47.8); mb(r,1.7,0.1,8.7,M(0xe07a20),23.8,G+1.05,47.8); srSolid(23,24,43,52,1);
+  for(const z of [45,46.2])mcyl(r,0.3,0.3,0.04,dk,24,G+1.12,z,10); mb(r,1,0.1,0.8,metal,24,G+1.08,50); K.fridge=grp(r,23.8,G,53); mb(K.fridge,1.6,2.6,1,M(0xe8f0f2),0,1.3,0); mb(K.fridge,0.1,0.9,0.08,metal,0.6,1.6,-0.52); srSolid(23,24,53,53,3);
+  for(let i=0;i<3;i++){ mb(r,0.4,0.06,5.5,wood,40.6,G+0.8+i*1.0,50); for(let k=0;k<6;k++)mcyl(r,0.14,0.14,0.32,M([0xc83a3a,0x3a8ac8,0xf2c230,0x3ac86a][(i+k)%4]),40.5,G+1.0+i*1.0,47.6+k*0.9,8); } srSolid(40,40,47,53,3);
+  K.vaultP=grp(r,37.9,G,46.5); mb(K.vaultP,2.2,3,0.2,wood,0,1.5,0); for(let i=0;i<3;i++){ mb(K.vaultP,2.2,0.08,0.4,wood,0,0.5+i*0.9,-0.2); for(let k=0;k<4;k++)mcyl(K.vaultP,0.13,0.13,0.3,M([0xc83a3a,0x3a8ac8,0xf2c230][(i+k)%3]),-0.75+k*0.5,0.7+i*0.9,-0.25,8); }
+  // THE VAULT (behind the pantry shelves): crates of snacks, a golden sandwich, a disco ball and a framed portrait
+  { const v=grp(r,0,G,0); for(let i=0;i<7;i++)mb(v,0.8,0.7,0.8,M([0xc8a060,0xb88a50][i%2]),36.6+(i%4)*0.95,0.35+Math.floor(i/4)*0.72,43.6+(i%2)*0.6); mb(v,0.9,0.4,0.6,M(0xf2c230),38,1.6,44.2);
+    K.ball=msph(v,0.35,M(0xd8e0ea),38.5,3.6,44.5); hwPlane(v,sjTxt(['SNARLF\'S EMERGENCY SNACKS','DO NOT TELL REX'],'#3a1a0a','#ffd060',512,128),38.2,2.6,42.6,0,3,0.75); srSolid(36,40,43,44,1); }
+  // HALLWAY: the lockers, and the bathroom (toilet, sink, mirror, shower)
+  for(let i=0;i<6;i++){ const lk=mb(r,0.7,3,1.05,M(i%2?0x3a6a8a:0x2a5a7a),40.4,G+1.5,55.6+i*1.1); } srSolid(40,40,55,61,3);
+  { const t=grp(r,24,G,60.3); mb(t,0.8,0.5,0.9,M(0xf4f4f4),0,0.25,0); mb(t,0.8,0.8,0.3,M(0xf4f4f4),0,0.8,0.45); K.toilet=t; } mb(r,0.6,0.9,1,M(0xf4f4f4),23.6,G+0.45,56.4); hwPlane(r,sjTxt(['OBJECTS IN MIRROR','ARE CLOSER THAN','THEY APPEAR'],'#a8c8d8','#2a3a4a',256,192),23.05,G+2,56.4,PI2,1,1.2,true); srSolid(23,24,56,56,1); srSolid(23,24,60,60,1);
+  mb(r,1.8,0.1,1.8,M(0x9ad8f0),27.4,G+0.05,59.9);
+  // SLEEPING QUARTERS: bunk beds, Rex's bed, Snarlf's huge hammock, a closet, Rex's boots
+  for(const y of [0.5,2.1]){ mb(r,1.8,0.4,3.6,wood,23.9,G+y,65.5); mb(r,1.6,0.2,3.4,M(0x4a7ac8),23.9,G+y+0.3,65.5); } for(const z of [63.8,67.2])mb(r,0.15,2.7,0.15,wood,24.8,G+1.35,z); srSolid(23,24,64,67,1);
+  mb(r,2.2,0.6,4,wood,24.1,G+0.3,72); mb(r,2,0.3,3.8,M(0xe07a20),24.1,G+0.75,72); mb(r,1.6,0.3,0.8,cream,24.1,G+0.95,70.6); srSolid(23,25,70,73,1);
+  { const h=grp(r,38.6,G,66.8); for(const z of [-2.4,2.4])mb(h,0.15,3.2,0.15,wood,0,1.6,z); const net=mb(h,1.6,0.2,4.6,M(0xd84a4a),0,1.2,0); net.rotation.z=0.05; K.hammock=h; }
+  for(const s of [-0.25,0.25]){ const b=grp(r,38.8+s,G,74.2); mb(b,0.24,0.5,0.3,M(0x7a3a1a),0,0.25,0); mb(b,0.24,0.12,0.5,M(0x7a3a1a),0,0.06,-0.15); }
+  // ENGINE ROOM: the reactor (glowing), pipes, the workbench and toolbox, a big red button
+  { const e=grp(r,38,G,82); mcyl(e,1.5,1.7,4.6,metal,0,2.3,0,16); K.core=mcyl(e,1.1,1.1,4.7,new THREE.MeshBasicMaterial({color:0x6ae8ff,transparent:true,opacity:0.65}),0,2.3,0,16); K.core.material.userData.own=true; for(const y of [0.6,4])mcyl(e,1.8,1.8,0.3,dk,0,y,0,16); srSolid(36,40,80,84,5); }
+  for(const y of [3.8,4.3])mb(r,0.3,0.3,11,M(0xb8743a),26,G+y,82.5); mb(r,1.6,1,3,wood,23.8,G+0.5,86); srSolid(23,24,85,87,1); mb(r,0.8,0.5,0.5,M(0xc83a3a),23.9,G+1.25,85.6);
+  { const p=grp(r,23.1,G+1.6,79.6,PI2); mb(p,1,1,0.1,M(0xe8e8e8),0,0,0); K.btn=mcyl(p,0.22,0.22,0.15,M(0xe02020),0,0,-0.1,12); K.btn.rotation.x=PI2; hwPlane(p,sjTxt(['DO NOT PRESS'],'#e8e8e8','#c00000',256,64),0,0.45,-0.07,Math.PI,0.9,0.22,true); }
+  // MAINTENANCE BAY: the hover scooter, the tool wall, tires
+  { const s=grp(r,36,G,95); mb(s,1.1,0.4,2.6,M(0xe03a3a),0,0.6,0); mb(s,0.9,0.25,1,M(0x2a2a2a),0,0.9,0.3); mcyl(s,0.04,0.04,1,metal,0,1.2,-1,6); mb(s,0.9,0.08,0.1,dk,0,1.7,-1); for(const z of [-0.9,0.9]){ const pad=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,0.1,12),sjG(0x6ae8ff)); pad.position.set(0,0.3,z); s.add(pad); } K.scooter=s; srSolid(35,36,94,96,1); }
+  hwPlane(r,sjTxt(['TOOLS','(MOSTLY SPOONS)'],'#3a3a3a','#f2d030',256,128),23.05,G+2,94,PI2,2,1,true); for(const z of [91,92.2])mcyl(r,0.6,0.6,0.4,M(0x1a1a1e),24,G+0.6,z,12).rotation.z=PI2;
+  // things to use (story steps are handled in srAction first)
+  srAct(K,32.5,40,2.2,'📺 Watch TV',()=>srTV(K)); srAct(K,37.5,37.5,1.6,'🛋️ Flop on Snarlf\'s beanbag',()=>srSitDown(K,[37.5,G-0.25,37.5],Math.PI*0.75,'bean'));
+  srAct(K,24.4,30.5,2,'🛋️ Sit on the couch',()=>srSitDown(K,[24.6,G,30.5],-PI2,'couch'));
+  srAct(K,25.4,53,1.8,'🧊 Open the fridge',()=>srFridge(K)); srAct(K,25.4,46,1.6,'🍳 Use the stove',()=>toast('🍳 You fry a space egg. It floats off the pan and out of reach. Classic.'));
+  srAct(K,25.4,60.3,1.6,'🚽 Flush the space toilet',()=>srToilet(K)); srAct(K,25.4,56.4,1.6,'🪞 Look in the mirror',()=>toast('🪞 Rex Rambler. Space trucker. Hero? Too early to say. Nice hat, though.'));
+  srAct(K,39,58.5,2,'🗄️ Open the lockers',()=>srLockers(K)); srAct(K,26.2,72,1.8,'🛏️ Take a nap',()=>srNap(K)); srAct(K,37.2,66.8,1.8,'🛏️ Climb into Snarlf\'s hammock',()=>toast('🛏️ It smells like nachos and something you can\'t name. You climb back out.'));
+  srAct(K,24.8,79.6,1.6,'🔴 Press the button',()=>srButton(K)); srAct(K,35.4,82,1.8,'🔧 Check the reactor',()=>toast('⚛️ The reactor hums happily. A sticky note says: "If it starts singing, run." It is not singing. Yet.'));
+  srAct(K,34.4,95,1.8,'🛴 Look at the hover scooter',()=>toast('🛴 Your hover scooter. For planets with ground, so not right now.')); srAct(K,31.5,99.4,2,'🪟 Look out the back window',()=>toast('🔥 The Roamer\'s two big rocket engines glow blue. Behind you: a very long trail of space.'));
+  srAct(K,36.5,13.8,1.6,'🗿 Tap the Snarlf bobblehead',()=>{ K.bobT=2; toast('🗿 Bobble bobble. The little Snarlf agrees with everything you say.'); });
+  srAct(K,23.8,40.2,1.4,'🪴 Water the plant',()=>toast('🪴 It\'s plastic. Snarlf has been watering it for three years. Don\'t tell him.'));
+  srAct(K,38.2,48,1.4,'🔍 Knock on the pantry shelves',()=>srVault(K),{when:()=>!K.found.vault,pri:1});
+}
+// --- Snarlf's day: walking between his favorite spots, unless the story needs him somewhere
+function srSnarlfPlace(K,spot){ const s=SR_SPOTS[spot], S=K.sn; S.spot=spot; S.path=null; S.g.position.set(s[0],SRC.G,s[1]); S.g.rotation.y=s[2]; S.mode=s[3]; }
+function srSnarlfGo(K,spot){ const S=K.sn, s=SR_SPOTS[spot]; if(S.spot===spot&&!S.path)return; S.spot=spot; const p=S.g.position, path=[];
+  const zone=z=>{ let i=0; for(const w of SRC.walls)if(z>w)i++; return i; };
+  if(zone(p.z)!==zone(s[1])||Math.abs(p.x-s[0])>4){ path.push([31.5,p.z]); path.push([31.5,s[1]]); } path.push([s[0],s[1]]); S.path=path; S.mode='walk'; }
+function srSnarlfTick(K,dt){ const S=K.sn, G=SRC.G; let mv=false;
+  if(S.follow&&!S.path){ const p=S.g.position, d=Math.hypot(pl.p[0]-p.x,pl.p[2]-p.z); if(d>3.2){ S.fT=(S.fT||0)-dt; if(S.fT<=0){ S.fT=1.2; const zone=z=>{ let i=0; for(const w of SRC.walls)if(z>w)i++; return i; };
+      const tx=pl.p[0]+(p.x-pl.p[0])/d*1.8, tz=pl.p[2]+(p.z-pl.p[2])/d*1.8; S.path=zone(p.z)!==zone(pl.p[2])?[[31.5,p.z],[31.5,pl.p[2]],[tx,tz]]:[[tx,tz]]; S.spot=null; } }
+    else if(S.mode==='walk')S.mode='sniff'; }
+  if(S.path){ const p=S.g.position, w=S.path[0], dx=w[0]-p.x, dz=w[1]-p.z, d=Math.hypot(dx,dz), sp=2.4*dt;
+    if(d<=sp){ p.x=w[0]; p.z=w[1]; S.path.shift(); if(!S.path.length){ S.path=null; if(S.spot){ const s=SR_SPOTS[S.spot]; S.g.rotation.y=s[2]; S.mode=s[3]; } else S.mode=S.follow?'sniff':'idle'; } }
+    else { p.x+=dx/d*sp; p.z+=dz/d*sp; S.g.rotation.y=Math.atan2(-dx,-dz); mv=true; } }
+  if(S.spot&&!S.path){ const s=SR_SPOTS[S.spot]; S.g.position.y=G+(S.mode==='sleep'?1.3:S.mode==='sit'&&S.spot==='bean'?-0.3:0); } else S.g.position.y=G;
+  if(S.react>0){ S.react-=dt; if(S.react<=0&&S.spot)S.mode=SR_SPOTS[S.spot][3]; }
+  srSnarlfPose(S,dt,mv); if(S.bub)S.bub.position.y=2.95; }
+function srSnarlfPlan(K,dt){ const S=K.sn, D=K.done; if(K.cine||demo)return; if(K.fly){ if(S.spot!=='copilot')srSnarlfPlace(K,'copilot'); S.follow=false; return; }
+  let want=null; S.follow=false;
+  if(!D.c1_snarlf)want='fridge'; else if(D.c1_call&&!D.c1_snack)S.follow=true; else if(D.c1_snack&&!D.ch1)want='copilot';
+  if(S.follow)return; if(want){ if(S.spot!==want&&!S.path)srSnarlfGo(K,want); return; }
+  S.roamT-=dt; if(S.roamT<=0){ S.roamT=40+Math.random()*25; S.roam=(S.roam+1)%SR_ROAM.length; srSnarlfGo(K,SR_ROAM[S.roam]); } }
+// --- ROVER's announcements over the ship's speakers (a banner at the top of the screen)
+const SR_ANN=['Reminder: the bathroom is occupied. By the spare tire. Please do not ask why.','Cruise control engaged. Please keep all tentacles inside the vehicle.','Your extended warranty on this spacecraft expired 312 years ago.',
+  'Now playing: Smooth Space Jazz, at volume eleven.','Today\'s forecast: space. Chance of more space: one hundred percent.','The seatbelt sign is off. There is no seatbelt sign. There are no seatbelts.',
+  'Lost and found: one sock, one left boot, and Snarlf\'s dignity.','Fun fact: this vehicle has been towed four times. In space.','Please do not feed the co-pilot after midnight. Or before midnight.','Snarlf, the toaster is not a radio. Please stop talking to it.'];
+function srAnn(text){ let el=$('srAnn'); if(!el){ if(!text)return; el=document.createElement('div'); el.id='srAnn'; el.className='ui'; el.style.cssText='position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:8;max-width:min(92vw,560px);background:rgba(10,30,24,.92);border:2px solid #7fffb0;border-radius:12px;padding:6px 12px;color:#bfffd8;font:800 14px/1.3 monospace;pointer-events:none;display:none'; document.body.appendChild(el); }
+  if(!text){ el.style.display='none'; return; } el.innerHTML='📢 ROVER: '+esc(text); el.style.display='block'; clearTimeout(srAnn.t); srAnn.t=setTimeout(()=>{ el.style.display='none'; },5200); snd(()=>{ tone('sine',880,880,0.12,0.05); tone('sine',660,660,0.14,0.05,0.14); }); }
+// --- conversations: the opening, Snarlf, ROVER's navigation screen
+function srWake(K){ const S=K.sn;
+  hwConvo([[K.rover,'Good morning, Rex. It is three in the afternoon. You have been asleep in the lounge since breakfast.'],[K.me,'Morning, ROVER. Where are we?'],[K.rover,'Somewhere in space. That is the one thing I am sure about.'],
+    [null,'📢 BING-BONG. "Attention: fuel is low."',()=>srAnn('Attention: fuel is low.')],[null,'📢 BING-BONG. "Additional attention: the snack compartment is ALSO low."',()=>srAnn('Additional attention: the snack compartment is ALSO low.')],
+    [null,'From the kitchen, a long, sad howl: "RRRRAAAWWWHHH! NOT THE SNACKS!"'],[K.me,'...That\'ll be Snarlf.'],
+    [null,'🎯 Chapter 1: A Very Long Ship. Find Snarlf (he\'s in the kitchen, of course). Follow the gold arrow. Your 📓 Journal is at the top left.']],()=>{ K.done.c1_wake=true; srSave(); }); }
+function srSnarlfTalk(K){ const S=K.sn, D=K.done; S.g.rotation.y=Math.atan2(-(pl.p[0]-S.g.position.x),-(pl.p[2]-S.g.position.z)); K.met.snarlf=1;
+  if(!D.c1_snarlf){ S.mode='eat'; hwConvo([[S,'Rex! Look! LOOK!'],[null,'Snarlf holds up the fridge\'s entire contents: one pickle, wearing a tiny paper hat.'],[S,'One pickle. ONE. I gave him a hat so he would not be lonely.'],
+      [K.me,'We\'ll fill up on snacks at the next space station, buddy. Promise.'],[S,'You said that three space stations ago. I have been eating the instruction manuals. The microwave one was the tastiest.'],
+      [K.me,'Okay, okay. Let\'s check the navigation computer and find the nearest stop.'],[S,'Snarlf will come! Snarlf is co-pilot! Also, Snarlf smells something. Something very, very BIG out there.'],
+      [null,'🐾 Snarlf has the best nose in the galaxy. He can sniff out hidden food, secret doors and anyone who is up to no good.'],[null,'🎯 Go to the cockpit and use ROVER, the navigation computer (on the right).']],()=>{ D.c1_snarlf=true; S.react=0.1; srSave(); }); return; }
+  if(D.c1_call&&!D.c1_snack){ srSniff(K); return; }
+  const L=srSnarlfLines(K); hwConvo([[S,L[Math.floor(Math.random()*L.length)]]]); }
+function srSnarlfLines(K){ const D=K.done, w=srWhere();
+  if(K.fly)return ['Rrrraaaah! Steer, Rex! STEER!'];
+  if(D.ch1)return ['Verdania Prime! Do princesses eat snacks? I bet they have fancy snacks. Tiny sandwiches with no crusts.','Snarlf is ready to rescue! Snarlf is also ready for lunch. Snarlf is always ready for lunch.','I still dream about that ship. It just... kept... going.'];
+  if(D.c1_snack)return ['Full belly. Happy Snarlf. Now we go rescue the princess!','Rex, if the princess is mean, can Snarlf still have her snacks?'];
+  if(D.c1_fly)return ['Rex! The comms screen is beeping! It never beeps! Nobody ever calls us!','That ship had a car wash. A CAR WASH, Rex.'];
+  if(w==='Kitchen')return ['This kitchen used to have food in it. I remember. Those were good days.','The pickle and I are friends now. I cannot eat a friend.'];
+  if(w==='Engine Room')return ['The engine smells like burnt toast. Good burnt toast.','Snarlf does not touch the red button. Snarlf touched it once. Snarlf does not talk about it.'];
+  if(w==='Cockpit')return ['Co-pilot Snarlf, reporting for duty! What is duty? Is it a snack?','I like the fuzzy dice. They are my little cousins.'];
+  return ['Sniff sniff... something BIG is out there, Rex. Bigger than my appetite.','You know what this ship needs? More snacks. And a hot tub.','Rrrrrh. Snarlf is bored. Snarlf counts stars. One. Two. Many.']; }
+function srComputer(K){ const D=K.done;
+  if(!D.c1_comp){ const el=srOverlay('<div style="font:900 13px monospace;letter-spacing:3px;color:#1a8a5a">R.O.V.E.R. · NAVIGATION</div><div style="font:900 20px sans-serif;margin:4px 0">Where to, Rex?</div>'+
+      '<div style="margin:6px 0">ROVER found three stops nearby:</div><div style="display:flex;flex-direction:column;gap:6px">'+
+      '<button class="mbtn" data-d="moon" style="text-align:left">🌙 The Snack Moon of Pib · "All-you-can-eat buffet" · 9 hours</button><button class="mbtn" data-d="gas" style="text-align:left">⛽ Gus\'s Gas & Gravity · fuel, snacks, a gift shop · 2 hours</button><button class="mbtn" data-d="home" style="text-align:left">🏠 Home · "Sorry, you don\'t have one" · ???</button></div>','#1a8a5a',true);
+    el.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); const d=b.dataset.d; el.close();
+      const pre=d==='home'?[[K.rover,'Rex, you sold your house to buy this RV. Then you lived in the RV. This is your home.'],[K.me,'...Right. Gus\'s, then.']]:d==='moon'?[[K.rover,'The Snack Moon closed last year. Someone ate the whole buffet.'],[K.sn,'...It was not Snarlf. Probably.'],[K.me,'Gus\'s it is.']]:[];
+      hwConvo(pre.concat([[K.rover,'Course plotted to Gus\'s Gas & Gravity. The fastest route goes straight through the Gravel Belt asteroid field.'],[K.me,'How many asteroids?'],[K.rover,'All of them.'],
+        [K.rover,'Please take the wheel, Rex. My autopilot is still upset about the last asteroid field.'],[null,'🎯 Sit in the pilot seat (the orange one) and take the wheel.']]),()=>{ D.c1_comp=true; srSave(); }); })); return; }
+  const el=srOverlay('<div style="font:900 13px monospace;letter-spacing:3px;color:#1a8a5a">R.O.V.E.R.</div><div style="font:900 18px sans-serif;margin:4px 0">Ask ROVER something</div><div style="display:flex;flex-direction:column;gap:6px">'+
+    '<button class="mbtn" data-q="ship">🚐 Tell me about the Star Roamer</button><button class="mbtn" data-q="sn">🐾 What\'s Snarlf\'s deal?</button><button class="mbtn" data-q="dr">🛸 What was that giant ship?</button><button class="mbtn" data-q="joke">😄 Tell me a joke</button><button class="mbtn" data-q="intro">🎬 Play the opening titles again</button><button class="mbtn gray" data-x="1">Close</button></div>','#1a8a5a');
+  el.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); const q=b.dataset.q; el.close(); const R=K.rover;
+    if(q==='intro'){ srIntro(true); return; }
+    if(q==='ship')hwConvo([[R,'The Star Roamer: a Wanderlust 9000 space RV. Kitchen, lounge, bathroom, two bunks, one hammock, one reactor, and one very large co-pilot.'],[R,'Top speed: fast. Fuel economy: no. Number of cup holders: forty-one.']]);
+    else if(q==='sn')hwConvo([[R,'Snarlf is a Grumbellian, from the jungle moon of Grumbel. Grumbellians can smell a sandwich from three planets away.'],[R,'He joined you after you shared your lunch with him at a truck stop. That was six years ago. He is still waiting for dessert.']]);
+    else if(q==='dr')hwConvo(D.c1_fly?[[R,'The Mega-Dreadnought, flagship of the Huffalon Empire. Length: yes. My sensors gave up halfway along it and went to lie down.'],[R,'Planet Huffalon has nearly run out of air. Rumor says they want to borrow somebody else\'s. Without asking.']]:[[R,'What giant ship? There is no giant ship. ...Yet.']]);
+    else { const J=['Why did the astronaut break up with the moon? It needed space.','How do you throw a party in space? You planet.','What is Snarlf\'s favorite planet? The one with the most snacks. He has not found it yet.','I would tell you a joke about the Mega-Dreadnought, but it is too long.']; hwConvo([[R,J[Math.floor(Math.random()*J.length)]],[K.sn,'HA! ...I do not get it.']]); } })); }
+// --- the pilot seat: story flights, then practice runs once Chapter 1 is done
+function srPilot(K){ const D=K.done;
+  if(D.c1_comp&&!D.c1_fly){ hwConvo([[K.sn,'Co-pilot Snarlf, ready! What do I do?'],[K.me,'Hold on to something.'],[K.sn,'Snarlf is holding a pickle.'],[null,'🚀 Take the wheel! Steer with W A S D or the arrow keys (or drag the screen). First follow the glowing rings, then get through the asteroid field.']],()=>srFlyStart(K,'main')); return; }
+  if(D.c1_snack&&!D.ch1){ hwConvo([[K.me,'Next stop: Verdania Prime. Follow the beacons in, Snarlf.'],[K.sn,'Beacons! Like a trail of snacks, but shiny!'],[null,'🌍 Fly through the royal navigation beacons all the way to Verdania Prime.']],()=>srFlyStart(K,'druid')); return; }
+  if(!D.c1_comp){ toast('🛞 The wheel won\'t move: ROVER needs a course first. Use the navigation computer on the right.'); return; }
+  if(!D.ch1){ toast('🛞 You\'re cruising on autopilot for now. Follow the gold arrow.'); return; }
+  const el=srOverlay('<div style="font:900 18px sans-serif">🛞 Take the wheel</div><div style="margin:4px 0 8px">Practice runs. Nothing breaks, except your pride.</div><div style="display:flex;flex-direction:column;gap:6px">'+
+    '<button class="mbtn gold" data-f="pAst">🌠 Asteroid Dodge · best: '+(K.best.ast||0)+' items</button><button class="mbtn" data-f="pNav">🧭 Navigation rings · best: '+(K.best.nav?K.best.nav.toFixed(1)+' s':'none')+'</button><button class="mbtn gray" data-x="1">Not now</button></div>','#e07a20');
+  el.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); el.close(); srFlyStart(K,b.dataset.f); })); }
+// --- the emergency transmission from Verdania Prime
+function srCall(K){ const D=K.done; if(D.c1_call)return; K.comBeep=0; const R=K.rover, S=K.sn, ch={nm:'Lord Chamberlain Fizzwhistle',g:K.comScr.parent}, ve={nm:'Princess Vespera',g:K.comScr.parent}, dot={nm:'Dot-9',g:K.comScr.parent};
+  K.comScr.material.map=srCallTex('cham'); K.comScr.material.needsUpdate=true; K.comScr.scale.set(1.4,1.4,1);
+  hwConvo([[ch,'Hello? HELLO? Is this thing on? Ah! A ship! At last! I am Lord Chamberlain Pembrook Fizzwhistle of Verdania Prime.'],[ch,'We are calling every ship in this sector. Well. Every ship that is not THAT one.'],
+    [K.me,'You mean the giant one? Yeah, we met. It took a while.'],[ch,'That is the Mega-Dreadnought, of the Huffalon Empire. Their planet has nearly run out of air, and they are heading for OURS.'],
+    [ch,'Our planetary shield keeps them out. But the shield codes are known only to Her Royal Highness, Princess Vespera. If they capture her...'],[S,'They get the air? All of it? Even the air that smells like soup?'],
+    [ch,'ALL of it. We need a pilot to reach the princess before the Empire does and carry her somewhere safe. The reward is one million royal credits.'],
+    [K.me,'A million? Hold on.'],[K.me,'Snarlf, how much do we owe on the Roamer?'],[S,'One million and twelve.'],[K.me,'...Close enough.'],
+    [ve,'Give me that microphone, Fizzwhistle. Hello, ship person. I am Princess Vespera, and I do NOT need rescuing.',()=>{ K.comScr.material.map=srCallTex('ves'); K.comScr.material.needsUpdate=true; }],[ve,'...But if you happen to fly by and the Empire happens to be chasing me, I suppose I could allow you to help. A little.'],
+    [dot,'Dot-9, the princess\'s security droid. Translation: please hurry. Also, please be competent. I have read your file. Please try.',()=>{ K.comScr.material.map=srCallTex('dot'); K.comScr.material.needsUpdate=true; }],[null,'The transmission crackles... and cuts out.',()=>{ K.comScr.material.map=sjTxt(['COMMS','SIGNAL LOST'],'#1a0a0a','#ffb080',384,128); K.comScr.material.needsUpdate=true; K.comScr.scale.set(1,1,1); }]],
+    ()=>{ const el=srOverlay('<div style="font:900 20px sans-serif;text-align:center">👑 Rescue the princess?</div><div style="margin:8px 0;text-align:center">One million royal credits. One very large imperial ship. One Snarlf, who is hungry.</div><div style="display:flex;flex-direction:column;gap:6px"><button class="mbtn gold" id="srYes">✅ Accept the mission</button><button class="mbtn" id="srSn">🍪 First... do they have snacks on Verdania Prime?</button></div>','#f2c230',true);
+      const go=pre=>{ el.close(); hwConvo((pre||[]).concat([[K.me,'Tell the Chamberlain: Rex Rambler and the Star Roamer are on the way.'],[R,'Course set for Verdania Prime. Estimated arrival: five minutes.'],
+        [S,'FIVE MINUTES?! Snarlf cannot rescue a princess on an empty stomach! Snarlf will FAINT! Snarlf will faint ON the princess!'],[K.me,'Wait. Didn\'t you hide snacks all over this ship last year? For "emergencies"?'],[S,'...Snarlf forgot where. Snarlf hid them TOO well. Help me find them, Rex! Six of them! Before we land!'],
+        [null,'🍪 Snack Attack! Find Snarlf\'s 6 hidden snacks before the Roamer reaches Verdania Prime. Snarlf will follow you around. Talk to him and he\'ll sniff out the nearest one.']]),()=>{ D.c1_call=true; K.met.vespera=K.met.dot9=K.met.fizz=1; K.eta=300; srSave(); }); };
+      hwBtn(el,'srYes',()=>go()); hwBtn(el,'srSn',()=>go([[K.me,'Quick question: do they have snacks on Verdania Prime?'],[R,'The Royal Bakery of Verdania makes four hundred kinds of pie.'],[S,'SNARLF ACCEPTS THE MISSION.']])); }); }
+function srCallTex(who){ const c=canvasTex(384,256), x=c.x; x.fillStyle=who==='dot'?'#0e1a2a':'#1a2a1a'; x.fillRect(0,0,384,256); x.strokeStyle='#7affc0'; x.lineWidth=6; x.strokeRect(3,3,378,250);
+  if(who==='cham'){ x.fillStyle='#e8c4a0'; x.fillRect(150,80,84,96); x.fillStyle='#f4f4f0'; for(let i=0;i<6;i++){ x.beginPath(); x.arc(140+i*21,70,20,0,7); x.fill(); x.beginPath(); x.arc(136+(i%2)*112,96+i*14,16,0,7); x.fill(); } x.fillStyle='#1a1a1a'; x.fillRect(166,112,12,8); x.fillRect(206,112,12,8); x.strokeStyle='#d8b040'; x.lineWidth=3; x.beginPath(); x.arc(212,116,13,0,7); x.stroke(); x.fillStyle='#7a2a5a'; x.fillRect(120,176,144,70); x.fillStyle='#d8b040'; x.fillRect(184,176,16,70); }
+  else if(who==='ves'){ x.fillStyle='#3a1a0a'; x.beginPath(); x.ellipse(192,120,70,80,0,0,7); x.fill(); x.fillStyle='#d8a47a'; x.fillRect(156,86,72,90); x.fillStyle='#f2d030'; x.beginPath(); x.moveTo(150,82); x.lineTo(160,52); x.lineTo(176,72); x.lineTo(192,44); x.lineTo(208,72); x.lineTo(224,52); x.lineTo(234,82); x.fill(); x.fillStyle='#1a1a1a'; x.fillRect(170,116,12,8); x.fillRect(202,116,12,8); x.fillRect(178,148,28,4); x.fillStyle='#2a8a6a'; x.fillRect(130,176,124,70); }
+  else { x.fillStyle='#c8ccd8'; x.beginPath(); x.arc(192,120,60,0,7); x.fill(); x.fillStyle='#2a2a3a'; x.fillRect(146,104,92,30); x.fillStyle='#6ae8ff'; x.fillRect(160,112,24,12); x.fillRect(200,112,24,12); x.fillStyle='#e05a8a'; x.fillRect(186,40,12,26); x.fillStyle='#a8acb8'; x.fillRect(140,176,104,70); }
+  x.fillStyle='#7affc0'; x.font='900 18px monospace'; x.fillText(who==='cham'?'VERDANIA PRIME · ROYAL COURT':who==='ves'?'H.R.H. PRINCESS VESPERA':'DOT-9 · ROYAL SECURITY',14,26); x.fillStyle='rgba(0,0,0,.18)'; for(let y=0;y<256;y+=4)x.fillRect(0,y,384,2); c.t.needsUpdate=true; c.t.userData={own:1}; return c.t; }
+// --- Snack Attack: Snarlf sniffs, you search
+function srSniff(K){ const S=K.sn, left=SR_SNACKS.map((s,i)=>i).filter(i=>!K.found['snack'+i]); if(!left.length)return; S.mode='sniff'; S.react=3;
+  const me=pl.p; let best=left[0], bd=1e9; for(const i of left){ const s=SR_SNACKS[i], d=Math.hypot(s.x-me[0],s.z-me[2]); if(d<bd){ bd=d; best=i; } } K.sniff={i:best,t:14}; const s=SR_SNACKS[best];
+  const where=s.z<25?'up front, in the cockpit':s.z<42?'in the lounge':s.z<62?'near the bathroom':s.z<76?'in the bedroom':s.z<89?'in the engine room':'in the back, by the scooter';
+  const L=['*SNIFF SNIFF* ...Cheesy! Crunchy! It is '+where+'!','*SNIIIIFF* Ooh. Something sweet. '+where[0].toUpperCase()+where.slice(1)+'. Follow my nose, Rex!','*snort* Spicy... '+where+'. I can smell it through the wall!'];
+  hwConvo([[S,L[Math.floor(Math.random()*L.length)]],[null,'👃 Follow the green smell trail (and the gold arrow) for a little while.']]); }
+function srSnackGet(K,i){ const s=SR_SNACKS[i]; K.found['snack'+i]=1; K.sniff=null; const n=SR_SNACKS.filter((q,j)=>K.found['snack'+j]).length; burst(s.x-0.5,SRC.G+s.y,s.z-0.5,new THREE.Color(1,0.8,0.3),16); sfx('coin'); coins+=3; updateHUD(); srSave();
+  if(n<6){ toast('🍪 Found '+s.n+'! ('+n+'/6) +3 coins'); K.sn.mode='dance'; K.sn.react=2; return; }
+  hwConvo([[null,'🍪 You found '+s.n+'. That\'s all six!'],[K.sn,'SNAAAACKS!',()=>{ K.sn.mode='eat'; K.sn.react=4; }],[null,'Snarlf eats all six snacks in about two seconds. Including two of the wrappers.'],[null,'*BUUUUURRRP*',()=>snd(()=>{ tone('sawtooth',90,50,0.9,0.12); noise(200,0.6,0.08,'lowpass'); })],
+    [K.sn,'Ahhh. Now Snarlf can rescue. Snarlf can rescue EVERYONE.'],[K.rover,'Verdania Prime is in sight. Rex, please take the wheel for the landing approach. I do not do landings. I have had... experiences.'],[null,'🎯 Sit in the pilot seat and fly to Verdania Prime. 🪙 +15 coins for finding them all!']],
+    ()=>{ K.done.c1_snack=true; K.planetOn=1; coins+=15; updateHUD(); srSave(); }); }
+// --- little jokes around the ship
+function srTV(K){ K.tvN=((K.tvN||0)+1)%4; const T=[['SPACE COOKING','WITH CHEF GORP'],['TODAY: HOW TO BOIL','WATER IN ZERO-G'],['STEP 1: CATCH','THE WATER'],['THE BIGGEST SHIPS','OF THE GALAXY!']][K.tvN];
+  K.tv.material.map=sjTxt(T,'#2a1a3a','#ffd0f0',384,192); K.tv.material.needsUpdate=true; toast(['📺 Chef Gorp is making soup. The soup is making a break for it.','📺 "First, boil your water. In zero gravity, this means chasing it around the kitchen."','📺 Chef Gorp catches the water with a net. The studio audience goes wild.','📺 A documentary about giant ships. Snarlf changes the channel fast, for some reason.'][K.tvN]); }
+function srFridge(K){ const n=K.found.fridge=(K.found.fridge||0)+1; srSave(); toast(n===1?'🧊 Inside: one pickle, wearing a tiny paper hat. It looks at you. You close the door.':n<4?'🧊 Still just the pickle. Its hat is slightly tilted now. Is it... winking?':'🧊 The pickle has made a tiny paper friend. They seem happy together.'); }
+function srToilet(K){ snd(()=>{ noise(600,1.4,0.14,'bandpass'); tone('sine',300,1400,1.2,0.05); }); burst(23.5,SRC.G+1,59.8,new THREE.Color(0.5,0.8,1),14);
+  if(!K.found.duck){ K.found.duck=1; srSave(); hwNote('🚽 WHOOOOOSH! With a flash of blue light, a rubber duck in a tiny captain\'s hat pops up out of the tank... salutes... and sinks back down. Who IS that?'); } else toast('🚽 WHOOOOSH. The space toilet flushes with a light show. Captain Quackers does not appear. He is busy.'); }
+function srLockers(K){ const n=K.found.lock=(K.found.lock||0)+1; srSave(); const T=['🗄️ Spare fuses, a pogo stick, and forty-one cup holders still in the box.','🗄️ Your old space-trucker trophies: "Most Average Driver, 2481" and "Participation: Space Race".','🗄️ A sign: "SNARLF\'S STUFF. KEEP OUT." Inside: one tennis ball. Well loved.','🗄️ A spare steering wheel. And a spare spare steering wheel.']; toast(T[(n-1)%T.length]); }
+function srNap(K){ $('tint').style.background='#000'; $('tint').style.opacity=0.9; K.sit={p:[24.1,SRC.G+1.1,72],yaw:0,k:'nap'}; setTimeout(()=>{ $('tint').style.opacity=0; setTimeout(()=>{ $('tint').style.background=''; },400); if(srK===K){ K.sit=null; toast('😴 You nap for 20 minutes and dream about a ship that never ends. Wait. That wasn\'t a dream.'); } },1600); }
+function srButton(K){ const n=K.found.btn=(K.found.btn||0)+1; srSave(); K.btn.position.z=-0.04; setTimeout(()=>{ if(K.btn)K.btn.position.z=-0.1; },300);
+  if(n===1||n%3===0){ K.disco=9; K.sn.mode='dance'; K.sn.react=9; snd(()=>{ [523,659,784,1046,784,1046].forEach((f,i)=>tone('square',f,f*1.01,0.18,0.05,i*0.18)); }); srAnn(n===1?'DISCO MODE ACTIVATED. Why do we even have this button?':'DISCO MODE. Again. ROVER is not judging you. ROVER is judging you a little.'); }
+  else toast(['🔴 Nothing happens. Then a tiny voice from the wall: "Please stop."','🔴 *click* ROVER: "That button is for emergencies. Dance emergencies."'][n%2]); }
+function srVault(K){ if(!K.knock){ K.knock=1; toast('🔍 Knock knock... these shelves sound HOLLOW. Knock again?'); return; }
+  K.found.vault=1; srSave(); srVaultSync(K); snd(()=>{ tone('triangle',220,440,0.5,0.08); [523,659,784].forEach((f,i)=>tone('sine',f,f,0.4,0.05,0.5+i*0.15)); });
+  hwConvo([[null,'🔍 The shelves swing aside with a creak... revealing a secret room, full to the ceiling with snack crates, a golden sandwich statue and a disco ball.'],[null,'A sign says: "SNARLF\'S EMERGENCY SNACKS. DO NOT TELL REX."'],[K.sn,'...Rex. Rex. You saw nothing.'],[K.sn,'...Want a cracker?']]); }
+function srVaultSync(K){ const o=!!K.found.vault; for(let x=37;x<=38;x++)for(let y=SRC.G;y<=SRC.G+2;y++)world[idx(x,y,46)]=o?0:ID.sjsolid; K.vaultP.position.x=o?39.3:37.9; K.vaultP.rotation.y=o?-1.2:0; }
+function srSitDown(K,p,ry,k){ K.sit={p,yaw:ry,k}; yaw=ry; pitch=-0.1; toast('Press E (or tap ▶) to stand up.'); }
+// --- overlays (they freeze you while open)
+function srOverlay(html,col,modal){ const K=srK; if(K&&K.ui){ K.ui.remove(); K.ui=null; } const el=hwOverlay(html,col||'#e07a20'), bx=el.querySelector('.hwbox'); bx.style.background='#fdf6e8'; bx.style.color='#2a1a0a';
+  if(K)K.ui=el; const close=()=>{ el.remove(); if(K&&K.ui===el)K.ui=null; }; el.close=close; el.addEventListener('click',e=>{ if(e.target===el&&!modal)close(); });
+  el.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); close(); })); return el; }
+const SRX='<button class="mbtn gray" data-x="1" style="position:sticky;top:0;float:right;flex:none;min-width:0;height:auto;padding:4px 10px;z-index:2">✕</button>';
+// --- the goal (HUD and gold arrow) and the journal
+function srGoal(K){ const D=K.done, G=SRC.G, sn=K.sn.g.position;
+  if(!D.c1_wake)return {t:'Wake up...'}; if(!D.c1_snarlf)return {t:'Find Snarlf in the kitchen',p:[sn.x,G,sn.z]};
+  if(!D.c1_comp)return {t:'Use ROVER, the navigation computer (cockpit, right side)',p:[SRC.nav[0]-1,G,SRC.nav[1]]}; if(!D.c1_fly)return {t:'Sit in the pilot seat and take the wheel',p:[SRC.seat[0],G,SRC.seat[1]]};
+  if(!D.c1_call)return {t:'The comms screen is beeping! Answer it (cockpit, left side)',p:[SRC.com[0]+1,G,SRC.com[1]]};
+  if(!D.c1_snack){ const n=SR_SNACKS.filter((s,i)=>K.found['snack'+i]).length, m=Math.floor(K.eta/60), s=Math.floor(K.eta%60); const t='🍪 Snack Attack: '+n+'/6 found · arrival in '+m+':'+(s<10?'0':'')+s;
+    if(K.sniff){ const q=SR_SNACKS[K.sniff.i]; return {t:t+' · follow your nose!',p:[q.x,G+q.y-1,q.z]}; } return {t:t+' · talk to Snarlf to sniff',p:[sn.x,G,sn.z]}; }
+  if(!D.ch1)return {t:'Sit in the pilot seat and fly to Verdania Prime',p:[SRC.seat[0],G,SRC.seat[1]]};
+  return {t:'Explore the Star Roamer! Practice flying from the pilot seat. Chapter 2 is coming soon.'}; }
+function srBeaconTick(K,dt){ if(!K.beacon){ const b=K.beacon=grp(K.root,0,0,0); const cone=new THREE.Mesh(new THREE.ConeGeometry(0.3,0.7,10),glowM(0xffd23a)); cone.material.userData.own=true; cone.rotation.x=Math.PI; cone.position.y=0.35; b.add(cone); }
+  const g=srGoal(K), b=K.beacon, p=g.p; b.visible=!!p&&!hwCv&&!K.ui&&!K.fly&&!K.cine; if(p)b.position.set(p[0],Math.min(p[1]+2.4,SRC.G+4.2)+Math.sin(K.t*3)*0.12,p[2]); }
+function srHud(show){ if(!srHudEl){ if(!show)return; srHudEl=document.createElement('div'); srHudEl.className='ui'; srHudEl.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(98px + env(safe-area-inset-top));z-index:6;font:800 12px sans-serif;color:#fff4e0;background:rgba(58,30,10,.88);border:2px solid #e07a20;border-radius:12px;padding:5px 10px;display:none;pointer-events:none;max-width:min(70vw,360px)'; document.body.appendChild(srHudEl);
+    srJBtn=document.createElement('button'); srJBtn.className='ui'; srJBtn.textContent='📓 Journal'; srJBtn.style.cssText='position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(156px + env(safe-area-inset-top));z-index:6;font:800 13px sans-serif;padding:6px 10px;border-radius:12px;border:2px solid #e07a20;background:rgba(140,70,20,.94);color:#fff;display:none';
+    srJBtn.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); if(srK&&!srK.ui&&!srK.cine&&!srK.fly)srJournal(srK); }); document.body.appendChild(srJBtn); }
+  const K=srK, on=show&&!!K&&!K.cine&&!K.fly; srHudEl.style.display=on?'block':'none'; srJBtn.style.display=on?'block':'none'; if(!on)return;
+  const g=srGoal(K), head='🚐 STAR ROAMER · '+srWhere(), key=head+'|'+g.t; if(srHudEl.dataset.k!==key){ srHudEl.dataset.k=key; srHudEl.innerHTML='<div style="white-space:nowrap">'+head+'</div><div style="font-weight:700;margin-top:2px;color:#ffd890">➜ '+esc(g.t)+'</div>'; } }
+const SR_STEPS=[['c1_snarlf','Find Snarlf'],['c1_comp','Plot a course with ROVER'],['c1_fly','Fly the Roamer: rings and the asteroid field'],['c1_call','Answer the emergency call'],['c1_snack','Snack Attack: find 6 hidden snacks'],['ch1','Fly to Verdania Prime']];
+function srJournal(K){ const D=K.done; const tab=K.jTab||'story';
+  let h=SRX+'<div style="font:900 13px sans-serif;letter-spacing:3px;color:#c8641a">STAR ROAMER</div><div style="font:900 20px sans-serif;margin:2px 0 6px">📓 Rex\'s Journal</div><div style="display:flex;gap:6px;margin-bottom:8px">'+['story','crew','ship'].map(t=>'<button class="mbtn '+(t===tab?'gold':'gray')+'" data-t="'+t+'" style="flex:1;min-width:0">'+({story:'📜 Chapter 1',crew:'👥 Crew',ship:'🗺️ The Roamer'})[t]+'</button>').join('')+'</div>';
+  if(tab==='story'){ h+='<div style="font:900 16px sans-serif">Chapter 1: A Very Long Ship</div><div style="margin:4px 0 8px;opacity:.85">A quiet day in space. A hungry co-pilot. And something enormous coming up behind you.</div>';
+    for(const [k,n] of SR_STEPS)h+='<div style="margin:4px 0;font-weight:700">'+(D[k]?'✅':'⬜')+' '+n+'</div>';
+    const odd=['vault','duck','btn'].filter(k=>K.found[k]).length; h+='<div style="margin-top:10px;font-size:13px;opacity:.85">Odd discoveries aboard: <b>'+odd+'</b> (keep poking around)</div>'+(K.best.ast?'<div style="font-size:13px">🌠 Best Asteroid Dodge: '+K.best.ast+' items</div>':''); }
+  else if(tab==='crew'){ const C=[['🤠','Rex Rambler (you)','Space trucker, mostly retired. Owns one flying RV, one cowboy hat and a lot of debt.',1],['🐾','Snarlf','Co-pilot from the jungle moon of Grumbel. Huge, furry, loyal, always hungry. His nose can find hidden food, secret doors and anyone up to no good.',K.met.snarlf],
+      ['🖥️','ROVER','The Roamer\'s onboard computer. Helpful, polite, and quietly tired of everyone.',1],['🎩','Lord Chamberlain Fizzwhistle','Royal Chamberlain of Verdania Prime. Very tall wig. Very worried.',K.met.fizz],['👑','Princess Vespera','Princess of Verdania Prime. The only one who knows the shield codes. Says she does not need rescuing.',K.met.vespera],['🤖','Dot-9','The princess\'s security droid. Has read your file. Was not impressed.',K.met.dot9]];
+    for(const [i,n,d,m] of C)h+='<div style="margin:6px 0;padding:6px 8px;background:#f6e6c8;border-radius:10px">'+(m?'<b>'+i+' '+n+'</b><div style="font-size:13px">'+d+'</div>':'<b>❔ ???</b><div style="font-size:13px">Not met yet.</div>')+'</div>'; }
+  else { h+='<div style="font-weight:700;margin-bottom:6px">The Star Roamer, front to back:</div>'; const R=[['🛞','Cockpit','Pilot seat, co-pilot seat, ROVER (right), comms (left)'],['🛋️','Lounge','Couch by the big window, TV, dinette, Snarlf\'s beanbag'],['🍳','Kitchen','Counter, stove, fridge (one pickle), pantry'],['🚪','Hallway','Lockers. Bathroom on the left'],['🛏️','Sleeping Quarters','Bunks, your bed, Snarlf\'s hammock'],['⚛️','Engine Room','The reactor, the workbench, a red button'],['🛴','Maintenance Bay','Hover scooter, tools, the back window']];
+    h+='<div style="border:3px solid #8a5a32;border-radius:40px 40px 14px 14px;padding:6px;background:#f2ead6">'+R.map(([i,n,d])=>'<div style="border-bottom:2px dashed #c8a070;padding:5px 6px"><b>'+i+' '+n+'</b>'+(srWhere()===n?' <span style="color:#c8202a">● you are here</span>':'')+'<div style="font-size:12px">'+d+'</div></div>').join('')+'</div>'; }
+  const el=srOverlay(h,'#e07a20'); el.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); K.jTab=b.dataset.t; el.close(); srJournal(K); })); }
+function srChapterCard(K){ const n=['vault','duck','btn'].filter(k=>K.found[k]).length;
+  const el=srOverlay('<div style="text-align:center"><div style="font:900 13px sans-serif;letter-spacing:4px;color:#c8641a">STAR ROAMER</div><div style="font:900 26px sans-serif;color:#5a2a10;margin:4px 0">🏆 Chapter 1 complete!</div><div style="font:800 18px sans-serif;color:#c8641a">A Very Long Ship</div>'+
+    '<div style="margin:10px 0;font-weight:600">You crossed the Gravel Belt, survived the longest ship in the galaxy, took the job of a lifetime and found every one of Snarlf\'s snacks.<br>🎁 +40 coins · 🛞 practice flights from the pilot seat · 🚐 the Star Roamer Portal works from any world now.</div>'+
+    '<div style="background:#f6e6c8;border-radius:10px;padding:8px;margin:8px 0"><b>Coming next: Chapter 2, The Princess and the Shield.</b><br>Verdania Prime, a royal palace, a wedding nobody wants, and the Huffalon Empire at the door.</div>'+
+    '<div style="font-size:13px;opacity:.85">Odd discoveries aboard: '+n+'/3. The Roamer is yours to explore.</div><button class="mbtn gold" data-x="1" style="margin-top:10px;width:100%">🚐 Keep exploring</button></div>','#f2c230',true);
+  snd(()=>{ [523,659,784,1046].forEach((f,i)=>tone('square',f,f,0.4,0.05,i*0.15)); }); }
+// --- FLYING THE ROAMER: a chase-camera flight in a mesh scene high above the ship. The Roamer stays at z=0 and the world
+// streams past (+z). Phases: 'nav' (glowing rings), 'ast' (asteroid field: grab fuel and snacks, dodge rocks and space junk),
+// 'dread' (the Mega-Dreadnought overtakes you... for a long time), 'druid' (beacons to Verdania Prime).
+const SR_FLIGHTS={main:['nav','ast','dread'],druid:['druid'],pAst:['ast'],pNav:['nav']};
+function srFlyStart(K,mode){ if(K.fly)return; const g=grp(K.root,...SRC.fly), F=K.fly={mode,phases:SR_FLIGHTS[mode],pi:-1,g,x:0,y:0,vx:0,vy:0,obs:[],t:0,tt:0,hp:5,items:0,inv:0,y0:yaw,p0:pitch,sub:[],subT:0,shake:0};
+  F.ship=srRoamerModel(g); F.ship.scale.setScalar(0.9); F.light=new THREE.DirectionalLight(0xffffff,0.9); F.light.position.set(60,80,40); g.add(F.light); g.add(new THREE.AmbientLight(0x8090b0,0.5));
+  { const n=160, pos=new Float32Array(n*6), r=mulberry32(12); F.dustP=[]; for(let i=0;i<n;i++)F.dustP.push([-70+r()*140,-45+r()*90,-300+r()*340]); const gg=new THREE.BufferGeometry(); gg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    const m=new THREE.LineBasicMaterial({color:0xdff0ff,transparent:true,opacity:0.7,fog:false}); m.userData.own=true; F.dust=new THREE.LineSegments(gg,m); F.dust.frustumCulled=false; g.add(F.dust); }
+  F.el=document.createElement('div'); F.el.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:8;text-align:center;color:#fff;font:900 16px sans-serif;text-shadow:0 2px 6px #000;pointer-events:none;width:min(94vw,640px)';
+  F.el.innerHTML='<div id="srFt" style="font-size:20px;letter-spacing:1px"></div><div id="srFi" style="margin-top:2px"></div><div id="srFs" style="margin-top:8px;font:700 15px sans-serif;background:rgba(0,0,0,.5);border-radius:10px;padding:4px 10px;display:none"></div>'; document.body.appendChild(F.el);
+  F.quit=document.createElement('button'); F.quit.className='mbtn gray'; document.body.classList.add('sjcine'); $('cross').style.visibility='hidden'; F.quit.textContent='⏏ Autopilot'; F.quit.style.cssText='position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));z-index:9;font:800 13px sans-serif;padding:6px 10px'; F.quit.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); srFlyEnd(K,true); toast('⏏ Autopilot on. Sit in the pilot seat to try again.'); }); document.body.appendChild(F.quit);
+  $('tint').style.background='#000'; $('tint').style.opacity=1; setTimeout(()=>{ $('tint').style.opacity=0; setTimeout(()=>{ $('tint').style.background=''; },500); },200);
+  srFlyNext(K); }
+function srFlySay(F,lines){ for(const l of lines)F.sub.push(l); }
+function srFlyNext(K){ const F=K.fly; F.pi++; for(const o of F.obs){ F.g.remove(o.m); odFree(o.m); } F.obs=[];
+  if(F.pi>=F.phases.length){ srFlyDone(K); return; } F.ph=F.phases[F.pi]; F.t=0; F.spawn=0; F.rings=0; F.need=8; F.spd=F.ph==='ast'?62:F.ph==='dread'?40:55; F.hp=5;
+  if(F.ph==='nav'){ F.spawnRing=true; srFlySay(F,[['ROVER','Follow the glowing rings to line up with the asteroid field. Steer with W A S D, the arrow keys, or drag.']]); }
+  if(F.ph==='ast'){ F.dur=40; F.items=0; srFlySay(F,[['ROVER','Entering the Gravel Belt. Grab the fuel cells and snacks. Avoid everything else.'],['Snarlf','Rocks! Rocks everywhere! Do not hit the rocks, Rex!']]); }
+  if(F.ph==='dread'){ F.dur=27; F.dr=srDread(F.g); F.dr.position.set(0,30,140); F.dr.scale.setScalar(0.85); srFlySay(F,[['ROVER','Large object detected behind us.'],['ROVER','Correction: VERY large object.']]); F.ev={}; }
+  if(F.ph==='druid'){ F.need=8; F.spawnRing=true; F.pl=srPlanet(F.g,170); F.pl.position.set(0,-40,-1100); srFlySay(F,[['ROVER','Royal navigation beacons ahead. Fly through them and they will guide us through the shield.'],['Snarlf','Pretty planet! It looks like a blueberry with broccoli on it!']]); }
+  if(F.ph==='nav'&&F.mode==='pNav')F.clock=0; }
+function srFlySpawn(F,kind){ const g=new THREE.Group(); F.g.add(g); const r=Math.random, o={m:g,kind,z:-280,x:(r()-0.5)*30,y:(r()-0.5)*16,vx:0,vy:0,spin:[(r()-0.5)*2,(r()-0.5)*2]};
+  if(kind==='rock'){ o.r=1.2+r()*2.6; const geo=new THREE.DodecahedronGeometry(o.r,0), p=geo.attributes.position; for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)*(0.8+r()*0.4),p.getY(i)*(0.8+r()*0.4),p.getZ(i)*(0.8+r()*0.4)); geo.computeVertexNormals(); g.add(new THREE.Mesh(geo,sjM([0x7a6a5a,0x5a524a,0x8a7a62][Math.floor(r()*3)]))); }
+  else if(kind==='junk'){ o.r=1.1; const t=Math.floor(r()*4); o.x=(r()<0.5?-1:1)*26; o.vx=-Math.sign(o.x)*(6+r()*6);
+    if(t===0){ mb(g,1.4,0.9,0.9,sjM(0xc8ccd4),0,0,0); mb(g,0.9,0.1,0.12,sjM(0x2a2a2a),0,0.46,0.15); mb(g,0.9,0.1,0.12,sjM(0x2a2a2a),0,0.46,-0.15); } // a toaster
+    else if(t===1){ mcyl(g,0.1,0.7,1.6,sjM(0xff7a20),0,0,0,10); mb(g,1.4,0.15,1.4,sjM(0xff7a20),0,-0.8,0); } // a traffic cone
+    else if(t===2){ mb(g,0.3,1.2,0.3,sjM(0xff6aa8),0,0,0); mb(g,0.9,0.6,0.5,sjM(0xff6aa8),0,0.6,0); mb(g,0.2,0.2,0.5,sjM(0xff6aa8),0.4,1.0,-0.2); } // a lawn flamingo
+    else { mb(g,1.2,1.2,1.2,sjM(0xb8c0cc),0,0,0); for(const s of [-1,1])mb(g,2.2,0.05,1,sjM(0x2a4a8a),s*1.7,0,0); } } // a little satellite
+  else if(kind==='fuel'){ o.r=1.1; const c=mcyl(g,0.45,0.45,1.3,new THREE.MeshBasicMaterial({color:0x5aff8a}),0,0,0,10); c.material.userData.own=true; mb(g,0.5,0.2,0.5,sjM(0x2a2a2a),0,0.75,0); }
+  else if(kind==='snack'){ o.r=1.1; const m=new THREE.MeshBasicMaterial({color:0xffd040}); m.userData.own=true; for(let i=0;i<5;i++){ const b=box(0.35,1.0,0.25,m); b.position.set(Math.sin(i*1.2566)*0.35,Math.cos(i*1.2566)*0.35,0); b.rotation.z=-i*1.2566; g.add(b); } }
+  else if(kind==='ring'){ o.r=3.4; const m=new THREE.MeshBasicMaterial({color:0x6ae8ff}); m.userData.own=true; g.add(new THREE.Mesh(new THREE.TorusGeometry(3.4,0.28,8,28),m)); o.mat=m; o.spin=[0,0]; o.z=-240;
+    const L=F.lastRing||[0,0]; o.x=Math.max(-14,Math.min(14,L[0]+(r()-0.5)*16)); o.y=Math.max(-8,Math.min(8,L[1]+(r()-0.5)*10)); F.lastRing=[o.x,o.y]; }
+  g.position.set(o.x,o.y,o.z); F.obs.push(o); return o; }
+function srFlyTick(K,dt){ const F=K.fly; if(!F)return; F.t+=dt; F.tt+=dt; if(F.clock!==undefined)F.clock+=dt; const ph=F.ph; let ix=0, iy=0;
+  if(!hwCv&&!K.ui){ if(keys.KeyA||keys.ArrowLeft)ix-=1; if(keys.KeyD||keys.ArrowRight)ix+=1; if(keys.KeyW||keys.ArrowUp)iy+=1; if(keys.KeyS||keys.ArrowDown)iy-=1; ix+=joy.x; iy-=joy.y;
+    ix-=(yaw-F.y0)*9; iy+=(pitch-F.p0)*9; } yaw=F.y0; pitch=F.p0; ix=Math.max(-1.4,Math.min(1.4,ix)); iy=Math.max(-1.4,Math.min(1.4,iy));
+  F.vx+=(ix*24-F.vx)*Math.min(1,dt*5); F.vy+=(iy*18-F.vy)*Math.min(1,dt*5); F.x=Math.max(-17,Math.min(17,F.x+F.vx*dt)); F.y=Math.max(-10,Math.min(10,F.y+F.vy*dt));
+  F.ship.position.set(F.x,F.y-1.4,0); F.ship.rotation.set(F.vy*0.02,0,-F.vx*0.025); srRoamerTick(F.ship,dt,0.6+Math.abs(ix)*0.2); F.inv-=dt; F.ship.visible=F.inv<=0||Math.floor(F.inv*12)%2===0;
+  for(const p of F.dustP){ p[2]+=F.spd*dt*1.6; if(p[2]>40)p[2]-=340; } { const a=F.dust.geometry.attributes.position.array; F.dustP.forEach((p,i)=>{ a[i*6]=p[0]; a[i*6+1]=p[1]; a[i*6+2]=p[2]; a[i*6+3]=p[0]; a[i*6+4]=p[1]; a[i*6+5]=p[2]-2.5; }); F.dust.geometry.attributes.position.needsUpdate=true; }
+  // spawning
+  if(ph==='nav'||ph==='druid'){ const pend=F.obs.filter(o=>o.kind==='ring'&&!o.done), last=pend[pend.length-1]; if(F.rings+pend.length<F.need&&(!last||last.z>-140))srFlySpawn(F,'ring'); }
+  if(ph==='ast'){ F.spawn-=dt; if(F.spawn<=0&&F.t<F.dur-3){ F.spawn=0.32; const r=Math.random(); srFlySpawn(F,r<0.62?'rock':r<0.72?'junk':r<0.86?'fuel':'snack'); } }
+  if(ph==='dread'){ F.spawn-=dt; if(F.spawn<=0){ F.spawn=0.9; const o=srFlySpawn(F,'rock'); o.x=(Math.random()<0.5?-1:1)*(22+Math.random()*20); } }
+  // moving, hitting, collecting
+  const sx=F.x, sy=F.y-1.4;
+  for(const o of F.obs.slice()){ o.z+=F.spd*dt; o.x+=o.vx*dt; o.m.position.set(o.x,o.y,o.z); o.m.rotation.x+=o.spin[0]*dt; o.m.rotation.y+=o.spin[1]*dt+(o.kind==='snack'||o.kind==='fuel'?dt*3:0);
+    if(o.kind==='ring'){ const next=o===F.obs.find(q=>q.kind==='ring'); o.mat.color.setHex(next?0xffd040:0x6ae8ff); }
+    const near=Math.abs(o.z)<4.4+o.r*0.6, d=Math.hypot(o.x-sx,(o.y-sy)*1.15);
+    if(o.kind==='ring'&&o.z>0&&!o.done){ o.done=true; if(Math.hypot(o.x-sx,o.y-sy)<3.3){ F.rings++; sfx('coin'); burst(0,0,0,new THREE.Color(1,0.85,0.3),1); srFlyRing(K,o); } else { F.missed=(F.missed||0)+1; toast('Missed that one! Here comes another.'); } F.spawnRing=true; }
+    else if(near&&!o.hit&&(o.kind==='rock'||o.kind==='junk')&&d<o.r+1.3&&F.inv<=0){ o.hit=true; F.hp--; F.inv=1.2; F.shake=0.5; sfx('hit'); snd(()=>noise(300,0.4,0.15,'lowpass')); if(F.hp<=0){ srFlyCrash(K); return; } }
+    else if(near&&!o.hit&&(o.kind==='fuel'||o.kind==='snack')&&d<o.r+1.8){ o.hit=true; F.items++; sfx('coin'); o.z=99; }
+    if(o.z>30){ F.g.remove(o.m); odFree(o.m); F.obs.splice(F.obs.indexOf(o),1); } }
+  // the phases' endings and events
+  if((ph==='nav'||ph==='druid')&&F.rings>=F.need&&!F.obs.some(o=>o.kind==='ring'&&!o.done)){ if(F.mode==='pNav'){ const tm=F.clock; if(!K.best.nav||tm<K.best.nav){ K.best.nav=tm; srSave(); } srFlyEnd(K,true); hwNote('🧭 Course complete in '+tm.toFixed(1)+' seconds'+(F.missed?' ('+F.missed+' missed)':'')+'. Best: '+K.best.nav.toFixed(1)+' s.'); return; }
+    if(ph==='druid'){ srFlyLand(K); return; } srFlySay(F,[['ROVER','Lined up. Here comes the asteroid field.']]); srFlyNext(K); return; }
+  if(ph==='ast'&&F.t>=F.dur){ if(F.mode==='pAst'){ const n=F.items; K.best.ast=Math.max(K.best.ast||0,n); srSave(); srFlyEnd(K,true); coins+=Math.min(10,n); updateHUD(); hwNote('🌠 You made it through! Items grabbed: '+n+'. Best: '+K.best.ast+'. 🪙 +'+Math.min(10,n)+' coins'); return; }
+    K.astItems=F.items; srFlySay(F,[['ROVER','We made it through the Gravel Belt. Items collected: '+F.items+'. Hull status: '+F.hp+' out of 5. Snarlf status: hungry.']]); srFlyNext(K); return; }
+  if(ph==='dread'){ const t=F.t, ev=(k,at,fn)=>{ if(t>=at&&!F.ev[k]){ F.ev[k]=1; fn(); } };
+    F.dr.position.z=140-t*58; F.dr.position.y=30+Math.sin(t*0.3)*0.5; if(F.dr.userData.glow)F.dr.userData.glow.material.opacity=0.8+Math.random()*0.2;
+    ev('a',3.5,()=>{ srFlySay(F,[['Snarlf','Rex... look UP.']]); K.sn.mode='shock'; snd(()=>{ tone('sawtooth',55,52,2.5,0.12); }); }); ev('b',7,()=>srFlySay(F,[['ROVER','It is a ship. A Huffalon Empire Mega-Dreadnought.'],['Rex','Just act natural. We\'re a normal RV.']]));
+    ev('c',12,()=>srFlySay(F,[['Snarlf','It is still going.'],['ROVER','Estimated length: yes.']])); ev('d',16,()=>srFlySay(F,[['Snarlf','Rex. It has a CAR WASH.'],['Rex','Don\'t make eye contact.']]));
+    ev('e',20,()=>srFlySay(F,[['ROVER','Still going.'],['Snarlf','Is it a ship or a country?']])); ev('f',24,()=>srFlySay(F,[['ROVER','And... there are the engines. Finally.'],['Rex','Where\'s a ship that big going in such a hurry?']]));
+    if(t>=F.dur){ K.astItems=K.astItems||0; srFlyDone(K); return; } }
+  // subtitles
+  F.subT-=dt; if(F.subT<=0&&F.sub.length){ const [w,s]=F.sub.shift(); F.subT=3.4; const el=F.el.querySelector('#srFs'); el.style.display='block'; el.innerHTML='<span style="color:'+(w==='ROVER'?'#7fffb0':w==='Snarlf'?'#ffb060':'#8ad8ff')+'">'+w+':</span> '+esc(s); } else if(F.subT<=-1.5){ F.el.querySelector('#srFs').style.display='none'; }
+  const title={nav:'🧭 Follow the rings',ast:'🌠 Asteroid Dodge',dread:'🛸 ...What is THAT?',druid:'🌍 To Verdania Prime'}[ph], info=ph==='ast'?'❤️'.repeat(Math.max(0,F.hp))+'🖤'.repeat(5-Math.max(0,F.hp))+' · ⛽ '+F.items+' · '+Math.max(0,Math.ceil(F.dur-F.t))+' s':ph==='dread'?'':'Rings: '+F.rings+' / '+F.need+(F.clock!==undefined?' · '+F.clock.toFixed(1)+' s':'');
+  const tt=F.el.querySelector('#srFt'), ti=F.el.querySelector('#srFi'); if(tt.textContent!==title)tt.textContent=title; if(ti.textContent!==info)ti.textContent=info; F.shake=Math.max(0,F.shake-dt); }
+function srFlyRing(K,o){ const m=o.m; m.scale.setScalar(1.4); }
+function srFlyCrash(K){ const F=K.fly; F.hp=5; F.t=0; F.items=0; F.inv=2; for(const o of F.obs){ F.g.remove(o.m); odFree(o.m); } F.obs=[]; F.sub=[]; srFlySay(F,[['Snarlf','We hit too many rocks! Snarlf patches the hull with chewing gum!'],['ROVER','Patched. Somehow. Let us try that again.']]); $('tint').style.background='#fff'; $('tint').style.opacity=0.8; setTimeout(()=>{ $('tint').style.opacity=0; $('tint').style.background=''; },300); }
+function srFlyLand(K){ const F=K.fly; F.landing=true; F.sub=[]; srFlySay(F,[['ROVER','Royal shield, open. Welcome to Verdania Prime.'],['Snarlf','We made it! Snarlf smells pie!']]); const t0=F.tt;
+  const go=()=>{ if(!srK||srK.fly!==F)return; const k=Math.min(1,(F.tt-t0)/4); F.pl.position.z=-1100+k*700; F.spd=55+k*80; if(k>=0.75){ $('tint').style.background='#fff'; $('tint').style.opacity=(k-0.75)*4; } if(k<1){ requestAnimationFrame(go); return; }
+    srFlyEnd(K,true); K.done.ch1=true; coins+=40; updateHUD(); srSave(); setTimeout(()=>{ $('tint').style.opacity=0; setTimeout(()=>{ $('tint').style.background=''; },500); if(srK===K)hwConvo([[K.sn,'Rex... we did it. We are here. And we are not even late!'],[K.me,'Verdania Prime. Let\'s go find ourselves a princess.'],[K.rover,'Landing in Chapter 2. Please remain seated until the vehicle has come to a complete stop. Snarlf, that means you.']],()=>srChapterCard(K)); },300); };
+  requestAnimationFrame(go); }
+function srFlyDone(K){ const F=K.fly, D=K.done; const mode=F.mode; srFlyEnd(K,true);
+  if(mode==='main'){ D.c1_fly=true; srSave(); K.comBeep=1; K.sn.mode='shock'; K.sn.react=3;
+    hwConvo([[K.sn,'That ship... was SO LONG. Snarlf got hungry just looking at it.'],[K.me,'Huffalon Empire. Nothing good ever comes from an empire with a gift shop.'],[null,'BEEP. BEEP. BEEP. The comms screen is lighting up!',()=>srAnn('Incoming emergency transmission. Priority: ROYAL. Also: URGENT. Also: please hurry.')],[null,'🎯 Answer the comms screen on the left side of the cockpit.']]); } }
+function srFlyEnd(K,quiet){ const F=K.fly; if(!F)return; K.fly=null; F.el.remove(); F.quit.remove(); document.body.classList.remove('sjcine'); $('cross').style.visibility=''; K.root.remove(F.g); odFree(F.g); yaw=F.y0; pitch=F.p0; K.sit={p:[SRC.seat[0],SRC.G,SRC.seat[1]],yaw:0,k:'pilot'}; pl.p=[SRC.seat[0],SRC.G,SRC.seat[1]]; camera.fov=75; camera.updateProjectionMatrix(); }
+function srFlyCam(K){ const F=K.fly, o=F.g.position, s=F.ship.position, sh=F.shake>0?(Math.random()-0.5)*F.shake:0, dread=F.ph==='dread';
+  camera.position.set(o.x+s.x*0.7+sh,o.y+s.y+(dread?3.2:4.6)+sh,o.z+(dread?16:15)); camera.lookAt(o.x+s.x*0.85,o.y+s.y+(dread?5:0.6),o.z-30); model.visible=false; fpHolder.visible=false; }
+// ---- every frame aboard
+function srTick(dt){ const K=srK; K.t+=dt; const play=!demo&&onRoamer(), D=K.done;
+  if(K.cine)srCineTick(K,dt); if(!srK)return; srSpaceTick(K,dt); srSnarlfPlan(K,dt); srSnarlfTick(K,dt);
+  for(const p of K.speak)if(p.bubT>0){ p.bubT-=dt; if(p.bubT<=0)odBubOff(p.g,p); }
+  if(K.fly)srFlyTick(K,dt);
+  K.core.rotation.y+=dt*0.6; K.core.material.opacity=0.55+Math.sin(K.t*3)*0.12; K.dice.rotation.z=Math.sin(K.t*1.3)*0.15; if(K.bobT>0){ K.bobT-=dt; K.bob.rotation.x=Math.sin(K.t*14)*0.4*K.bobT; }
+  K.ball.rotation.y+=dt; if(K.disco>0){ K.disco-=dt; const c=new THREE.Color().setHSL((K.t*0.8)%1,0.8,0.6); blockMat.color.setRGB(0.6+c.r*0.6,0.6+c.g*0.6,0.6+c.b*0.6); if(K.disco<=0)blockMat.color.setRGB(1,0.97,0.93); }
+  if(K.comBeep&&!D.c1_call){ K.comLed.material=Math.floor(K.t*3)%2?sjG(0xff3030):sjG(0x401010); K.comScr.material.map=Math.floor(K.t*1.5)%2?sjTxt(['INCOMING','TRANSMISSION'],'#3a0a0a','#ffd0a0',384,128):sjTxt(['!!!','ROYAL PRIORITY'],'#3a0a0a','#ffd0a0',384,128); K.comScr.material.needsUpdate=true; if(play&&Math.floor(K.t*1.5)!==Math.floor((K.t-dt)*1.5)&&Math.hypot(pl.p[0]-SRC.com[0],pl.p[2]-SRC.com[1])<20)snd(()=>tone('square',990,990,0.08,0.03)); }
+  else if(K.comLed.material!==K.ledOk){ K.ledOk=sjG(0x40ff80); K.comLed.material=K.ledOk; }
+  K.planet.visible=!!(D.c1_snack||K.planetOn)&&!K.fly&&!K.cine; if(K.planet.visible){ const n=SR_SNACKS.filter((s,i)=>K.found['snack'+i]).length; K.planet.position.set(40,-30,-500-(D.ch1?0:200)); }
+  if(!play){ srHud(false); return; }
+  if(D.c1_call&&!D.c1_snack&&!hwCv&&!K.ui){ K.eta-=dt; if(K.eta<=0){ K.eta=120; srAnn('Arrival delayed by two minutes. Snarlf has hidden the steering wheel. Again.'); } }
+  if(K.sniff){ K.sniff.t-=dt; const S=K.sn.g.position, q=SR_SNACKS[K.sniff.i]; if(Math.random()<dt*6){ const u=Math.random(); burst(S.x+(q.x-S.x)*u-0.5,SRC.G+1+u*(q.y-1)*0.5,S.z+(q.z-S.z)*u-0.5,new THREE.Color(0.5,1,0.4),2); } if(K.sniff.t<=0)K.sniff=null; }
+  K.annT-=dt; if(K.annT<=0&&D.c1_wake&&!hwCv&&!K.ui&&!K.fly){ K.annT=70+Math.random()*40; srAnn(SR_ANN[K.annI++%SR_ANN.length]); }
+  srBeaconTick(K,dt); srHud(true); }
+function srUpdate(dt){ const K=srK; if(!K||demo||curPlace()!=='roamer')return null;
+  if(K.fly||K.cine||K.ui||K.sit){ pl.v=[0,0,0]; if(K.sit)pl.p=K.sit.p.slice(); else if(K.fly)pl.p=[SRC.seat[0],SRC.G,SRC.seat[1]]; return {hs:0}; } return null; }
+function srPose(dt){ const K=srK; if(!K||demo||curPlace()!=='roamer')return; if(K.cine){ srCineCam(K,dt); return; } if(K.fly){ srFlyCam(K); return; }
+  if(K.sit){ legL.rotation.x=legR.rotation.x=K.sit.k==='nap'?0:1.45; armL.rotation.x=armR.rotation.x=K.sit.k==='pilot'?0.9:0.35;  } }
+// ---- what E does aboard
+function srAction(){ const K=srK; if(!K||!onRoamer()||demo)return null; if(hwCv)return {label:'▶ Continue',fn:hwCvNext}; if(K.cine)return {label:'▶▶ Skip',fn:()=>srCineEnd()}; if(K.ui||K.fly)return null;
+  if(K.sit)return {label:'🧍 Stand up',fn:()=>{ const s=K.sit; K.sit=null; if(s.k==='pilot')pl.p=[SRC.seat[0],SRC.G,SRC.seat[1]+1.3]; else if(s.k==='couch')pl.p=[25.6,SRC.G,30.5]; else if(s.k==='bean')pl.p=[36.2,SRC.G,36.2]; }};
+  const me=pl.p, D=K.done, near=(x,z,r)=>Math.hypot(me[0]-x,me[2]-z)<r, S=K.sn.g.position, sd=Math.hypot(me[0]-S.x,me[2]-S.z);
+  // story steps first
+  if(D.c1_wake&&!D.c1_snarlf&&sd<3.4)return {label:'💬 Talk to Snarlf',fn:()=>srSnarlfTalk(K)};
+  if(D.c1_call&&!D.c1_snack){ for(let i=0;i<SR_SNACKS.length;i++){ const s=SR_SNACKS[i]; if(!K.found['snack'+i]&&near(s.x,s.z,1.9))return {label:'🔍 Search here',fn:()=>srSnackGet(K,i)}; } if(sd<3.2)return {label:'👃 Ask Snarlf to sniff',fn:()=>srSniff(K)}; }
+  if(near(SRC.com[0]+0.6,SRC.com[1],2.2)&&D.c1_fly&&!D.c1_call)return {label:'📡 Answer the transmission',fn:()=>srCall(K)};
+  if(near(SRC.nav[0]-0.6,SRC.nav[1],2.2))return {label:D.c1_comp?'🖥️ Talk to ROVER':'🖥️ Use the navigation computer',fn:()=>srComputer(K)};
+  if(near(SRC.seat[0],SRC.seat[1]+0.3,1.6))return {label:'🛞 Sit in the pilot seat',fn:()=>{ srSitDown(K,[SRC.seat[0],SRC.G,SRC.seat[1]],0,'pilot'); srPilot(K); }};
+  if(near(SRC.com[0]+0.6,SRC.com[1],2.2))return {label:'📡 Check the comms screen',fn:()=>toast(D.c1_call?'📡 Static. And somewhere in it, faintly, someone arguing about a wedding.':'📡 No messages. Nobody ever calls the Star Roamer. Not even your mom.')};
+  let best=null, bd=1e9; for(const a of K.acts){ if(a.when&&!a.when())continue; const d=Math.hypot(me[0]-a.x,me[2]-a.z); if(d<a.r&&d-a.pri<bd){ bd=d-a.pri; best=a; } }
+  if(sd<3&&(!best||sd<bd))return {label:'💬 Talk to Snarlf',fn:()=>srSnarlfTalk(K)};
+  if(best)return {label:best.label,fn:best.fn}; return null; }
+// --- THE TITLE SEQUENCE (plays once when Chapter 1 starts; tap to skip; replay from ROVER): the Roamer cruises through
+// space, then the Mega-Dreadnought overtakes it and the camera travels along its hull... for a long time... to the engines,
+// then Snarlf at the lounge window. Its own theme is synthesized live (srTheme*), and the pictures follow the clock C.u.
+const SR_CINE=58;
+function srIntro(replay){ const K=srK; if(!K||K.cine)return; if(K.ui){ K.ui.remove(); K.ui=null; } const C=K.cine={t:0,u:0,replay:!!replay,back:{p:pl.p.slice(),yaw,pitch}}, B=SRC.cine;
+  C.g=grp(K.root,0,0,0); C.rm=srRoamerModel(C.g); C.dr=srDread(K.root); C.dr.visible=false; C.light=new THREE.DirectionalLight(0xffffff,0.9); C.light.position.set(B[0]+120,B[1]+140,B[2]+60); K.root.add(C.light); C.amb=new THREE.AmbientLight(0x8090b0,0.45); K.root.add(C.amb);
+  C.el=document.createElement('div'); C.el.style.cssText='position:fixed;inset:0;z-index:35;font-family:sans-serif;cursor:pointer;user-select:none;-webkit-user-select:none';
+  C.el.innerHTML='<div style="position:absolute;left:0;right:0;top:0;height:10vh;background:#000"></div><div style="position:absolute;left:0;right:0;bottom:0;height:10vh;background:#000"></div><div id="srCt" style="position:absolute;left:0;right:0;top:34%;text-align:center;color:#fff;text-shadow:0 3px 14px #000;transition:opacity .7s;opacity:0;pointer-events:none"></div><div style="position:absolute;right:16px;bottom:calc(10vh + 12px);font:800 14px sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:6px 12px;border-radius:10px">Tap to skip ▶▶</div>';
+  document.body.appendChild(C.el); document.body.classList.add('sjcine'); $('cross').style.visibility='hidden'; if(document.pointerLockElement)document.exitPointerLock();
+  const go=e=>{ e.preventDefault(); e.stopPropagation(); if(C.t>1)srCineEnd(); }; for(const ev of ['mousedown','touchstart','wheel'])C.el.addEventListener(ev,e=>e.stopPropagation(),{passive:true}); C.el.addEventListener('pointerdown',go);
+  C.key=e=>{ if(!srK||srK.cine!==C)return; if([' ','Enter','e','E','Escape'].includes(e.key)){ e.preventDefault(); e.stopPropagation(); if(C.t>1)srCineEnd(); } }; window.addEventListener('keydown',C.key,true);
+  C.theme=srThemeStart(); }
+const SR_TITLES=[[0.8,5.2,'<div style="font:900 clamp(40px,10vw,96px) sans-serif;letter-spacing:6px;color:#ffb040;-webkit-text-stroke:2px #7a2a0a">STAR ROAMER</div><div style="font:800 clamp(14px,3.6vw,22px) sans-serif;letter-spacing:5px;margin-top:6px">A BLOCKSTAR SPACE COMEDY</div>'],
+  [7,10.4,'<div style="font:700 14px sans-serif;letter-spacing:4px;opacity:.85">STARRING</div><div style="font:900 clamp(22px,6vw,40px) sans-serif;letter-spacing:2px">REX RAMBLER</div><div style="font:700 14px sans-serif;opacity:.85">space trucker (retired, mostly)</div>'],
+  [10.8,13.8,'<div style="font:700 14px sans-serif;letter-spacing:4px;opacity:.85">AND</div><div style="font:900 clamp(22px,6vw,40px) sans-serif;letter-spacing:2px">SNARLF</div><div style="font:700 14px sans-serif;opacity:.85">co-pilot · snack expert</div>'],
+  [14.6,18,'<div style="font:italic 700 clamp(16px,4vw,24px) Georgia,serif;margin:0 12px">Somewhere in space, a very ordinary vehicle<br>is about to have a very unordinary day.</div>'],
+  [21,24.5,'<div style="font:900 clamp(20px,5.6vw,38px) sans-serif;letter-spacing:4px;color:#ff6a5a">INTRODUCING THE MEGA-DREADNOUGHT</div>'],[26.5,29.5,'<div style="font:900 clamp(18px,5vw,32px) sans-serif;letter-spacing:4px">STILL THE MEGA-DREADNOUGHT</div>'],
+  [31.5,33.5,'<div style="font:900 clamp(26px,7vw,48px) sans-serif;letter-spacing:10px">. . .</div>'],[35,38.5,'<div style="font:800 clamp(15px,4vw,24px) sans-serif;letter-spacing:2px">WE APOLOGIZE FOR THE LENGTH OF THIS SHIP.</div>'],
+  [40,42.6,'<div style="font:900 clamp(18px,5vw,32px) sans-serif;letter-spacing:4px">ALMOST THERE</div>'],[45,48.6,'<div style="font:900 clamp(20px,5.6vw,38px) sans-serif;letter-spacing:4px">THE END.</div><div style="font:800 16px sans-serif;letter-spacing:3px">(OF THE SHIP.)</div>'],
+  [54.2,57.6,'<div style="font:900 clamp(16px,4.4vw,26px) sans-serif;letter-spacing:3px;color:#ffb040">CHAPTER 1</div><div style="font:900 clamp(24px,6.6vw,44px) sans-serif;letter-spacing:2px">A VERY LONG SHIP</div>']];
+function srCineTick(K,dt){ const C=K.cine; C.t+=dt; const T=C.theme; const live=T&&AC&&AC.state==='running'&&T.t0!==null; C.u=live?Math.max(0,AC.currentTime-T.t0):C.t; if(T)srThemeTick(T,C);
+  const B=SRC.cine, u=C.u; srRoamerTick(C.rm,dt,0.7); C.rm.position.set(B[0],B[1],B[2]+30-10*u); C.rm.rotation.z=Math.sin(u*0.7)*0.05;
+  // the Dreadnought: overtaking from behind, high above the Roamer (and later past the lounge window)
+  const dr=C.dr; if(u>=14&&u<49){ dr.visible=true; dr.position.set(B[0],B[1]+34,C.rm.position.z+90-(u-14)*(u<20?28:30)); if(dr.userData.glow)dr.userData.glow.material.opacity=0.8+Math.random()*0.2; }
+  else if(u>=49&&u<56){ dr.visible=true; dr.position.set(-34,SRC.G+6,140-(u-49)*120); } else dr.visible=false;
+  if(u>=14&&!C.rum){ C.rum=1; snd(()=>{ tone('sawtooth',48,44,4,0.1); noise(90,4,0.08,'lowpass'); }); }
+  const S=K.sn; if(u>=49&&u<56){ if(!C.snIn){ C.snIn=1; srSnarlfPlace(K,'window'); S.mode='idle'; } if(u>50.4&&!C.s1){ C.s1=1; S.mode='shock'; odSay({speak:K.speak},S,'RRRAAAWWHH!'); S.bubT=2.2; } if(u>52.8&&!C.s2){ C.s2=1; odSay({speak:K.speak},S,'Rex... that is a LOT of ship.'); S.bubT=3; } }
+  let html=''; for(const [a,b,h] of SR_TITLES)if(u>=a&&u<b)html=h; const ct=C.el.querySelector('#srCt'); if(ct.dataset.h!==html){ ct.dataset.h=html; ct.style.opacity=0; setTimeout(()=>{ if(ct.dataset.h===html){ ct.innerHTML=html; ct.style.opacity=html?1:0; } },html?200:0); }
+  const tint=$('tint'); tint.style.background='#000'; tint.style.opacity=u<0.6?1-u/0.6:u>48.4&&u<49?(u-48.4)/0.6:u>=49&&u<49.5?1-(u-49)/0.5:u>56.6?Math.min(1,(u-56.6)/1.2):0;
+  if(u>=SR_CINE)srCineEnd(); }
+function srCineCam(K,dt){ const C=K.cine; if(!C)return; const B=SRC.cine, u=C.u, R=C.rm.position, V=(x,y,z)=>new THREE.Vector3(x,y,z); let p, l; camera.fov=60;
+  if(u<6){ p=V(B[0]+5,B[1]+1.2,B[2]-22); l=R.clone(); }
+  else if(u<14){ const a=0.5+(u-6)*0.55; p=V(R.x+Math.cos(a)*15,R.y+3+Math.sin(u*0.5)*1.5,R.z+Math.sin(a)*15); l=V(R.x,R.y+1.4,R.z); }
+  else if(u<20){ p=V(R.x+5,R.y+2.6,R.z+26); l=V(R.x,R.y+6+(u-14)*2.4,R.z-20); }
+  else if(u<44){ const d=C.dr.position, k=(u-20)/24, z=d.z+80+k*(SR_DL-120); p=V(d.x+44,d.y-20,z-14); l=V(d.x+18,d.y-4,z+16); }
+  else if(u<49){ const d=C.dr.position, k=(u-44)/5; p=V(d.x+20-k*14,d.y+6+k*4,d.z+SR_DL+150-k*40); l=V(d.x,d.y,d.z+SR_DL); }
+  else { const k=Math.min(1,(u-49)/7); p=V(30.5-k*1.2,SRC.G+1.7,31.6+k*0.6); l=V(25.2,SRC.G+1.8-k*0.1,34.5); }
+  camera.position.copy(p); camera.lookAt(l); camera.updateProjectionMatrix(); model.visible=false; fpHolder.visible=false; }
+function srCineEnd(quiet){ const K=srK; if(!K||!K.cine)return; const C=K.cine; K.cine=null; K.root.remove(C.g); K.root.remove(C.dr); K.root.remove(C.light); K.root.remove(C.amb); odFree(C.g); odFree(C.dr); C.el.remove(); window.removeEventListener('keydown',C.key,true); $('cross').style.visibility=''; document.body.classList.remove('sjcine'); srThemeStop(C.theme);
+  camera.fov=75; camera.updateProjectionMatrix(); $('tint').style.opacity=0; $('tint').style.background=''; if(K.sn.bub)odBubOff(K.sn.g,K.sn); srSnarlfPlace(K,K.done.c1_snarlf?'bean':'fridge'); if(quiet)return;
+  if(C.replay){ const b=C.back; pl.p=b.p; pl.v=[0,0,0]; yaw=b.yaw; pitch=b.pitch; return; }
+  K.done.intro=true; srSave(); pl.p=[31.5,SRC.G,36.5]; pl.v=[0,0,0]; yaw=0; pitch=-0.05; dressHero(); setTimeout(()=>{ if(srK===K&&!K.done.c1_wake)srWake(K); },500); }
+// the theme: a bouncy, brassy march in C major (lead, bass, drums); while the Dreadnought passes it drops into a low
+// ominous two-note pulse, and a sad trombone slide each time the ship turns out to be longer still
+const SR_BEAT=60/132;
+const SR_MEL=[[0,72,1],[1,67,0.5],[1.5,72,0.5],[2,76,1],[3,79,1],[4,77,1.5],[5.5,76,0.5],[6,74,1],[7,67,1],[8,69,1],[9,72,0.5],[9.5,74,0.5],[10,76,1],[11,72,1],[12,74,2],
+  [16,72,1],[17,67,0.5],[17.5,72,0.5],[18,76,1],[19,79,1],[20,81,1.5],[21.5,79,0.5],[22,77,1],[23,76,1],[24,74,1],[25,76,0.5],[25.5,77,0.5],[26,76,1],[27,74,1],[28,72,3]];
+const SR_CH=[[60,64,67,48],[65,69,72,53],[57,60,64,45],[55,59,62,43],[60,64,67,48],[65,69,72,53],[55,59,62,43],[60,64,67,48]];
+function srThemeStart(){ try{ audioInit(); if(!AC||!sfxOn)return null; if(AC.state==='suspended')AC.resume(); const T={t0:null,beat:0}; T.out=AC.createGain(); T.out.gain.value=0.0001; T.out.gain.setTargetAtTime(0.8,AC.currentTime,0.3); T.out.connect(AC.destination); return T; }catch(e){ return null; } }
+function srNote(T,type,m,t,d,v,cut){ const o=AC.createOscillator(), g=AC.createGain(), f=AC.createBiquadFilter(); o.type=type; o.frequency.value=sjHz(m); f.type='lowpass'; f.frequency.value=cut||2400;
+  g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+0.02); g.gain.setValueAtTime(v,t+Math.max(0.03,d-0.06)); g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.08); o.connect(f); f.connect(g); g.connect(T.out); o.start(t); o.stop(t+d+0.12); return o; }
+function srThemeTick(T,C){ try{ if(AC.state!=='running'){ if(!T.asked){ T.asked=true; AC.resume().catch(()=>{}); } return; } const now=AC.currentTime; if(T.t0===null){ T.t0=now+0.05-C.t; T.beat=Math.max(0,Math.ceil(C.t/SR_BEAT)); }
+  while(T.t0+T.beat*SR_BEAT<now+0.5){ const b=T.beat, t=T.t0+b*SR_BEAT, u=b*SR_BEAT; T.beat++; if(u>SR_CINE)return; const dread=u>=19&&u<48.5, lb=b%32;
+    if(!dread){ const ch=SR_CH[Math.floor(lb/4)]; if(lb%2===0){ srNote(T,'triangle',ch[3]+(lb%4===2?7:0),t,SR_BEAT*0.9,0.14,900); } if(lb%4===0)for(const m of ch.slice(0,3))srNote(T,'sawtooth',m,t,SR_BEAT*3.6,0.018,1400);
+      const k=AC.createOscillator(), kg=AC.createGain(); k.frequency.setValueAtTime(130,t); k.frequency.exponentialRampToValueAtTime(45,t+0.15); kg.gain.setValueAtTime(lb%2?0.0001:0.3,t); kg.gain.exponentialRampToValueAtTime(0.001,t+0.2); k.connect(kg); kg.connect(T.out); k.start(t); k.stop(t+0.22);
+      if(lb%2===1){ const s=AC.createBufferSource(), len=AC.sampleRate*0.12, bf=AC.createBuffer(1,len,AC.sampleRate), d=bf.getChannelData(0); for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len); s.buffer=bf; const sg=AC.createGain(); sg.gain.value=0.12; s.connect(sg); sg.connect(T.out); s.start(t); }
+      for(const [st,m,d] of SR_MEL){ if(st<lb||st>=lb+1)continue; const tt=t+(st-lb)*SR_BEAT; srNote(T,'square',m,tt,d*SR_BEAT*0.92,0.05,2600); srNote(T,'triangle',m+12,tt,d*SR_BEAT*0.8,0.025,3000); } }
+    else { if(b%4===0)srNote(T,'sawtooth',36,t,SR_BEAT*1.6,0.13,500); if(b%4===2)srNote(T,'sawtooth',37,t,SR_BEAT*1.6,0.13,500); if(b%8===0)for(const m of [48,51,55])srNote(T,'sawtooth',m,t,SR_BEAT*6,0.02,700);
+      if(b%16===12&&u>25){ for(let i=0;i<4;i++){ const o=srNote(T,'sawtooth',58-i,t+i*SR_BEAT*0.5,i===3?SR_BEAT*1.6:SR_BEAT*0.45,0.06,1200); if(i===3){ o.frequency.setValueAtTime(sjHz(55),t+1.5*SR_BEAT); o.frequency.linearRampToValueAtTime(sjHz(53),t+3*SR_BEAT); } } } } } }catch(e){} }
+function srThemeStop(T){ if(!T||!AC)return; try{ const now=AC.currentTime; T.out.gain.cancelScheduledValues(now); T.out.gain.setTargetAtTime(0.0001,now,0.3); setTimeout(()=>{ try{ T.out.disconnect(); }catch(e){} },1600); }catch(e){} }
+// ================= STAR ROAMER IN DEMO MODE =================
+// Act 'sr1': Chapter 1 as a 60-second movie (srDemoSetup / srDemoPilot / srDemoCam). It uses the Roamer world and its life,
+// plus film meshes: the Roamer outside, the Mega-Dreadnought, an asteroid field, Verdania Prime, and two actors (Rex, Snarlf).
+let srFilm=null;
+function srDemoSetup(sc,P){ if(drive)exitVehicle(true,true); for(const v of freeVehicles.slice())removeVehicle(v); petsClear(); shortMusic(); clearCityLife(); clearInteriorLife(); clearApples(); demo.cityKey=null;
+  if(!demo.srWorld||!srK){ demo.srWorld=true; demo.vplace='roamer'; setWorldSize(...PLACES.roamer.dims); generateRoamer(dmCfg.seed+311); rebuildAll(); refreshPortals(); buildSrLife(); } demo.vplace='roamer'; srSky();
+  srDemoClear(); const K=srK, S=srFilm={t:0,ev:{},grp:grp(K.root,0,0,0),speak:K.speak}, B=SRC.cine; S.rm=srRoamerModel(S.grp); S.dr=srDread(S.grp); S.dr.visible=false;
+  S.light=new THREE.DirectionalLight(0xffffff,0.9); S.light.position.set(B[0]+120,B[1]+140,B[2]+60); S.grp.add(S.light); S.grp.add(new THREE.AmbientLight(0x8090b0,0.45));
+  S.rex=odPerson(S.grp,SRC.seat[0],SRC.G,SRC.seat[1],0,cleanLook(SR_REX)); S.rex.nm='Rex'; odSit(S.rex); K.speak.push(S.rex);
+  S.rocks=[]; const r=mulberry32(21); for(let i=0;i<34;i++){ const rr=1+r()*3.4, geo=new THREE.DodecahedronGeometry(rr,0), m=new THREE.Mesh(geo,sjM([0x7a6a5a,0x5a524a,0x8a7a62][i%3])); m.position.set(B[0]+(r()-0.5)*44,B[1]+(r()-0.5)*22,B[2]-120-r()*520); S.grp.add(m); S.rocks.push(m); }
+  S.items=[]; for(let i=0;i<8;i++){ const m=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,1.3,10),new THREE.MeshBasicMaterial({color:0x5aff8a})); m.material.userData.own=true; S.grp.add(m); S.items.push(m); }
+  S.pl=srPlanet(S.grp,170); S.pl.visible=false; K.comScr.material.map=sjTxt(['COMMS','NO NEW MESSAGES'],'#1a0a0a','#ffb080',384,128); K.comScr.material.needsUpdate=true;
+  srSnarlfPlace(K,'copilot'); K.cruise=8; for(const c of clouds)c.visible=false;
+  pl.p=[31.5,SRC.G,90]; yaw=0; pitch=0; Object.assign(P,{hs:0}); demo.puppet=true; setFly(false,false); demo.cam=null; model.visible=false; }
+function srDemoClear(){ const S=srFilm; if(!S)return; srFilm=null; if(srK){ for(const p of S.speak.slice())if(p.bub&&p.g)odBubOff(p.g,p); if(S.rex){ const i=srK.speak.indexOf(S.rex); if(i>=0)srK.speak.splice(i,1); } srK.root.remove(S.grp); } odFree(S.grp); if(S.theme)srThemeStop(S.theme); wfNarr(''); rkTitle('',false); $('dmFade').style.opacity=0; model.visible=true; }
+function srDemoEnd(){ srDemoClear(); clearSrLife(); demo.srWorld=false; }
+function srDemoPilot(dt,P){ const S=srFilm, K=srK; if(!S||!K)return {ix:0,iz:0}; const k=demo.sc.secs/60, t=S.t=demo.st/k, B=SRC.cine, at=(n,tt,fn)=>{ if(t>=tt&&!S.ev[n]){ S.ev[n]=1; fn(); } }, say=(who,txt,s)=>{ odSay(S,who,txt,1.1); who.bubT=s||3.2; };
+  if(!S.theme&&!odUserSong()&&t<1)S.theme=srThemeStart(); if(S.theme)srThemeTick(S.theme,{t:Math.min(t,18),u:t}); if(S.theme&&t>17.5&&!S.thStop){ S.thStop=1; srThemeStop(S.theme); S.theme=null; }
+  model.visible=false; srRoamerTick(S.rm,dt,0.7); const R=S.rm.position, Sn=K.sn;
+  // the Roamer: cruising, then weaving through the asteroids, then diving at Verdania Prime
+  if(t<38)R.set(B[0],B[1],B[2]+30-10*t); else if(t<48){ const u=t-38; R.set(B[0]+Math.sin(u*0.9)*7,B[1]+Math.sin(u*0.6)*3,B[2]-350-u*30); S.rm.rotation.z=-Math.cos(u*0.9)*0.35; } else { const u=t-48; R.set(B[0],B[1],B[2]-650-u*30); S.rm.rotation.z=0; }
+  if(t>=38&&t<48)S.items.forEach((m,i)=>{ const u=38+i*1.2; m.visible=t<u+1.1; m.position.set(B[0]+Math.sin((u-38)*0.9)*7,B[1]+Math.sin((u-38)*0.6)*3+0.8,B[2]-350-(u-38)*30-2); m.rotation.y+=dt*3; }); else S.items.forEach(m=>m.visible=false);
+  for(const r of S.rocks){ r.rotation.x+=dt*0.3; r.rotation.y+=dt*0.2; }
+  const dr=S.dr; if(t>=18&&t<34){ dr.visible=true; dr.position.set(B[0],B[1]+34,R.z+90-(t-18)*78); } else if(t>=34&&t<38){ dr.visible=true; dr.position.set(-34,SRC.G+6,140-(t-34)*160); } else dr.visible=false;
+  S.pl.visible=t>=48; if(S.pl.visible){ S.pl.position.set(B[0]+30,B[1]-90,B[2]-1150+(t-48)*20); S.pl.userData.p.rotation.y+=dt*0.05; }
+  at('n1',0.6,()=>wfNarr('Somewhere in space, a very ordinary flying RV called the Star Roamer...')); at('n1x',5.6,()=>wfNarr(''));
+  at('n2',6.4,()=>wfNarr('...driven by Rex Rambler, space trucker, and his furry co-pilot, Snarlf.')); at('n2x',11.4,()=>wfNarr(''));
+  at('c1',12,()=>{ srSnarlfPlace(K,'copilot'); say(K.rover,'Attention: fuel is low.',2.4); }); at('c2',14.2,()=>say(K.rover,'Additional attention: the snack compartment is ALSO low.',2.6)); at('c3',16.4,()=>{ Sn.mode='shock'; say(Sn,'NOT THE SNAAACKS!',1.8); });
+  at('n3',18.4,()=>{ Sn.mode='sit'; wfNarr('Then something came up behind them.'); }); at('n3x',22,()=>wfNarr('')); at('n4',24,()=>wfNarr('And kept coming.')); at('n4x',27,()=>wfNarr('')); at('n5',29,()=>wfNarr('...and kept coming.')); at('n5x',33,()=>wfNarr(''));
+  at('s1',34,()=>{ srSnarlfPlace(K,'window'); Sn.mode='shock'; say(Sn,'Rex... that is a LOT of ship.',3.6); });
+  at('n6',38.4,()=>{ srSnarlfPlace(K,'copilot'); wfNarr('An asteroid field? No problem. Mostly.'); }); at('n6x',43,()=>wfNarr(''));
+  at('m1',48,()=>{ K.comScr.material.map=srCallTex('cham'); K.comScr.material.needsUpdate=true; K.comScr.scale.set(1.4,1.4,1); });
+  at('m2',48.4,()=>{ const ch={g:K.comScr.parent}; K.speak.push(ch); say(ch,'Princess Vespera is in danger! The reward: one million credits!',3.4); S.ch=ch; });
+  at('m3',52,()=>say(S.rex,'A million? Snarlf, we\'re going to Verdania Prime!',3)); at('m4',54.6,()=>{ Sn.mode='dance'; say(Sn,'Do they have snacks there?',2.4); });
+  at('ti',56.2,()=>rkTitle('<div style="color:#ffb040">STAR ROAMER</div><div style="font-size:.4em;letter-spacing:.2em">CHAPTER 1 · A VERY LONG SHIP</div>',true));
+  srSnarlfTick(K,0);
+  animRig(S.rex.R,dt,0); return {ix:0,iz:0}; }
+function srDemoCam(dt){ const S=srFilm, K=srK; if(!S||!K)return; const t=S.t, B=SRC.cine, R=S.rm.position, V=(x,y,z)=>new THREE.Vector3(x,y,z); let p, l; camera.fov=62;
+  if(t<6){ p=V(B[0]+5,B[1]+1.2,B[2]-22); l=R.clone(); }
+  else if(t<12){ const a=0.5+(t-6)*0.6; p=V(R.x+Math.cos(a)*15,R.y+3,R.z+Math.sin(a)*15); l=V(R.x,R.y+1.4,R.z); }
+  else if(t<18){ const k=(t-12)/6; p=V(32,SRC.G+2.9,23-k*1.2); l=V(32,SRC.G+1.2,14.6); }
+  else if(t<22){ p=V(R.x+3,R.y+1.6,R.z+15); l=V(R.x,R.y+6+(t-18)*3,R.z-20); }
+  else if(t<34){ const d=S.dr.position, k=(t-22)/12, z=d.z+80+k*(SR_DL-120); p=V(d.x+44,d.y-20,z-14); l=V(d.x+18,d.y-4,z+16); }
+  else if(t<38){ const k=(t-34)/4; p=V(30.5-k,SRC.G+1.7,31.6+k*0.5); l=V(25.2,SRC.G+1.8,34.5); }
+  else if(t<48){ p=V(R.x+R.x*0.1-B[0]*0.1,R.y+3.6,R.z+12); l=V(R.x,R.y+1,R.z-22); }
+  else if(t<52){ const k=(t-48)/4; p=V(27.4+k*0.6,SRC.G+2.2,20.6); l=V(23.6,SRC.G+1.7,19); }
+  else if(t<56){ p=V(31.8,SRC.G+2.7,22.4); l=V(31.6,SRC.G+1.3,15.4); }
+  else { p=V(R.x+4,R.y+3,R.z+16); l=V(S.pl.position.x,S.pl.position.y+60,S.pl.position.z); }
+  camera.position.copy(p); camera.lookAt(l); camera.updateProjectionMatrix(); model.visible=false; fpHolder.visible=false; }
 // ================= PETS =================
 // Make a cat or a dog at the Pet Shop and it follows you everywhere, through portals too (one at a time). Tap it to say Sit,
 // again for Stay, again to call it back. It guards you from monsters (dogs bite harder than cats) and can get hurt: out of
