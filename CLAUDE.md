@@ -17,6 +17,8 @@ Also add the world to the New Game menu (the `data-newcity` buttons).
 
 Music: when the player picked their own song (a file or a YouTube link), it keeps playing through every scene, Shorts included. A new Short or movie calls `shortMusic()` in its setup (never `musicStop()`), and its own music checks `odUserSong()` and stays quiet then.
 
+Build a wonder (`act:'wonder'`, search `// ================= WONDERS`): each landmark is a `WON` entry with a `build(K,part)` in site coordinates (y 0 is the ground, the top of the world is y 39), its local monsters in `WON_SPEC`. Optional fields: `secs` (picking it in the director sets the scene to that length; the Sunshine Skyway and Sagrada Família use 45) and `deco:'ships'` (moving meshes made by `wonderDecoMake`, not blocks, so blasts leave them be).
+
 Flint the shopkeeper must never appear in a demo scene, except the "Visit Flint's shop" scene (`act:'flint'`). The main update loop hides him during every other demo scene, so new scenes and movies get this automatically: don't set `merchant.g.visible=true` in a scene's setup.
 
 ## Magnus PI (the Hawaii story) and reusable pieces

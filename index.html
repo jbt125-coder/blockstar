@@ -2655,6 +2655,49 @@ const WON={
       for(let i=0;i<=X.length;i++){ const a=i?X[i-1]:-46, b=i<X.length?X[i]:46; part('Deck section '+(i+1),0.4); K.box(a+(i?1:0),b-(i<X.length?1:0),18,18,-1,1,(x,y,z)=>z===0?ID.asphalt:ID.concrete); K.box(a+(i?1:0),b-(i<X.length?1:0),17,17,-1,1,ID.concrete); }
       X.forEach((px,i)=>{ part('Pier '+(i+1),0.3); for(let y=-6;y<=18;y++){ const w=y<4?1:0; if(y<10)K.box(px-w-1,px+w+1,y,y,-1,1,ID.concrete); else{ K.box(px-1,px-1,y,y,-1,1,ID.concrete); K.box(px+1,px+1,y,y,-1,1,ID.concrete); } }
         K.box(px,px,19,30,0,0,ID.steel); for(let k=1;k<=6;k++){ K.line([px,29-k,0],[px-k*1.1,19,0],ID.paint_white,0); K.line([px,29-k,0],[px+k*1.1,19,0],ID.paint_white,0); } }); }},
+  skyway:{name:'Sunshine Skyway Bridge',icon:'🌉',place:'Tampa Bay, Florida, USA',year:'1987',value:2.4e8,ground:'water',secs:45,
+    history:'It carries cars 58 meters above Tampa Bay, high enough for cruise ships to pass under. Its 21 steel cables are painted bright yellow and run down the middle of the road in one row, like a giant harp. It replaced the old bridge after a freighter crashed into it in a storm in 1980, so its piers are guarded by 36 round concrete islands called dolphins.',
+    sad:'Florida\'s official state bridge is now Florida\'s official state pile of yellow spaghetti. The pelicans have SO many questions.',
+    deco:'ships',
+    build(K,part){ const Y=ID.paint_yellow, C=ID.concrete, A=ID.asphalt, X=14, top=30;
+      const dy=x=>{ const a=Math.abs(x); return a<=24?11:Math.max(0,Math.round(11-11*((a-24)/20)**1.4)); }; // a high span in the middle, long ramps down to the shore
+      const seg=[part('South causeway',0.35),part('Main span',0.3),part('North causeway',0.35)], segOf=x=>x<-20?0:x>20?2:1;
+      for(let x=-44;x<=44;x++){ const y=dy(x); K.use(seg[segOf(x)]);
+        K.box(x,x,y,y,-2,-1,A); K.box(x,x,y,y,1,2,A); K.box(x,x,y,y,0,0,C); K.box(x,x,y-1,y-1,-2,2,C); K.box(x,x,y,y+1,-3,-3,C); K.box(x,x,y,y+1,3,3,C);
+        if(x%4===0&&Math.abs(Math.abs(x)-X)>3&&Math.abs(x)>16&&Math.abs(x)<44)for(const z of[-2,2])K.box(x,x,-5,y-2,z,z,C); } // the trestle piers under the ramps
+      K.use(seg[0]); K.box(-47,-45,-1,0,-3,3,C); K.use(seg[2]); K.box(45,47,-1,0,-3,3,C); // where the bridge meets the land
+      [-X,X].forEach((P,i)=>{ part(i?'North pylon':'South pylon',0.3);
+        K.box(P-2,P+2,-5,dy(P)-2,-2,2,C); // the pier under the deck
+        K.box(P-1,P+1,dy(P)+1,top,0,0,C); K.box(P,P,top+1,top+2,0,0,C); // the pylon stands in the median, between the two roadways
+        for(const [ox,oz] of[[-4,-5],[4,-5],[-4,5],[4,5]])for(let y=-5;y<=0;y++)K.disc(P+ox,oz,y,0,1.6,C); // the "dolphins" that keep ships off the piers
+        part(i?'North cables':'South cables',0.35);
+        for(let k=0;k<6;k++){ const py=top-1-k*1.5, off=17-k*2.6; for(const s of[-1,1]){ const dx=Math.round(P+s*off); K.line([P,py,0],[dx,dy(dx)+1,0],Y,0); } } }); }},
+  sagrada:{name:'Sagrada Família',icon:'⛪',place:'Barcelona, Spain',year:'started 1882',value:1.5e9,ground:'plaza',secs:45,
+    history:'Antoni Gaudí worked on this basilica for 43 years, until he died in 1926, and builders are still finishing it today. It has 18 spires: 12 for the apostles, 4 for the evangelists, one for Mary and the tallest, for Jesus, at 172.5 meters, which makes it the tallest church in the world. Gaudí made it just a bit lower than Barcelona\'s Montjuïc hill, because he said his work should not be taller than nature\'s. When people asked why it took so long, he joked: "My client is not in a hurry."',
+    sad:'140 years of building… gone in 45 seconds. Gaudí\'s client might not be in a hurry, but he is definitely not happy.',
+    build(K,part){ const S=ID.sandstone, L=ID.limestone, MOS=[ID.paint_red,ID.gold,ID.paint_white,ID.paint_yellow];
+      // the plan is a Latin cross: the nave runs south to the Glory facade, the transept ends in the Nativity (east) and Passion (west) facades, the apse is north
+      const inside=(x,z)=>(Math.abs(x)<=7&&z>=-16&&z<=10)||(Math.abs(x)<=12&&Math.abs(z)<=5)||(z>10&&Math.hypot(x,z-10)<=7.4);
+      const tall=(x,z)=>Math.abs(x)<=7&&Math.abs(z)<=5?13:Math.abs(z)<=5?12:z<-5?10:11;
+      part('Nave and apse',0.3);
+      for(let z=-17;z<=18;z++)for(let x=-13;x<=13;x++){ if(!inside(x,z))continue; const h=tall(x,z), edge=!inside(x+1,z)||!inside(x-1,z)||!inside(x,z+1)||!inside(x,z-1);
+        if(edge){ for(let y=0;y<=h;y++){ const door=(Math.abs(x)===12&&Math.abs(z)<=1||z===-16&&Math.abs(x)<=1)&&y<=5; if(door)continue; K.box(x,x,y,y,z,z,y>=2&&y<=h-2&&(y%5===2||y%5===3||y%5===4)&&(x+z)%3===0?ID.window:S); } }
+        else K.box(x,x,h,h,z,z,(x+z)%2?S:L); // the roof
+        if(!edge&&(Math.abs(x)===3)&&z%3===0&&z<-6)K.box(x,x,0,h-1,z,z,L); } // the tree-like columns inside the nave
+      // a spire: a round tower that tapers like a parabola, with slots in its sides and a mosaic tip
+      const spire=(cx,cz,r0,y0,top,stone,fin,tipIds)=>{ const M=tipIds||MOS; for(let y=y0;y<=top;y++){ const f=(y-y0)/(top-y0+1), r=Math.max(0.6,r0*Math.sqrt(Math.max(0,1-f**3))), tip=f>0.76;
+          K.disc(cx,cz,y,r>=1.6?r-1:0,r,(x,z)=>{ if(tip)return M[(y+Math.round(Math.atan2(z,x)*2)+8)%M.length]; const ai=Math.round(Math.atan2(z,x)/(Math.PI*2)*12+12); return (y%4===1||y%4===2)&&ai%3===0&&f<0.6?0:stone; }); }
+        fin(top+1); };
+      const apostle=(cx,cz,top)=>spire(cx,cz,1.7,0,top,S,y=>{ K.box(cx,cx,y,y+1,cz,cz,ID.gold); K.ball(cx,y+2,cz,1,ID.paint_white); });
+      part('Nativity facade',0.3); for(const [z,t] of[[-6,21],[-3,23],[3,23],[6,21]])apostle(14,z,t);
+      for(let y=12;y<=19;y++){ const r=y<17?1:0; K.box(13,13+r,y,y,-r,r,ID.leaves); } K.box(13,13,6,11,0,0,S); // the green cypress tree over the door
+      part('Passion facade',0.3); for(const [z,t] of[[-6,22],[-3,24],[3,24],[6,22]])apostle(-14,z,t);
+      for(const z of[-4,-2,0,2,4])K.line([-17,0,z*1.2],[-15,8,z*0.8],L,0.4); K.box(-17,-13,9,9,-5,5,L); // its leaning, bone-like columns hold up a porch
+      part('Glory facade',0.3); for(const [x,t] of[[-6,24],[-3,26],[3,26],[6,24]])apostle(x,-18,t);
+      for(let x=-6;x<=6;x+=3)K.box(x,x,0,8,-22,-22,L); K.box(-7,7,9,9,-22,-20,L);
+      part('Evangelist towers',0.3); for(const [x,z] of[[-5,-5],[5,-5],[-5,5],[5,5]])spire(x,z,2.3,13,28,L,y=>{ K.box(x,x,y,y,z,z,ID.quartz); K.ball(x,y+1,z,1,ID.gold); });
+      part('Tower of Mary',0.3); spire(0,11,2.6,11,30,L,y=>{ K.box(0,0,y,y,11,11,ID.quartz); for(const [a,b,c] of[[1,0,0],[0,1,0],[0,0,1]])K.line([-a*2,y+2-b*2,11-c*2],[a*2,y+2+b*2,11+c*2],ID.glass,0); K.box(0,0,y+2,y+2,11,11,ID.gold); }); // its glowing star
+      part('Tower of Jesus Christ',0.3); spire(0,0,3.9,14,34,L,y=>{ K.box(0,0,y,y+4,0,0,ID.paint_white); K.box(-2,2,y+2,y+2,0,0,ID.paint_white); K.box(0,0,y+2,y+2,-2,2,ID.paint_white); K.box(0,0,y+2,y+2,0,0,ID.glass); },[ID.paint_white,ID.paint_white,ID.glass]); }}, // the tallest spire, with its four-armed cross
 };
 const WON_KEYS=Object.keys(WON);
 // the beat of the song that's playing: exact for the built-in tunes, 120 beats a minute for anything else
@@ -2834,7 +2877,8 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
   onClick($('shWatch'),()=>shortRun(false)); onClick($('shRec'),()=>shortRun(true));
   box2.querySelectorAll('[data-i]').forEach(el=>{ const ev=el.tagName==='SELECT'?'change':'input'; el.addEventListener(ev,()=>{ const s=dmCfg.scenes[+el.dataset.i]; s[el.dataset.k]=el.dataset.k==='secs'?el.value:el.value;
     dmCfg.scenes[+el.dataset.i]=cleanScene(s); if(el.dataset.k==='secs'){ dmCfg.scenes[+el.dataset.i].secs=Math.max(3,+el.value||0)||3; dmCfg.scenes[+el.dataset.i].auto=false; } if(el.dataset.k==='act'||el.dataset.k==='mstory'){ const sc2=dmCfg.scenes[+el.dataset.i], want=sc2.act==='thanks'?(sc2.mstory==='tour'?80:sc2.mstory==='bowl'?60:sc2.mstory==='hunt'?82:sc2.mstory==='mow'?46:95):sc2.act==='shortmow'||sc2.act==='cubemovies'?60:sc2.act==='liberty'?40:sc2.act==='kaiju1'?60:sc2.act==='tajmahal'||sc2.act==='earthdec'?30:sc2.act==='drag'?75:isFilm(sc2)?OD_CH[sc2.act].secs:sc2.act==='petshop'?25:sc2.act==='petranch'?32:0; if(want&&(sc2.secs<want||(isFilm(sc2)&&el.dataset.k==='act'))){ sc2.secs=want; sc2.auto=true; } } // long enough for the whole story
-    saveDemo(); if(el.dataset.k==='act'||el.dataset.k==='mstory'){ redraw(); return; } const t2=box2.querySelector('.dmTot'); if(t2)t2.textContent='total '+dmTime(dmCfg.scenes.reduce((a,s2)=>a+s2.secs,0)); }); });
+    if(el.dataset.k==='wonder'){ const sc2=dmCfg.scenes[+el.dataset.i], w=WON[sc2.wonder]; if(w&&w.secs){ sc2.secs=w.secs; sc2.auto=true; } } // some wonders want a longer scene
+    saveDemo(); if(el.dataset.k==='act'||el.dataset.k==='mstory'||el.dataset.k==='wonder'){ redraw(); return; } const t2=box2.querySelector('.dmTot'); if(t2)t2.textContent='total '+dmTime(dmCfg.scenes.reduce((a,s2)=>a+s2.secs,0)); }); });
   box2.querySelectorAll('[data-mv]').forEach(el=>onClick(el,()=>{ const i=+el.dataset.mv, j=i+(+el.dataset.d); if(j<0||j>=dmCfg.scenes.length)return; const a=dmCfg.scenes; [a[i],a[j]]=[a[j],a[i]]; saveDemo(); redraw(); }));
   box2.querySelectorAll('[data-dup]').forEach(el=>onClick(el,()=>{ if(dmCfg.scenes.length>=30)return; const i=+el.dataset.dup; dmCfg.scenes.splice(i+1,0,cleanScene(dmCfg.scenes[i])); saveDemo(); redraw(); }));
   box2.querySelectorAll('[data-rm]').forEach(el=>onClick(el,()=>{ dmCfg.scenes.splice(+el.dataset.rm,1); saveDemo(); redraw(); }));
@@ -2904,10 +2948,11 @@ function demoStart(){ dmSyncFilmLen(); if(document.pointerLockElement)document.e
   if(dmCfg.world==='demo'){ placed.clear(); setWorldSize(96,48,96); generate(dmCfg.seed); rebuildAll(); refreshPortals(); }
   applyMode(); paused=false; document.body.classList.add('demo'); document.body.classList.toggle('vert',!!dmCfg.vert); resize(); $('dmCap').classList.remove('on');
   if(mus.src!=='none')musicPlay(); demoNext(true); }
-function demoStop(){ if(!demo)return; dirBackClear(); shortEnd(); if(drive)exitVehicle(true,true); mobsOn=demo.was.mobsOn; demo=null; document.body.classList.remove('duser','dconc'); clearFallen(); if(clubK)clubK.micHand.visible=false; if(document.pointerLockElement)document.exitPointerLock(); demoUp=demoDown=false; club.visible=false; arena.visible=false; camp.visible=false; if(campK){ campK.mic.visible=false; campK.gl=null; } canvas.style.transform=''; fxSet('normal'); singKeys.clear(); setMouth(rig,0); model.rotation.z=0; for(const b of brickPool){ b.on=false; b.m.visible=false; } viewF=-1; musicStop(); mxRainOff(); setTime('day'); setLand('normal'); setWeather('clear');
+function demoStop(){ if(!demo)return; dirBackClear(); shortEnd(); if(drive)exitVehicle(true,true); mobsOn=demo.was.mobsOn; demo=null; document.body.classList.remove('duser','dconc'); clearFallen(); if(clubK)clubK.micHand.visible=false; if(document.pointerLockElement)document.exitPointerLock(); demoUp=demoDown=false; club.visible=false; arena.visible=false; camp.visible=false; if(campK){ campK.mic.visible=false; campK.gl=null; } canvas.style.transform=''; fxSet('normal'); singKeys.clear(); setMouth(rig,0); model.rotation.z=0; for(const b of brickPool){ b.on=false; b.m.visible=false; } wonderDecoClear(); viewF=-1; musicStop(); mxRainOff(); setTime('day'); setLand('normal'); setWeather('clear');
   document.body.classList.remove('demo','vert'); resize(); $('dmFade').style.opacity=0; $('dmCap').classList.remove('on'); $('dmStop').classList.remove('on');
   for(const m of mobs.slice())removeMob(m); hadSave=loadCurrent(); if(!hadSave)startSurvival(); showTitle(); }
 function demoNext(first){ let i=demo.i+1; if(i>=dmCfg.scenes.length){ if(!dmCfg.loop){ demoStop(); return; } i=0; if(dmCfg.world==='demo'){ placed.clear(); clearEntities(); generate(dmCfg.seed); rebuildAll(); demo.odyWorld=demo.mxWorld=demo.brWorld=demo.elWorld=demo.wfWorld=demo.rjWorld=demo.rkWorld=demo.ranchWorld=demo.dragWorld=demo.mansionWorld=demo.petWorld=false; } }
+  wonderDecoClear();
   if(demo.bak){ world.set(demo.bak.w); meta.set(demo.bak.m); lavaSet.clear(); for(const q of demo.bak.lava)lavaSet.add(q); lavaArr=null; demo.bak=null; // put the land back after a wonder
     activeW.clear(); activeL.clear(); fires.clear(); for(const sh of shots.slice())freeShot(sh); rebuildAll(); }
   demo.i=i; demo.t=0; demo.st=0; demo.sc=dmCfg.scenes[i]; demo.cam=null; demoSetup(demo.sc);
@@ -3762,7 +3807,21 @@ function wonderSetup(sc,P){ const key=WON[sc.wonder]?sc.wonder:WON_KEYS[Math.flo
   q.sort((a,b)=>a[1]-b[1]||a[4]-b[4]); // layer by layer, and round each layer, so the hero can fly round laying them
   const buildEnd=Math.max(4,sc.secs*0.62-1);
   Object.assign(P,{key,q,k:0,ext,top,bt:0,phase:'build',buildEnd,rate:q.length/Math.max(2,buildEnd-0.6),fireT:0,brT:0,swT:0,hs:0,boomT:0});
-  setFly(true,false); const a0=Math.random()*6.28; pl.p=[CX+Math.cos(a0)*(ext+6),WGY+3,CZ+Math.sin(a0)*(ext+6)]; yaw=Math.atan2(-(CX-pl.p[0]),-(CZ-pl.p[2])); demo.puppet=true; }
+  wonderDecoMake(L,sc); setFly(true,false); const a0=Math.random()*6.28; pl.p=[CX+Math.cos(a0)*(ext+6),WGY+3,CZ+Math.sin(a0)*(ext+6)]; yaw=Math.atan2(-(CX-pl.p[0]),-(CZ-pl.p[2])); demo.puppet=true; }
+// moving decorations at a wonder (not blocks, so the blast leaves them be): ships sailing under the Sunshine Skyway
+let wDeco=null;
+function wonderDecoClear(){ if(!wDeco)return; for(const d of wDeco){ scene.remove(d.g); d.g.traverse(o=>{ if(o.geometry)o.geometry.dispose(); if(o.material)o.material.dispose(); }); } wDeco=null; }
+function wonderDecoMake(L,sc){ wonderDecoClear(); if(L.deco!=='ships')return; wDeco=[];
+  const ship=(len,wid,hull,cargo)=>{ const g=new THREE.Group(), add=(w,h,d,c,x,y,z)=>{ const m=box(w,h,d,new THREE.MeshLambertMaterial({color:c})); m.position.set(x,y,z); g.add(m); return m; };
+    add(wid,1.1,len,hull,0,0.1,0); add(wid-0.3,0.25,len-0.5,0x3a3a3a,0,0.75,0); add(wid*0.7,0.8,1.6,hull,0,0.4,len/2-0.2); // the hull and its pointed bow
+    if(cargo){ const cols=[0xc0392b,0x2e86c1,0xf1c40f,0x27ae60,0xe67e22,0x8e44ad]; let n=0; for(let z=-len/2+4;z<len/2-1.5;z+=1.3)for(let x=-1;x<=1;x++)for(let y=0;y<2;y++)if((n++*7)%5)add(wid/3-0.08,0.85,1.2,cols[n%6],x*wid/3,1.3+y*0.88,z);
+      add(wid-0.4,2.6,2,0xf4f4f0,0,2.1,-len/2+1.6); add(0.6,1.2,0.6,0xd35400,0,3.9,-len/2+1.4); } // the bridge and the funnel at the stern
+    else { add(wid-0.6,1.2,len*0.4,0xf4f4f0,0,1.4,-len*0.12); add(0.15,4,0.15,0xdddddd,0,3,len*0.1); } // a small fishing boat
+    scene.add(g); return g; };
+  const T=Math.max(10,sc.secs);
+  wDeco.push({g:ship(13,3.4,0x8b1a1a,true),x:CX-6,z0:CZ-21,z1:CZ+21,T,ph:0});
+  wDeco.push({g:ship(5,1.6,0x1f4e79,false),x:CX+7,z0:CZ+20,z1:CZ-20,T:T*0.8,ph:1.7}); }
+function wonderDecoTick(dt,t){ if(!wDeco)return; for(const d of wDeco){ const f=Math.min(1,t/d.T), z=d.z0+(d.z1-d.z0)*f; d.g.position.set(d.x+0.5,WGY-0.35+Math.sin(t*1.3+d.ph)*0.08,z); d.g.rotation.y=d.z1>d.z0?0:Math.PI; d.g.rotation.z=Math.sin(t*0.9+d.ph)*0.03; } }
 // a few bricks fly from the hero's hand to the wonder as it goes up
 const brickPool=[];
 function flyBrick(from,to,col){ let b=brickPool.find(q=>!q.on); if(!b){ if(brickPool.length>=14)return; const m=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.45,0.45),new THREE.MeshLambertMaterial({color:0xffffff})); scene.add(m); b={m,on:false}; brickPool.push(b); }
@@ -3771,7 +3830,7 @@ function brickTick(dt){ for(const b of brickPool){ if(!b.on)continue; b.t+=dt/0.
 function wonderLeft(P,n){ for(let k=0;k<n;k++){ const b=P.q[Math.floor(Math.random()*P.q.length)]; if(get(b[0],b[1],b[2]))return b; } return null; }
 function wonderFinale(dt,P){ P.boomT-=dt; if(P.boomT<=0){ P.boomT=0.1; const b=wonderLeft(P,30); if(b)explodeAt(b[0]+0.5,b[1]+0.5,b[2]+0.5,4.6); } } // the grand finale: a chain reaction
 function heroTo(t,dt,maxS){ const d=[t[0]-pl.p[0],t[1]-pl.p[1],t[2]-pl.p[2]], l=Math.hypot(...d)||1, step=Math.min(l*Math.min(1,dt*3),maxS*dt); for(let i=0;i<3;i++)pl.p[i]+=d[i]/l*step; return step/Math.max(dt,1e-3); }
-function wonderPilot(dt,P){ const sc=demo.sc, T=demo.st, hand=()=>new THREE.Vector3(pl.p[0],pl.p[1]+1.3,pl.p[2]);
+function wonderPilot(dt,P){ const sc=demo.sc, T=demo.st, hand=()=>new THREE.Vector3(pl.p[0],pl.p[1]+1.3,pl.p[2]); wonderDecoTick(dt,T);
   const aim=b=>{ turnTo(b[0]+0.5,b[2]+0.5,dt,8); pitch=Math.max(-1.2,Math.min(1.2,Math.atan2(b[1]+0.5-(pl.p[1]+EYE),Math.max(0.5,Math.hypot(b[0]+0.5-pl.p[0],b[2]+0.5-pl.p[2]))))); };
   if(P.phase==='build'){ if(P.k>=P.q.length){ P.phase='admire'; P.t2=0; return; }
     const b=P.q[P.k]; let dx=b[0]-CX, dz=b[2]-CZ, l=Math.hypot(dx,dz); if(l<1){ dx=pl.p[0]-CX; dz=pl.p[2]-CZ; l=Math.hypot(dx,dz)||1; }
@@ -3870,7 +3929,7 @@ function fightPilot(dt,P,big){ const foes=mobs; let foe=null, fd=1e9; for(const 
   wield('diamond'); P.walking=true; return walkTo(foe.p[0],foe.p[2],dt,P); }
 // the local monsters at each wonder (from StrataCraft's World Tour); swimmers only where there's water
 const WON_SPEC={eiffel:['gargoyle'],pyramid:['mummy','mummy','scorpion'],colosseum:['lion','lion','skeleton'],burj:['scorpion'],goldengate:['serpent'],opera:['serpent'],atomium:['golem'],
-  needle:['bigfoot'],petronas:['orangutan'],guggenheim:['spider'],louvre:['gargoyle'],shard:['raven'],dancing:['golem'],fallingwater:['koi','zombie'],millau:['wolf','wolf']};
+  needle:['bigfoot'],petronas:['orangutan'],guggenheim:['spider'],louvre:['gargoyle'],shard:['raven'],dancing:['golem'],fallingwater:['koi','zombie'],millau:['wolf','wolf'],skyway:['serpent','serpent'],sagrada:['gargoyle','gargoyle']};
 function wonderFoes(key){ const wet=['water','stream','valley'].includes(WON[key].ground); return [...WON_SPEC[key],...WON_SPEC[key],'zombie','skeleton'].map(t=>MOBT[t]&&MOBT[t].swim&&!wet?'zombie':t).filter(t=>MOBT[t]); }
 
 // ================= CHOPPING DOWN TREES =================
