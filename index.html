@@ -20902,31 +20902,43 @@ function srPlanet(par,R){ const c=canvasTex(512,256), x=c.x; x.fillStyle='#2a7ac
 function srSpaceTick(K,dt){ const sp=K.cruise||8; for(const p of K.dustP){ p[2]+=sp*dt; if(p[2]>260)p[2]-=520; }
   const a=K.dust.geometry.attributes.position.array, len=0.6+sp*0.06; K.dustP.forEach((p,i)=>{ a[i*6]=p[0]; a[i*6+1]=p[1]; a[i*6+2]=p[2]; a[i*6+3]=p[0]; a[i*6+4]=p[1]; a[i*6+5]=p[2]-len; }); K.dust.geometry.attributes.position.needsUpdate=true;
   if(K.planet.visible)K.planet.userData.p.rotation.y+=dt*0.01; for(const c of K.backEng.children)if(c.geometry&&c.geometry.type==='CircleGeometry')c.material.color.setHSL(0.55,1,0.6+Math.random()*0.1); }
-// --- Snarlf: Rex's huge, shaggy, rust-orange co-pilot. Floppy ears, tusks, a red neckerchief, two glowing feelers on his head
-// and an extremely good nose. Built from boxes on pivots like the people, so he can walk, eat, sniff, gasp and dance.
-function srSnarlf(par,x,y,z,ry){ const g=grp(par,x,y,z,ry||0), M=c=>sjM(c), fur=M(0xc8742a), fur2=M(0xa85a20), belly=M(0xf0c890), dk=M(0x2a1a10), wh=M(0xf4f0e6);
+// --- Snarlf: Rex's huge, shaggy co-pilot. Patchy fur in rust-orange, dark brown and cream, a white patch of fur around his
+// left eye, mismatched ears (one with a white tip), a fluffy tail, tusks, a red neckerchief, two glowing feelers on his head
+// and an extremely good nose. Built from boxes on pivots like the people (hips, knees, arms, head, jaw, tail), so he can walk,
+// sit, eat, sniff, gasp and dance. S.belt is the co-pilot seat's seatbelt, shown while he sits there.
+function srSnarlf(par,x,y,z,ry){ const g=grp(par,x,y,z,ry||0), M=c=>sjM(c), fur=M(0xc8742a), fur2=M(0xa85a20), brn=M(0x6a3a1a), belly=M(0xf0c890), wfur=M(0xf2ece0), dk=M(0x2a1a10), wh=M(0xffffff), iris=M(0x5a3214);
   const S={g,nm:'Snarlf',ph:0,mode:'idle',t:0}; const piv=(p,x,y,z)=>grp(p,x,y,z);
-  S.legL=piv(g,-0.32,0.8,0); S.legR=piv(g,0.32,0.8,0); for(const l of [S.legL,S.legR]){ mb(l,0.4,0.72,0.44,fur2,0,-0.36,0); mb(l,0.5,0.18,0.64,fur2,0,-0.72,-0.08); for(const k of [-1,0,1])mb(l,0.12,0.1,0.1,wh,k*0.15,-0.72,-0.42); }
+  // legs: thigh on the hip, shin on the knee, a big dark foot with white claws
+  S.legL=piv(g,-0.32,0.8,0); S.legR=piv(g,0.32,0.8,0); S.knees=[];
+  for(const l of [S.legL,S.legR]){ const L=l===S.legL; mb(l,0.44,0.46,0.48,L?fur:brn,0,-0.21,0); const k=piv(l,0,-0.42,0); S.knees.push(k);
+    mb(k,0.4,0.36,0.44,L?fur2:fur,0,-0.18,0); mb(k,0.52,0.16,0.66,brn,0,-0.3,-0.08); for(const c of [-1,0,1])mb(k,0.12,0.1,0.1,wfur,c*0.15,-0.3,-0.43); }
   S.body=piv(g,0,0.8,0); mb(S.body,1.2,1.05,0.86,fur,0,0.52,0); mb(S.body,0.76,0.74,0.06,belly,0,0.48,-0.44); const r=mulberry32(3);
-  for(let i=0;i<14;i++){ const t=mb(S.body,0.22,0.3,0.22,i%2?fur:fur2,(r()-0.5)*1.25,0.1+r()*0.95,(r()-0.5)*0.9); t.rotation.z=(r()-0.5)*0.8; }
-  mb(S.body,1.24,0.18,0.9,M(0xc8202a),0,1.04,0); mb(S.body,0.3,0.34,0.06,M(0xc8202a),0.18,0.86,-0.46).rotation.z=0.3; // the red neckerchief
-  S.armL=piv(S.body,-0.72,0.92,0); S.armR=piv(S.body,0.72,0.92,0); for(const a of [S.armL,S.armR]){ mb(a,0.32,0.92,0.36,fur,0,-0.44,0); mb(a,0.38,0.3,0.4,fur2,0,-0.96,0); }
+  mb(S.body,0.5,0.6,0.06,brn,0.36,0.62,0.44); mb(S.body,0.06,0.5,0.5,brn,0.61,0.66,0.12); mb(S.body,0.42,0.36,0.06,fur2,-0.3,0.3,0.44); // patches on his back and side
+  for(let i=0;i<16;i++){ const t=mb(S.body,0.22,0.3,0.22,[fur,fur2,brn,fur][i%4],(r()-0.5)*1.25,0.1+r()*0.95,0.05+r()*0.4); t.rotation.z=(r()-0.5)*0.8; } // shaggy tufts (kept off his belly, so the seatbelt sits flat)
+  mb(S.body,1.24,0.18,0.9,M(0xc8202a),0,1.04,0); mb(S.body,0.3,0.34,0.06,M(0xc8202a),0.18,0.86,-0.46).rotation.z=0.3; mb(S.body,0.3,0.14,0.05,wfur,-0.16,0.9,-0.47); // the red neckerchief and a white chest tuft
+  S.belt=grp(S.body,0,0,0); { const bm=M(0x3a3e4a); const d=mb(S.belt,0.14,1.18,0.03,bm,0.02,0.58,-0.49); d.rotation.z=0.78; mb(S.belt,1.26,0.14,0.03,bm,0,0.14,-0.49); mb(S.belt,0.2,0.16,0.04,M(0xc8ccd4),0.3,0.14,-0.51); } S.belt.visible=false;
+  S.tail=piv(S.body,0,0.22,0.42); mb(S.tail,0.32,0.32,0.4,fur,0,0,0.2); mb(S.tail,0.28,0.28,0.34,brn,0,0.06,0.5); mb(S.tail,0.32,0.32,0.26,wfur,0,0.12,0.76);
+  S.armL=piv(S.body,-0.72,0.92,0); S.armR=piv(S.body,0.72,0.92,0); for(const a of [S.armL,S.armR]){ const L=a===S.armL; mb(a,0.32,0.92,0.36,L?fur:fur2,0,-0.44,0); mb(a,0.38,0.3,0.4,brn,0,-0.96,0); }
   S.head=piv(S.body,0,1.12,0); mb(S.head,0.94,0.72,0.84,fur,0,0.36,0); mb(S.head,0.56,0.34,0.4,belly,0,0.22,-0.56); S.nose=mb(S.head,0.24,0.16,0.12,dk,0,0.34,-0.78);
-  for(const s of [-1,1]){ mb(S.head,0.22,0.2,0.04,wh,s*0.22,0.52,-0.43); mb(S.head,0.1,0.12,0.04,dk,s*0.22,0.5,-0.455); mb(S.head,0.28,0.06,0.05,fur2,s*0.22,0.66,-0.44).rotation.z=-s*0.25; }
-  S.ears=[-1,1].map(s=>{ const e=piv(S.head,s*0.5,0.6,0); mb(e,0.16,0.7,0.36,fur2,s*0.06,-0.32,0); return e; });
+  mb(S.head,0.36,0.06,0.62,brn,0.14,0.73,0.08); mb(S.head,0.06,0.3,0.5,fur2,0.48,0.3,0.05); mb(S.head,0.06,0.3,0.5,fur2,-0.48,0.3,0.05); // a dark stripe on top, shaggy cheeks
+  mb(S.head,0.42,0.4,0.02,wfur,-0.22,0.5,-0.43); mb(S.head,0.2,0.16,0.02,wfur,-0.34,0.3,-0.43); mb(S.head,0.18,0.08,0.02,wfur,-0.12,0.68,-0.43); // the white fur around his left eye
+  for(const s of [-1,1]){ mb(S.head,0.26,0.24,0.02,dk,s*0.22,0.5,-0.45); mb(S.head,0.22,0.2,0.02,wh,s*0.22,0.5,-0.47); mb(S.head,0.11,0.13,0.02,iris,s*0.22+0.02,0.49,-0.49); mb(S.head,0.04,0.04,0.01,wh,s*0.22+0.05,0.53,-0.505);
+    mb(S.head,0.3,0.07,0.06,s<0?wfur:brn,s*0.22,0.67,-0.46).rotation.z=-s*0.25; }
+  S.ears=[-1,1].map(s=>{ const e=piv(S.head,s*0.5,0.6,0); mb(e,0.16,0.7,0.36,s<0?brn:fur2,s*0.06,-0.32,0); if(s>0)mb(e,0.17,0.18,0.37,wfur,s*0.06,-0.6,0); return e; });
   S.jaw=piv(S.head,0,0.12,-0.3); mb(S.jaw,0.5,0.14,0.42,belly,0,-0.06,-0.24); mb(S.jaw,0.4,0.06,0.3,M(0x8a2a2a),0,0.03,-0.24); for(const s of [-1,1])mb(S.jaw,0.06,0.14,0.06,wh,s*0.18,0.05,-0.48); // the tusks stand on the front of the lower jaw, just outside the muzzle
   S.bulbs=[-1,1].map(s=>{ const st=mcyl(S.head,0.03,0.03,0.6,dk,s*0.2,0.98,0.05,5); st.rotation.z=-s*0.3; const b=new THREE.Mesh(new THREE.SphereGeometry(0.09,8,6),new THREE.MeshBasicMaterial({color:0x8affc0})); b.material.userData.own=true; b.position.set(s*0.29,1.27,0.05); S.head.add(b); return b; });
   return S; }
 function srSnarlfPose(S,dt,mv){ S.t+=dt; const t=S.t, m=S.mode, sw=mv?Math.sin(S.ph)*0.55:0; if(mv)S.ph+=dt*7;
-  S.legL.rotation.x=sw; S.legR.rotation.x=-sw; S.armL.rotation.set(sw*0.7,0,0.08); S.armR.rotation.set(-sw*0.7,0,-0.08); S.body.position.y=0.8+(mv?Math.abs(Math.sin(S.ph))*0.06:Math.sin(t*2)*0.015);
+  S.legL.rotation.x=sw; S.legR.rotation.x=-sw; S.legL.position.y=S.legR.position.y=0.8; S.knees[0].rotation.x=-Math.max(0,-sw)*0.9; S.knees[1].rotation.x=-Math.max(0,sw)*0.9; const belted=S.spot==='copilot'&&!S.path&&!mv&&m!=='sleep'; S.belt.visible=belted; S.tail.visible=!belted; S.tail.rotation.set(-0.5+Math.sin(t*1.3)*0.1,Math.sin(t*(mv?9:2.5))*(mv?0.5:0.3),0); S.armL.rotation.set(sw*0.7,0,0.08); S.armR.rotation.set(-sw*0.7,0,-0.08); S.body.position.y=0.8+(mv?Math.abs(Math.sin(S.ph))*0.06:Math.sin(t*2)*0.015); // belted: in the co-pilot seat he stays sitting and buckled, whatever his arms and face are doing
   S.head.rotation.set(0,0,0); S.jaw.rotation.x=0; S.g.rotation.z=0; S.body.rotation.set(0,0,0); for(const e of S.ears)e.rotation.z=Math.sin(t*3+e.position.x)*0.08+(mv?Math.sin(S.ph)*0.15:0);
   if(m==='eat'){ S.armR.rotation.set(1.85+Math.sin(t*9)*0.2,0,-0.3); S.jaw.rotation.x=-0.3-Math.sin(t*9)*0.2; }
   else if(m==='sniff'){ S.head.rotation.x=0.15+Math.sin(t*14)*0.06; S.head.rotation.y=Math.sin(t*1.7)*0.5; S.nose.scale.setScalar(1+Math.abs(Math.sin(t*14))*0.25); }
   else if(m==='shock'){ S.jaw.rotation.x=-0.45; S.armL.rotation.set(2.95,0,-0.55); S.armR.rotation.set(2.95,0,0.55); for(const e of S.ears)e.rotation.z=e.position.x>0?-1.2:1.2; }
-  else if(m==='sit'){ S.legL.rotation.x=S.legR.rotation.x=1.45; S.body.position.y=0.55; S.armL.rotation.x=S.armR.rotation.x=0.9; }
+  else if(m==='sit'){ S.armL.rotation.x=S.armR.rotation.x=0.9; }
   else if(m==='sleep'){ S.g.rotation.z=PI2; S.body.position.y=0.8; S.jaw.rotation.x=-0.12-Math.sin(t*1.5)*0.08; }
   else if(m==='dance'){ S.armL.rotation.set(2.6+Math.sin(t*10)*0.5,0,-0.4); S.armR.rotation.set(2.6-Math.sin(t*10)*0.5,0,0.4); S.body.rotation.z=Math.sin(t*5)*0.15; S.legL.rotation.x=Math.sin(t*10)*0.4; S.legR.rotation.x=-S.legL.rotation.x; }
   else if(m==='wave'){ S.armR.rotation.set(2.7,0,0.3+Math.sin(t*8)*0.3); }
+  if(m==='sit'||belted){ const y=belted?0.78:0.55; S.legL.rotation.x=S.legR.rotation.x=1.5; for(const k of S.knees)k.rotation.x=-1.45; S.body.position.y=y; S.legL.position.y=S.legR.position.y=y+0.02; S.tail.rotation.x=-1.1; } // seated: thighs on the seat, shins hanging down
   if(!S.nose.scale.x||m!=='sniff')S.nose.scale.setScalar(1);
   const hue=m==='shock'?0:m==='eat'||m==='dance'?(t*0.3)%1:0.4; for(const b of S.bulbs)b.material.color.setHSL(hue,1,0.55+Math.sin(t*4)*0.15); }
 // Rex Rambler: the look the player wears aboard (a sky-blue space-trucker jacket, a cream cowboy hat with a comet badge)
@@ -20941,7 +20953,7 @@ function srAct(K,x,z,r,label,fn,o){ const a=Object.assign({x,z,r,label,fn,pri:0}
 // the hidden snacks for Snack Attack: where, what, and a little lid that pops open
 const SR_SNACKS=[{x:23.9,y:0.55,z:31,n:'a bag of Moon Cheese Puffs, under the couch cushion'},{x:23.4,y:1.7,z:56.4,n:'Nebula Nachos, in the bathroom\'s medicine cabinet'},{x:23.8,y:1.15,z:85.6,n:'Asteroid Jerky, in the engine room toolbox'},
   {x:29.5,y:2.7,z:13.9,n:'a Zero-G Pudding Cup, tucked behind the sun visor'},{x:38.8,y:0.3,z:74.2,n:'a Space Burrito (still warm, somehow), inside your left boot'},{x:36,y:1.05,z:95,n:'a box of Comet Crunch cereal, under the scooter\'s seat'}];
-const SR_SPOTS={fridge:[26,51.6,PI2,'eat'],bean:[37.5,37.5,Math.PI*0.75,'sit'],hammock:[38.6,66.8,Math.PI,'sleep'],window:[25.3,34.5,PI2,'idle'],copilot:[34.5,16.9,0,'sit'],tv:[33.5,33,Math.PI,'idle'],engine:[33.6,82,-PI2,'idle']};
+const SR_SPOTS={fridge:[26,51.6,PI2,'eat'],bean:[37.5,37.5,Math.PI*0.75,'sit'],hammock:[38.6,66.8,Math.PI,'sleep'],window:[25.3,34.5,PI2,'idle'],copilot:[34.5,16.5,0,'sit'],tv:[33.5,33,Math.PI,'idle'],engine:[33.6,82,-PI2,'idle']};
 const SR_ROAM=['fridge','bean','window','hammock','tv','fridge','copilot','engine'];
 function clearSrLife(){ const K=srK; if(srFilm)srDemoClear(); if(!K)return; if(K.fly)srFlyEnd(K,true); if(K.cine)srCineEnd(true); if(K.ui){ K.ui.remove(); K.ui=null; } srHud(false); srAnn(''); scene.remove(K.root); odFree(K.root); srK=null;
   if(hwCv&&!hwK&&!hw2K&&!sjK&&!auK&&!vnK&&!hrK&&!wwK&&!vpK){ hwCv=null; if(hwCvEl){ hwCvEl.remove(); hwCvEl=null; } } blockMat.color.setRGB(1,1,1); waterMat.color.setRGB(1,1,1); $('tint').style.opacity=0; $('tint').style.background=''; if(typeof rig!=='undefined'&&rig)dressHero(); }
@@ -21875,12 +21887,12 @@ function srDemoSetup(sc,P){ if(drive)exitVehicle(true,true); for(const v of free
   S.pl=srPlanet(S.grp,170); S.pl.visible=false; K.comScr.material.map=sjTxt(['COMMS','NO NEW MESSAGES'],'#1a0a0a','#ffb080',384,128); K.comScr.material.needsUpdate=true;
   srSnarlfPlace(K,'copilot'); K.cruise=8; for(const c of clouds)c.visible=false;
   pl.p=[31.5,SRC.G,90]; yaw=0; pitch=0; Object.assign(P,{hs:0}); demo.puppet=true; setFly(false,false); demo.cam=null; model.visible=false; }
-function srDemoClear(){ const S=srFilm; if(!S)return; srFilm=null; if(srK){ for(const p of S.speak.slice())if(p.bub&&p.g)odBubOff(p.g,p); if(S.rex){ const i=srK.speak.indexOf(S.rex); if(i>=0)srK.speak.splice(i,1); } srK.root.remove(S.grp); } odFree(S.grp); if(S.theme)srThemeStop(S.theme); if(S.dm)srThemeStop(S.dm); wfNarr(''); rkTitle('',false); $('dmFade').style.opacity=0; model.visible=true; camera.near=0.05; camera.updateProjectionMatrix(); }
+function srDemoClear(){ const S=srFilm; if(!S)return; srFilm=null; if(srK){ for(const p of S.speak.slice())if(p.bub&&p.g)odBubOff(p.g,p); if(S.rex){ const i=srK.speak.indexOf(S.rex); if(i>=0)srK.speak.splice(i,1); } srK.root.remove(S.grp); } odFree(S.grp); if(S.blk)blockMat.color.copy(S.blk); if(S.theme)srThemeStop(S.theme); if(S.dm)srThemeStop(S.dm); wfNarr(''); rkTitle('',false); $('dmFade').style.opacity=0; model.visible=true; camera.near=0.05; camera.updateProjectionMatrix(); }
 function srDemoEnd(){ srDemoClear(); clearSrLife(); demo.srWorld=false; }
 // the movie's 60-second script time for the real time st: a longer movie stretches everything a little, but gives most of the
-// extra seconds to the Mega-Dreadnought's pass (script 18-34), so it really does take a long time going by.
-function srDemoTime(st,secs){ if(secs<=60)return st*60/secs; const E=secs-60, a=E*0.7, f=(44+E-a)/44, r1=18*f, r2=r1+16+a;
-  return st<r1?st/f:st<r2?18+(st-r1)*16/(16+a):34+(st-r2)/f; }
+// extra seconds to the Mega-Dreadnought's pass (script 26-34), so it really does take a long time going by.
+function srDemoTime(st,secs){ if(secs<=60)return st*60/secs; const E=secs-60, a=E*0.7, f=(52+E-a)/52, r1=26*f, r2=r1+8+a;
+  return st<r1?st/f:st<r2?26+(st-r1)*8/(8+a):34+(st-r2)/f; }
 // a camera in front of a person (or Snarlf, Dot-9, a hologram): d away, turned a radians off straight-on, eye at height h, looking at height lh
 function srFaceCam(P,d,a,h,lh){ const g=P.g||P, p=g.position, r=g.rotation.y+(a||0); return [new THREE.Vector3(p.x-Math.sin(r)*d,p.y+h,p.z-Math.cos(r)*d),new THREE.Vector3(p.x,p.y+lh,p.z)]; }
 function srDemoPilot(dt,P){ const S=srFilm, K=srK; if(!S||!K)return {ix:0,iz:0}; const t=S.t=srDemoTime(demo.st,demo.sc.secs), B=SRC.cine, at=(n,tt,fn)=>{ if(t>=tt&&!S.ev[n]){ S.ev[n]=1; fn(); } }, say=(who,txt,s)=>{ odSay(S,who,txt,1.1); who.bubT=s||3.2; };
@@ -21895,30 +21907,35 @@ function srDemoPilot(dt,P){ const S=srFilm, K=srK; if(!S||!K)return {ix:0,iz:0};
   S.pl.visible=t>=48; if(S.pl.visible){ S.pl.position.set(B[0]+30,B[1]-90,B[2]-1150+(t-48)*20); S.pl.userData.p.rotation.y+=dt*0.05; }
   at('n1',0.6,()=>wfNarr('Somewhere in space, a very ordinary flying RV called the Star Roamer...')); at('n1x',5.6,()=>wfNarr(''));
   at('n2',6.4,()=>wfNarr('...driven by Rex Rambler, space trucker, and his furry co-pilot, Snarlf.')); at('n2x',11.4,()=>wfNarr(''));
-  at('c1',12,()=>{ srSnarlfPlace(K,'copilot'); say(K.rover,'Attention: fuel is low.',2.4); }); at('c2',14.2,()=>say(K.rover,'Additional attention: the snack compartment is ALSO low.',2.6)); at('c3',16.4,()=>{ Sn.mode='shock'; say(Sn,'NOT THE SNAAACKS!',1.8); });
-  at('n3',18.4,()=>{ Sn.mode='sit'; wfNarr('Then something came up behind them.'); }); at('n3x',22,()=>wfNarr('')); at('n4',24,()=>{ wfNarr('And kept coming.'); if(S.dm&&AC)srDreadSlide(S.dm,AC.currentTime+0.05); }); at('n4x',27,()=>wfNarr('')); at('n5',29,()=>{ wfNarr('...and kept coming.'); if(S.dm&&AC)srDreadSlide(S.dm,AC.currentTime+0.05); }); at('n5x',33,()=>wfNarr(''));
+  at('c1',12,()=>{ srSnarlfPlace(K,'copilot'); say(K.rover,'Attention: fuel is low.',2.4); }); at('c2',14.2,()=>say(K.rover,'Additional attention: the snack compartment is ALSO low.',2.6)); at('c3',16.3,()=>say(Sn,'Snarlf is calm. Snarlf is VERY calm.',1.6));
+  at('n3',18.4,()=>{ Sn.mode='sit'; wfNarr('Then something came up behind them.'); }); at('n3x',21,()=>wfNarr(''));
+  at('r1',21.2,()=>{ S.cr=1; say(S.rex,'Ugh, a Mega-Dreadnought... Snarlf, guard your snacks...',2.6); }); at('r2',23.9,()=>{ Sn.mode='shock'; say(Sn,'NOT THE SNAAACKS!',2); }); at('r3',26,()=>{ Sn.mode='sit'; S.cr=0; });
+  at('n4',27.6,()=>{ wfNarr('And kept coming.'); if(S.dm&&AC)srDreadSlide(S.dm,AC.currentTime+0.05); }); at('n4x',30,()=>wfNarr('')); at('n5',30.8,()=>{ wfNarr('...and kept coming.'); if(S.dm&&AC)srDreadSlide(S.dm,AC.currentTime+0.05); }); at('n5x',33,()=>wfNarr(''));
   at('s1',34,()=>{ srSnarlfPlace(K,'window'); Sn.mode='shock'; say(Sn,'Rex... that is a LOT of ship.',3.6); });
   at('n6',38.4,()=>{ srSnarlfPlace(K,'copilot'); wfNarr('An asteroid field? No problem. Mostly.'); }); at('n6x',43,()=>wfNarr(''));
   at('m1',48,()=>{ K.comScr.material.map=srCallTex('cham'); K.comScr.material.needsUpdate=true; K.comScr.scale.set(1.4,1.4,1); });
   at('m2',48.4,()=>{ const ch={g:K.comScr.parent}; K.speak.push(ch); say(ch,'Princess Vespera is in danger! The reward: one million credits!',3.4); S.ch=ch; });
   at('m3',52,()=>say(S.rex,'A million? Snarlf, we\'re going to Verdania Prime!',3)); at('m4',54.6,()=>{ Sn.mode='dance'; say(Sn,'Do they have snacks there?',2.4); });
   at('ti',56.2,()=>rkTitle('<div style="color:#ffb040">STAR ROAMER</div><div style="font-size:.4em;letter-spacing:.2em">CHAPTER 1 · A VERY LONG SHIP</div>',true));
+  if(S.cr&&t<26){ if(!S.blk)S.blk=blockMat.color.clone(); const c=0.55+Math.sin(t*6)*0.1; blockMat.color.setRGB(S.blk.r*0.95,S.blk.g*c,S.blk.b*c); } else if(S.blk){ blockMat.color.copy(S.blk); S.blk=null; } // a red alert glow in the cockpit while the ship looms over them
   srSnarlfTick(K,0);
   animRig(S.rex.R,dt,0); return {ix:0,iz:0}; }
 function srDemoCam(dt){ const S=srFilm, K=srK; if(!S||!K)return; const t=S.t, B=SRC.cine, R=S.rm.position, V=(x,y,z)=>new THREE.Vector3(x,y,z), G=SRC.G, port=camera.aspect<1; let p, l; camera.fov=62; camera.near=0.3;
   if(t<6){ p=V(B[0]+5,B[1]+1.2,B[2]-(port?30:22)); l=R.clone(); }
   else if(t<12){ const a=0.5+(t-6)*0.6, d=port?19:15; p=V(R.x+Math.cos(a)*d,R.y+3,R.z+Math.sin(a)*d); l=V(R.x,R.y+1.4,R.z); }
   // the cockpit from the dashboard, so we see their faces: Rex while ROVER talks, then Snarlf
-  else if(t<18){ if(t<15.2){ p=V(port?30.5:31,G+2.05,14.5); l=V(port?29.5:30.2,G+1.3,16.7); } else { p=V(port?33.6:33.2,G+2.3,14.5); l=V(port?34.5:34,G+1.75,16.8); } }
-  else if(t<22){ p=V(R.x+3,R.y+1.6,R.z+(port?19:15)); l=V(R.x,R.y+6+(t-18)*3,R.z-20); }
-  else if(t<34){ const d=S.dr.position, k=(t-22)/12, z=d.z+80+k*(SR_DL-120); p=port?V(d.x+56,d.y-24,z-20):V(d.x+44,d.y-20,z-14); l=V(d.x+18,d.y-4,z+16); }
+  else if(t<18){ if(t<15.2){ p=V(port?30.5:31,G+2.05,14.5); l=V(port?29.5:30.2,G+1.3,16.7); } else { p=V(port?33.5:33,G+2.55,14.0); l=V(port?34.5:34.2,G+1.55,16.5); } }
+  else if(t<21.2){ p=V(R.x+3,R.y+1.6,R.z+(port?19:15)); l=V(R.x,R.y+6+(t-18)*3,R.z-20); }
+  else if(t<23.9){ p=V(port?30.5:31,G+2.05,14.5); l=V(port?29.5:30.2,G+1.3,16.7); }
+  else if(t<26){ p=V(port?33.5:33,G+2.55,14.0); l=V(port?34.5:34.2,G+1.55,16.5); }
+  else if(t<34){ const d=S.dr.position, k=(t-26)/8, z=d.z+80+k*(SR_DL-120); p=port?V(d.x+56,d.y-24,z-20):V(d.x+44,d.y-20,z-14); l=V(d.x+18,d.y-4,z+16); }
   // Snarlf at the lounge window: his shocked face first, then over his shoulder at the ship going by
   else if(t<36.2){ p=V(24.3,G+2.15,port?32.2:31.6); l=V(25.3,G+1.95,34.5); }
   else if(t<38){ const k=(t-36.2)/1.8; p=V(27.6-k*0.6,G+2.4,35.4); l=V(20,G+2.6,33.6); }
   else if(t<48){ p=V(R.x+(R.x-B[0])*0.1,R.y+(port?5:3.6),R.z+(port?19:12)); l=V(R.x,R.y+1,R.z-22); }
   else if(t<52){ const k=(t-48)/4; p=V(27.4+k*0.6,G+2.2,20.6); l=V(23.6,G+1.7,19); }
   else if(t<54.6){ p=V(port?30.5:31,G+2.05,14.5); l=V(port?29.5:30.2,G+1.3,16.7); }
-  else if(t<56){ p=V(port?33.6:33.2,G+2.3,14.5); l=V(port?34.5:34,G+1.75,16.8); }
+  else if(t<56){ p=V(port?33.5:33,G+2.55,14.0); l=V(port?34.5:34.2,G+1.55,16.5); }
   else { p=V(R.x+4,R.y+3,R.z+(port?22:16)); l=V(S.pl.position.x,S.pl.position.y+60,S.pl.position.z); }
   camera.position.copy(p); camera.lookAt(l); camera.updateProjectionMatrix(); model.visible=false; fpHolder.visible=false; }
 // Act 'sr2': Chapter 2 as a 60-second movie (vpDemoSetup / vpDemoPilot / vpDemoCam), in the Verdania Prime world with its
