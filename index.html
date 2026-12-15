@@ -21326,7 +21326,7 @@ function srUpdate(dt){ const K=srK; if(!K||demo||curPlace()!=='roamer')return nu
 function srPose(dt){ const K=srK; if(!K||demo||curPlace()!=='roamer')return; if(K.cine){ srCineCam(K,dt); return; } if(K.fly){ srFlyCam(K); return; }
   if(K.sit){ legL.rotation.x=legR.rotation.x=K.sit.k==='nap'?0:1.45; armL.rotation.x=armR.rotation.x=K.sit.k==='pilot'?0.9:0.35;  } }
 // ---- what E does aboard
-function srAction(){ const K=srK; if(!K||!onRoamer()||demo)return null; if(hwCv)return {label:'▶ Continue',fn:hwCvNext}; if(K.cine)return {label:'▶▶ Skip',fn:()=>srCineEnd()}; if(K.ui||K.fly)return null;
+function srAction(){ const K=srK; if(!K||!onRoamer()||demo)return null; if(hwCv)return {label:'▶ Continue',fn:hwCvNext}; if(K.cine)return null; if(K.ui||K.fly)return null;
   if(K.sit)return {label:'🧍 Stand up',fn:()=>{ const s=K.sit; K.sit=null; if(s.k==='pilot')pl.p=[SRC.seat[0],SRC.G,SRC.seat[1]+1.3]; else if(s.k==='couch')pl.p=[25.6,SRC.G,30.5]; else if(s.k==='bean')pl.p=[36.2,SRC.G,36.2]; }};
   const me=pl.p, D=K.done, near=(x,z,r)=>Math.hypot(me[0]-x,me[2]-z)<r, S=K.sn.g.position, sd=Math.hypot(me[0]-S.x,me[2]-S.z);
   // story steps first
@@ -21340,59 +21340,127 @@ function srAction(){ const K=srK; if(!K||!onRoamer()||demo)return null; if(hwCv)
   let best=null, bd=1e9; for(const a of K.acts){ if(a.when&&!a.when())continue; const d=Math.hypot(me[0]-a.x,me[2]-a.z); if(d<a.r&&d-a.pri<bd){ bd=d-a.pri; best=a; } }
   if(sd<3&&(!best||sd<bd))return {label:'💬 Talk to Snarlf',fn:()=>srSnarlfTalk(K)};
   if(best)return {label:best.label,fn:best.fn}; return null; }
-// --- THE TITLE SEQUENCE (plays once when Chapter 1 starts; tap to skip; replay from ROVER): the Roamer cruises through
-// space, then the Mega-Dreadnought overtakes it and the camera travels along its hull... for a long time... to the engines,
-// then Snarlf at the lounge window. Its own theme is synthesized live (srTheme*), and the pictures follow the clock C.u.
-const SR_CINE=58;
+// --- THE TITLE SEQUENCE (plays once when Chapter 1 starts; replay from ROVER or the journal). It opens with the parody
+// title SPACEBLOCKS (srOpTick), then big blue words in space that the Roamer smashes through (srOpWords) as the theme turns
+// to rock; the power flutters and the Mega-Dreadnought overtakes it, the camera travels along its hull... for a long
+// time... to the engines, then Snarlf at the lounge window. Its own score is synthesized live (srTheme*), and the pictures
+// follow the music's clock C.u. Times after the opening are "old" times, C.u minus SR_OP. Tapping can't skip: that's a
+// "premium feature" (srCinePremium).
+const SR_CINE=58, SR_OP=20*(60/132), SR_BLAST=32*(60/132), SR_FLUT=[17.6,19];
 function srIntro(replay){ const K=srK; if(!K||K.cine)return; if(K.ui){ K.ui.remove(); K.ui=null; } const C=K.cine={t:0,u:0,replay:!!replay,back:{p:pl.p.slice(),yaw,pitch}}, B=SRC.cine;
   C.g=grp(K.root,0,0,0); C.rm=srRoamerModel(C.g); C.dr=srDread(K.root); C.dr.visible=false; C.light=new THREE.DirectionalLight(0xffffff,0.9); C.light.position.set(B[0]+120,B[1]+140,B[2]+60); K.root.add(C.light); C.amb=new THREE.AmbientLight(0x8090b0,0.45); K.root.add(C.amb);
   C.el=document.createElement('div'); C.el.style.cssText='position:fixed;inset:0;z-index:35;font-family:sans-serif;cursor:pointer;user-select:none;-webkit-user-select:none';
-  C.el.innerHTML='<div style="position:absolute;left:0;right:0;top:0;height:10vh;background:#000"></div><div style="position:absolute;left:0;right:0;bottom:0;height:10vh;background:#000"></div><div id="srCt" style="position:absolute;left:0;right:0;top:34%;text-align:center;color:#fff;text-shadow:0 3px 14px #000;transition:opacity .7s;opacity:0;pointer-events:none"></div><div style="position:absolute;right:16px;bottom:calc(10vh + 12px);font:800 14px sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:6px 12px;border-radius:10px">Tap to skip ▶▶</div>';
+  C.el.innerHTML='<div style="position:absolute;left:0;right:0;top:0;height:10vh;background:#000"></div><div style="position:absolute;left:0;right:0;bottom:0;height:10vh;background:#000"></div><div id="srCt" style="position:absolute;left:0;right:0;top:34%;text-align:center;color:#fff;text-shadow:0 3px 14px #000;transition:opacity .7s;opacity:0;pointer-events:none"></div><div id="srOp" style="position:absolute;left:0;right:0;top:24%;text-align:center;color:#fff;pointer-events:none;font-family:sans-serif"><div data-o="0" style="font:900 clamp(34px,11vw,128px) sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 0 18px rgba(255,255,255,.55),0 4px 0 #8a8f9c;opacity:0">SPACEBLOCKS</div><div data-o="1" style="font:900 clamp(24px,7vw,72px) sans-serif;letter-spacing:.05em;color:#fff;margin-top:.15em;opacity:0">THE PARODY MOVIE</div><div data-o="2" style="font:800 clamp(15px,3.8vw,32px) sans-serif;letter-spacing:.08em;color:#d8dcff;margin-top:.5em;opacity:0">of the Parody Video Game</div></div><div id="srPrem" style="position:absolute;left:50%;bottom:calc(10vh + 16px);transform:translateX(-50%);width:min(88vw,460px);box-sizing:border-box;padding:12px 16px;border-radius:14px;background:rgba(10,12,24,.88);border:2px solid #ffb040;color:#fff;font:700 15px sans-serif;text-align:center;line-height:1.45;opacity:0;transition:opacity .3s;pointer-events:none"></div>';
   document.body.appendChild(C.el); document.body.classList.add('sjcine'); $('cross').style.visibility='hidden'; if(document.pointerLockElement)document.exitPointerLock();
-  const go=e=>{ e.preventDefault(); e.stopPropagation(); if(C.t>1)srCineEnd(); }; for(const ev of ['mousedown','touchstart','wheel'])C.el.addEventListener(ev,e=>e.stopPropagation(),{passive:true}); C.el.addEventListener('pointerdown',go);
-  C.key=e=>{ if(!srK||srK.cine!==C)return; if([' ','Enter','e','E','Escape'].includes(e.key)){ e.preventDefault(); e.stopPropagation(); if(C.t>1)srCineEnd(); } }; window.addEventListener('keydown',C.key,true);
-  C.theme=srThemeStart(); }
-const SR_TITLES=[[0.8,5.2,'<div style="font:900 clamp(40px,10vw,96px) sans-serif;letter-spacing:6px;color:#ffb040;-webkit-text-stroke:2px #7a2a0a">STAR ROAMER</div><div style="font:800 clamp(14px,3.6vw,22px) sans-serif;letter-spacing:5px;margin-top:6px">A BLOCKSTAR SPACE COMEDY</div>'],
-  [7,10.4,'<div style="font:700 14px sans-serif;letter-spacing:4px;opacity:.85">STARRING</div><div style="font:900 clamp(22px,6vw,40px) sans-serif;letter-spacing:2px">REX RAMBLER</div><div style="font:700 14px sans-serif;opacity:.85">space trucker (retired, mostly)</div>'],
+  const go=e=>{ e.preventDefault(); e.stopPropagation(); srCinePremium(C); }; for(const ev of ['mousedown','touchstart','wheel'])C.el.addEventListener(ev,e=>e.stopPropagation(),{passive:true}); C.el.addEventListener('pointerdown',go);
+  C.key=e=>{ if(!srK||srK.cine!==C)return; if([' ','Enter','e','E','Escape'].includes(e.key)){ e.preventDefault(); e.stopPropagation(); srCinePremium(C); } }; window.addEventListener('keydown',C.key,true);
+  C.words=srOpWords(C.g); $('tint').style.transition='none'; C.theme=srThemeStart(); }
+// a tap or a key during the titles: no skipping, it's a "premium feature"
+function srCinePremium(C){ const el=C.el.querySelector('#srPrem'); if(!el)return; const now=performance.now(); if(C.premT&&now-C.premT<600)return; C.premT=now;
+  el.innerHTML='<div>Tapping to skip the title sequence is a <span style="color:#ffb040">premium feature</span>...</div><div data-p="1" style="opacity:0;transition:opacity .4s">You did not pay for that feature...</div><div data-p="2" style="opacity:0;transition:opacity .4s;color:#9fd0ff">Back to our title sequence...</div>'; el.style.opacity=1;
+  snd(()=>{ tone('square',220,180,0.12,0.06); tone('square',170,120,0.22,0.06,0.14); });
+  clearTimeout(C.premA); clearTimeout(C.premB); clearTimeout(C.premC);
+  C.premA=setTimeout(()=>{ const d=el.querySelector('[data-p="1"]'); if(d)d.style.opacity=1; },1300); C.premB=setTimeout(()=>{ const d=el.querySelector('[data-p="2"]'); if(d)d.style.opacity=1; },2700); C.premC=setTimeout(()=>{ el.style.opacity=0; },5200); }
+// the big blue words in space: two lines cut into tiles, so the Roamer can smash through them
+function srOpWords(par){ const B=SRC.cine, outer=new THREE.Group(); outer.position.set(B[0],B[1],B[2]-12); outer.rotation.y=Math.PI; par.add(outer); const g=new THREE.Group(); g.rotation.x=-0.22; outer.add(g); const tiles=[];
+  [['A long time ago...',3.2],['...a long ship...',-3.2]].forEach(([txt,y],li)=>{ const T=canvasTex(1024,160); T.x.font='900 118px Arial,sans-serif'; T.x.textAlign='center'; T.x.textBaseline='middle'; T.x.shadowColor='#1a6cff'; T.x.shadowBlur=26; T.x.fillStyle='#4fb4ff'; T.x.fillText(txt,512,84); T.x.shadowBlur=0; T.x.fillStyle='#bfe4ff'; T.x.fillText(txt,512,82); T.t.needsUpdate=true;
+    const W=34, H=W*160/1024, nx=10, ny=2;
+    for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){ const geo=new THREE.PlaneGeometry(W/nx,H/ny), uv=geo.attributes.uv; for(let k=0;k<uv.count;k++)uv.setXY(k,(i+uv.getX(k))/nx,(j+uv.getY(k))/ny);
+      const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:T.t,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide})); const x=-W/2+(i+0.5)*W/nx, yy=y-H/2+(j+0.5)*H/ny; m.position.set(x,yy,0); g.add(m);
+      const a=Math.atan2(yy+0.6,x)+(Math.sin(i*7.3+j*3.1+li)*0.5), sp=10+((i*13+j*7+li*5)%7)*2.2; tiles.push({m,li,p:[x,yy,0],v:[Math.cos(a)*sp,Math.sin(a)*sp,9+((i*5+j*11)%5)*3],r:[(i%3-1)*3.1,((i+j)%3-1)*2.7,((i*j)%3-1)*3.6]}); } });
+  return {outer,g,tiles}; }
+// the opening: SPACEBLOCKS, the two drops, the blue words scrolling, then the Roamer bursting through them
+function srOpTick(C,u){ const el=C.el.querySelector('#srOp'), ease=x=>{ x=Math.max(0,Math.min(1,x)); const n=7.5625, d=2.75; if(x<1/d)return n*x*x; if(x<2/d)return n*(x-=1.5/d)*x+0.75; if(x<2.5/d)return n*(x-=2.25/d)*x+0.9375; return n*(x-=2.625/d)*x+0.984375; };
+  if(el){ const out=u<6.9?1:Math.max(0,1-(u-6.9)/0.5), [a,b,c]=el.children, B=SR_BEAT;
+    const k0=Math.max(0,Math.min(1,(u-2*B)/0.35)); a.style.opacity=k0*out; a.style.transform='scale('+(1.9-0.9*k0)+')';
+    const k1=ease((u-6*B)/0.6); b.style.opacity=(u>=6*B?1:0)*out; b.style.transform='translateY('+(-70*(1-k1))+'vh)';
+    const k2=ease((u-10*B)/0.6); c.style.opacity=(u>=10*B?1:0)*out; c.style.transform='translateY('+(-70*(1-k2))+'vh)'; el.style.display=out>0?'':'none'; }
+  const W=C.words; if(!W)return; const live=u>7.4&&u<SR_BLAST+2.2; W.outer.visible=live; if(!live)return; W.g.position.y=-3+(Math.min(u,SR_BLAST)-7.4)*0.75;
+  for(const T of W.tiles){ const st=T.li?24*SR_BEAT:18*SR_BEAT, f=Math.max(0,Math.min(1,(u-st)/1.2)), m=T.m;
+    if(u<SR_BLAST){ m.position.set(T.p[0],T.p[1],T.p[2]); m.rotation.set(0,0,0); m.material.opacity=f; }
+    else { const e=u-SR_BLAST; m.position.set(T.p[0]+T.v[0]*e,T.p[1]+T.v[1]*e-4*e*e,T.p[2]+T.v[2]*e); m.rotation.set(T.r[0]*e,T.r[1]*e,T.r[2]*e); m.material.opacity=Math.max(0,1-e/1.6); } } }
+const SR_TITLES=[[7,10.4,'<div style="font:700 14px sans-serif;letter-spacing:4px;opacity:.85">STARRING</div><div style="font:900 clamp(22px,6vw,40px) sans-serif;letter-spacing:2px">REX RAMBLER</div><div style="font:700 14px sans-serif;opacity:.85">space trucker (retired, mostly)</div>'],
   [10.8,13.8,'<div style="font:700 14px sans-serif;letter-spacing:4px;opacity:.85">AND</div><div style="font:900 clamp(22px,6vw,40px) sans-serif;letter-spacing:2px">SNARLF</div><div style="font:700 14px sans-serif;opacity:.85">co-pilot · snack expert</div>'],
-  [14.6,18,'<div style="font:italic 700 clamp(16px,4vw,24px) Georgia,serif;margin:0 12px">Somewhere in space, a very ordinary vehicle<br>is about to have a very unordinary day.</div>'],
+  [14.4,17.5,'<div style="font:italic 700 clamp(16px,4vw,24px) Georgia,serif;margin:0 12px">Somewhere in space, a very ordinary vehicle<br>is about to have a very unordinary day.</div>'],
   [21,24.5,'<div style="font:900 clamp(20px,5.6vw,38px) sans-serif;letter-spacing:4px;color:#ff6a5a">INTRODUCING THE MEGA-DREADNOUGHT</div>'],[26.5,29.5,'<div style="font:900 clamp(18px,5vw,32px) sans-serif;letter-spacing:4px">STILL THE MEGA-DREADNOUGHT</div>'],
   [31.5,33.5,'<div style="font:900 clamp(26px,7vw,48px) sans-serif;letter-spacing:10px">. . .</div>'],[35,38.5,'<div style="font:800 clamp(15px,4vw,24px) sans-serif;letter-spacing:2px">WE APOLOGIZE FOR THE LENGTH OF THIS SHIP.</div>'],
   [40,42.6,'<div style="font:900 clamp(18px,5vw,32px) sans-serif;letter-spacing:4px">ALMOST THERE</div>'],[45,48.6,'<div style="font:900 clamp(20px,5.6vw,38px) sans-serif;letter-spacing:4px">THE END.</div><div style="font:800 16px sans-serif;letter-spacing:3px">(OF THE SHIP.)</div>'],
   [54.2,57.6,'<div style="font:900 clamp(16px,4.4vw,26px) sans-serif;letter-spacing:3px;color:#ffb040">CHAPTER 1</div><div style="font:900 clamp(24px,6.6vw,44px) sans-serif;letter-spacing:2px">A VERY LONG SHIP</div>']];
 function srCineTick(K,dt){ const C=K.cine; C.t+=dt; const T=C.theme; const live=T&&AC&&AC.state==='running'&&T.t0!==null; C.u=live?Math.max(0,AC.currentTime-T.t0):C.t; if(T)srThemeTick(T,C);
-  const B=SRC.cine, u=C.u; srRoamerTick(C.rm,dt,0.7); C.rm.position.set(B[0],B[1],B[2]+30-10*u); C.rm.rotation.z=Math.sin(u*0.7)*0.05;
+  const B=SRC.cine, U=C.u, u=U-SR_OP; srOpTick(C,U); srRoamerTick(C.rm,dt,0.7);
+  if(u<6){ C.rm.visible=U>11; C.rm.position.set(B[0],B[1],B[2]-30+(SR_OP+6-U)*44); C.rm.rotation.z=Math.sin(U*2.1)*0.04; } else { C.rm.visible=true; C.rm.position.set(B[0],B[1],B[2]+30-10*u); C.rm.rotation.z=Math.sin(u*0.7)*0.05; }
+  if(U>=SR_BLAST&&!C.flash){ C.flash=1; C.shake=0.6; }
+  // the power flutters as the big shadow falls over the Roamer
+  const fl=u>=SR_FLUT[0]&&u<SR_FLUT[1]; C.flut=fl?(Math.sin(u*61)+Math.sin(u*23.7)>0.3?1:0.12+Math.random()*0.3):0; C.amb.intensity=fl?0.45*(1-C.flut*0.85):0.45; C.light.intensity=fl?0.9*(1-C.flut*0.9):0.9;
   // the Dreadnought: overtaking from behind, high above the Roamer (and later past the lounge window)
   const dr=C.dr; if(u>=14&&u<49){ dr.visible=true; dr.position.set(B[0],B[1]+34,C.rm.position.z+90-(u-14)*(u<20?28:30)); if(dr.userData.glow)dr.userData.glow.material.opacity=0.8+Math.random()*0.2; }
   else if(u>=49&&u<56){ dr.visible=true; dr.position.set(-34,SRC.G+6,140-(u-49)*120); } else dr.visible=false;
   if(u>=14&&!C.rum){ C.rum=1; snd(()=>{ tone('sawtooth',48,44,4,0.1); noise(90,4,0.08,'lowpass'); }); }
   const S=K.sn; if(u>=49&&u<56){ if(!C.snIn){ C.snIn=1; srSnarlfPlace(K,'window'); S.mode='idle'; } if(u>50.4&&!C.s1){ C.s1=1; S.mode='shock'; odSay({speak:K.speak},S,'RRRAAAWWHH!'); S.bubT=2.2; } if(u>52.8&&!C.s2){ C.s2=1; odSay({speak:K.speak},S,'Rex... that is a LOT of ship.'); S.bubT=3; } }
   let html=''; for(const [a,b,h] of SR_TITLES)if(u>=a&&u<b)html=h; const ct=C.el.querySelector('#srCt'); if(ct.dataset.h!==html){ ct.dataset.h=html; ct.style.opacity=0; setTimeout(()=>{ if(ct.dataset.h===html){ ct.innerHTML=html; ct.style.opacity=html?1:0; } },html?200:0); }
-  const tint=$('tint'); tint.style.background='#000'; tint.style.opacity=u<0.6?1-u/0.6:u>48.4&&u<49?(u-48.4)/0.6:u>=49&&u<49.5?1-(u-49)/0.5:u>56.6?Math.min(1,(u-56.6)/1.2):0;
+  const tint=$('tint'), fe=U-SR_BLAST, white=fe>=0&&fe<0.35; tint.style.background=white?'#fff':'#000';
+  tint.style.opacity=U<0.6?1-U/0.6:white?1-fe/0.35:fl?C.flut*0.88:u>48.4&&u<49?(u-48.4)/0.6:u>=49&&u<49.5?1-(u-49)/0.5:u>56.6?Math.min(1,(u-56.6)/1.2):0;
   if(u>=SR_CINE)srCineEnd(); }
-function srCineCam(K,dt){ const C=K.cine; if(!C)return; const B=SRC.cine, u=C.u, R=C.rm.position, V=(x,y,z)=>new THREE.Vector3(x,y,z); let p, l; camera.fov=60; camera.near=0.4; // a larger near plane: more depth precision for the far-away shots
-  if(u<6){ p=V(B[0]+5,B[1]+1.2,B[2]-22); l=R.clone(); }
+function srCineCam(K,dt){ const C=K.cine; if(!C)return; const B=SRC.cine, u=C.u-SR_OP, R=C.rm.position, V=(x,y,z)=>new THREE.Vector3(x,y,z); let p, l; camera.fov=60; camera.near=0.4; // a larger near plane: more depth precision for the far-away shots
+  if(u<6){ const U=C.u, d=Math.max(30,20/(0.577*Math.max(0.3,camera.aspect))); p=V(B[0]+Math.sin(U*0.13)*1.2,B[1]+0.6,B[2]-12-d+Math.min(U,SR_BLAST)*0.25); l=V(B[0],B[1]+0.4,B[2]-12);
+    if(U>SR_BLAST){ const e=U-SR_BLAST; l=V(B[0],B[1]+0.4-e*0.6,B[2]-12-e*4); } }
   else if(u<14){ const a=0.5+(u-6)*0.55; p=V(R.x+Math.cos(a)*15,R.y+3+Math.sin(u*0.5)*1.5,R.z+Math.sin(a)*15); l=V(R.x,R.y+1.4,R.z); }
   else if(u<20){ p=V(R.x+5,R.y+2.6,R.z+26); l=V(R.x,R.y+6+(u-14)*2.4,R.z-20); }
   else if(u<44){ const d=C.dr.position, k=(u-20)/24, z=d.z+80+k*(SR_DL-120); p=V(d.x+44,d.y-20,z-14); l=V(d.x+18,d.y-4,z+16); }
   else if(u<49){ const d=C.dr.position, k=(u-44)/5; p=V(d.x+20-k*14,d.y+6+k*4,d.z+SR_DL+150-k*40); l=V(d.x,d.y,d.z+SR_DL); }
   else { const k=Math.min(1,(u-49)/7); p=V(30.5-k*1.2,SRC.G+1.7,31.6+k*0.6); l=V(25.2,SRC.G+1.8-k*0.1,34.5); }
+  if(C.shake>0){ C.shake=Math.max(0,C.shake-dt); const s=C.shake*0.9; p.x+=(Math.random()-0.5)*s; p.y+=(Math.random()-0.5)*s; }
+  if(C.flut>0.5){ p.x+=(Math.random()-0.5)*0.25; p.y+=(Math.random()-0.5)*0.25; }
   camera.position.copy(p); camera.lookAt(l); camera.updateProjectionMatrix(); model.visible=false; fpHolder.visible=false; }
 function srCineEnd(quiet){ const K=srK; if(!K||!K.cine)return; const C=K.cine; K.cine=null; K.root.remove(C.g); K.root.remove(C.dr); K.root.remove(C.light); K.root.remove(C.amb); odFree(C.g); odFree(C.dr); C.el.remove(); window.removeEventListener('keydown',C.key,true); $('cross').style.visibility=''; document.body.classList.remove('sjcine'); srThemeStop(C.theme);
-  camera.fov=75; camera.near=0.05; camera.updateProjectionMatrix(); $('tint').style.opacity=0; $('tint').style.background=''; if(K.sn.bub)odBubOff(K.sn.g,K.sn); srSnarlfPlace(K,K.done.c1_snarlf?'bean':'fridge'); if(quiet)return;
+  camera.fov=75; camera.near=0.05; camera.updateProjectionMatrix(); $('tint').style.opacity=0; $('tint').style.background=''; $('tint').style.transition=''; clearTimeout(C.premA); clearTimeout(C.premB); clearTimeout(C.premC); if(K.sn.bub)odBubOff(K.sn.g,K.sn); srSnarlfPlace(K,K.done.c1_snarlf?'bean':'fridge'); if(quiet)return;
   if(C.replay){ const b=C.back; pl.p=b.p; pl.v=[0,0,0]; yaw=b.yaw; pitch=b.pitch; return; }
   K.done.intro=true; srSave(); pl.p=[31.5,SRC.G,36.5]; pl.v=[0,0,0]; yaw=0; pitch=-0.05; dressHero(); setTimeout(()=>{ if(srK===K&&!K.done.c1_wake)srWake(K); },500); }
-// the theme: a bouncy, brassy march in C major (lead, bass, drums); while the Dreadnought passes it drops into a low
-// ominous two-note pulse, and a sad trombone slide each time the ship turns out to be longer still
+// the score: big hits for the SPACEBLOCKS title, a quiet starry pad under the blue words with a riser into the crash,
+// then the theme as rock (distorted power chords, bass, drums, the melody on a distorted lead) until the power flutters
+// (stutter and a tape-stop), then a low ominous two-note pulse while the Dreadnought passes, with a sad trombone slide
+// each time the ship turns out to be longer still, and the bouncy brassy march (in C major) for the ending
 const SR_BEAT=60/132;
 const SR_MEL=[[0,72,1],[1,67,0.5],[1.5,72,0.5],[2,76,1],[3,79,1],[4,77,1.5],[5.5,76,0.5],[6,74,1],[7,67,1],[8,69,1],[9,72,0.5],[9.5,74,0.5],[10,76,1],[11,72,1],[12,74,2],
   [16,72,1],[17,67,0.5],[17.5,72,0.5],[18,76,1],[19,79,1],[20,81,1.5],[21.5,79,0.5],[22,77,1],[23,76,1],[24,74,1],[25,76,0.5],[25.5,77,0.5],[26,76,1],[27,74,1],[28,72,3]];
 const SR_CH=[[60,64,67,48],[65,69,72,53],[57,60,64,45],[55,59,62,43],[60,64,67,48],[65,69,72,53],[55,59,62,43],[60,64,67,48]];
 function srThemeStart(){ try{ audioInit(); if(!AC||!sfxOn)return null; if(AC.state==='suspended')AC.resume(); const T={t0:null,beat:0}; T.out=AC.createGain(); T.out.gain.value=0.0001; T.out.gain.setTargetAtTime(0.8,AC.currentTime,0.3); T.out.connect(AC.destination); return T; }catch(e){ return null; } }
-function srNote(T,type,m,t,d,v,cut){ const o=AC.createOscillator(), g=AC.createGain(), f=AC.createBiquadFilter(); o.type=type; o.frequency.value=sjHz(m); f.type='lowpass'; f.frequency.value=cut||2400;
-  g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+0.02); g.gain.setValueAtTime(v,t+Math.max(0.03,d-0.06)); g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.08); o.connect(f); f.connect(g); g.connect(T.out); o.start(t); o.stop(t+d+0.12); return o; }
+function srNote(T,type,m,t,d,v,cut,dest){ const o=AC.createOscillator(), g=AC.createGain(), f=AC.createBiquadFilter(); o.type=type; o.frequency.value=sjHz(m); f.type='lowpass'; f.frequency.value=cut||2400;
+  g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+0.02); g.gain.setValueAtTime(v,t+Math.max(0.03,d-0.06)); g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.08); o.connect(f); f.connect(g); g.connect(dest||T.out); o.start(t); o.stop(t+d+0.12); return o; }
+// noise hits for the rock drums and the effects (one shared noise buffer)
+function srNoise(T,t,d,v,type,freq,dest){ if(!T.nb){ const len=AC.sampleRate, bf=AC.createBuffer(1,len,AC.sampleRate), dd=bf.getChannelData(0); for(let i=0;i<len;i++)dd[i]=Math.random()*2-1; T.nb=bf; }
+  const s=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain(); s.buffer=T.nb; f.type=type||'highpass'; f.frequency.value=freq||5000; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(0.0001,t+d); s.connect(f); f.connect(g); g.connect(dest||T.out); s.start(t,Math.random()*0.5); s.stop(t+d+0.05); return {s,f,g}; }
+function srKick(T,t,v){ const k=AC.createOscillator(), kg=AC.createGain(); k.frequency.setValueAtTime(140,t); k.frequency.exponentialRampToValueAtTime(42,t+0.14); kg.gain.setValueAtTime(v,t); kg.gain.exponentialRampToValueAtTime(0.001,t+0.25); k.connect(kg); kg.connect(T.out); k.start(t); k.stop(t+0.27); }
+function srDist(T){ if(T.dist)return T.dist; const ws=AC.createWaveShaper(), n=2048, c=new Float32Array(n), k=60; for(let i=0;i<n;i++){ const x=i*2/n-1; c[i]=(3+k)*x*20*Math.PI/180/(Math.PI+k*Math.abs(x)); } ws.curve=c; ws.oversample='2x';
+  const pre=AC.createGain(); pre.gain.value=2.2; const post=AC.createGain(); post.gain.value=0.22; const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3600; pre.connect(ws); ws.connect(lp); lp.connect(post); post.connect(T.out); T.dist=pre; return pre; }
+function srHit(T,t,ms,v){ for(const m of ms){ srNote(T,'sawtooth',m,t,2.2,v,2200); srNote(T,'square',m+12,t,1.2,v*0.4,3000); } srKick(T,t,0.5); srNoise(T,t,1.6,0.12,'highpass',4000); }
+// the opening's music, beat by beat (b counts from the start of the titles)
+function srOpBeat(T,b,t){ const B=SR_BEAT;
+  if(b===2)srHit(T,t,[48,55,60,64,67],0.03); if(b===6){ const w=srNoise(T,t-B*0.6,B*0.7,0.12,'bandpass',3000); w.f.frequency.setValueAtTime(5000,t-B*0.6); w.f.frequency.exponentialRampToValueAtTime(300,t); srHit(T,t,[53,60,65,69],0.028); }
+  if(b===10){ const w=srNoise(T,t-B*0.6,B*0.7,0.1,'bandpass',3000); w.f.frequency.setValueAtTime(5000,t-B*0.6); w.f.frequency.exponentialRampToValueAtTime(300,t); srHit(T,t,[55,62,67,71],0.026); }
+  if(b===13)for(const m of [48,55,60,64,72])srNote(T,'sawtooth',m,t,B*3.5,0.022,1600);
+  if(b>=17&&b<32){ if((b-17)%8===0)for(const m of ((b-17)%16?[41,53,57,60]:[45,57,60,64]))srNote(T,'triangle',m,t,B*8,0.05,1200);
+    const arp=[76,72,69,72,79,76,72,76]; srNote(T,'sine',arp[b%8]+12,t,B*0.9,0.035,5000); if(b%2)srNote(T,'sine',arp[(b+3)%8]+12,t+B*0.5,B*0.6,0.02,5000); }
+  if(b===26){ const d=B*6, w=srNoise(T,t,d,0.0001,'bandpass',400); w.g.gain.cancelScheduledValues(t); w.g.gain.setValueAtTime(0.01,t); w.g.gain.exponentialRampToValueAtTime(0.22,t+d); w.f.frequency.setValueAtTime(300,t); w.f.frequency.exponentialRampToValueAtTime(7000,t+d);
+    const o=srNote(T,'sawtooth',36,t,d,0.03,1800); o.frequency.exponentialRampToValueAtTime(sjHz(60),t+d); }
+  if(b===30){ srNote(T,'sawtooth',40,t,B*0.25,0.06,900); srNote(T,'sawtooth',40,t+B*0.5,B*0.25,0.06,900); srKick(T,t,0.3); srKick(T,t+B*0.5,0.3); }
+  if(b===31)for(let i=0;i<4;i++){ srKick(T,t+i*B/4,0.25+i*0.05); srNoise(T,t+i*B/4,0.1,0.14,'bandpass',1800); } }
+// the theme as rock: rb counts beats from the crash
+function srRockBeat(T,rb,t){ const B=SR_BEAT, D=srDist(T), lb=rb%32, ch=SR_CH[Math.floor(lb/4)], r=ch[3];
+  for(let h=0;h<2;h++){ const tt=t+h*B/2, acc=h===0; for(const m of [r,r+7,r+12])srNote(T,'sawtooth',m,tt,B*(acc?0.46:0.4),acc?0.09:0.06,acc?3000:1700,D); srNote(T,'sawtooth',r-12,tt,B*0.45,0.13,420); }
+  srKick(T,t,0.55); if(rb%4===3)srKick(T,t+B/2,0.4); if(rb%2===1){ srNoise(T,t,0.18,0.32,'bandpass',1900); srNote(T,'triangle',55,t,0.08,0.12,900); }
+  srNoise(T,t,0.04,0.05,'highpass',7500); srNoise(T,t+B/2,0.04,0.035,'highpass',7500);
+  if(rb%16===0){ srNoise(T,t,1.8,rb?0.14:0.3,'highpass',5000); if(!rb){ srKick(T,t,0.9); srNoise(T,t,0.9,0.4,'lowpass',500); } }
+  for(const [st,m,d] of SR_MEL){ if(st<lb||st>=lb+1)continue; const tt=t+(st-lb)*B; srNote(T,'sawtooth',m,tt,d*B*0.92,0.11,2800,D); srNote(T,'square',m-12,tt,d*B*0.9,0.03,1600,D); } }
+// the power flutter: the chord stutters, then a tape-stop and a dying hum
+function srFlutBeat(T,fb,t){ const B=SR_BEAT, D=srDist(T), r=48;
+  if(fb===0){ for(const [a,d] of [[0,0.09],[0.16,0.05],[0.27,0.12],[0.5,0.04],[0.62,0.07],[0.8,0.05]])for(const m of [r,r+7,r+12])srNote(T,'sawtooth',m,t+a*B*2,d,0.08,2400,D); }
+  if(fb===1){ for(const m of [r,r+7,r+12]){ const o=srNote(T,'sawtooth',m,t,B*1.8,0.08,2400,D); o.frequency.setValueAtTime(sjHz(m),t); o.frequency.exponentialRampToValueAtTime(sjHz(m)/6,t+B*1.8); }
+    const o=srNote(T,'square',31,t,B*1.6,0.05,500); o.frequency.exponentialRampToValueAtTime(18,t+B*1.6); srNoise(T,t,0.25,0.12,'bandpass',2500); } }
 function srThemeTick(T,C){ try{ if(AC.state!=='running'){ if(!T.asked){ T.asked=true; AC.resume().catch(()=>{}); } return; } const now=AC.currentTime; if(T.t0===null){ T.t0=now+0.05-C.t; T.beat=Math.max(0,Math.ceil(C.t/SR_BEAT)); }
-  while(T.t0+T.beat*SR_BEAT<now+0.5){ const b=T.beat, t=T.t0+b*SR_BEAT, u=b*SR_BEAT; T.beat++; if(u>SR_CINE)return; const dread=u>=19&&u<48.5, lb=b%32;
+  while(T.t0+T.beat*SR_BEAT<now+0.5){ const B0=T.beat, t=T.t0+B0*SR_BEAT; T.beat++; if(B0<32){ srOpBeat(T,B0,t); continue; }
+    const b=B0-20, u=b*SR_BEAT; if(u>SR_CINE)return; const dread=u>=19&&u<48.5, lb=b%32;
+    if(u<SR_FLUT[0]){ srRockBeat(T,B0-32,t); continue; } if(u<SR_FLUT[1]-0.01){ srFlutBeat(T,Math.round((u-SR_FLUT[0])/SR_BEAT),t); continue; }
     if(!dread){ const ch=SR_CH[Math.floor(lb/4)]; if(lb%2===0){ srNote(T,'triangle',ch[3]+(lb%4===2?7:0),t,SR_BEAT*0.9,0.14,900); } if(lb%4===0)for(const m of ch.slice(0,3))srNote(T,'sawtooth',m,t,SR_BEAT*3.6,0.018,1400);
       const k=AC.createOscillator(), kg=AC.createGain(); k.frequency.setValueAtTime(130,t); k.frequency.exponentialRampToValueAtTime(45,t+0.15); kg.gain.setValueAtTime(lb%2?0.0001:0.3,t); kg.gain.exponentialRampToValueAtTime(0.001,t+0.2); k.connect(kg); kg.connect(T.out); k.start(t); k.stop(t+0.22);
       if(lb%2===1){ const s=AC.createBufferSource(), len=AC.sampleRate*0.12, bf=AC.createBuffer(1,len,AC.sampleRate), d=bf.getChannelData(0); for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len); s.buffer=bf; const sg=AC.createGain(); sg.gain.value=0.12; s.connect(sg); sg.connect(T.out); s.start(t); }
