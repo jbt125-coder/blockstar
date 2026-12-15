@@ -20944,7 +20944,7 @@ function srSnarlfPose(S,dt,mv){ S.t+=dt; const t=S.t, m=S.mode, sw=mv?Math.sin(S
 // Rex Rambler: the look the player wears aboard (a sky-blue space-trucker jacket, a cream cowboy hat with a comet badge)
 const SR_REX={skin:'#d8a47a',eyes:'#3a5a2a',hair:'short',hairC:'#6a3a1a',beard:'stubble',top:'vest',topC:'#2a8ac8',bottom:'jeans',bottomC:'#3a4a6a',shoes:'cowboy',shoeC:'#7a3a1a',hat:'cowboy',hatC:'#efe2c0',hatBand:'#e07a20',belt:'buckle',neck:'bandana',neckC:'#f2b830',glasses:'none'};
 // --- saving, the life aboard, furniture
-let srK=null, srHudEl=null, srJBtn=null, srArrive=null;
+let srK=null, srHudEl=null, srJBtn=null, srArrive=null, srIntroNext=false;
 function onRoamer(){ return !!srK&&curPlace()==='roamer'; }
 function srLoad(){ try{ return JSON.parse(localStorage.getItem('blockstar_roamer')||'null')||{}; }catch(e){ return {}; } }
 function srSave(){ const K=srK||vpK; if(demo||!K)return; try{ localStorage.setItem('blockstar_roamer',JSON.stringify({done:K.done,found:K.found,met:K.met,best:K.best,eta:Math.round(K.eta||0)})); }catch(e){} }
@@ -20964,7 +20964,8 @@ function buildSrLife(){ clearSrLife(); const root=new THREE.Group(); scene.add(r
   srVaultSync(K); if(!demo)dressHero(); srCrew2(K); srLanded(K,true);
   if(srArrive&&!demo){ const a=srArrive; srArrive=null; if(a==='hatch'){ pl.p=[31.5,SRC.G,97.5]; pl.v=[0,0,0]; yaw=0; pitch=-0.05; } else if(a==='escape')setTimeout(()=>{ if(srK===K)srEscape(K); },500); }
   if(!demo&&!K.done.intro)setTimeout(()=>{ if(srK===K)srIntro(); },400);
-  else if(!demo&&!K.done.c1_wake)setTimeout(()=>{ if(srK===K)srWake(K); },500); }
+  else if(!demo&&srIntroNext)setTimeout(()=>{ if(srK===K)srIntro(true); },900); // asked for from the journal on another world
+  else if(!demo&&!K.done.c1_wake)setTimeout(()=>{ if(srK===K)srWake(K); },500); srIntroNext=false; }
 function srSky(){ const land=!!(srK&&srK.landOn); scene.background.setHex(land?0xa8dcf4:0x03020a); scene.fog.color.setHex(land?0xa8dcf4:0x03020a); scene.fog.near=land?150:200; scene.fog.far=land?900:1600; blockMat.color.setRGB(1,0.97,0.93); waterMat.color.setRGB(1,1,1); for(const c of clouds)c.visible=false;
   if(camera.far<2600){ camera.far=2600; camera.updateProjectionMatrix(); } setWeather('clear'); if(stars)stars.visible=false; }
 // the furniture: meshes, plus invisible solid blocks so you can't walk through the big pieces
@@ -21183,7 +21184,9 @@ function srJournal(K){ const D=K.done; const tab=K.jTab||(D.ch1?'story2':'story'
     for(const [i,n,d,m] of C)h+='<div style="margin:6px 0;padding:6px 8px;background:#f6e6c8;border-radius:10px">'+(m?'<b>'+i+' '+n+'</b><div style="font-size:13px">'+d+'</div>':'<b>❔ ???</b><div style="font-size:13px">Not met yet.</div>')+'</div>'; }
   else { h+='<div style="font-weight:700;margin-bottom:6px">The Star Roamer, front to back:</div>'; const R=[['🛞','Cockpit','Pilot seat, co-pilot seat, ROVER (right), comms (left)'],['🛋️','Lounge','Couch by the big window, TV, dinette, Snarlf\'s beanbag'],['🍳','Kitchen','Counter, stove, fridge (one pickle), pantry'],['🚪','Hallway','Lockers. Bathroom on the left'],['🛏️','Sleeping Quarters','Bunks, your bed, Snarlf\'s hammock'],['⚛️','Engine Room','The reactor, the workbench, a red button'],['🛴','Maintenance Bay','Hover scooter, tools, the back window']];
     h+='<div style="border:3px solid #8a5a32;border-radius:40px 40px 14px 14px;padding:6px;background:#f2ead6">'+R.map(([i,n,d])=>'<div style="border-bottom:2px dashed #c8a070;padding:5px 6px"><b>'+i+' '+n+'</b>'+(srWhere()===n?' <span style="color:#c8202a">● you are here</span>':'')+'<div style="font-size:12px">'+d+'</div></div>').join('')+'</div>'; }
-  const el=srOverlay(h,'#e07a20'); el.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); K.jTab=b.dataset.t; el.close(); srJournal(K); })); }
+  h+='<button class="mbtn" data-intro="1" style="margin-top:10px;width:100%">🎬 Watch the opening titles again</button>';
+  const el=srOverlay(h,'#e07a20'); el.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); K.jTab=b.dataset.t; el.close(); srJournal(K); }));
+  el.querySelector('[data-intro]').addEventListener('click',e=>{ e.stopPropagation(); el.close(); if(srK&&onRoamer())srIntro(true); else { srArrive='hatch'; srIntroNext=true; travel('roamer'); } }); }
 function srChapterCard(K){ const n=['vault','duck','btn'].filter(k=>K.found[k]).length;
   const el=srOverlay('<div style="text-align:center"><div style="font:900 13px sans-serif;letter-spacing:4px;color:#c8641a">STAR ROAMER</div><div style="font:900 26px sans-serif;color:#5a2a10;margin:4px 0">🏆 Chapter 1 complete!</div><div style="font:800 18px sans-serif;color:#c8641a">A Very Long Ship</div>'+
     '<div style="margin:10px 0;font-weight:600">You crossed the Gravel Belt, survived the longest ship in the galaxy, took the job of a lifetime and found every one of Snarlf\'s snacks.<br>🎁 +40 coins · 🛞 practice flights from the pilot seat · 🚐 the Star Roamer Portal works from any world now.</div>'+
@@ -21882,7 +21885,11 @@ function srDemoSetup(sc,P){ if(drive)exitVehicle(true,true); for(const v of free
   srDemoClear(); const K=srK, S=srFilm={t:0,ev:{},grp:grp(K.root,0,0,0),speak:K.speak}, B=SRC.cine; S.rm=srRoamerModel(S.grp); S.dr=srDread(S.grp); S.dr.visible=false;
   S.light=new THREE.DirectionalLight(0xffffff,0.9); S.light.position.set(B[0]+120,B[1]+140,B[2]+60); S.grp.add(S.light); S.grp.add(new THREE.AmbientLight(0x8090b0,0.45));
   S.rex=odPerson(S.grp,SRC.seat[0],SRC.G,SRC.seat[1],0,cleanLook(SR_REX)); S.rex.nm='Rex'; odSit(S.rex); K.speak.push(S.rex);
-  S.rocks=[]; const r=mulberry32(21); for(let i=0;i<34;i++){ const rr=1+r()*3.4, geo=new THREE.DodecahedronGeometry(rr,0), m=new THREE.Mesh(geo,sjM([0x7a6a5a,0x5a524a,0x8a7a62][i%3])); m.position.set(B[0]+(r()-0.5)*44,B[1]+(r()-0.5)*22,B[2]-120-r()*520); S.grp.add(m); S.rocks.push(m); }
+  S.rocks=[]; const r=mulberry32(21); for(let i=0;i<34;i++){ const rr=1+r()*3.4, geo=new THREE.DodecahedronGeometry(rr,0), m=new THREE.Mesh(geo,sjM([0x7a6a5a,0x5a524a,0x8a7a62][i%3])); m.position.set(B[0]+(r()-0.5)*44,B[1]+(r()-0.5)*22,B[2]-120-r()*520);
+    { // keep every rock clear of the Roamer's route (srDemoPilot's weave), with room for the engines and the bank of its turns
+      const p=m.position, u=Math.max(0,Math.min(10,(B[2]-350-p.z)/30)), cx=B[0]+Math.sin(u*0.9)*7, cy=B[1]+1.5+Math.sin(u*0.6)*3; let dx=p.x-cx, dy=p.y-cy; const d=Math.hypot(dx,dy), need=rr*1.2+6.6;
+      if(d<need){ if(d<0.01){ dx=i%2?1:-1; dy=0.4; } const k=need/Math.hypot(dx,dy); p.x=cx+dx*k; p.y=cy+dy*k; } }
+    S.grp.add(m); S.rocks.push(m); }
   S.items=[]; for(let i=0;i<8;i++){ const m=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,1.3,10),new THREE.MeshBasicMaterial({color:0x5aff8a})); m.material.userData.own=true; S.grp.add(m); S.items.push(m); }
   S.pl=srPlanet(S.grp,170); S.pl.visible=false; K.comScr.material.map=sjTxt(['COMMS','NO NEW MESSAGES'],'#1a0a0a','#ffb080',384,128); K.comScr.material.needsUpdate=true;
   srSnarlfPlace(K,'copilot'); K.cruise=8; for(const c of clouds)c.visible=false;
