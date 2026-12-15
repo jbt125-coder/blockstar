@@ -490,6 +490,9 @@ makeTile('vp_floor',207,(x,y,r)=>{ if(x===0||y===0)return nz([214,180,90],r,.05)
 makeTile('vp_hedge',208,(x,y,r)=>{ const v=r(); return v<0.1?nz([36,84,40],r,.1):v<0.18?nz([128,196,96],r,.1):(x*3+y*5)%23===0?nz([250,160,200],r,.08):nz([70,140,62],r,.12); }); // a trimmed palace hedge with tiny pink flowers
 makeTile('vp_wall',209,(x,y,r)=>{ if(y===0||y===15)return nz([214,180,90],r,.05); if(y===7||y===8)return nz([206,200,186],r,.04); if(y<7?x===4:x===12)return nz([206,200,186],r,.04); return nz([244,240,228],r,.035); }); // cream palace stone with a gold trim
 makeTile('portal_verdania',210,(x,y,r)=>{ let c=nz([150,210,240],r,.05); if(y>=11)c=nz([96,176,92],r,.08); if(y>=6&&y<=10&&x>=3&&x<=12)c=nz([244,240,228],r,.04); if(y>=3&&y<=5&&x>=5&&x<=10&&Math.hypot(x-7.5,y-5.5)<3)c=nz([60,170,110],r,.05); if(y===10&&x>=3&&x<=12)c=[242,194,48]; if(y>=8&&y<=10&&x>=7&&x<=8)c=[90,60,40]; if((x===3||x===12)&&y>=2&&y<=5)c=nz([244,240,228],r,.04); if(y===1&&(x===3||x===12))c=[242,194,48]; return c; }); // a white palace with a green dome
+makeTile('pink_marble',214,(x,y,r)=>{ const v=Math.abs(Math.sin(x*0.3+y*0.6+Math.sin(x*0.5)*1.5)); return v<0.1?nz([200,150,150],r,.06):nz([232,190,182],r,.05); });
+makeTile('coquina',215,(x,y,r)=>{ const q=r(); return q<0.12?nz([150,130,100],r,.1):q<0.25?nz([240,228,200],r,.05):nz([206,184,146],r,.08); });
+makeTile('faience',216,(x,y,r)=>{ if(x%4===0||y%4===0)return nz([60,44,40],r,.1); const q=((x>>2)+(y>>2)*3)%5; return nz([[40,110,190],[230,180,50],[200,70,50],[60,150,110],[240,236,220]][q],r,.05); });
 // stained glass: colored shards between dark lead lines, brighter in the middle of each shard (the Sagrada Família's windows)
 for(const [k,sd,pal] of [['stained_cool',211,[[40,90,220],[30,170,210],[50,180,110],[120,210,90],[90,60,200]]],['stained_warm',212,[[220,40,40],[250,130,30],[250,200,40],[200,60,120],[240,90,60]]],['stained_rose',213,[[220,40,40],[250,200,40],[50,180,110],[40,90,220],[150,60,200],[250,130,30]]]])
   makeTile(k,sd,(x,y,r)=>{ const a=x+y, b=x-y+16; if(x===0||y===0||a%7===0||b%9===0)return nz([34,30,36],r,.1); const c=pal[(Math.floor(a/7)*3+Math.floor(b/9)*2)%pal.length], e=Math.min(a%7,7-a%7,b%9,9-b%9);
@@ -649,6 +652,9 @@ addBlock('portal_verdania','Verdania Prime Portal','Portal','A doorway to Verdan
 addBlock('stained_cool','Stained Glass (Blue)','Building','Stained glass. In the Sagrada Família the windows on the east side are blues and greens, lit by the morning sun, and the west side is reds and oranges for the sunset. Real fact: the color comes from metals melted into the glass, like cobalt for blue and gold for red.',{t:'stained_cool'},{glow:1});
 addBlock('stained_warm','Stained Glass (Red)','Building','Stained glass in warm sunset colors. Real fact: medieval glassmakers got ruby red by adding a tiny bit of gold or copper to the melted glass.',{t:'stained_warm'},{glow:1});
 addBlock('stained_rose','Stained Glass (Rainbow)','Building','Rainbow stained glass, like a round rose window. Real fact: the pieces are held together by strips of lead called "cames".',{t:'stained_rose'},{glow:1});
+addBlock('pink_marble','Pink Marble','Metamorphic','Pink marble from Georgia, the stone of Bok Tower in Lake Wales, Florida. Real fact: marble is limestone that was squeezed and heated deep underground until its crystals grew back together.',{t:'pink_marble'});
+addBlock('coquina','Coquina','Sedimentary','A soft stone made of tiny seashells cemented together. Real fact: Florida\'s old Spanish fort in St. Augustine is made of coquina, and cannonballs sank into its walls instead of shattering them.',{t:'coquina'});
+addBlock('faience','Faience Tiles','Building','Glazed ceramic tiles in bright colors. Real fact: the bell chamber of Bok Tower has tall grilles of colorful tiles that let the sound of its 60 bells out.',{t:'faience'},{glow:1});
 const isFlam=id=>id&&B[id].flammable;
 
 B.forEach(b=>{ if(!b)return; const id=b.side; const d=actx.getImageData((id%COLS)*T,Math.floor(id/COLS)*T,T,T).data;
@@ -2709,6 +2715,27 @@ const WON={
       part('Evangelist towers',0.3); for(const [x,z] of[[-5,-5],[5,-5],[-5,5],[5,5]])spire(x,z,2.3,13,28,L,y=>{ K.box(x,x,y,y,z,z,ID.quartz); K.ball(x,y+1,z,1,ID.gold); });
       part('Tower of Mary',0.3); spire(0,11,2.6,11,30,L,y=>{ K.box(0,0,y,y,11,11,ID.quartz); for(const [a,b,c] of[[1,0,0],[0,1,0],[0,0,1]])K.line([-a*2,y+2-b*2,11-c*2],[a*2,y+2+b*2,11+c*2],ID.glass,0); K.box(0,0,y+2,y+2,11,11,ID.gold); }); // its glowing star
       part('Tower of Jesus Christ',0.3); spire(0,0,3.9,14,34,L,y=>{ K.box(0,0,y,y+4,0,0,ID.paint_white); K.box(-2,2,y+2,y+2,0,0,ID.paint_white); K.box(0,0,y+2,y+2,-2,2,ID.paint_white); K.box(0,0,y+2,y+2,0,0,ID.glass); },[ID.paint_white,ID.paint_white,ID.glass]); }}, // the tallest spire, with its four-armed cross
+  boktower:{name:'Bok Tower',icon:'🔔',place:'Lake Wales, Florida, USA',year:'1929',value:4e7,ground:'grass',secs:45,deco:'swans',
+    history:'The Singing Tower rises 62 meters on Iron Mountain, one of the highest hills in peninsular Florida, and holds a carillon of 60 bells that still play every day. It is made of pink and gray Georgia marble and coquina, a stone made of tiny seashells. Edward Bok built the tower and its gardens as a bird sanctuary and gave them to the American people in 1929. A moat circles the tower, swans glide in the reflecting pool, and the Great Brass Door shows the story of creation.',
+    sad:'The Singing Tower has sung its last song. The swans are honking, the birds are squawking, and somebody owes Florida 60 bells.',
+    build(K,part){ const P=ID.pink_marble, G=ID.marble_shade, Q=ID.coquina, F=ID.faience, cut=(x,z,h,c)=>Math.abs(x)+Math.abs(z)>2*h-c; // corners cut off, like the tower's chamfered corners
+      part('Moat and reflecting pool',0.35);
+      K.disc(0,0,-1,8,9.5,ID.water); K.disc(0,0,0,9.5,10.5,ID.limestone); K.box(-2,2,0,0,8,10,ID.limestone); // the moat, and a little bridge to the door
+      K.box(-4,4,-1,-1,13,24,ID.water); K.box(-5,5,0,0,12,25,(x,y,z)=>Math.abs(x)===5||z===12||z===25?ID.limestone:0); // the long reflecting pool in front
+      for(const z of[15,22])for(const x of[-9,9]){ K.box(x,x,0,3,z,z,ID.log); K.ball(x,5,z,2.2,ID.leaves); } // live oaks along the pool
+      for(const [x,z] of[[-14,-6],[14,-6],[-14,6],[14,6],[-12,-14],[12,-14]]){ K.box(x,x,0,7,z,z,ID.log); for(const [dx,dz] of[[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]])K.box(x+dx,x+dx,7-(Math.abs(dx+dz)>1?1:0),7-(Math.abs(dx+dz)>1?1:0),z+dz,z+dz,ID.leaves); K.box(x,x,8,8,z,z,ID.leaves); } // palms
+      part('Tower base',0.3); // coquina base, then pink marble striped with gray, with tall slit windows
+      for(let y=0;y<=26;y++)K.box(-6,6,y,y,-6,6,(x,yy,z)=>{ if(cut(x,z,6,2))return 0; const edge=Math.abs(x)===6||Math.abs(z)===6||Math.abs(x)+Math.abs(z)===10; if(!edge)return yy%9===0?G:0;
+        const along=Math.abs(x)===6?z:x; if(yy>=6&&yy<=24&&Math.abs(along)===2&&yy%9!==0)return ID.window; return yy<=2?Q:yy%5===0?G:P; });
+      part('Great Brass Door',0.4); K.box(-1,1,0,4,6,6,ID.gold); K.box(0,0,5,5,6,6,ID.gold); K.box(-1,1,0,0,7,7,ID.coquina); // north door, facing the pool
+      K.box(-1,1,14,16,-6,-6,ID.gold); K.box(0,0,15,15,-6,-6,G); // the sundial on the south side
+      part('Bell chamber',0.3); // the top: tall openings filled with colorful ceramic grilles, where the 60 bells hang
+      for(let y=27;y<=35;y++)K.box(-6,6,y,y,-6,6,(x,yy,z)=>{ if(cut(x,z,6,3))return 0; const ax=Math.abs(x), az=Math.abs(z), edge=ax===6||az===6||ax+az===9; if(!edge)return yy===27?G:0;
+        const along=ax===6?z:x; if(yy>=28&&yy<=33&&Math.abs(along)<=2&&(ax===6||az===6))return yy===33&&Math.abs(along)===2?P:F; return yy===35||yy===27?G:P; });
+      part('Carved birds and crown',0.35);
+      for(let y=36;y<=37;y++)K.box(-5,5,y,y,-5,5,(x,yy,z)=>{ const ax=Math.abs(x), az=Math.abs(z); if(cut(x,z,5,2))return 0; return (ax===5||az===5||ax+az===8)?(yy===37&&(x+z)%2?0:G):(yy===36?G:0); });
+      for(const [x,z] of[[-5,-1],[-5,1],[5,-1],[5,1],[-1,-5],[1,-5],[-1,5],[1,5]])K.box(x,x,38,38,z,z,ID.paint_white); // carved herons and pelicans along the top
+      for(const [x,z] of[[-4,-4],[4,-4],[-4,4],[4,4]])K.box(x,x,36,39,z,z,P); }}, // corner pinnacles
 };
 const WON_KEYS=Object.keys(WON);
 // the beat of the song that's playing: exact for the built-in tunes, 120 beats a minute for anything else
@@ -3822,7 +3849,11 @@ function wonderSetup(sc,P){ const key=WON[sc.wonder]?sc.wonder:WON_KEYS[Math.flo
 // moving decorations at a wonder (not blocks, so the blast leaves them be): ships sailing under the Sunshine Skyway
 let wDeco=null;
 function wonderDecoClear(){ if(!wDeco)return; for(const d of wDeco){ scene.remove(d.g); d.g.traverse(o=>{ if(o.geometry)o.geometry.dispose(); if(o.material)o.material.dispose(); }); } wDeco=null; }
-function wonderDecoMake(L,sc){ wonderDecoClear(); if(L.deco!=='ships')return; wDeco=[];
+function wonderDecoMake(L,sc){ wonderDecoClear(); if(L.deco==='swans'){ wDeco=[]; // swans paddling round the reflecting pool at Bok Tower
+    const mat=c=>new THREE.MeshLambertMaterial({color:c}); for(let i=0;i<3;i++){ const g=new THREE.Group(), add=(w,h,d,c,x,y,z)=>{ const m=box(w,h,d,mat(c)); m.position.set(x,y,z); g.add(m); return m; };
+      add(0.5,0.35,0.8,0xfafafa,0,0.15,0); add(0.4,0.3,0.3,0xfafafa,0,0.32,-0.3); add(0.12,0.55,0.12,0xfafafa,0,0.55,0.32); add(0.16,0.14,0.26,0xfafafa,0,0.84,0.42); add(0.08,0.08,0.16,0xff8c1a,0,0.8,0.6); add(0.18,0.06,0.04,0x111111,0,0.86,0.5);
+      scene.add(g); wDeco.push({g,swan:1,ph:i*2.1,sp:0.12+i*0.02}); } return; }
+  if(L.deco!=='ships')return; wDeco=[];
   const ship=(len,wid,hull,cargo)=>{ const g=new THREE.Group(), add=(w,h,d,c,x,y,z)=>{ const m=box(w,h,d,new THREE.MeshLambertMaterial({color:c})); m.position.set(x,y,z); g.add(m); return m; };
     add(wid,1.1,len,hull,0,0.1,0); add(wid-0.3,0.25,len-0.5,0x3a3a3a,0,0.75,0); add(wid*0.7,0.8,1.6,hull,0,0.4,len/2-0.2); // the hull and its pointed bow
     if(cargo){ const cols=[0xc0392b,0x2e86c1,0xf1c40f,0x27ae60,0xe67e22,0x8e44ad]; let n=0; for(let z=-len/2+4;z<len/2-1.5;z+=1.3)for(let x=-1;x<=1;x++)for(let y=0;y<2;y++)if((n++*7)%5)add(wid/3-0.08,0.85,1.2,cols[n%6],x*wid/3,1.3+y*0.88,z);
@@ -3832,7 +3863,7 @@ function wonderDecoMake(L,sc){ wonderDecoClear(); if(L.deco!=='ships')return; wD
   const T=Math.max(10,sc.secs);
   wDeco.push({g:ship(13,3.4,0x8b1a1a,true),x:CX-6,z0:CZ-21,z1:CZ+21,T,ph:0});
   wDeco.push({g:ship(5,1.6,0x1f4e79,false),x:CX+7,z0:CZ+20,z1:CZ-20,T:T*0.8,ph:1.7}); }
-function wonderDecoTick(dt,t){ if(!wDeco)return; for(const d of wDeco){ const f=Math.min(1,t/d.T), z=d.z0+(d.z1-d.z0)*f; d.g.position.set(d.x+0.5,WGY-0.35+Math.sin(t*1.3+d.ph)*0.08,z); d.g.rotation.y=d.z1>d.z0?0:Math.PI; d.g.rotation.z=Math.sin(t*0.9+d.ph)*0.03; } }
+function wonderDecoTick(dt,t){ if(!wDeco)return; for(const d of wDeco){ if(d.swan){ const a=t*d.sp+d.ph, x=CX+0.5+Math.cos(a)*2.6, z=CZ+0.5+18.5+Math.sin(a)*4.5; d.g.position.set(x,WGY-0.12+Math.sin(t*2+d.ph)*0.02,z); d.g.rotation.y=Math.atan2(-Math.sin(a)*2.6,Math.cos(a)*4.5); continue; } const f=Math.min(1,t/d.T), z=d.z0+(d.z1-d.z0)*f; d.g.position.set(d.x+0.5,WGY-0.35+Math.sin(t*1.3+d.ph)*0.08,z); d.g.rotation.y=d.z1>d.z0?0:Math.PI; d.g.rotation.z=Math.sin(t*0.9+d.ph)*0.03; } }
 // a few bricks fly from the hero's hand to the wonder as it goes up
 const brickPool=[];
 function flyBrick(from,to,col){ let b=brickPool.find(q=>!q.on); if(!b){ if(brickPool.length>=14)return; const m=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.45,0.45),new THREE.MeshLambertMaterial({color:0xffffff})); scene.add(m); b={m,on:false}; brickPool.push(b); }
@@ -3940,7 +3971,7 @@ function fightPilot(dt,P,big){ const foes=mobs; let foe=null, fd=1e9; for(const 
   wield('diamond'); P.walking=true; return walkTo(foe.p[0],foe.p[2],dt,P); }
 // the local monsters at each wonder (from StrataCraft's World Tour); swimmers only where there's water
 const WON_SPEC={eiffel:['gargoyle'],pyramid:['mummy','mummy','scorpion'],colosseum:['lion','lion','skeleton'],burj:['scorpion'],goldengate:['serpent'],opera:['serpent'],atomium:['golem'],
-  needle:['bigfoot'],petronas:['orangutan'],guggenheim:['spider'],louvre:['gargoyle'],shard:['raven'],dancing:['golem'],fallingwater:['koi','zombie'],millau:['wolf','wolf'],skyway:['serpent','serpent'],sagrada:['gargoyle','gargoyle']};
+  needle:['bigfoot'],petronas:['orangutan'],guggenheim:['spider'],louvre:['gargoyle'],shard:['raven'],dancing:['golem'],fallingwater:['koi','zombie'],millau:['wolf','wolf'],skyway:['serpent','serpent'],sagrada:['gargoyle','gargoyle'],boktower:['eagle','eagle']};
 function wonderFoes(key){ const wet=['water','stream','valley'].includes(WON[key].ground); return [...WON_SPEC[key],...WON_SPEC[key],'zombie','skeleton'].map(t=>MOBT[t]&&MOBT[t].swim&&!wet?'zombie':t).filter(t=>MOBT[t]); }
 
 // ================= CHOPPING DOWN TREES =================
