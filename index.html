@@ -490,6 +490,10 @@ makeTile('vp_floor',207,(x,y,r)=>{ if(x===0||y===0)return nz([214,180,90],r,.05)
 makeTile('vp_hedge',208,(x,y,r)=>{ const v=r(); return v<0.1?nz([36,84,40],r,.1):v<0.18?nz([128,196,96],r,.1):(x*3+y*5)%23===0?nz([250,160,200],r,.08):nz([70,140,62],r,.12); }); // a trimmed palace hedge with tiny pink flowers
 makeTile('vp_wall',209,(x,y,r)=>{ if(y===0||y===15)return nz([214,180,90],r,.05); if(y===7||y===8)return nz([206,200,186],r,.04); if(y<7?x===4:x===12)return nz([206,200,186],r,.04); return nz([244,240,228],r,.035); }); // cream palace stone with a gold trim
 makeTile('portal_verdania',210,(x,y,r)=>{ let c=nz([150,210,240],r,.05); if(y>=11)c=nz([96,176,92],r,.08); if(y>=6&&y<=10&&x>=3&&x<=12)c=nz([244,240,228],r,.04); if(y>=3&&y<=5&&x>=5&&x<=10&&Math.hypot(x-7.5,y-5.5)<3)c=nz([60,170,110],r,.05); if(y===10&&x>=3&&x<=12)c=[242,194,48]; if(y>=8&&y<=10&&x>=7&&x<=8)c=[90,60,40]; if((x===3||x===12)&&y>=2&&y<=5)c=nz([244,240,228],r,.04); if(y===1&&(x===3||x===12))c=[242,194,48]; return c; }); // a white palace with a green dome
+// stained glass: colored shards between dark lead lines, brighter in the middle of each shard (the Sagrada Família's windows)
+for(const [k,sd,pal] of [['stained_cool',211,[[40,90,220],[30,170,210],[50,180,110],[120,210,90],[90,60,200]]],['stained_warm',212,[[220,40,40],[250,130,30],[250,200,40],[200,60,120],[240,90,60]]],['stained_rose',213,[[220,40,40],[250,200,40],[50,180,110],[40,90,220],[150,60,200],[250,130,30]]]])
+  makeTile(k,sd,(x,y,r)=>{ const a=x+y, b=x-y+16; if(x===0||y===0||a%7===0||b%9===0)return nz([34,30,36],r,.1); const c=pal[(Math.floor(a/7)*3+Math.floor(b/9)*2)%pal.length], e=Math.min(a%7,7-a%7,b%9,9-b%9);
+    return nz(e>=2?c.map(v=>Math.min(255,v+50)):c,r,.08); });
 const CAT={ Plants:{c:'#8fe07a'}, Portal:{c:'#ff7ae8'}, Soil:{c:'#9be07a'}, Igneous:{c:'#ff9d6e'}, Sedimentary:{c:'#f2cf8a'}, Metamorphic:{c:'#c9a5ff'},
   Mineral:{c:'#8fe4ff'}, Building:{c:'#d0d4dc'}, Fluid:{c:'#7fb6ff'} };
 const B=[null]; const ID={};
@@ -642,6 +646,9 @@ addBlock('vpfloor','Palace Floor','Building','The marble floor of the palace on 
 addBlock('vphedge','Palace Hedge','Plants','A neatly trimmed hedge. Real fact: the Meikleour Beech Hedge in Scotland is about 30 meters tall and over 500 meters long, the tallest hedge in the world.',{t:'vp_hedge'},{hidden:true});
 addBlock('vpwall','Palace Stone','Building','Cream stone from the royal palace of Verdania Prime (made up). Real fact: marble is limestone that was squeezed and heated deep underground until its crystals grew together.',{t:'vp_wall'},{hidden:true});
 addBlock('portal_verdania','Verdania Prime Portal','Portal','A doorway to Verdania Prime, the royal planet from Star Roamer, with a palace, gardens, a waterfall and a shield over everything (made up). Real fact: Buckingham Palace in London has 775 rooms, including 78 bathrooms.',{t:'portal_verdania'},{portal:'verdania'});
+addBlock('stained_cool','Stained Glass (Blue)','Building','Stained glass. In the Sagrada Família the windows on the east side are blues and greens, lit by the morning sun, and the west side is reds and oranges for the sunset. Real fact: the color comes from metals melted into the glass, like cobalt for blue and gold for red.',{t:'stained_cool'},{glow:1});
+addBlock('stained_warm','Stained Glass (Red)','Building','Stained glass in warm sunset colors. Real fact: medieval glassmakers got ruby red by adding a tiny bit of gold or copper to the melted glass.',{t:'stained_warm'},{glow:1});
+addBlock('stained_rose','Stained Glass (Rainbow)','Building','Rainbow stained glass, like a round rose window. Real fact: the pieces are held together by strips of lead called "cames".',{t:'stained_rose'},{glow:1});
 const isFlam=id=>id&&B[id].flammable;
 
 B.forEach(b=>{ if(!b)return; const id=b.side; const d=actx.getImageData((id%COLS)*T,Math.floor(id/COLS)*T,T,T).data;
@@ -2681,9 +2688,13 @@ const WON={
       const tall=(x,z)=>Math.abs(x)<=7&&Math.abs(z)<=5?13:Math.abs(z)<=5?12:z<-5?10:11;
       part('Nave and apse',0.3);
       for(let z=-17;z<=18;z++)for(let x=-13;x<=13;x++){ if(!inside(x,z))continue; const h=tall(x,z), edge=!inside(x+1,z)||!inside(x-1,z)||!inside(x,z+1)||!inside(x,z-1);
-        if(edge){ for(let y=0;y<=h;y++){ const door=(Math.abs(x)===12&&Math.abs(z)<=1||z===-16&&Math.abs(x)<=1)&&y<=5; if(door)continue; K.box(x,x,y,y,z,z,y>=2&&y<=h-2&&(y%5===2||y%5===3||y%5===4)&&(x+z)%3===0?ID.window:S); } }
+        if(edge){ const along=!inside(x+1,z)||!inside(x-1,z)?z:x, glass=x>2?ID.stained_cool:x<-2?ID.stained_warm:(along&1?ID.stained_cool:ID.stained_warm); // east windows are cool (sunrise), west windows warm (sunset)
+          for(let y=0;y<=h;y++){ const door=(Math.abs(x)===12&&Math.abs(z)<=1||z===-16&&Math.abs(x)<=1)&&y<=5; if(door)continue; K.box(x,x,y,y,z,z,y>=2&&y<=h-2&&y!==6&&((along%3+3)%3)!==0?glass:S); } }
         else K.box(x,x,h,h,z,z,(x+z)%2?S:L); // the roof
         if(!edge&&(Math.abs(x)===3)&&z%3===0&&z<-6)K.box(x,x,0,h-1,z,z,L); } // the tree-like columns inside the nave
+      // rose windows over the doors of the three facades
+      for(let a=-3;a<=3;a++)for(let b=-2;b<=2;b++){ const d=Math.hypot(a,b*1.2); if(d>3.3)continue; const id=d>2.6?S:d<0.8?ID.gold:ID.stained_rose; K.box(a,a,8+b,8+b,-16,-16,id); }
+      for(const fx of[-12,12])for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){ const d=Math.hypot(a,b); if(d>2.3)continue; K.box(fx,fx,9+b,9+b,a,a,d>1.7?S:d<0.6?ID.gold:ID.stained_rose); }
       // a spire: a round tower that tapers like a parabola, with slots in its sides and a mosaic tip
       const spire=(cx,cz,r0,y0,top,stone,fin,tipIds)=>{ const M=tipIds||MOS; for(let y=y0;y<=top;y++){ const f=(y-y0)/(top-y0+1), r=Math.max(0.6,r0*Math.sqrt(Math.max(0,1-f**3))), tip=f>0.76;
           K.disc(cx,cz,y,r>=1.6?r-1:0,r,(x,z)=>{ if(tip)return M[(y+Math.round(Math.atan2(z,x)*2)+8)%M.length]; const ai=Math.round(Math.atan2(z,x)/(Math.PI*2)*12+12); return (y%4===1||y%4===2)&&ai%3===0&&f<0.6?0:stone; }); }
