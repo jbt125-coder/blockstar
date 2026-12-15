@@ -20902,37 +20902,49 @@ function srPlanet(par,R){ const c=canvasTex(512,256), x=c.x; x.fillStyle='#2a7ac
 function srSpaceTick(K,dt){ const sp=K.cruise||8; for(const p of K.dustP){ p[2]+=sp*dt; if(p[2]>260)p[2]-=520; }
   const a=K.dust.geometry.attributes.position.array, len=0.6+sp*0.06; K.dustP.forEach((p,i)=>{ a[i*6]=p[0]; a[i*6+1]=p[1]; a[i*6+2]=p[2]; a[i*6+3]=p[0]; a[i*6+4]=p[1]; a[i*6+5]=p[2]-len; }); K.dust.geometry.attributes.position.needsUpdate=true;
   if(K.planet.visible)K.planet.userData.p.rotation.y+=dt*0.01; for(const c of K.backEng.children)if(c.geometry&&c.geometry.type==='CircleGeometry')c.material.color.setHSL(0.55,1,0.6+Math.random()*0.1); }
-// --- Snarlf: Rex's huge, shaggy, rust-orange co-pilot. Floppy ears, tusks, a red neckerchief, two glowing feelers on his head
-// and an extremely good nose. Built from boxes on pivots like the people, so he can walk, eat, sniff, gasp and dance.
-function srSnarlf(par,x,y,z,ry){ const g=grp(par,x,y,z,ry||0), M=c=>sjM(c), fur=M(0xc8742a), fur2=M(0xa85a20), belly=M(0xf0c890), dk=M(0x2a1a10), wh=M(0xf4f0e6);
+// --- Snarlf: Rex's huge, shaggy co-pilot. Patchy fur in rust-orange, dark brown and cream, a white patch of fur around his
+// left eye, mismatched ears (one with a white tip), a fluffy tail, tusks, a red neckerchief, two glowing feelers on his head
+// and an extremely good nose. Built from boxes on pivots like the people (hips, knees, arms, head, jaw, tail), so he can walk,
+// sit, eat, sniff, gasp and dance. S.belt is the co-pilot seat's seatbelt, shown while he sits there.
+function srSnarlf(par,x,y,z,ry){ const g=grp(par,x,y,z,ry||0), M=c=>sjM(c), fur=M(0xc8742a), fur2=M(0xa85a20), brn=M(0x6a3a1a), belly=M(0xf0c890), wfur=M(0xf2ece0), dk=M(0x2a1a10), wh=M(0xffffff), iris=M(0x5a3214);
   const S={g,nm:'Snarlf',ph:0,mode:'idle',t:0}; const piv=(p,x,y,z)=>grp(p,x,y,z);
-  S.legL=piv(g,-0.32,0.8,0); S.legR=piv(g,0.32,0.8,0); for(const l of [S.legL,S.legR]){ mb(l,0.4,0.72,0.44,fur2,0,-0.36,0); mb(l,0.5,0.18,0.64,fur2,0,-0.72,-0.08); for(const k of [-1,0,1])mb(l,0.12,0.1,0.1,wh,k*0.15,-0.72,-0.42); }
+  // legs: thigh on the hip, shin on the knee, a big dark foot with white claws
+  S.legL=piv(g,-0.32,0.8,0); S.legR=piv(g,0.32,0.8,0); S.knees=[];
+  for(const l of [S.legL,S.legR]){ const L=l===S.legL; mb(l,0.44,0.46,0.48,L?fur:brn,0,-0.21,0); const k=piv(l,0,-0.42,0); S.knees.push(k);
+    mb(k,0.4,0.36,0.44,L?fur2:fur,0,-0.18,0); mb(k,0.52,0.16,0.66,brn,0,-0.3,-0.08); for(const c of [-1,0,1])mb(k,0.12,0.1,0.1,wfur,c*0.15,-0.3,-0.43); }
   S.body=piv(g,0,0.8,0); mb(S.body,1.2,1.05,0.86,fur,0,0.52,0); mb(S.body,0.76,0.74,0.06,belly,0,0.48,-0.44); const r=mulberry32(3);
-  for(let i=0;i<14;i++){ const t=mb(S.body,0.22,0.3,0.22,i%2?fur:fur2,(r()-0.5)*1.25,0.1+r()*0.95,(r()-0.5)*0.9); t.rotation.z=(r()-0.5)*0.8; }
-  mb(S.body,1.24,0.18,0.9,M(0xc8202a),0,1.04,0); mb(S.body,0.3,0.34,0.06,M(0xc8202a),0.18,0.86,-0.46).rotation.z=0.3; // the red neckerchief
-  S.armL=piv(S.body,-0.72,0.92,0); S.armR=piv(S.body,0.72,0.92,0); for(const a of [S.armL,S.armR]){ mb(a,0.32,0.92,0.36,fur,0,-0.44,0); mb(a,0.38,0.3,0.4,fur2,0,-0.96,0); }
+  mb(S.body,0.5,0.6,0.06,brn,0.36,0.62,0.44); mb(S.body,0.06,0.5,0.5,brn,0.61,0.66,0.12); mb(S.body,0.42,0.36,0.06,fur2,-0.3,0.3,0.44); // patches on his back and side
+  for(let i=0;i<16;i++){ const t=mb(S.body,0.22,0.3,0.22,[fur,fur2,brn,fur][i%4],(r()-0.5)*1.25,0.1+r()*0.95,0.05+r()*0.4); t.rotation.z=(r()-0.5)*0.8; } // shaggy tufts (kept off his belly, so the seatbelt sits flat)
+  mb(S.body,1.24,0.18,0.9,M(0xc8202a),0,1.04,0); mb(S.body,0.3,0.34,0.06,M(0xc8202a),0.18,0.86,-0.46).rotation.z=0.3; mb(S.body,0.3,0.14,0.05,wfur,-0.16,0.9,-0.47); // the red neckerchief and a white chest tuft
+  S.belt=grp(S.body,0,0,0); { const bm=M(0x3a3e4a); const d=mb(S.belt,0.14,1.18,0.03,bm,0.02,0.58,-0.49); d.rotation.z=0.78; mb(S.belt,1.26,0.14,0.03,bm,0,0.14,-0.49); mb(S.belt,0.2,0.16,0.04,M(0xc8ccd4),0.3,0.14,-0.51); } S.belt.visible=false;
+  S.tail=piv(S.body,0,0.22,0.42); mb(S.tail,0.32,0.32,0.4,fur,0,0,0.2); mb(S.tail,0.28,0.28,0.34,brn,0,0.06,0.5); mb(S.tail,0.32,0.32,0.26,wfur,0,0.12,0.76);
+  S.armL=piv(S.body,-0.72,0.92,0); S.armR=piv(S.body,0.72,0.92,0); for(const a of [S.armL,S.armR]){ const L=a===S.armL; mb(a,0.32,0.92,0.36,L?fur:fur2,0,-0.44,0); mb(a,0.38,0.3,0.4,brn,0,-0.96,0); }
   S.head=piv(S.body,0,1.12,0); mb(S.head,0.94,0.72,0.84,fur,0,0.36,0); mb(S.head,0.56,0.34,0.4,belly,0,0.22,-0.56); S.nose=mb(S.head,0.24,0.16,0.12,dk,0,0.34,-0.78);
-  for(const s of [-1,1]){ mb(S.head,0.22,0.2,0.04,wh,s*0.22,0.52,-0.43); mb(S.head,0.1,0.12,0.04,dk,s*0.22,0.5,-0.455); mb(S.head,0.28,0.06,0.05,fur2,s*0.22,0.66,-0.44).rotation.z=-s*0.25; }
-  S.ears=[-1,1].map(s=>{ const e=piv(S.head,s*0.5,0.6,0); mb(e,0.16,0.7,0.36,fur2,s*0.06,-0.32,0); return e; });
+  mb(S.head,0.36,0.06,0.62,brn,0.14,0.73,0.08); mb(S.head,0.06,0.3,0.5,fur2,0.48,0.3,0.05); mb(S.head,0.06,0.3,0.5,fur2,-0.48,0.3,0.05); // a dark stripe on top, shaggy cheeks
+  mb(S.head,0.42,0.4,0.02,wfur,-0.22,0.5,-0.43); mb(S.head,0.2,0.16,0.02,wfur,-0.34,0.3,-0.43); mb(S.head,0.18,0.08,0.02,wfur,-0.12,0.68,-0.43); // the white fur around his left eye
+  for(const s of [-1,1]){ mb(S.head,0.26,0.24,0.02,dk,s*0.22,0.5,-0.45); mb(S.head,0.22,0.2,0.02,wh,s*0.22,0.5,-0.47); mb(S.head,0.11,0.13,0.02,iris,s*0.22+0.02,0.49,-0.49); mb(S.head,0.04,0.04,0.01,wh,s*0.22+0.05,0.53,-0.505);
+    mb(S.head,0.3,0.07,0.06,s<0?wfur:brn,s*0.22,0.67,-0.46).rotation.z=-s*0.25; }
+  S.ears=[-1,1].map(s=>{ const e=piv(S.head,s*0.5,0.6,0); mb(e,0.16,0.7,0.36,s<0?brn:fur2,s*0.06,-0.32,0); if(s>0)mb(e,0.17,0.18,0.37,wfur,s*0.06,-0.6,0); return e; });
   S.jaw=piv(S.head,0,0.12,-0.3); mb(S.jaw,0.5,0.14,0.42,belly,0,-0.06,-0.24); mb(S.jaw,0.4,0.06,0.3,M(0x8a2a2a),0,0.03,-0.24); for(const s of [-1,1])mb(S.jaw,0.06,0.14,0.06,wh,s*0.18,0.05,-0.48); // the tusks stand on the front of the lower jaw, just outside the muzzle
   S.bulbs=[-1,1].map(s=>{ const st=mcyl(S.head,0.03,0.03,0.6,dk,s*0.2,0.98,0.05,5); st.rotation.z=-s*0.3; const b=new THREE.Mesh(new THREE.SphereGeometry(0.09,8,6),new THREE.MeshBasicMaterial({color:0x8affc0})); b.material.userData.own=true; b.position.set(s*0.29,1.27,0.05); S.head.add(b); return b; });
   return S; }
 function srSnarlfPose(S,dt,mv){ S.t+=dt; const t=S.t, m=S.mode, sw=mv?Math.sin(S.ph)*0.55:0; if(mv)S.ph+=dt*7;
-  S.legL.rotation.x=sw; S.legR.rotation.x=-sw; S.armL.rotation.set(sw*0.7,0,0.08); S.armR.rotation.set(-sw*0.7,0,-0.08); S.body.position.y=0.8+(mv?Math.abs(Math.sin(S.ph))*0.06:Math.sin(t*2)*0.015);
+  S.legL.rotation.x=sw; S.legR.rotation.x=-sw; S.legL.position.y=S.legR.position.y=0.8; S.knees[0].rotation.x=-Math.max(0,-sw)*0.9; S.knees[1].rotation.x=-Math.max(0,sw)*0.9; const belted=S.spot==='copilot'&&!S.path&&!mv&&m!=='sleep'; S.belt.visible=belted; S.tail.visible=!belted; S.tail.rotation.set(-0.5+Math.sin(t*1.3)*0.1,Math.sin(t*(mv?9:2.5))*(mv?0.5:0.3),0); S.armL.rotation.set(sw*0.7,0,0.08); S.armR.rotation.set(-sw*0.7,0,-0.08); S.body.position.y=0.8+(mv?Math.abs(Math.sin(S.ph))*0.06:Math.sin(t*2)*0.015); // belted: in the co-pilot seat he stays sitting and buckled, whatever his arms and face are doing
   S.head.rotation.set(0,0,0); S.jaw.rotation.x=0; S.g.rotation.z=0; S.body.rotation.set(0,0,0); for(const e of S.ears)e.rotation.z=Math.sin(t*3+e.position.x)*0.08+(mv?Math.sin(S.ph)*0.15:0);
   if(m==='eat'){ S.armR.rotation.set(1.85+Math.sin(t*9)*0.2,0,-0.3); S.jaw.rotation.x=-0.3-Math.sin(t*9)*0.2; }
   else if(m==='sniff'){ S.head.rotation.x=0.15+Math.sin(t*14)*0.06; S.head.rotation.y=Math.sin(t*1.7)*0.5; S.nose.scale.setScalar(1+Math.abs(Math.sin(t*14))*0.25); }
   else if(m==='shock'){ S.jaw.rotation.x=-0.45; S.armL.rotation.set(2.95,0,-0.55); S.armR.rotation.set(2.95,0,0.55); for(const e of S.ears)e.rotation.z=e.position.x>0?-1.2:1.2; }
-  else if(m==='sit'){ S.legL.rotation.x=S.legR.rotation.x=1.45; S.body.position.y=0.55; S.armL.rotation.x=S.armR.rotation.x=0.9; }
+  else if(m==='sit'){ S.armL.rotation.x=S.armR.rotation.x=0.9; }
   else if(m==='sleep'){ S.g.rotation.z=PI2; S.body.position.y=0.8; S.jaw.rotation.x=-0.12-Math.sin(t*1.5)*0.08; }
   else if(m==='dance'){ S.armL.rotation.set(2.6+Math.sin(t*10)*0.5,0,-0.4); S.armR.rotation.set(2.6-Math.sin(t*10)*0.5,0,0.4); S.body.rotation.z=Math.sin(t*5)*0.15; S.legL.rotation.x=Math.sin(t*10)*0.4; S.legR.rotation.x=-S.legL.rotation.x; }
   else if(m==='wave'){ S.armR.rotation.set(2.7,0,0.3+Math.sin(t*8)*0.3); }
+  if(m==='sit'||belted){ const y=belted?0.78:0.55; S.legL.rotation.x=S.legR.rotation.x=1.5; for(const k of S.knees)k.rotation.x=-1.45; S.body.position.y=y; S.legL.position.y=S.legR.position.y=y+0.02; S.tail.rotation.x=-1.1; } // seated: thighs on the seat, shins hanging down
   if(!S.nose.scale.x||m!=='sniff')S.nose.scale.setScalar(1);
   const hue=m==='shock'?0:m==='eat'||m==='dance'?(t*0.3)%1:0.4; for(const b of S.bulbs)b.material.color.setHSL(hue,1,0.55+Math.sin(t*4)*0.15); }
 // Rex Rambler: the look the player wears aboard (a sky-blue space-trucker jacket, a cream cowboy hat with a comet badge)
 const SR_REX={skin:'#d8a47a',eyes:'#3a5a2a',hair:'short',hairC:'#6a3a1a',beard:'stubble',top:'vest',topC:'#2a8ac8',bottom:'jeans',bottomC:'#3a4a6a',shoes:'cowboy',shoeC:'#7a3a1a',hat:'cowboy',hatC:'#efe2c0',hatBand:'#e07a20',belt:'buckle',neck:'bandana',neckC:'#f2b830',glasses:'none'};
 // --- saving, the life aboard, furniture
-let srK=null, srHudEl=null, srJBtn=null, srArrive=null;
+let srK=null, srHudEl=null, srJBtn=null, srArrive=null, srIntroNext=false;
 function onRoamer(){ return !!srK&&curPlace()==='roamer'; }
 function srLoad(){ try{ return JSON.parse(localStorage.getItem('blockstar_roamer')||'null')||{}; }catch(e){ return {}; } }
 function srSave(){ const K=srK||vpK; if(demo||!K)return; try{ localStorage.setItem('blockstar_roamer',JSON.stringify({done:K.done,found:K.found,met:K.met,best:K.best,eta:Math.round(K.eta||0)})); }catch(e){} }
@@ -20941,7 +20953,7 @@ function srAct(K,x,z,r,label,fn,o){ const a=Object.assign({x,z,r,label,fn,pri:0}
 // the hidden snacks for Snack Attack: where, what, and a little lid that pops open
 const SR_SNACKS=[{x:23.9,y:0.55,z:31,n:'a bag of Moon Cheese Puffs, under the couch cushion'},{x:23.4,y:1.7,z:56.4,n:'Nebula Nachos, in the bathroom\'s medicine cabinet'},{x:23.8,y:1.15,z:85.6,n:'Asteroid Jerky, in the engine room toolbox'},
   {x:29.5,y:2.7,z:13.9,n:'a Zero-G Pudding Cup, tucked behind the sun visor'},{x:38.8,y:0.3,z:74.2,n:'a Space Burrito (still warm, somehow), inside your left boot'},{x:36,y:1.05,z:95,n:'a box of Comet Crunch cereal, under the scooter\'s seat'}];
-const SR_SPOTS={fridge:[26,51.6,PI2,'eat'],bean:[37.5,37.5,Math.PI*0.75,'sit'],hammock:[38.6,66.8,Math.PI,'sleep'],window:[25.3,34.5,PI2,'idle'],copilot:[34.5,16.9,0,'sit'],tv:[33.5,33,Math.PI,'idle'],engine:[33.6,82,-PI2,'idle']};
+const SR_SPOTS={fridge:[26,51.6,PI2,'eat'],bean:[37.5,37.5,Math.PI*0.75,'sit'],hammock:[38.6,66.8,Math.PI,'sleep'],window:[25.3,34.5,PI2,'idle'],copilot:[34.5,16.5,0,'sit'],tv:[33.5,33,Math.PI,'idle'],engine:[33.6,82,-PI2,'idle']};
 const SR_ROAM=['fridge','bean','window','hammock','tv','fridge','copilot','engine'];
 function clearSrLife(){ const K=srK; if(srFilm)srDemoClear(); if(!K)return; if(K.fly)srFlyEnd(K,true); if(K.cine)srCineEnd(true); if(K.ui){ K.ui.remove(); K.ui=null; } srHud(false); srAnn(''); scene.remove(K.root); odFree(K.root); srK=null;
   if(hwCv&&!hwK&&!hw2K&&!sjK&&!auK&&!vnK&&!hrK&&!wwK&&!vpK){ hwCv=null; if(hwCvEl){ hwCvEl.remove(); hwCvEl=null; } } blockMat.color.setRGB(1,1,1); waterMat.color.setRGB(1,1,1); $('tint').style.opacity=0; $('tint').style.background=''; if(typeof rig!=='undefined'&&rig)dressHero(); }
@@ -20952,7 +20964,8 @@ function buildSrLife(){ clearSrLife(); const root=new THREE.Group(); scene.add(r
   srVaultSync(K); if(!demo)dressHero(); srCrew2(K); srLanded(K,true);
   if(srArrive&&!demo){ const a=srArrive; srArrive=null; if(a==='hatch'){ pl.p=[31.5,SRC.G,97.5]; pl.v=[0,0,0]; yaw=0; pitch=-0.05; } else if(a==='escape')setTimeout(()=>{ if(srK===K)srEscape(K); },500); }
   if(!demo&&!K.done.intro)setTimeout(()=>{ if(srK===K)srIntro(); },400);
-  else if(!demo&&!K.done.c1_wake)setTimeout(()=>{ if(srK===K)srWake(K); },500); }
+  else if(!demo&&srIntroNext)setTimeout(()=>{ if(srK===K)srIntro(true); },900); // asked for from the journal on another world
+  else if(!demo&&!K.done.c1_wake)setTimeout(()=>{ if(srK===K)srWake(K); },500); srIntroNext=false; }
 function srSky(){ const land=!!(srK&&srK.landOn); scene.background.setHex(land?0xa8dcf4:0x03020a); scene.fog.color.setHex(land?0xa8dcf4:0x03020a); scene.fog.near=land?150:200; scene.fog.far=land?900:1600; blockMat.color.setRGB(1,0.97,0.93); waterMat.color.setRGB(1,1,1); for(const c of clouds)c.visible=false;
   if(camera.far<2600){ camera.far=2600; camera.updateProjectionMatrix(); } setWeather('clear'); if(stars)stars.visible=false; }
 // the furniture: meshes, plus invisible solid blocks so you can't walk through the big pieces
@@ -21171,7 +21184,9 @@ function srJournal(K){ const D=K.done; const tab=K.jTab||(D.ch1?'story2':'story'
     for(const [i,n,d,m] of C)h+='<div style="margin:6px 0;padding:6px 8px;background:#f6e6c8;border-radius:10px">'+(m?'<b>'+i+' '+n+'</b><div style="font-size:13px">'+d+'</div>':'<b>❔ ???</b><div style="font-size:13px">Not met yet.</div>')+'</div>'; }
   else { h+='<div style="font-weight:700;margin-bottom:6px">The Star Roamer, front to back:</div>'; const R=[['🛞','Cockpit','Pilot seat, co-pilot seat, ROVER (right), comms (left)'],['🛋️','Lounge','Couch by the big window, TV, dinette, Snarlf\'s beanbag'],['🍳','Kitchen','Counter, stove, fridge (one pickle), pantry'],['🚪','Hallway','Lockers. Bathroom on the left'],['🛏️','Sleeping Quarters','Bunks, your bed, Snarlf\'s hammock'],['⚛️','Engine Room','The reactor, the workbench, a red button'],['🛴','Maintenance Bay','Hover scooter, tools, the back window']];
     h+='<div style="border:3px solid #8a5a32;border-radius:40px 40px 14px 14px;padding:6px;background:#f2ead6">'+R.map(([i,n,d])=>'<div style="border-bottom:2px dashed #c8a070;padding:5px 6px"><b>'+i+' '+n+'</b>'+(srWhere()===n?' <span style="color:#c8202a">● you are here</span>':'')+'<div style="font-size:12px">'+d+'</div></div>').join('')+'</div>'; }
-  const el=srOverlay(h,'#e07a20'); el.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); K.jTab=b.dataset.t; el.close(); srJournal(K); })); }
+  h+='<button class="mbtn" data-intro="1" style="margin-top:10px;width:100%">🎬 Watch the opening titles again</button>';
+  const el=srOverlay(h,'#e07a20'); el.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); K.jTab=b.dataset.t; el.close(); srJournal(K); }));
+  el.querySelector('[data-intro]').addEventListener('click',e=>{ e.stopPropagation(); el.close(); if(srK&&onRoamer())srIntro(true); else { srArrive='hatch'; srIntroNext=true; travel('roamer'); } }); }
 function srChapterCard(K){ const n=['vault','duck','btn'].filter(k=>K.found[k]).length;
   const el=srOverlay('<div style="text-align:center"><div style="font:900 13px sans-serif;letter-spacing:4px;color:#c8641a">STAR ROAMER</div><div style="font:900 26px sans-serif;color:#5a2a10;margin:4px 0">🏆 Chapter 1 complete!</div><div style="font:800 18px sans-serif;color:#c8641a">A Very Long Ship</div>'+
     '<div style="margin:10px 0;font-weight:600">You crossed the Gravel Belt, survived the longest ship in the galaxy, took the job of a lifetime and found every one of Snarlf\'s snacks.<br>🎁 +40 coins · 🛞 practice flights from the pilot seat · 🚐 the Star Roamer Portal works from any world now.</div>'+
@@ -21311,7 +21326,7 @@ function srUpdate(dt){ const K=srK; if(!K||demo||curPlace()!=='roamer')return nu
 function srPose(dt){ const K=srK; if(!K||demo||curPlace()!=='roamer')return; if(K.cine){ srCineCam(K,dt); return; } if(K.fly){ srFlyCam(K); return; }
   if(K.sit){ legL.rotation.x=legR.rotation.x=K.sit.k==='nap'?0:1.45; armL.rotation.x=armR.rotation.x=K.sit.k==='pilot'?0.9:0.35;  } }
 // ---- what E does aboard
-function srAction(){ const K=srK; if(!K||!onRoamer()||demo)return null; if(hwCv)return {label:'▶ Continue',fn:hwCvNext}; if(K.cine)return {label:'▶▶ Skip',fn:()=>srCineEnd()}; if(K.ui||K.fly)return null;
+function srAction(){ const K=srK; if(!K||!onRoamer()||demo)return null; if(hwCv)return {label:'▶ Continue',fn:hwCvNext}; if(K.cine)return null; if(K.ui||K.fly)return null;
   if(K.sit)return {label:'🧍 Stand up',fn:()=>{ const s=K.sit; K.sit=null; if(s.k==='pilot')pl.p=[SRC.seat[0],SRC.G,SRC.seat[1]+1.3]; else if(s.k==='couch')pl.p=[25.6,SRC.G,30.5]; else if(s.k==='bean')pl.p=[36.2,SRC.G,36.2]; }};
   const me=pl.p, D=K.done, near=(x,z,r)=>Math.hypot(me[0]-x,me[2]-z)<r, S=K.sn.g.position, sd=Math.hypot(me[0]-S.x,me[2]-S.z);
   // story steps first
@@ -21325,59 +21340,127 @@ function srAction(){ const K=srK; if(!K||!onRoamer()||demo)return null; if(hwCv)
   let best=null, bd=1e9; for(const a of K.acts){ if(a.when&&!a.when())continue; const d=Math.hypot(me[0]-a.x,me[2]-a.z); if(d<a.r&&d-a.pri<bd){ bd=d-a.pri; best=a; } }
   if(sd<3&&(!best||sd<bd))return {label:'💬 Talk to Snarlf',fn:()=>srSnarlfTalk(K)};
   if(best)return {label:best.label,fn:best.fn}; return null; }
-// --- THE TITLE SEQUENCE (plays once when Chapter 1 starts; tap to skip; replay from ROVER): the Roamer cruises through
-// space, then the Mega-Dreadnought overtakes it and the camera travels along its hull... for a long time... to the engines,
-// then Snarlf at the lounge window. Its own theme is synthesized live (srTheme*), and the pictures follow the clock C.u.
-const SR_CINE=58;
+// --- THE TITLE SEQUENCE (plays once when Chapter 1 starts; replay from ROVER or the journal). It opens with the parody
+// title SPACEBLOCKS (srOpTick), then big blue words in space that the Roamer smashes through (srOpWords) as the theme turns
+// to rock; the power flutters and the Mega-Dreadnought overtakes it, the camera travels along its hull... for a long
+// time... to the engines, then Snarlf at the lounge window. Its own score is synthesized live (srTheme*), and the pictures
+// follow the music's clock C.u. Times after the opening are "old" times, C.u minus SR_OP. Tapping can't skip: that's a
+// "premium feature" (srCinePremium).
+const SR_CINE=58, SR_OP=20*(60/132), SR_BLAST=32*(60/132), SR_FLUT=[17.6,19];
 function srIntro(replay){ const K=srK; if(!K||K.cine)return; if(K.ui){ K.ui.remove(); K.ui=null; } const C=K.cine={t:0,u:0,replay:!!replay,back:{p:pl.p.slice(),yaw,pitch}}, B=SRC.cine;
   C.g=grp(K.root,0,0,0); C.rm=srRoamerModel(C.g); C.dr=srDread(K.root); C.dr.visible=false; C.light=new THREE.DirectionalLight(0xffffff,0.9); C.light.position.set(B[0]+120,B[1]+140,B[2]+60); K.root.add(C.light); C.amb=new THREE.AmbientLight(0x8090b0,0.45); K.root.add(C.amb);
   C.el=document.createElement('div'); C.el.style.cssText='position:fixed;inset:0;z-index:35;font-family:sans-serif;cursor:pointer;user-select:none;-webkit-user-select:none';
-  C.el.innerHTML='<div style="position:absolute;left:0;right:0;top:0;height:10vh;background:#000"></div><div style="position:absolute;left:0;right:0;bottom:0;height:10vh;background:#000"></div><div id="srCt" style="position:absolute;left:0;right:0;top:34%;text-align:center;color:#fff;text-shadow:0 3px 14px #000;transition:opacity .7s;opacity:0;pointer-events:none"></div><div style="position:absolute;right:16px;bottom:calc(10vh + 12px);font:800 14px sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:6px 12px;border-radius:10px">Tap to skip ▶▶</div>';
+  C.el.innerHTML='<div style="position:absolute;left:0;right:0;top:0;height:10vh;background:#000"></div><div style="position:absolute;left:0;right:0;bottom:0;height:10vh;background:#000"></div><div id="srCt" style="position:absolute;left:0;right:0;top:34%;text-align:center;color:#fff;text-shadow:0 3px 14px #000;transition:opacity .7s;opacity:0;pointer-events:none"></div><div id="srOp" style="position:absolute;left:0;right:0;top:24%;text-align:center;color:#fff;pointer-events:none;font-family:sans-serif"><div data-o="0" style="font:900 clamp(34px,11vw,128px) sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 0 18px rgba(255,255,255,.55),0 4px 0 #8a8f9c;opacity:0">SPACEBLOCKS</div><div data-o="1" style="font:900 clamp(24px,7vw,72px) sans-serif;letter-spacing:.05em;color:#fff;margin-top:.15em;opacity:0">THE PARODY MOVIE</div><div data-o="2" style="font:800 clamp(15px,3.8vw,32px) sans-serif;letter-spacing:.08em;color:#d8dcff;margin-top:.5em;opacity:0">of the Parody Video Game</div></div><div id="srPrem" style="position:absolute;left:50%;bottom:calc(10vh + 16px);transform:translateX(-50%);width:min(88vw,460px);box-sizing:border-box;padding:12px 16px;border-radius:14px;background:rgba(10,12,24,.88);border:2px solid #ffb040;color:#fff;font:700 15px sans-serif;text-align:center;line-height:1.45;opacity:0;transition:opacity .3s;pointer-events:none"></div>';
   document.body.appendChild(C.el); document.body.classList.add('sjcine'); $('cross').style.visibility='hidden'; if(document.pointerLockElement)document.exitPointerLock();
-  const go=e=>{ e.preventDefault(); e.stopPropagation(); if(C.t>1)srCineEnd(); }; for(const ev of ['mousedown','touchstart','wheel'])C.el.addEventListener(ev,e=>e.stopPropagation(),{passive:true}); C.el.addEventListener('pointerdown',go);
-  C.key=e=>{ if(!srK||srK.cine!==C)return; if([' ','Enter','e','E','Escape'].includes(e.key)){ e.preventDefault(); e.stopPropagation(); if(C.t>1)srCineEnd(); } }; window.addEventListener('keydown',C.key,true);
-  C.theme=srThemeStart(); }
-const SR_TITLES=[[0.8,5.2,'<div style="font:900 clamp(40px,10vw,96px) sans-serif;letter-spacing:6px;color:#ffb040;-webkit-text-stroke:2px #7a2a0a">STAR ROAMER</div><div style="font:800 clamp(14px,3.6vw,22px) sans-serif;letter-spacing:5px;margin-top:6px">A BLOCKSTAR SPACE COMEDY</div>'],
-  [7,10.4,'<div style="font:700 14px sans-serif;letter-spacing:4px;opacity:.85">STARRING</div><div style="font:900 clamp(22px,6vw,40px) sans-serif;letter-spacing:2px">REX RAMBLER</div><div style="font:700 14px sans-serif;opacity:.85">space trucker (retired, mostly)</div>'],
+  const go=e=>{ e.preventDefault(); e.stopPropagation(); srCinePremium(C); }; for(const ev of ['mousedown','touchstart','wheel'])C.el.addEventListener(ev,e=>e.stopPropagation(),{passive:true}); C.el.addEventListener('pointerdown',go);
+  C.key=e=>{ if(!srK||srK.cine!==C)return; if([' ','Enter','e','E','Escape'].includes(e.key)){ e.preventDefault(); e.stopPropagation(); srCinePremium(C); } }; window.addEventListener('keydown',C.key,true);
+  C.words=srOpWords(C.g); $('tint').style.transition='none'; C.theme=srThemeStart(); }
+// a tap or a key during the titles: no skipping, it's a "premium feature"
+function srCinePremium(C){ const el=C.el.querySelector('#srPrem'); if(!el)return; const now=performance.now(); if(C.premT&&now-C.premT<600)return; C.premT=now;
+  el.innerHTML='<div>Tapping to skip the title sequence is a <span style="color:#ffb040">premium feature</span>...</div><div data-p="1" style="opacity:0;transition:opacity .4s">You did not pay for that feature...</div><div data-p="2" style="opacity:0;transition:opacity .4s;color:#9fd0ff">Back to our title sequence...</div>'; el.style.opacity=1;
+  snd(()=>{ tone('square',220,180,0.12,0.06); tone('square',170,120,0.22,0.06,0.14); });
+  clearTimeout(C.premA); clearTimeout(C.premB); clearTimeout(C.premC);
+  C.premA=setTimeout(()=>{ const d=el.querySelector('[data-p="1"]'); if(d)d.style.opacity=1; },1300); C.premB=setTimeout(()=>{ const d=el.querySelector('[data-p="2"]'); if(d)d.style.opacity=1; },2700); C.premC=setTimeout(()=>{ el.style.opacity=0; },5200); }
+// the big blue words in space: two lines cut into tiles, so the Roamer can smash through them
+function srOpWords(par){ const B=SRC.cine, outer=new THREE.Group(); outer.position.set(B[0],B[1],B[2]-12); outer.rotation.y=Math.PI; par.add(outer); const g=new THREE.Group(); g.rotation.x=-0.22; outer.add(g); const tiles=[];
+  [['A long time ago...',3.2],['...a long ship...',-3.2]].forEach(([txt,y],li)=>{ const T=canvasTex(1024,160); T.x.font='900 118px Arial,sans-serif'; T.x.textAlign='center'; T.x.textBaseline='middle'; T.x.shadowColor='#1a6cff'; T.x.shadowBlur=26; T.x.fillStyle='#4fb4ff'; T.x.fillText(txt,512,84); T.x.shadowBlur=0; T.x.fillStyle='#bfe4ff'; T.x.fillText(txt,512,82); T.t.needsUpdate=true;
+    const W=34, H=W*160/1024, nx=10, ny=2;
+    for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){ const geo=new THREE.PlaneGeometry(W/nx,H/ny), uv=geo.attributes.uv; for(let k=0;k<uv.count;k++)uv.setXY(k,(i+uv.getX(k))/nx,(j+uv.getY(k))/ny);
+      const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:T.t,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide})); const x=-W/2+(i+0.5)*W/nx, yy=y-H/2+(j+0.5)*H/ny; m.position.set(x,yy,0); g.add(m);
+      const a=Math.atan2(yy+0.6,x)+(Math.sin(i*7.3+j*3.1+li)*0.5), sp=10+((i*13+j*7+li*5)%7)*2.2; tiles.push({m,li,p:[x,yy,0],v:[Math.cos(a)*sp,Math.sin(a)*sp,9+((i*5+j*11)%5)*3],r:[(i%3-1)*3.1,((i+j)%3-1)*2.7,((i*j)%3-1)*3.6]}); } });
+  return {outer,g,tiles}; }
+// the opening: SPACEBLOCKS, the two drops, the blue words scrolling, then the Roamer bursting through them
+function srOpTick(C,u){ const el=C.el.querySelector('#srOp'), ease=x=>{ x=Math.max(0,Math.min(1,x)); const n=7.5625, d=2.75; if(x<1/d)return n*x*x; if(x<2/d)return n*(x-=1.5/d)*x+0.75; if(x<2.5/d)return n*(x-=2.25/d)*x+0.9375; return n*(x-=2.625/d)*x+0.984375; };
+  if(el){ const out=u<6.9?1:Math.max(0,1-(u-6.9)/0.5), [a,b,c]=el.children, B=SR_BEAT;
+    const k0=Math.max(0,Math.min(1,(u-2*B)/0.35)); a.style.opacity=k0*out; a.style.transform='scale('+(1.9-0.9*k0)+')';
+    const k1=ease((u-6*B)/0.6); b.style.opacity=(u>=6*B?1:0)*out; b.style.transform='translateY('+(-70*(1-k1))+'vh)';
+    const k2=ease((u-10*B)/0.6); c.style.opacity=(u>=10*B?1:0)*out; c.style.transform='translateY('+(-70*(1-k2))+'vh)'; el.style.display=out>0?'':'none'; }
+  const W=C.words; if(!W)return; const live=u>7.4&&u<SR_BLAST+2.2; W.outer.visible=live; if(!live)return; W.g.position.y=-3+(Math.min(u,SR_BLAST)-7.4)*0.75;
+  for(const T of W.tiles){ const st=T.li?24*SR_BEAT:18*SR_BEAT, f=Math.max(0,Math.min(1,(u-st)/1.2)), m=T.m;
+    if(u<SR_BLAST){ m.position.set(T.p[0],T.p[1],T.p[2]); m.rotation.set(0,0,0); m.material.opacity=f; }
+    else { const e=u-SR_BLAST; m.position.set(T.p[0]+T.v[0]*e,T.p[1]+T.v[1]*e-4*e*e,T.p[2]+T.v[2]*e); m.rotation.set(T.r[0]*e,T.r[1]*e,T.r[2]*e); m.material.opacity=Math.max(0,1-e/1.6); } } }
+const SR_TITLES=[[7,10.4,'<div style="font:700 14px sans-serif;letter-spacing:4px;opacity:.85">STARRING</div><div style="font:900 clamp(22px,6vw,40px) sans-serif;letter-spacing:2px">REX RAMBLER</div><div style="font:700 14px sans-serif;opacity:.85">space trucker (retired, mostly)</div>'],
   [10.8,13.8,'<div style="font:700 14px sans-serif;letter-spacing:4px;opacity:.85">AND</div><div style="font:900 clamp(22px,6vw,40px) sans-serif;letter-spacing:2px">SNARLF</div><div style="font:700 14px sans-serif;opacity:.85">co-pilot · snack expert</div>'],
-  [14.6,18,'<div style="font:italic 700 clamp(16px,4vw,24px) Georgia,serif;margin:0 12px">Somewhere in space, a very ordinary vehicle<br>is about to have a very unordinary day.</div>'],
+  [14.4,17.5,'<div style="font:italic 700 clamp(16px,4vw,24px) Georgia,serif;margin:0 12px">Somewhere in space, a very ordinary vehicle<br>is about to have a very unordinary day.</div>'],
   [21,24.5,'<div style="font:900 clamp(20px,5.6vw,38px) sans-serif;letter-spacing:4px;color:#ff6a5a">INTRODUCING THE MEGA-DREADNOUGHT</div>'],[26.5,29.5,'<div style="font:900 clamp(18px,5vw,32px) sans-serif;letter-spacing:4px">STILL THE MEGA-DREADNOUGHT</div>'],
   [31.5,33.5,'<div style="font:900 clamp(26px,7vw,48px) sans-serif;letter-spacing:10px">. . .</div>'],[35,38.5,'<div style="font:800 clamp(15px,4vw,24px) sans-serif;letter-spacing:2px">WE APOLOGIZE FOR THE LENGTH OF THIS SHIP.</div>'],
   [40,42.6,'<div style="font:900 clamp(18px,5vw,32px) sans-serif;letter-spacing:4px">ALMOST THERE</div>'],[45,48.6,'<div style="font:900 clamp(20px,5.6vw,38px) sans-serif;letter-spacing:4px">THE END.</div><div style="font:800 16px sans-serif;letter-spacing:3px">(OF THE SHIP.)</div>'],
   [54.2,57.6,'<div style="font:900 clamp(16px,4.4vw,26px) sans-serif;letter-spacing:3px;color:#ffb040">CHAPTER 1</div><div style="font:900 clamp(24px,6.6vw,44px) sans-serif;letter-spacing:2px">A VERY LONG SHIP</div>']];
 function srCineTick(K,dt){ const C=K.cine; C.t+=dt; const T=C.theme; const live=T&&AC&&AC.state==='running'&&T.t0!==null; C.u=live?Math.max(0,AC.currentTime-T.t0):C.t; if(T)srThemeTick(T,C);
-  const B=SRC.cine, u=C.u; srRoamerTick(C.rm,dt,0.7); C.rm.position.set(B[0],B[1],B[2]+30-10*u); C.rm.rotation.z=Math.sin(u*0.7)*0.05;
+  const B=SRC.cine, U=C.u, u=U-SR_OP; srOpTick(C,U); srRoamerTick(C.rm,dt,0.7);
+  if(u<6){ C.rm.visible=U>11; C.rm.position.set(B[0],B[1],B[2]-30+(SR_OP+6-U)*44); C.rm.rotation.z=Math.sin(U*2.1)*0.04; } else { C.rm.visible=true; C.rm.position.set(B[0],B[1],B[2]+30-10*u); C.rm.rotation.z=Math.sin(u*0.7)*0.05; }
+  if(U>=SR_BLAST&&!C.flash){ C.flash=1; C.shake=0.6; }
+  // the power flutters as the big shadow falls over the Roamer
+  const fl=u>=SR_FLUT[0]&&u<SR_FLUT[1]; C.flut=fl?(Math.sin(u*61)+Math.sin(u*23.7)>0.3?1:0.12+Math.random()*0.3):0; C.amb.intensity=fl?0.45*(1-C.flut*0.85):0.45; C.light.intensity=fl?0.9*(1-C.flut*0.9):0.9;
   // the Dreadnought: overtaking from behind, high above the Roamer (and later past the lounge window)
   const dr=C.dr; if(u>=14&&u<49){ dr.visible=true; dr.position.set(B[0],B[1]+34,C.rm.position.z+90-(u-14)*(u<20?28:30)); if(dr.userData.glow)dr.userData.glow.material.opacity=0.8+Math.random()*0.2; }
   else if(u>=49&&u<56){ dr.visible=true; dr.position.set(-34,SRC.G+6,140-(u-49)*120); } else dr.visible=false;
   if(u>=14&&!C.rum){ C.rum=1; snd(()=>{ tone('sawtooth',48,44,4,0.1); noise(90,4,0.08,'lowpass'); }); }
   const S=K.sn; if(u>=49&&u<56){ if(!C.snIn){ C.snIn=1; srSnarlfPlace(K,'window'); S.mode='idle'; } if(u>50.4&&!C.s1){ C.s1=1; S.mode='shock'; odSay({speak:K.speak},S,'RRRAAAWWHH!'); S.bubT=2.2; } if(u>52.8&&!C.s2){ C.s2=1; odSay({speak:K.speak},S,'Rex... that is a LOT of ship.'); S.bubT=3; } }
   let html=''; for(const [a,b,h] of SR_TITLES)if(u>=a&&u<b)html=h; const ct=C.el.querySelector('#srCt'); if(ct.dataset.h!==html){ ct.dataset.h=html; ct.style.opacity=0; setTimeout(()=>{ if(ct.dataset.h===html){ ct.innerHTML=html; ct.style.opacity=html?1:0; } },html?200:0); }
-  const tint=$('tint'); tint.style.background='#000'; tint.style.opacity=u<0.6?1-u/0.6:u>48.4&&u<49?(u-48.4)/0.6:u>=49&&u<49.5?1-(u-49)/0.5:u>56.6?Math.min(1,(u-56.6)/1.2):0;
+  const tint=$('tint'), fe=U-SR_BLAST, white=fe>=0&&fe<0.35; tint.style.background=white?'#fff':'#000';
+  tint.style.opacity=U<0.6?1-U/0.6:white?1-fe/0.35:fl?C.flut*0.88:u>48.4&&u<49?(u-48.4)/0.6:u>=49&&u<49.5?1-(u-49)/0.5:u>56.6?Math.min(1,(u-56.6)/1.2):0;
   if(u>=SR_CINE)srCineEnd(); }
-function srCineCam(K,dt){ const C=K.cine; if(!C)return; const B=SRC.cine, u=C.u, R=C.rm.position, V=(x,y,z)=>new THREE.Vector3(x,y,z); let p, l; camera.fov=60; camera.near=0.4; // a larger near plane: more depth precision for the far-away shots
-  if(u<6){ p=V(B[0]+5,B[1]+1.2,B[2]-22); l=R.clone(); }
+function srCineCam(K,dt){ const C=K.cine; if(!C)return; const B=SRC.cine, u=C.u-SR_OP, R=C.rm.position, V=(x,y,z)=>new THREE.Vector3(x,y,z); let p, l; camera.fov=60; camera.near=0.4; // a larger near plane: more depth precision for the far-away shots
+  if(u<6){ const U=C.u, d=Math.max(30,20/(0.577*Math.max(0.3,camera.aspect))); p=V(B[0]+Math.sin(U*0.13)*1.2,B[1]+0.6,B[2]-12-d+Math.min(U,SR_BLAST)*0.25); l=V(B[0],B[1]+0.4,B[2]-12);
+    if(U>SR_BLAST){ const e=U-SR_BLAST; l=V(B[0],B[1]+0.4-e*0.6,B[2]-12-e*4); } }
   else if(u<14){ const a=0.5+(u-6)*0.55; p=V(R.x+Math.cos(a)*15,R.y+3+Math.sin(u*0.5)*1.5,R.z+Math.sin(a)*15); l=V(R.x,R.y+1.4,R.z); }
   else if(u<20){ p=V(R.x+5,R.y+2.6,R.z+26); l=V(R.x,R.y+6+(u-14)*2.4,R.z-20); }
   else if(u<44){ const d=C.dr.position, k=(u-20)/24, z=d.z+80+k*(SR_DL-120); p=V(d.x+44,d.y-20,z-14); l=V(d.x+18,d.y-4,z+16); }
   else if(u<49){ const d=C.dr.position, k=(u-44)/5; p=V(d.x+20-k*14,d.y+6+k*4,d.z+SR_DL+150-k*40); l=V(d.x,d.y,d.z+SR_DL); }
   else { const k=Math.min(1,(u-49)/7); p=V(30.5-k*1.2,SRC.G+1.7,31.6+k*0.6); l=V(25.2,SRC.G+1.8-k*0.1,34.5); }
+  if(C.shake>0){ C.shake=Math.max(0,C.shake-dt); const s=C.shake*0.9; p.x+=(Math.random()-0.5)*s; p.y+=(Math.random()-0.5)*s; }
+  if(C.flut>0.5){ p.x+=(Math.random()-0.5)*0.25; p.y+=(Math.random()-0.5)*0.25; }
   camera.position.copy(p); camera.lookAt(l); camera.updateProjectionMatrix(); model.visible=false; fpHolder.visible=false; }
 function srCineEnd(quiet){ const K=srK; if(!K||!K.cine)return; const C=K.cine; K.cine=null; K.root.remove(C.g); K.root.remove(C.dr); K.root.remove(C.light); K.root.remove(C.amb); odFree(C.g); odFree(C.dr); C.el.remove(); window.removeEventListener('keydown',C.key,true); $('cross').style.visibility=''; document.body.classList.remove('sjcine'); srThemeStop(C.theme);
-  camera.fov=75; camera.near=0.05; camera.updateProjectionMatrix(); $('tint').style.opacity=0; $('tint').style.background=''; if(K.sn.bub)odBubOff(K.sn.g,K.sn); srSnarlfPlace(K,K.done.c1_snarlf?'bean':'fridge'); if(quiet)return;
+  camera.fov=75; camera.near=0.05; camera.updateProjectionMatrix(); $('tint').style.opacity=0; $('tint').style.background=''; $('tint').style.transition=''; clearTimeout(C.premA); clearTimeout(C.premB); clearTimeout(C.premC); if(K.sn.bub)odBubOff(K.sn.g,K.sn); srSnarlfPlace(K,K.done.c1_snarlf?'bean':'fridge'); if(quiet)return;
   if(C.replay){ const b=C.back; pl.p=b.p; pl.v=[0,0,0]; yaw=b.yaw; pitch=b.pitch; return; }
   K.done.intro=true; srSave(); pl.p=[31.5,SRC.G,36.5]; pl.v=[0,0,0]; yaw=0; pitch=-0.05; dressHero(); setTimeout(()=>{ if(srK===K&&!K.done.c1_wake)srWake(K); },500); }
-// the theme: a bouncy, brassy march in C major (lead, bass, drums); while the Dreadnought passes it drops into a low
-// ominous two-note pulse, and a sad trombone slide each time the ship turns out to be longer still
+// the score: big hits for the SPACEBLOCKS title, a quiet starry pad under the blue words with a riser into the crash,
+// then the theme as rock (distorted power chords, bass, drums, the melody on a distorted lead) until the power flutters
+// (stutter and a tape-stop), then a low ominous two-note pulse while the Dreadnought passes, with a sad trombone slide
+// each time the ship turns out to be longer still, and the bouncy brassy march (in C major) for the ending
 const SR_BEAT=60/132;
 const SR_MEL=[[0,72,1],[1,67,0.5],[1.5,72,0.5],[2,76,1],[3,79,1],[4,77,1.5],[5.5,76,0.5],[6,74,1],[7,67,1],[8,69,1],[9,72,0.5],[9.5,74,0.5],[10,76,1],[11,72,1],[12,74,2],
   [16,72,1],[17,67,0.5],[17.5,72,0.5],[18,76,1],[19,79,1],[20,81,1.5],[21.5,79,0.5],[22,77,1],[23,76,1],[24,74,1],[25,76,0.5],[25.5,77,0.5],[26,76,1],[27,74,1],[28,72,3]];
 const SR_CH=[[60,64,67,48],[65,69,72,53],[57,60,64,45],[55,59,62,43],[60,64,67,48],[65,69,72,53],[55,59,62,43],[60,64,67,48]];
 function srThemeStart(){ try{ audioInit(); if(!AC||!sfxOn)return null; if(AC.state==='suspended')AC.resume(); const T={t0:null,beat:0}; T.out=AC.createGain(); T.out.gain.value=0.0001; T.out.gain.setTargetAtTime(0.8,AC.currentTime,0.3); T.out.connect(AC.destination); return T; }catch(e){ return null; } }
-function srNote(T,type,m,t,d,v,cut){ const o=AC.createOscillator(), g=AC.createGain(), f=AC.createBiquadFilter(); o.type=type; o.frequency.value=sjHz(m); f.type='lowpass'; f.frequency.value=cut||2400;
-  g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+0.02); g.gain.setValueAtTime(v,t+Math.max(0.03,d-0.06)); g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.08); o.connect(f); f.connect(g); g.connect(T.out); o.start(t); o.stop(t+d+0.12); return o; }
+function srNote(T,type,m,t,d,v,cut,dest){ const o=AC.createOscillator(), g=AC.createGain(), f=AC.createBiquadFilter(); o.type=type; o.frequency.value=sjHz(m); f.type='lowpass'; f.frequency.value=cut||2400;
+  g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(v,t+0.02); g.gain.setValueAtTime(v,t+Math.max(0.03,d-0.06)); g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.08); o.connect(f); f.connect(g); g.connect(dest||T.out); o.start(t); o.stop(t+d+0.12); return o; }
+// noise hits for the rock drums and the effects (one shared noise buffer)
+function srNoise(T,t,d,v,type,freq,dest){ if(!T.nb){ const len=AC.sampleRate, bf=AC.createBuffer(1,len,AC.sampleRate), dd=bf.getChannelData(0); for(let i=0;i<len;i++)dd[i]=Math.random()*2-1; T.nb=bf; }
+  const s=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain(); s.buffer=T.nb; f.type=type||'highpass'; f.frequency.value=freq||5000; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(0.0001,t+d); s.connect(f); f.connect(g); g.connect(dest||T.out); s.start(t,Math.random()*0.5); s.stop(t+d+0.05); return {s,f,g}; }
+function srKick(T,t,v){ const k=AC.createOscillator(), kg=AC.createGain(); k.frequency.setValueAtTime(140,t); k.frequency.exponentialRampToValueAtTime(42,t+0.14); kg.gain.setValueAtTime(v,t); kg.gain.exponentialRampToValueAtTime(0.001,t+0.25); k.connect(kg); kg.connect(T.out); k.start(t); k.stop(t+0.27); }
+function srDist(T){ if(T.dist)return T.dist; const ws=AC.createWaveShaper(), n=2048, c=new Float32Array(n), k=60; for(let i=0;i<n;i++){ const x=i*2/n-1; c[i]=(3+k)*x*20*Math.PI/180/(Math.PI+k*Math.abs(x)); } ws.curve=c; ws.oversample='2x';
+  const pre=AC.createGain(); pre.gain.value=2.2; const post=AC.createGain(); post.gain.value=0.22; const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3600; pre.connect(ws); ws.connect(lp); lp.connect(post); post.connect(T.out); T.dist=pre; return pre; }
+function srHit(T,t,ms,v){ for(const m of ms){ srNote(T,'sawtooth',m,t,2.2,v,2200); srNote(T,'square',m+12,t,1.2,v*0.4,3000); } srKick(T,t,0.5); srNoise(T,t,1.6,0.12,'highpass',4000); }
+// the opening's music, beat by beat (b counts from the start of the titles)
+function srOpBeat(T,b,t){ const B=SR_BEAT;
+  if(b===2)srHit(T,t,[48,55,60,64,67],0.03); if(b===6){ const w=srNoise(T,t-B*0.6,B*0.7,0.12,'bandpass',3000); w.f.frequency.setValueAtTime(5000,t-B*0.6); w.f.frequency.exponentialRampToValueAtTime(300,t); srHit(T,t,[53,60,65,69],0.028); }
+  if(b===10){ const w=srNoise(T,t-B*0.6,B*0.7,0.1,'bandpass',3000); w.f.frequency.setValueAtTime(5000,t-B*0.6); w.f.frequency.exponentialRampToValueAtTime(300,t); srHit(T,t,[55,62,67,71],0.026); }
+  if(b===13)for(const m of [48,55,60,64,72])srNote(T,'sawtooth',m,t,B*3.5,0.022,1600);
+  if(b>=17&&b<32){ if((b-17)%8===0)for(const m of ((b-17)%16?[41,53,57,60]:[45,57,60,64]))srNote(T,'triangle',m,t,B*8,0.05,1200);
+    const arp=[76,72,69,72,79,76,72,76]; srNote(T,'sine',arp[b%8]+12,t,B*0.9,0.035,5000); if(b%2)srNote(T,'sine',arp[(b+3)%8]+12,t+B*0.5,B*0.6,0.02,5000); }
+  if(b===26){ const d=B*6, w=srNoise(T,t,d,0.0001,'bandpass',400); w.g.gain.cancelScheduledValues(t); w.g.gain.setValueAtTime(0.01,t); w.g.gain.exponentialRampToValueAtTime(0.22,t+d); w.f.frequency.setValueAtTime(300,t); w.f.frequency.exponentialRampToValueAtTime(7000,t+d);
+    const o=srNote(T,'sawtooth',36,t,d,0.03,1800); o.frequency.exponentialRampToValueAtTime(sjHz(60),t+d); }
+  if(b===30){ srNote(T,'sawtooth',40,t,B*0.25,0.06,900); srNote(T,'sawtooth',40,t+B*0.5,B*0.25,0.06,900); srKick(T,t,0.3); srKick(T,t+B*0.5,0.3); }
+  if(b===31)for(let i=0;i<4;i++){ srKick(T,t+i*B/4,0.25+i*0.05); srNoise(T,t+i*B/4,0.1,0.14,'bandpass',1800); } }
+// the theme as rock: rb counts beats from the crash
+function srRockBeat(T,rb,t){ const B=SR_BEAT, D=srDist(T), lb=rb%32, ch=SR_CH[Math.floor(lb/4)], r=ch[3];
+  for(let h=0;h<2;h++){ const tt=t+h*B/2, acc=h===0; for(const m of [r,r+7,r+12])srNote(T,'sawtooth',m,tt,B*(acc?0.46:0.4),acc?0.09:0.06,acc?3000:1700,D); srNote(T,'sawtooth',r-12,tt,B*0.45,0.13,420); }
+  srKick(T,t,0.55); if(rb%4===3)srKick(T,t+B/2,0.4); if(rb%2===1){ srNoise(T,t,0.18,0.32,'bandpass',1900); srNote(T,'triangle',55,t,0.08,0.12,900); }
+  srNoise(T,t,0.04,0.05,'highpass',7500); srNoise(T,t+B/2,0.04,0.035,'highpass',7500);
+  if(rb%16===0){ srNoise(T,t,1.8,rb?0.14:0.3,'highpass',5000); if(!rb){ srKick(T,t,0.9); srNoise(T,t,0.9,0.4,'lowpass',500); } }
+  for(const [st,m,d] of SR_MEL){ if(st<lb||st>=lb+1)continue; const tt=t+(st-lb)*B; srNote(T,'sawtooth',m,tt,d*B*0.92,0.11,2800,D); srNote(T,'square',m-12,tt,d*B*0.9,0.03,1600,D); } }
+// the power flutter: the chord stutters, then a tape-stop and a dying hum
+function srFlutBeat(T,fb,t){ const B=SR_BEAT, D=srDist(T), r=48;
+  if(fb===0){ for(const [a,d] of [[0,0.09],[0.16,0.05],[0.27,0.12],[0.5,0.04],[0.62,0.07],[0.8,0.05]])for(const m of [r,r+7,r+12])srNote(T,'sawtooth',m,t+a*B*2,d,0.08,2400,D); }
+  if(fb===1){ for(const m of [r,r+7,r+12]){ const o=srNote(T,'sawtooth',m,t,B*1.8,0.08,2400,D); o.frequency.setValueAtTime(sjHz(m),t); o.frequency.exponentialRampToValueAtTime(sjHz(m)/6,t+B*1.8); }
+    const o=srNote(T,'square',31,t,B*1.6,0.05,500); o.frequency.exponentialRampToValueAtTime(18,t+B*1.6); srNoise(T,t,0.25,0.12,'bandpass',2500); } }
 function srThemeTick(T,C){ try{ if(AC.state!=='running'){ if(!T.asked){ T.asked=true; AC.resume().catch(()=>{}); } return; } const now=AC.currentTime; if(T.t0===null){ T.t0=now+0.05-C.t; T.beat=Math.max(0,Math.ceil(C.t/SR_BEAT)); }
-  while(T.t0+T.beat*SR_BEAT<now+0.5){ const b=T.beat, t=T.t0+b*SR_BEAT, u=b*SR_BEAT; T.beat++; if(u>SR_CINE)return; const dread=u>=19&&u<48.5, lb=b%32;
+  while(T.t0+T.beat*SR_BEAT<now+0.5){ const B0=T.beat, t=T.t0+B0*SR_BEAT; T.beat++; if(B0<32){ srOpBeat(T,B0,t); continue; }
+    const b=B0-20, u=b*SR_BEAT; if(u>SR_CINE)return; const dread=u>=19&&u<48.5, lb=b%32;
+    if(u<SR_FLUT[0]){ srRockBeat(T,B0-32,t); continue; } if(u<SR_FLUT[1]-0.01){ srFlutBeat(T,Math.round((u-SR_FLUT[0])/SR_BEAT),t); continue; }
     if(!dread){ const ch=SR_CH[Math.floor(lb/4)]; if(lb%2===0){ srNote(T,'triangle',ch[3]+(lb%4===2?7:0),t,SR_BEAT*0.9,0.14,900); } if(lb%4===0)for(const m of ch.slice(0,3))srNote(T,'sawtooth',m,t,SR_BEAT*3.6,0.018,1400);
       const k=AC.createOscillator(), kg=AC.createGain(); k.frequency.setValueAtTime(130,t); k.frequency.exponentialRampToValueAtTime(45,t+0.15); kg.gain.setValueAtTime(lb%2?0.0001:0.3,t); kg.gain.exponentialRampToValueAtTime(0.001,t+0.2); k.connect(kg); kg.connect(T.out); k.start(t); k.stop(t+0.22);
       if(lb%2===1){ const s=AC.createBufferSource(), len=AC.sampleRate*0.12, bf=AC.createBuffer(1,len,AC.sampleRate), d=bf.getChannelData(0); for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len); s.buffer=bf; const sg=AC.createGain(); sg.gain.value=0.12; s.connect(sg); sg.connect(T.out); s.start(t); }
@@ -21870,17 +21953,21 @@ function srDemoSetup(sc,P){ if(drive)exitVehicle(true,true); for(const v of free
   srDemoClear(); const K=srK, S=srFilm={t:0,ev:{},grp:grp(K.root,0,0,0),speak:K.speak}, B=SRC.cine; S.rm=srRoamerModel(S.grp); S.dr=srDread(S.grp); S.dr.visible=false;
   S.light=new THREE.DirectionalLight(0xffffff,0.9); S.light.position.set(B[0]+120,B[1]+140,B[2]+60); S.grp.add(S.light); S.grp.add(new THREE.AmbientLight(0x8090b0,0.45));
   S.rex=odPerson(S.grp,SRC.seat[0],SRC.G,SRC.seat[1],0,cleanLook(SR_REX)); S.rex.nm='Rex'; odSit(S.rex); K.speak.push(S.rex);
-  S.rocks=[]; const r=mulberry32(21); for(let i=0;i<34;i++){ const rr=1+r()*3.4, geo=new THREE.DodecahedronGeometry(rr,0), m=new THREE.Mesh(geo,sjM([0x7a6a5a,0x5a524a,0x8a7a62][i%3])); m.position.set(B[0]+(r()-0.5)*44,B[1]+(r()-0.5)*22,B[2]-120-r()*520); S.grp.add(m); S.rocks.push(m); }
+  S.rocks=[]; const r=mulberry32(21); for(let i=0;i<34;i++){ const rr=1+r()*3.4, geo=new THREE.DodecahedronGeometry(rr,0), m=new THREE.Mesh(geo,sjM([0x7a6a5a,0x5a524a,0x8a7a62][i%3])); m.position.set(B[0]+(r()-0.5)*44,B[1]+(r()-0.5)*22,B[2]-120-r()*520);
+    { // keep every rock clear of the Roamer's route (srDemoPilot's weave), with room for the engines and the bank of its turns
+      const p=m.position, u=Math.max(0,Math.min(10,(B[2]-350-p.z)/30)), cx=B[0]+Math.sin(u*0.9)*7, cy=B[1]+1.5+Math.sin(u*0.6)*3; let dx=p.x-cx, dy=p.y-cy; const d=Math.hypot(dx,dy), need=rr*1.2+6.6;
+      if(d<need){ if(d<0.01){ dx=i%2?1:-1; dy=0.4; } const k=need/Math.hypot(dx,dy); p.x=cx+dx*k; p.y=cy+dy*k; } }
+    S.grp.add(m); S.rocks.push(m); }
   S.items=[]; for(let i=0;i<8;i++){ const m=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,1.3,10),new THREE.MeshBasicMaterial({color:0x5aff8a})); m.material.userData.own=true; S.grp.add(m); S.items.push(m); }
   S.pl=srPlanet(S.grp,170); S.pl.visible=false; K.comScr.material.map=sjTxt(['COMMS','NO NEW MESSAGES'],'#1a0a0a','#ffb080',384,128); K.comScr.material.needsUpdate=true;
   srSnarlfPlace(K,'copilot'); K.cruise=8; for(const c of clouds)c.visible=false;
   pl.p=[31.5,SRC.G,90]; yaw=0; pitch=0; Object.assign(P,{hs:0}); demo.puppet=true; setFly(false,false); demo.cam=null; model.visible=false; }
-function srDemoClear(){ const S=srFilm; if(!S)return; srFilm=null; if(srK){ for(const p of S.speak.slice())if(p.bub&&p.g)odBubOff(p.g,p); if(S.rex){ const i=srK.speak.indexOf(S.rex); if(i>=0)srK.speak.splice(i,1); } srK.root.remove(S.grp); } odFree(S.grp); if(S.theme)srThemeStop(S.theme); if(S.dm)srThemeStop(S.dm); wfNarr(''); rkTitle('',false); $('dmFade').style.opacity=0; model.visible=true; camera.near=0.05; camera.updateProjectionMatrix(); }
+function srDemoClear(){ const S=srFilm; if(!S)return; srFilm=null; if(srK){ for(const p of S.speak.slice())if(p.bub&&p.g)odBubOff(p.g,p); if(S.rex){ const i=srK.speak.indexOf(S.rex); if(i>=0)srK.speak.splice(i,1); } srK.root.remove(S.grp); } odFree(S.grp); if(S.blk)blockMat.color.copy(S.blk); if(S.theme)srThemeStop(S.theme); if(S.dm)srThemeStop(S.dm); wfNarr(''); rkTitle('',false); $('dmFade').style.opacity=0; model.visible=true; camera.near=0.05; camera.updateProjectionMatrix(); }
 function srDemoEnd(){ srDemoClear(); clearSrLife(); demo.srWorld=false; }
 // the movie's 60-second script time for the real time st: a longer movie stretches everything a little, but gives most of the
-// extra seconds to the Mega-Dreadnought's pass (script 18-34), so it really does take a long time going by.
-function srDemoTime(st,secs){ if(secs<=60)return st*60/secs; const E=secs-60, a=E*0.7, f=(44+E-a)/44, r1=18*f, r2=r1+16+a;
-  return st<r1?st/f:st<r2?18+(st-r1)*16/(16+a):34+(st-r2)/f; }
+// extra seconds to the Mega-Dreadnought's pass (script 26-34), so it really does take a long time going by.
+function srDemoTime(st,secs){ if(secs<=60)return st*60/secs; const E=secs-60, a=E*0.7, f=(52+E-a)/52, r1=26*f, r2=r1+8+a;
+  return st<r1?st/f:st<r2?26+(st-r1)*8/(8+a):34+(st-r2)/f; }
 // a camera in front of a person (or Snarlf, Dot-9, a hologram): d away, turned a radians off straight-on, eye at height h, looking at height lh
 function srFaceCam(P,d,a,h,lh){ const g=P.g||P, p=g.position, r=g.rotation.y+(a||0); return [new THREE.Vector3(p.x-Math.sin(r)*d,p.y+h,p.z-Math.cos(r)*d),new THREE.Vector3(p.x,p.y+lh,p.z)]; }
 function srDemoPilot(dt,P){ const S=srFilm, K=srK; if(!S||!K)return {ix:0,iz:0}; const t=S.t=srDemoTime(demo.st,demo.sc.secs), B=SRC.cine, at=(n,tt,fn)=>{ if(t>=tt&&!S.ev[n]){ S.ev[n]=1; fn(); } }, say=(who,txt,s)=>{ odSay(S,who,txt,1.1); who.bubT=s||3.2; };
@@ -21895,30 +21982,35 @@ function srDemoPilot(dt,P){ const S=srFilm, K=srK; if(!S||!K)return {ix:0,iz:0};
   S.pl.visible=t>=48; if(S.pl.visible){ S.pl.position.set(B[0]+30,B[1]-90,B[2]-1150+(t-48)*20); S.pl.userData.p.rotation.y+=dt*0.05; }
   at('n1',0.6,()=>wfNarr('Somewhere in space, a very ordinary flying RV called the Star Roamer...')); at('n1x',5.6,()=>wfNarr(''));
   at('n2',6.4,()=>wfNarr('...driven by Rex Rambler, space trucker, and his furry co-pilot, Snarlf.')); at('n2x',11.4,()=>wfNarr(''));
-  at('c1',12,()=>{ srSnarlfPlace(K,'copilot'); say(K.rover,'Attention: fuel is low.',2.4); }); at('c2',14.2,()=>say(K.rover,'Additional attention: the snack compartment is ALSO low.',2.6)); at('c3',16.4,()=>{ Sn.mode='shock'; say(Sn,'NOT THE SNAAACKS!',1.8); });
-  at('n3',18.4,()=>{ Sn.mode='sit'; wfNarr('Then something came up behind them.'); }); at('n3x',22,()=>wfNarr('')); at('n4',24,()=>{ wfNarr('And kept coming.'); if(S.dm&&AC)srDreadSlide(S.dm,AC.currentTime+0.05); }); at('n4x',27,()=>wfNarr('')); at('n5',29,()=>{ wfNarr('...and kept coming.'); if(S.dm&&AC)srDreadSlide(S.dm,AC.currentTime+0.05); }); at('n5x',33,()=>wfNarr(''));
+  at('c1',12,()=>{ srSnarlfPlace(K,'copilot'); say(K.rover,'Attention: fuel is low.',2.4); }); at('c2',14.2,()=>say(K.rover,'Additional attention: the snack compartment is ALSO low.',2.6)); at('c3',16.3,()=>say(Sn,'Snarlf is calm. Snarlf is VERY calm.',1.6));
+  at('n3',18.4,()=>{ Sn.mode='sit'; wfNarr('Then something came up behind them.'); }); at('n3x',21,()=>wfNarr(''));
+  at('r1',21.2,()=>{ S.cr=1; say(S.rex,'Ugh, a Mega-Dreadnought... Snarlf, guard your snacks...',2.6); }); at('r2',23.9,()=>{ Sn.mode='shock'; say(Sn,'NOT THE SNAAACKS!',2); }); at('r3',26,()=>{ Sn.mode='sit'; S.cr=0; });
+  at('n4',27.6,()=>{ wfNarr('And kept coming.'); if(S.dm&&AC)srDreadSlide(S.dm,AC.currentTime+0.05); }); at('n4x',30,()=>wfNarr('')); at('n5',30.8,()=>{ wfNarr('...and kept coming.'); if(S.dm&&AC)srDreadSlide(S.dm,AC.currentTime+0.05); }); at('n5x',33,()=>wfNarr(''));
   at('s1',34,()=>{ srSnarlfPlace(K,'window'); Sn.mode='shock'; say(Sn,'Rex... that is a LOT of ship.',3.6); });
   at('n6',38.4,()=>{ srSnarlfPlace(K,'copilot'); wfNarr('An asteroid field? No problem. Mostly.'); }); at('n6x',43,()=>wfNarr(''));
   at('m1',48,()=>{ K.comScr.material.map=srCallTex('cham'); K.comScr.material.needsUpdate=true; K.comScr.scale.set(1.4,1.4,1); });
   at('m2',48.4,()=>{ const ch={g:K.comScr.parent}; K.speak.push(ch); say(ch,'Princess Vespera is in danger! The reward: one million credits!',3.4); S.ch=ch; });
   at('m3',52,()=>say(S.rex,'A million? Snarlf, we\'re going to Verdania Prime!',3)); at('m4',54.6,()=>{ Sn.mode='dance'; say(Sn,'Do they have snacks there?',2.4); });
   at('ti',56.2,()=>rkTitle('<div style="color:#ffb040">STAR ROAMER</div><div style="font-size:.4em;letter-spacing:.2em">CHAPTER 1 · A VERY LONG SHIP</div>',true));
+  if(S.cr&&t<26){ if(!S.blk)S.blk=blockMat.color.clone(); const c=0.55+Math.sin(t*6)*0.1; blockMat.color.setRGB(S.blk.r*0.95,S.blk.g*c,S.blk.b*c); } else if(S.blk){ blockMat.color.copy(S.blk); S.blk=null; } // a red alert glow in the cockpit while the ship looms over them
   srSnarlfTick(K,0);
   animRig(S.rex.R,dt,0); return {ix:0,iz:0}; }
 function srDemoCam(dt){ const S=srFilm, K=srK; if(!S||!K)return; const t=S.t, B=SRC.cine, R=S.rm.position, V=(x,y,z)=>new THREE.Vector3(x,y,z), G=SRC.G, port=camera.aspect<1; let p, l; camera.fov=62; camera.near=0.3;
   if(t<6){ p=V(B[0]+5,B[1]+1.2,B[2]-(port?30:22)); l=R.clone(); }
   else if(t<12){ const a=0.5+(t-6)*0.6, d=port?19:15; p=V(R.x+Math.cos(a)*d,R.y+3,R.z+Math.sin(a)*d); l=V(R.x,R.y+1.4,R.z); }
   // the cockpit from the dashboard, so we see their faces: Rex while ROVER talks, then Snarlf
-  else if(t<18){ if(t<15.2){ p=V(port?30.5:31,G+2.05,14.5); l=V(port?29.5:30.2,G+1.3,16.7); } else { p=V(port?33.6:33.2,G+2.3,14.5); l=V(port?34.5:34,G+1.75,16.8); } }
-  else if(t<22){ p=V(R.x+3,R.y+1.6,R.z+(port?19:15)); l=V(R.x,R.y+6+(t-18)*3,R.z-20); }
-  else if(t<34){ const d=S.dr.position, k=(t-22)/12, z=d.z+80+k*(SR_DL-120); p=port?V(d.x+56,d.y-24,z-20):V(d.x+44,d.y-20,z-14); l=V(d.x+18,d.y-4,z+16); }
+  else if(t<18){ if(t<15.2){ p=V(port?30.5:31,G+2.05,14.5); l=V(port?29.5:30.2,G+1.3,16.7); } else { p=V(port?33.5:33,G+2.55,14.0); l=V(port?34.5:34.2,G+1.55,16.5); } }
+  else if(t<21.2){ p=V(R.x+3,R.y+1.6,R.z+(port?19:15)); l=V(R.x,R.y+6+(t-18)*3,R.z-20); }
+  else if(t<23.9){ p=V(port?30.5:31,G+2.05,14.5); l=V(port?29.5:30.2,G+1.3,16.7); }
+  else if(t<26){ p=V(port?33.5:33,G+2.55,14.0); l=V(port?34.5:34.2,G+1.55,16.5); }
+  else if(t<34){ const d=S.dr.position, k=(t-26)/8, z=d.z+80+k*(SR_DL-120); p=port?V(d.x+56,d.y-24,z-20):V(d.x+44,d.y-20,z-14); l=V(d.x+18,d.y-4,z+16); }
   // Snarlf at the lounge window: his shocked face first, then over his shoulder at the ship going by
   else if(t<36.2){ p=V(24.3,G+2.15,port?32.2:31.6); l=V(25.3,G+1.95,34.5); }
   else if(t<38){ const k=(t-36.2)/1.8; p=V(27.6-k*0.6,G+2.4,35.4); l=V(20,G+2.6,33.6); }
   else if(t<48){ p=V(R.x+(R.x-B[0])*0.1,R.y+(port?5:3.6),R.z+(port?19:12)); l=V(R.x,R.y+1,R.z-22); }
   else if(t<52){ const k=(t-48)/4; p=V(27.4+k*0.6,G+2.2,20.6); l=V(23.6,G+1.7,19); }
   else if(t<54.6){ p=V(port?30.5:31,G+2.05,14.5); l=V(port?29.5:30.2,G+1.3,16.7); }
-  else if(t<56){ p=V(port?33.6:33.2,G+2.3,14.5); l=V(port?34.5:34,G+1.75,16.8); }
+  else if(t<56){ p=V(port?33.5:33,G+2.55,14.0); l=V(port?34.5:34.2,G+1.55,16.5); }
   else { p=V(R.x+4,R.y+3,R.z+(port?22:16)); l=V(S.pl.position.x,S.pl.position.y+60,S.pl.position.z); }
   camera.position.copy(p); camera.lookAt(l); camera.updateProjectionMatrix(); model.visible=false; fpHolder.visible=false; }
 // Act 'sr2': Chapter 2 as a 60-second movie (vpDemoSetup / vpDemoPilot / vpDemoCam), in the Verdania Prime world with its
