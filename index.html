@@ -21269,6 +21269,7 @@ function srFlyTick(K,dt){ const F=K.fly; if(!F)return; F.t+=dt; F.tt+=dt; if(F.c
   for(const o of F.obs.slice()){ o.z+=(F.spd+(o.vz||0))*dt; o.x+=o.vx*dt; o.y+=(o.vy||0)*dt; if(o.kind==='fighter'){ if(Math.abs(o.x)>20)o.vx=-Math.sign(o.x)*Math.abs(o.vx); if(o.fire&&o.z>o.fire){ o.fire=0; const b=srFlySpawn(F,'bolt'); b.x=o.x; b.y=o.y; b.z=o.z+2.5; const T=Math.max(0.3,-b.z/(F.spd+b.vz)); b.vx=(sx-o.x)/T; b.vy=(sy-o.y)/T; snd(()=>tone('sawtooth',900,300,0.18,0.03)); } } o.m.position.set(o.x,o.y,o.z); o.m.rotation.x+=o.spin[0]*dt; o.m.rotation.y+=o.spin[1]*dt+(o.kind==='snack'||o.kind==='fuel'?dt*3:0);
     if(o.kind==='ring'){ const next=o===F.obs.find(q=>q.kind==='ring'); o.mat.color.setHex(next?0xffd040:0x6ae8ff); }
     const near=Math.abs(o.z)<4.4+o.r*0.6, d=Math.hypot(o.x-sx,(o.y-sy)*1.15);
+    if((o.kind==='rock'||o.kind==='junk')&&!o.wh&&!o.hit&&o.z>-2&&d<o.r+7){ o.wh=1; if(!(F.whT>F.tt-0.12)){ F.whT=F.tt; srWhoosh((o.x-sx)/8,Math.max(0.35,1-(d-o.r)/7)); } }
     if(o.kind==='ring'&&o.z>0&&!o.done){ o.done=true; if(Math.hypot(o.x-sx,o.y-sy)<3.3){ F.rings++; sfx('coin'); burst(0,0,0,new THREE.Color(1,0.85,0.3),1); srFlyRing(K,o); } else { F.missed=(F.missed||0)+1; toast('Missed that one! Here comes another.'); } F.spawnRing=true; }
     else if(near&&!o.hit&&(o.kind==='rock'||o.kind==='junk'||o.kind==='fighter'||o.kind==='bolt')&&d<o.r+1.3&&F.inv<=0){ o.hit=true; F.hp--; F.inv=1.2; F.shake=0.5; sfx('hit'); snd(()=>noise(300,0.4,0.15,'lowpass')); if(F.hp<=0){ srFlyCrash(K); return; } }
     else if(near&&!o.hit&&(o.kind==='fuel'||o.kind==='snack')&&d<o.r+1.8){ o.hit=true; F.items++; sfx('coin'); o.z=99; }
@@ -21434,6 +21435,16 @@ function srKick(T,t,v){ const k=AC.createOscillator(), kg=AC.createGain(); k.fre
 function srDist(T){ if(T.dist)return T.dist; const ws=AC.createWaveShaper(), n=2048, c=new Float32Array(n), k=60; for(let i=0;i<n;i++){ const x=i*2/n-1; c[i]=(3+k)*x*20*Math.PI/180/(Math.PI+k*Math.abs(x)); } ws.curve=c; ws.oversample='2x';
   const pre=AC.createGain(); pre.gain.value=2.2; const post=AC.createGain(); post.gain.value=0.22; const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=3600; pre.connect(ws); ws.connect(lp); lp.connect(post); post.connect(T.out); T.dist=pre; return pre; }
 function srHit(T,t,ms,v){ for(const m of ms){ srNote(T,'sawtooth',m,t,2.2,v,2200); srNote(T,'square',m+12,t,1.2,v*0.4,3000); } srKick(T,t,0.5); srNoise(T,t,1.6,0.12,'highpass',4000); }
+// the bouncy march, one beat (lb counts 0-31 through the tune)
+function srMarchBeat(T,lb,t){ const ch=SR_CH[Math.floor(lb/4)]; if(lb%2===0){ srNote(T,'triangle',ch[3]+(lb%4===2?7:0),t,SR_BEAT*0.9,0.14,900); } if(lb%4===0)for(const m of ch.slice(0,3))srNote(T,'sawtooth',m,t,SR_BEAT*3.6,0.018,1400);
+  const k=AC.createOscillator(), kg=AC.createGain(); k.frequency.setValueAtTime(130,t); k.frequency.exponentialRampToValueAtTime(45,t+0.15); kg.gain.setValueAtTime(lb%2?0.0001:0.3,t); kg.gain.exponentialRampToValueAtTime(0.001,t+0.2); k.connect(kg); kg.connect(T.out); k.start(t); k.stop(t+0.22);
+  if(lb%2===1){ const s=AC.createBufferSource(), len=AC.sampleRate*0.12, bf=AC.createBuffer(1,len,AC.sampleRate), d=bf.getChannelData(0); for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len); s.buffer=bf; const sg=AC.createGain(); sg.gain.value=0.12; s.connect(sg); sg.connect(T.out); s.start(t); }
+  for(const [st,m,d] of SR_MEL){ if(st<lb||st>=lb+1)continue; const tt=t+(st-lb)*SR_BEAT; srNote(T,'square',m,tt,d*SR_BEAT*0.92,0.05,2600); srNote(T,'triangle',m+12,tt,d*SR_BEAT*0.8,0.025,3000); } }
+// a rock whooshing past (pan -1 left .. 1 right, v loudness): a noise sweep and a low rumble
+function srWhoosh(pan,v){ snd(()=>{ const t=AC.currentTime, s=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain(), P=AC.createStereoPanner?AC.createStereoPanner():null; s.buffer=noiseBuf; f.type='bandpass'; f.Q.value=1.4;
+  f.frequency.setValueAtTime(2600,t); f.frequency.exponentialRampToValueAtTime(260,t+0.55); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.32*v,t+0.12); g.gain.exponentialRampToValueAtTime(0.0001,t+0.6);
+  s.connect(f); f.connect(g); if(P){ P.pan.setValueAtTime(Math.max(-1,Math.min(1,pan)),t); P.pan.linearRampToValueAtTime(Math.max(-1,Math.min(1,-pan*0.4)),t+0.55); g.connect(P); P.connect(AC.destination); } else g.connect(AC.destination); s.start(t,Math.random()*0.3); s.stop(t+0.65);
+  tone('sine',70,38,0.4,0.1*v); }); }
 // the opening's music, beat by beat (b counts from the start of the titles)
 function srOpBeat(T,b,t){ const B=SR_BEAT;
   if(b===2)srHit(T,t,[48,55,60,64,67],0.03); if(b===6){ const w=srNoise(T,t-B*0.6,B*0.7,0.12,'bandpass',3000); w.f.frequency.setValueAtTime(5000,t-B*0.6); w.f.frequency.exponentialRampToValueAtTime(300,t); srHit(T,t,[53,60,65,69],0.028); }
@@ -21461,10 +21472,7 @@ function srThemeTick(T,C){ try{ if(AC.state!=='running'){ if(!T.asked){ T.asked=
   while(T.t0+T.beat*SR_BEAT<now+0.5){ const B0=T.beat, t=T.t0+B0*SR_BEAT; T.beat++; if(B0<32){ srOpBeat(T,B0,t); continue; }
     const b=B0-20, u=b*SR_BEAT; if(u>SR_CINE)return; const dread=u>=19&&u<48.5, lb=b%32;
     if(u<SR_FLUT[0]){ srRockBeat(T,B0-32,t); continue; } if(u<SR_FLUT[1]-0.01){ srFlutBeat(T,Math.round((u-SR_FLUT[0])/SR_BEAT),t); continue; }
-    if(!dread){ const ch=SR_CH[Math.floor(lb/4)]; if(lb%2===0){ srNote(T,'triangle',ch[3]+(lb%4===2?7:0),t,SR_BEAT*0.9,0.14,900); } if(lb%4===0)for(const m of ch.slice(0,3))srNote(T,'sawtooth',m,t,SR_BEAT*3.6,0.018,1400);
-      const k=AC.createOscillator(), kg=AC.createGain(); k.frequency.setValueAtTime(130,t); k.frequency.exponentialRampToValueAtTime(45,t+0.15); kg.gain.setValueAtTime(lb%2?0.0001:0.3,t); kg.gain.exponentialRampToValueAtTime(0.001,t+0.2); k.connect(kg); kg.connect(T.out); k.start(t); k.stop(t+0.22);
-      if(lb%2===1){ const s=AC.createBufferSource(), len=AC.sampleRate*0.12, bf=AC.createBuffer(1,len,AC.sampleRate), d=bf.getChannelData(0); for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len); s.buffer=bf; const sg=AC.createGain(); sg.gain.value=0.12; s.connect(sg); sg.connect(T.out); s.start(t); }
-      for(const [st,m,d] of SR_MEL){ if(st<lb||st>=lb+1)continue; const tt=t+(st-lb)*SR_BEAT; srNote(T,'square',m,tt,d*SR_BEAT*0.92,0.05,2600); srNote(T,'triangle',m+12,tt,d*SR_BEAT*0.8,0.025,3000); } }
+    if(!dread)srMarchBeat(T,lb,t);
     else { srDreadBeat(T,b,t,Math.min(1,(u-19)/29.5)); if(b%16===12&&u>25&&u<44)srDreadSlide(T,t); } } }catch(e){} }
 function srDreadBeat(T,b,t,k){ const B=SR_BEAT, cut=450+900*k;
   if(b%4===0)srNote(T,'sawtooth',36,t,B*1.6,0.11+0.08*k,cut); if(b%4===2)srNote(T,'sawtooth',37,t,B*1.6,0.11+0.08*k,cut);
@@ -21962,7 +21970,13 @@ function srDemoSetup(sc,P){ if(drive)exitVehicle(true,true); for(const v of free
   S.pl=srPlanet(S.grp,170); S.pl.visible=false; K.comScr.material.map=sjTxt(['COMMS','NO NEW MESSAGES'],'#1a0a0a','#ffb080',384,128); K.comScr.material.needsUpdate=true;
   srSnarlfPlace(K,'copilot'); K.cruise=8; for(const c of clouds)c.visible=false;
   pl.p=[31.5,SRC.G,90]; yaw=0; pitch=0; Object.assign(P,{hs:0}); demo.puppet=true; setFly(false,false); demo.cam=null; model.visible=false; }
-function srDemoClear(){ const S=srFilm; if(!S)return; srFilm=null; if(srK){ for(const p of S.speak.slice())if(p.bub&&p.g)odBubOff(p.g,p); if(S.rex){ const i=srK.speak.indexOf(S.rex); if(i>=0)srK.speak.splice(i,1); } srK.root.remove(S.grp); } odFree(S.grp); if(S.blk)blockMat.color.copy(S.blk); if(S.theme)srThemeStop(S.theme); if(S.dm)srThemeStop(S.dm); wfNarr(''); rkTitle('',false); $('dmFade').style.opacity=0; model.visible=true; camera.near=0.05; camera.updateProjectionMatrix(); }
+// the movie's score: the march while they cruise, quiet while the Dreadnought's own score plays (script 18-34), the theme as
+// rock through the asteroid field, then the march again for the message and the title, ending on a big chord
+function srDemoMusic(S,t){ const T=S.theme; try{ if(AC.state!=='running'){ AC.resume().catch(()=>{}); return; } const now=AC.currentTime; if(T.next===null||T.next<now-0.3)T.next=now+0.05;
+  while(T.next<now+0.4){ const b=T.b, tt=T.next; T.b++; T.next+=SR_BEAT;
+    if(t<17.5)srMarchBeat(T,b%32,tt); else if(t>=34.4&&t<47.8){ if(T.rb===undefined)T.rb=0; srRockBeat(T,T.rb++,tt); } else if(t>=47.8&&t<59.2){ if(T.mb===undefined)T.mb=0; srMarchBeat(T,T.mb++%32,tt); } }
+  if(t>=59.2&&!S.thEnd){ S.thEnd=1; srDreadEnd(T); S.theme=null; S.thStop=1; } }catch(e){} }
+function srDemoClear(){ const S=srFilm; if(!S)return; srFilm=null; if(srK){ for(const p of S.speak.slice())if(p.bub&&p.g)odBubOff(p.g,p); if(S.rex){ const i=srK.speak.indexOf(S.rex); if(i>=0)srK.speak.splice(i,1); } srK.root.remove(S.grp); } odFree(S.grp); if(S.blk)blockMat.color.copy(S.blk); if(S.inc){ S.inc.parent.remove(S.inc); odFree(S.inc); } if(S.theme)srThemeStop(S.theme); if(S.dm)srThemeStop(S.dm); wfNarr(''); rkTitle('',false); $('dmFade').style.opacity=0; model.visible=true; camera.near=0.05; camera.updateProjectionMatrix(); }
 function srDemoEnd(){ srDemoClear(); clearSrLife(); demo.srWorld=false; }
 // the movie's 60-second script time for the real time st: a longer movie stretches everything a little, but gives most of the
 // extra seconds to the Mega-Dreadnought's pass (script 26-34), so it really does take a long time going by.
@@ -21971,13 +21985,14 @@ function srDemoTime(st,secs){ if(secs<=60)return st*60/secs; const E=secs-60, a=
 // a camera in front of a person (or Snarlf, Dot-9, a hologram): d away, turned a radians off straight-on, eye at height h, looking at height lh
 function srFaceCam(P,d,a,h,lh){ const g=P.g||P, p=g.position, r=g.rotation.y+(a||0); return [new THREE.Vector3(p.x-Math.sin(r)*d,p.y+h,p.z-Math.cos(r)*d),new THREE.Vector3(p.x,p.y+lh,p.z)]; }
 function srDemoPilot(dt,P){ const S=srFilm, K=srK; if(!S||!K)return {ix:0,iz:0}; const t=S.t=srDemoTime(demo.st,demo.sc.secs), B=SRC.cine, at=(n,tt,fn)=>{ if(t>=tt&&!S.ev[n]){ S.ev[n]=1; fn(); } }, say=(who,txt,s)=>{ odSay(S,who,txt,1.1); who.bubT=s||3.2; };
-  if(!S.theme&&!odUserSong()&&t<1)S.theme=srThemeStart(); if(S.theme)srThemeTick(S.theme,{t:Math.min(t,18),u:t}); if(S.theme&&t>17.5&&!S.thStop){ S.thStop=1; srThemeStop(S.theme); S.theme=null; }
+  if(!S.theme&&!S.thStop&&!odUserSong()&&t<1){ S.theme=srThemeStart(); if(S.theme){ S.theme.next=null; S.theme.b=0; } } if(S.theme)srDemoMusic(S,t);
   if(!S.dm&&!S.dmDone&&t>=18&&t<34&&!odUserSong())S.dm=srDreadStart(); if(S.dm){ srDreadTick(S.dm,Math.min(1,(t-18)/16)); if(t>=34){ srDreadEnd(S.dm); S.dm=null; S.dmDone=1; } }
   model.visible=false; srRoamerTick(S.rm,dt,0.7); const R=S.rm.position, Sn=K.sn;
   // the Roamer: cruising, then weaving through the asteroids, then diving at Verdania Prime
   if(t<38)R.set(B[0],B[1],B[2]+30-10*t); else if(t<48){ const u=t-38; R.set(B[0]+Math.sin(u*0.9)*7,B[1]+Math.sin(u*0.6)*3,B[2]-350-u*30); S.rm.rotation.z=-Math.cos(u*0.9)*0.35; } else { const u=t-48; R.set(B[0],B[1],B[2]-650-u*30); S.rm.rotation.z=0; }
   if(t>=38&&t<48)S.items.forEach((m,i)=>{ const u=38+i*1.2; m.visible=t<u+1.1; m.position.set(B[0]+Math.sin((u-38)*0.9)*7,B[1]+Math.sin((u-38)*0.6)*3+0.8,B[2]-350-(u-38)*30-2); m.rotation.y+=dt*3; }); else S.items.forEach(m=>m.visible=false);
-  for(const r of S.rocks){ r.rotation.x+=dt*0.3; r.rotation.y+=dt*0.2; }
+  for(const r of S.rocks){ r.rotation.x+=dt*0.3; r.rotation.y+=dt*0.2; if(t>=38&&t<48&&!r.userData.wh&&r.position.z>R.z-3){ r.userData.wh=1; const d=Math.hypot(r.position.x-R.x,r.position.y-R.y); if(d<22&&!(S.whT>t-0.15)){ S.whT=t; srWhoosh((r.position.x-R.x)/10,Math.max(0.3,1-d/22)); } } }
+  if(t>=38&&t<48)S.items.forEach((m,i)=>{ if(!m.userData.got&&t>=38+i*1.2+1.1){ m.userData.got=1; sfx('coin'); } });
   const dr=S.dr; if(t>=18&&t<34){ dr.visible=true; dr.position.set(B[0],B[1]+34,R.z+90-(t-18)*78); } else if(t>=34&&t<38){ dr.visible=true; dr.position.set(-34,SRC.G+6,140-(t-34)*160); } else dr.visible=false;
   S.pl.visible=t>=48; if(S.pl.visible){ S.pl.position.set(B[0]+30,B[1]-90,B[2]-1150+(t-48)*20); S.pl.userData.p.rotation.y+=dt*0.05; }
   at('n1',0.6,()=>wfNarr('Somewhere in space, a very ordinary flying RV called the Star Roamer...')); at('n1x',5.6,()=>wfNarr(''));
@@ -21988,10 +22003,14 @@ function srDemoPilot(dt,P){ const S=srFilm, K=srK; if(!S||!K)return {ix:0,iz:0};
   at('n4',27.6,()=>{ wfNarr('And kept coming.'); if(S.dm&&AC)srDreadSlide(S.dm,AC.currentTime+0.05); }); at('n4x',30,()=>wfNarr('')); at('n5',30.8,()=>{ wfNarr('...and kept coming.'); if(S.dm&&AC)srDreadSlide(S.dm,AC.currentTime+0.05); }); at('n5x',33,()=>wfNarr(''));
   at('s1',34,()=>{ srSnarlfPlace(K,'window'); Sn.mode='shock'; say(Sn,'Rex... that is a LOT of ship.',3.6); });
   at('n6',38.4,()=>{ srSnarlfPlace(K,'copilot'); wfNarr('An asteroid field? No problem. Mostly.'); }); at('n6x',43,()=>wfNarr(''));
-  at('m1',48,()=>{ K.comScr.material.map=srCallTex('cham'); K.comScr.material.needsUpdate=true; K.comScr.scale.set(1.4,1.4,1); });
-  at('m2',48.4,()=>{ const ch={g:K.comScr.parent}; K.speak.push(ch); say(ch,'Princess Vespera is in danger! The reward: one million credits!',3.4); S.ch=ch; });
+  at('m1',47.9,()=>{ K.comScr.material.map=srCallTex('cham'); K.comScr.material.needsUpdate=true; K.comScr.scale.set(1.4,1.4,1);
+    if(!S.inc){ const T=canvasTex(512,96); T.x.fillStyle='#c81e1e'; T.x.fillRect(0,0,512,96); T.x.strokeStyle='#fff'; T.x.lineWidth=6; T.x.strokeRect(4,4,504,88); T.x.fillStyle='#fff'; let fs=54; do{ T.x.font='900 '+fs+'px sans-serif'; fs-=2; }while(T.x.measureText('INCOMING MESSAGE').width>420&&fs>20); T.x.textAlign='center'; T.x.textBaseline='middle'; T.x.fillText('INCOMING MESSAGE',256,50); T.x.fillStyle='#ffe040'; for(let i=0;i<2;i++){ T.x.beginPath(); T.x.arc(i?490:22,48,9,0,7); T.x.fill(); } T.t.needsUpdate=true;
+      S.inc=hwPlane(K.comScr.parent,T.t,0,0.62,0.42,0,2.2,0.42,true); }
+    snd(()=>{ for(let i=0;i<3;i++){ tone('square',1320,1320,0.12,0.05,i*0.3); tone('square',990,990,0.12,0.05,i*0.3+0.13); } }); });
+  at('m2',48.9,()=>{ const ch={g:K.comScr.parent}; K.speak.push(ch); say(ch,'📡 Princess Vespera is in danger! The reward: one million credits!',3); S.ch=ch; });
+  if(S.inc){ const on=t<52; S.inc.visible=on&&(t>49.2||Math.floor(t*4)%2===0); }
   at('m3',52,()=>say(S.rex,'A million? Snarlf, we\'re going to Verdania Prime!',3)); at('m4',54.6,()=>{ Sn.mode='dance'; say(Sn,'Do they have snacks there?',2.4); });
-  at('ti',56.2,()=>rkTitle('<div style="color:#ffb040">STAR ROAMER</div><div style="font-size:.4em;letter-spacing:.2em">CHAPTER 1 · A VERY LONG SHIP</div>',true));
+  at('ti',56.2,()=>rkTitle('<div style="color:#fff;letter-spacing:.06em">SPACEBLOCKS</div><div style="font-size:.42em;letter-spacing:.12em">THE PARODY MOVIE</div><div style="font-size:.3em;letter-spacing:.2em;color:#ffb040;margin-top:.5em">CHAPTER 1 · A VERY LONG SHIP</div>',true));
   if(S.cr&&t<26){ if(!S.blk)S.blk=blockMat.color.clone(); const c=0.55+Math.sin(t*6)*0.1; blockMat.color.setRGB(S.blk.r*0.95,S.blk.g*c,S.blk.b*c); } else if(S.blk){ blockMat.color.copy(S.blk); S.blk=null; } // a red alert glow in the cockpit while the ship looms over them
   srSnarlfTick(K,0);
   animRig(S.rex.R,dt,0); return {ix:0,iz:0}; }
@@ -22008,7 +22027,7 @@ function srDemoCam(dt){ const S=srFilm, K=srK; if(!S||!K)return; const t=S.t, B=
   else if(t<36.2){ p=V(24.3,G+2.15,port?32.2:31.6); l=V(25.3,G+1.95,34.5); }
   else if(t<38){ const k=(t-36.2)/1.8; p=V(27.6-k*0.6,G+2.4,35.4); l=V(20,G+2.6,33.6); }
   else if(t<48){ p=V(R.x+(R.x-B[0])*0.1,R.y+(port?5:3.6),R.z+(port?19:12)); l=V(R.x,R.y+1,R.z-22); }
-  else if(t<52){ const k=(t-48)/4; p=V(27.4+k*0.6,G+2.2,20.6); l=V(23.6,G+1.7,19); }
+  else if(t<52){ const k=(t-48)/4; p=V(27.4+k*0.25,G+2.0,20.6+k*0.2); l=V(23.6,G+1.35,19); } // a slow push that keeps the screen and its INCOMING MESSAGE sign under the speech bubble
   else if(t<54.6){ p=V(port?30.5:31,G+2.05,14.5); l=V(port?29.5:30.2,G+1.3,16.7); }
   else if(t<56){ p=V(port?33.5:33,G+2.55,14.0); l=V(port?34.5:34.2,G+1.55,16.5); }
   else { p=V(R.x+4,R.y+3,R.z+(port?22:16)); l=V(S.pl.position.x,S.pl.position.y+60,S.pl.position.z); }
