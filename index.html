@@ -2882,6 +2882,50 @@ const WON={
       K.box(-5,-5,9,11,2,6,W); K.box(-6,-6,10,10,2,6,W); // a balcony on the west side
       tower(6,3,0,24,1.8,'Great stair tower'); tower(-4,10,10,18,1.1,'North turret'); tower(4,10,10,18,1.1,'North-east turret');
       part('Square tower',0.3); K.box(1,5,0,19,-10,-6,(x,y,z)=>x===1||x===5||z===-10||z===-6?(y%5===3&&(x+z)%2?ID.window:W):0); for(let k=0;k<=2;k++)K.box(1+k,5-k,20+k,20+k,-10+k,-6-k,R); K.box(3,3,23,24,-8,-8,ID.gold); }},
+  school:{name:'Strawberry Crest High School',icon:'🏫',place:'Dover, Florida, USA',year:'2009',value:9e7,ground:'grass',secs:45,deco:'school',time:'sunset',party:1,
+    history:'Strawberry Crest High School opened in Dover, Florida, on August 25, 2009, with students from Armwood, Durant and Plant City High Schools. It stands beside Interstate 4, with a retention pond between the school and the highway, and it was built on land that was once a family farm, in the strawberry fields around Plant City, the Winter Strawberry Capital of the World. The students picked the Charger as their mascot, and red, black and silver as their colors.',
+    sad:'',
+    build(K,part){ const S=ID.limestone, Rd=ID.paint_red, Wh=ID.paint_white, Wn=ID.window, A=ID.asphalt, C=ID.concrete, T=ID.red_sandstone, Gb=ID.gray_brick;
+      part('Interstate 4',0.35); // four lanes, a barrier in the middle, and a fence along the school's side
+      K.box(-47,47,-1,-1,-25,-17,(x,y,z)=>z===-25||z===-17?Wh:(z===-23||z===-19)&&((x+60)%4<2)?Wh:z===-21?C:A); K.box(-47,47,0,0,-21,-21,C);
+      K.box(-47,47,0,0,-15,-15,(x)=>x%3===0?ID.iron:0); K.box(-47,47,1,1,-15,-15,ID.iron);
+      part('Retention pond',0.35); // the pond between the school and the highway
+      for(let z=-14;z<=-6;z++)for(let x=-40;x<=32;x++){ const e=Math.hypot((x+4)/35,(z+10)/4.6); if(e<1){ K.box(x,x,-2,-1,z,z,ID.water); } else if(e<1.12)K.box(x,x,-1,-1,z,z,ID.sand); }
+      part('Classroom building',0.3); // two stories round a courtyard, limestone with red bands, windows on both floors
+      const inB=(x,z)=>x>=-21&&x<=9&&z>=-4&&z<=9, crt=(x,z)=>x>=-15&&x<=3&&z>=0&&z<=5;
+      K.box(-21,9,0,8,-4,9,(x,y,z)=>{ const edge=x===-21||x===9||z===-4||z===9, cedge=!crt(x,z)&&(crt(x-1,z)||crt(x+1,z)||crt(x,z-1)||crt(x,z+1)); if(crt(x,z))return 0;
+        if(!edge&&!cedge)return y===8||y===4?S:0; if(y===8)return Rd; if(y===4)return Rd; if(y===0)return Gb; const along=x===-21||x===9?z:x; return (y===2||y===6||y===1||y===5)&&along%3!==0?Wn:S; });
+      K.box(-6,-6,0,4,2,2,ID.log); K.ball(-6,6,2,2.6,ID.leaves); // a live oak in the courtyard
+      part('Front entrance',0.4); // a tall glass entry with a red canopy, under the school's sign
+      K.box(-9,-3,0,7,9,9,(x,y)=>x===-9||x===-3?S:Wn); K.box(-9,-3,8,12,8,9,(x,y,z)=>y===12||x===-9||x===-3?Rd:S); K.box(-10,-2,4,4,10,12,Rd); K.box(-10,-10,0,3,12,12,ID.steel); K.box(-2,-2,0,3,12,12,ID.steel);
+      part('Gymnasium',0.3); // the Chargers' gym: taller, with a red stripe and a high roof
+      K.box(10,18,0,11,-4,9,(x,y,z)=>{ const edge=x===10||x===18||z===-4||z===9; if(!edge)return y===11?ID.slate:0; if(y===11)return Rd; if(y===8)return Rd; if(y===0)return Gb; return y===9&&(x+z)%3===0?Wn:S; });
+      K.box(12,16,0,3,9,9,(x)=>x===14?S:ID.glass);
+      part('Parking lot and bus loop',0.35);
+      K.box(-21,9,-1,-1,10,11,C); K.box(-23,13,-1,-1,12,25,(x,y,z)=>{ if(z===12||z===16||z===20||z>=24)return A; return x%3===0?Wh:A; }); // rows of parking spaces between the aisles
+      for(const x of[-20,-11,-2,7])for(const z of[14,18,22]){ K.box(x,x,-1,-1,z-1,z+1,ID.grass); if(z===18){ K.box(x,x,0,5,z,z,ID.steel); K.box(x,x,6,6,z,z,ID.lit_window); } else { K.box(x,x,0,2,z,z,ID.log); K.ball(x,4,z,1.6,ID.leaves); } } // islands with trees and lights
+      K.box(-14,-14,0,9,11,11,ID.steel); K.box(-14,-12,8,9,11,11,(x,y)=>y===9?Rd:Wh); // the flagpole
+      part('Football stadium',0.4); // the field, the track round it, bleachers, goalposts and lights
+      for(let z=-9;z<=26;z++)for(let x=20;x<=46;x++){ const dz=z<3?3-z:z>15?z-15:0, d=Math.hypot(x-33,dz);
+        if(d>=9.2&&d<=11.6)K.box(x,x,-1,-1,z,z,d>=10.25&&d<10.75?Wh:T);
+        else if(Math.abs(x-33)<=7&&z>=-1&&z<=19){ if(z<=0||z>=18)K.box(x,x,-1,-1,z,z,Rd); else if(Math.abs(x-33)===7||z%2===1)K.box(x,x,-1,-1,z,z,Wh); } }
+      for(const z of[-2,20]){ K.box(33,33,0,2,z,z,ID.paint_yellow); K.box(31,35,3,3,z,z,ID.paint_yellow); K.box(31,31,4,6,z,z,ID.paint_yellow); K.box(35,35,4,6,z,z,ID.paint_yellow); }
+      for(let s=0;s<4;s++)K.box(45+Math.min(2,s>2?2:s),47,s,s,1,17,(x,y,z)=>s===3?(z%4?ID.iron:ID.steel):ID.steel); K.box(46,47,4,6,6,12,(x,y,z)=>y===5&&x===46?Wn:y===6?Rd:ID.steel); // home bleachers and the press box
+      for(const [x,z] of[[21,-8],[45,-8],[21,25],[45,25]]){ K.box(x,x,0,13,z,z,ID.steel); K.box(x-1,x+1,14,15,z,z,ID.lit_window); }
+      K.box(30,36,6,9,-9,-9,(x,y)=>y===9||x===30||x===36?Rd:(y===7||y===8)&&(x===32||x===34)?ID.lit_window:ID.obsidian); K.box(33,33,0,5,-9,-9,ID.steel); // the scoreboard, behind the north end zone
+      part('Baseball diamond',0.35); // home plate in the corner, the infield clay, the outfield fence
+      const H=[-45,-5];
+      for(let z=-7;z<=14;z++)for(let x=-47;x<=-24;x++){ const u=x-H[0], v=z-H[1], r=Math.hypot(u,v); if(u<-1||v<-1)continue;
+        if(r>18.2&&r<=19.2&&u>=0&&v>=0)K.box(x,x,0,1,z,z,ID.paint_green);
+        else if(r>16.8&&r<=18.2&&u>=0&&v>=0)K.box(x,x,-1,-1,z,z,ID.dirt);
+        else if(u>=0&&v>=0&&(u===0||v===0)&&r<=18)K.box(x,x,-1,-1,z,z,Wh);
+        else if(r<=9.5&&u>=0&&v>=0&&!(u>=1&&v>=1&&u<=5&&v<=5))K.box(x,x,-1,-1,z,z,T);
+        else if(r<=2.2)K.box(x,x,-1,-1,z,z,T); }
+      for(const [u,v] of[[6,0],[6,6],[0,6]])K.box(H[0]+u,H[0]+u,-1,-1,H[1]+v,H[1]+v,Wh); K.box(H[0],H[0],-1,-1,H[1],H[1],Wh); K.box(H[0]+3,H[0]+3,-1,-1,H[1]+3,H[1]+3,T); // bases, home plate and the mound
+      K.box(-47,-47,0,4,-7,-3,ID.iron); K.box(-47,-43,0,4,-7,-7,ID.iron); // the backstop
+      part('Soccer field',0.35);
+      K.box(-46,-25,-1,-1,16,26,(x,y,z)=>x===-46||x===-25||z===16||z===26||x===-35||(Math.abs(Math.hypot(x+35,z-21)-2.6)<0.5)||((x===-42||x===-29)&&z>=18&&z<=24)||((z===18||z===24)&&(x<=-42||x>=-29))?Wh:0);
+      for(const x of[-46,-25]){ K.box(x,x,0,2,19,19,Wh); K.box(x,x,0,2,23,23,Wh); K.box(x,x,2,2,20,22,Wh); } }},
 };
 const WON_KEYS=Object.keys(WON);
 const WON_TOUR=['greatwall','bigben','christ','pisa','parthenon','angkor','moai','neuschwanstein','skyway','sagrada','boktower']; // the director's World Tour
@@ -3282,7 +3326,7 @@ function demoTick(dt){ if(!demo||!demo.sc)return; fxTick(dt); demo.t+=dt; if(!de
   if(weapon==='bow'&&(demo.user||P.bowPose)){ armR.rotation.x=1.5; armL.rotation.x=1.5; armL.rotation.z=0.3; armR.rotation.z=-0.1; }
   brickTick(dt);
   hl.visible=false; updateWeather(dt); skyDomeTick();
-  const capT=sc.cap||(sc.act==='fire'&&campK&&campK.st&&campK.st.name&&demo.st<6?'🔥 Burn the giant '+campK.st.name+'!':'')||(sc.act==='wonder'&&P.key?(P.phase==='build'?WON[P.key].icon+' '+WON[P.key].name+' · '+WON[P.key].place:P.phase==='fight'&&demo.st<P.fightAt+3.5?'⚔️ Here come the monsters!':''):'');
+  const capT=sc.cap||(sc.act==='fire'&&campK&&campK.st&&campK.st.name&&demo.st<6?'🔥 Burn the giant '+campK.st.name+'!':'')||(sc.act==='wonder'&&P.key?(WON[P.key].party&&P.phase==='admire'?(demo.st<P.admT+6?'⚡ Go Chargers! ⚡':''):P.phase==='build'?WON[P.key].icon+' '+WON[P.key].name+' · '+WON[P.key].place:P.phase==='fight'&&demo.st<P.fightAt+3.5?'⚔️ Here come the monsters!':''):'');
   const cap=$('dmCap'), showCap=!!capT&&demo.st>0.8&&demo.st<sc.secs-1.2; if(cap.textContent!==capT)cap.textContent=capT; cap.classList.toggle('on',showCap); cap.classList.toggle('mid',demo.st<5);
   if(dmCfg.fades&&demo.st>sc.secs-0.7&&!demo.out){ demo.out=true; $('dmFade').style.transition='opacity .7s'; $('dmFade').style.opacity=1; }
   if(!dmCfg.loop&&demo.i===dmCfg.scenes.length-1&&demo.st>sc.secs-2.2)musicFade();
@@ -4007,11 +4051,11 @@ function wonderSetup(sc,P){ const key=WON[sc.wonder]?sc.wonder:WON_KEYS[Math.flo
   q.sort((a,b)=>a[1]-b[1]||a[4]-b[4]); // layer by layer, and round each layer, so the hero can fly round laying them
   const buildEnd=Math.max(4,sc.secs*0.62-1);
   Object.assign(P,{key,q,k:0,ext,top,bt:0,phase:'build',buildEnd,rate:q.length/Math.max(2,buildEnd-0.6),fireT:0,brT:0,swT:0,hs:0,boomT:0});
-  wonderDecoMake(L,sc); setFly(true,false); const a0=Math.random()*6.28; pl.p=[CX+Math.cos(a0)*(ext+6),WGY+(L.base||0)+3,CZ+Math.sin(a0)*(ext+6)]; yaw=Math.atan2(-(CX-pl.p[0]),-(CZ-pl.p[2])); demo.puppet=true; }
+  wonderDecoMake(L,sc,P); setFly(true,false); const a0=Math.random()*6.28; pl.p=[CX+Math.cos(a0)*(ext+6),WGY+(L.base||0)+3,CZ+Math.sin(a0)*(ext+6)]; yaw=Math.atan2(-(CX-pl.p[0]),-(CZ-pl.p[2])); demo.puppet=true; }
 // moving decorations at a wonder (not blocks, so the blast leaves them be): ships sailing under the Sunshine Skyway
 let wDeco=null;
-function wonderDecoClear(){ if(!wDeco)return; for(const d of wDeco){ scene.remove(d.g); d.g.traverse(o=>{ if(o.geometry)o.geometry.dispose(); if(o.material)o.material.dispose(); }); } wDeco=null; }
-function wonderDecoMake(L,sc){ wonderDecoClear(); if(L.deco==='swans'){ wDeco=[]; // swans paddling round the reflecting pool at Bok Tower
+function wonderDecoClear(){ if(!wDeco)return; for(const d of wDeco){ if(d.fwK){ for(const f of d.fwK.fw)if(f.sp)f.sp.material.dispose(); } if(d.sign&&d.g.material.map)d.g.material.map.dispose(); scene.remove(d.g); d.g.traverse(o=>{ if(o.geometry)o.geometry.dispose(); if(o.material)o.material.dispose(); }); } wDeco=null; }
+function wonderDecoMake(L,sc,P){ wonderDecoClear(); if(L.deco==='school')return schoolDecoMake(sc,P); if(L.deco==='swans'){ wDeco=[]; // swans paddling round the reflecting pool at Bok Tower
     const mat=c=>new THREE.MeshLambertMaterial({color:c}); for(let i=0;i<3;i++){ const g=new THREE.Group(), add=(w,h,d,c,x,y,z)=>{ const m=box(w,h,d,mat(c)); m.position.set(x,y,z); g.add(m); return m; };
       add(0.5,0.35,0.8,0xfafafa,0,0.15,0); add(0.4,0.3,0.3,0xfafafa,0,0.32,-0.3); add(0.12,0.55,0.12,0xfafafa,0,0.55,0.32); add(0.16,0.14,0.26,0xfafafa,0,0.84,0.42); add(0.08,0.08,0.16,0xff8c1a,0,0.8,0.6); add(0.18,0.06,0.04,0x111111,0,0.86,0.5);
       scene.add(g); wDeco.push({g,swan:1,ph:i*2.1,sp:0.12+i*0.02}); }
@@ -4037,7 +4081,7 @@ function wonderDecoMake(L,sc){ wonderDecoClear(); if(L.deco==='swans'){ wDeco=[]
   const T=Math.max(10,sc.secs);
   wDeco.push({g:ship(13,3.4,0x8b1a1a,true),x:CX-6,z0:CZ-21,z1:CZ+21,T,ph:0});
   wDeco.push({g:ship(5,1.6,0x1f4e79,false),x:CX+7,z0:CZ+20,z1:CZ-20,T:T*0.8,ph:1.7}); }
-function wonderDecoTick(dt,t){ if(!wDeco)return; for(const d of wDeco){ if(d.kind){ // something the hero throws: hidden, then flying from his hand, then landed
+function wonderDecoTick(dt,t){ if(!wDeco)return; for(const d of wDeco){ if(d.school){ schoolDecoTick(d,dt,t); continue; } if(d.kind){ // something the hero throws: hidden, then flying from his hand, then landed
       if(t<d.tl){ d.g.visible=false; continue; } if(!d.from){ d.from=new THREE.Vector3(pl.p[0],pl.p[1]+1.3,pl.p[2]); d.g.visible=true; if(d.kind!=='flower'||d.ph%6===0)sfx('throw'); }
       const f=Math.min(1,(t-d.tl)/0.8); if(f<1){ d.g.position.lerpVectors(d.from,d.to,f); d.g.position.y+=Math.sin(f*Math.PI)*3; d.g.rotation.y+=dt*8; continue; }
       if(d.kind==='pad'){ d.g.position.set(d.to.x,d.to.y+Math.sin(t*1.5+d.ph)*0.015,d.to.z); d.g.rotation.y=d.ph+Math.sin(t*0.3+d.ph)*0.3; }
@@ -4049,6 +4093,32 @@ function bokChime(){ if(odUserSong())return; const out=musOut(); if(!out)return;
   N.forEach((n,i)=>{ const f=523.25*Math.pow(2,n/12), t=t0+i*0.42+(i===N.length-1?0.3:0);
     for(const [m,v,d] of[[1,0.16,2.6],[2,0.07,1.6],[2.4,0.05,1.2],[3,0.04,0.9],[4.2,0.025,0.6]]){ const o=AC.createOscillator(), g=AC.createGain(); o.type='sine'; o.frequency.value=f*m;
       g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(v,t+0.008); g.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(g); g.connect(out); o.start(t); o.stop(t+d+0.05); } }); }
+// Strawberry Crest High School: traffic on I-4, cars and buses in the lots, the school sign, and fireworks in the school colors at the end
+function schoolDecoMake(sc,P){ wDeco=[]; const mat=c=>new THREE.MeshLambertMaterial({color:c}), rnd=k=>{ const v=Math.sin(k*57.3+3.7)*43758.5453; return v-Math.floor(v); };
+  let n=P.q.findIndex(b=>b[1]>WGY-1); if(n<0)n=P.q.length; const tFlat=0.6+n/P.rate; // the ground layer (roads, lots, fields) is finished by then
+  const car=(i,len)=>{ const g=new THREE.Group(), cols=[0xd8d8d8,0x1a1a1a,0xb01818,0x2a4a8a,0xf0f0f0,0x8a8f96,0x3a6a3a,0xc8a040], c=cols[i%cols.length], add=(w,h,d,col,y,z)=>{ const m=box(w,h,d,mat(col)); m.position.set(0,y,z||0); g.add(m); };
+    if(len>2.5){ add(0.9,0.9,len-0.9,0xf4f4f0,0.65,-0.35); add(0.85,0.7,0.8,c,0.5,len/2-0.4); } // a semi truck: trailer and cab
+    else { add(0.85,0.4,len,c,0.35); add(0.72,0.32,len*0.5,0x2a3440,0.7,-0.05); } scene.add(g); return g; };
+  const bus=()=>{ const g=new THREE.Group(), a=box(1,1.1,4,mat(0xf2b400)); a.position.y=0.75; g.add(a); const w=box(1.02,0.3,3.4,mat(0x222a33)); w.position.set(0,1,-0.1); g.add(w); scene.add(g); return g; };
+  for(let i=0;i<12;i++){ const lane=[-24,-22,-20,-18][i%4], dir=lane<-21?-1:1, len=rnd(i)<0.25?3.6:1.8; wDeco.push({g:car(i,len),school:1,road:1,z:lane,dir,x0:rnd(i+20)*94-47,sp:9+rnd(i+40)*5,tl:tFlat}); }
+  let i=0; for(const row of[14,18,22])for(let k=-8;k<=3;k++){ const b0=3*k+1; if([-20,-11,-2,7].some(v=>v===b0||v===b0+1)||rnd(k*13+row)<0.35)continue; i++; // parked cars, one to a space (the spaces are two blocks wide between the lines)
+    wDeco.push({g:car(i+3,1.8),school:1,park:1,p:new THREE.Vector3(CX+3*k+2,WGY,CZ+row+0.5),ry:i%2?Math.PI:0,tl:tFlat+0.5+rnd(i+70)*4}); }
+  for(let i=0;i<3;i++)wDeco.push({g:bus(),school:1,park:1,p:new THREE.Vector3(CX-18+i*5,WGY,CZ+11),ry:Math.PI/2,tl:tFlat+1+i});
+  const cv=document.createElement('canvas'); cv.width=512; cv.height=200; const x=cv.getContext('2d'); x.fillStyle='#121212'; x.fillRect(0,0,512,200); x.fillStyle='#c8102e'; x.fillRect(8,8,496,184); x.fillStyle='#121212'; x.fillRect(16,16,480,168);
+  x.textAlign='center'; x.fillStyle='#ffffff'; x.font='900 44px Arial, sans-serif'; x.fillText('STRAWBERRY CREST',256,76,470); x.font='800 36px Arial, sans-serif'; x.fillStyle='#c8ccd4'; x.fillText('HIGH SCHOOL',256,122); x.fillStyle='#ff3a4a'; x.font='900 28px Arial, sans-serif'; x.fillText('⚡ HOME OF THE CHARGERS ⚡',256,164);
+  const tex=new THREE.CanvasTexture(cv), sg=new THREE.Mesh(new THREE.PlaneGeometry(6.4,2.5),new THREE.MeshBasicMaterial({map:tex})); sg.position.set(CX-5.5,WGY+10.4,CZ+10.08); scene.add(sg); wDeco.push({g:sg,school:1,sign:1});
+  const fk={party:new THREE.Group(),fw:[],fwT:0,cols:[0xff1a2e,0xffffff,0xc8d0dc,0xff4a5a]}; scene.add(fk.party); wDeco.push({g:fk.party,school:1,fwK:fk}); }
+function schoolDecoTick(d,dt,t){ const P=demo.pil, built=P&&P.phase!=='build';
+  if(d.road){ d.g.visible=t>=d.tl; let x=d.x0+d.dir*d.sp*t; x=((x+47)%94+94)%94-47; d.g.position.set(CX+x+0.5,WGY,CZ+d.z+0.5); d.g.rotation.y=d.dir>0?Math.PI/2:-Math.PI/2; return; }
+  if(d.park){ d.g.visible=t>=d.tl; d.g.position.copy(d.p); d.g.rotation.y=d.ry; return; }
+  if(d.sign){ d.g.visible=built; return; }
+  if(d.fwK){ const K=d.fwK; if(built){ K.fwT-=dt; if(K.fwT<=0){ K.fwT=0.3+Math.random()*0.5; const vol=Math.random()<0.3?3:1;
+      for(let v=0;v<vol;v++){ const fx=CX-30+Math.random()*72, fz=CZ-6+Math.random()*26; K.fw.push({rk:true,x:fx,y:WGY+2,z:fz,vy:24,top:WGY+20+Math.random()*14,c:0xffffff,t:0}); odS(vv=>tone('sine',500,1400,0.5,0.03*vv)); } } }
+    fwStep(K,dt); } }
+// "Charge!": the stadium bugle call, played when the school is finished
+function schoolCharge(){ if(odUserSong())return; const out=musOut(); if(!out)return; const t0=AC.currentTime+0.05, N=[[67,0,0.16],[72,0.18,0.16],[76,0.36,0.16],[79,0.54,0.42],[76,1.02,0.16],[79,1.2,0.9]];
+  for(const [m,at,d] of N){ const f=440*Math.pow(2,(m-69)/12), t=t0+at, o=AC.createOscillator(), lp=AC.createBiquadFilter(), g=AC.createGain(); o.type='sawtooth'; o.frequency.value=f; lp.type='lowpass'; lp.frequency.value=f*5;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.13,t+0.03); g.gain.setValueAtTime(0.13,t+d*0.8); g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.12); o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t+d+0.2); } }
 // a few bricks fly from the hero's hand to the wonder as it goes up
 const brickPool=[];
 function flyBrick(from,to,col){ let b=brickPool.find(q=>!q.on); if(!b){ if(brickPool.length>=14)return; const m=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.45,0.45),new THREE.MeshLambertMaterial({color:0xffffff})); scene.add(m); b={m,on:false}; brickPool.push(b); }
@@ -4059,7 +4129,7 @@ function wonderFinale(dt,P){ P.boomT-=dt; if(P.boomT<=0){ P.boomT=0.1; const b=w
 function heroTo(t,dt,maxS){ const d=[t[0]-pl.p[0],t[1]-pl.p[1],t[2]-pl.p[2]], l=Math.hypot(...d)||1, step=Math.min(l*Math.min(1,dt*3),maxS*dt); for(let i=0;i<3;i++)pl.p[i]+=d[i]/l*step; return step/Math.max(dt,1e-3); }
 function wonderPilot(dt,P){ const sc=demo.sc, T=demo.st, hand=()=>new THREE.Vector3(pl.p[0],pl.p[1]+1.3,pl.p[2]); wonderDecoTick(dt,T);
   const aim=b=>{ turnTo(b[0]+0.5,b[2]+0.5,dt,8); pitch=Math.max(-1.2,Math.min(1.2,Math.atan2(b[1]+0.5-(pl.p[1]+EYE),Math.max(0.5,Math.hypot(b[0]+0.5-pl.p[0],b[2]+0.5-pl.p[2]))))); };
-  if(P.phase==='build'){ if(P.k>=P.q.length){ P.phase='admire'; P.t2=0; if(P.key==='boktower')bokChime(); return; }
+  if(P.phase==='build'){ if(P.k>=P.q.length){ P.phase='admire'; P.t2=0; P.admT=T; if(P.key==='boktower')bokChime(); if(P.key==='school')schoolCharge(); return; }
     const b=P.q[P.k]; let dx=b[0]-CX, dz=b[2]-CZ, l=Math.hypot(dx,dz); if(l<1){ dx=pl.p[0]-CX; dz=pl.p[2]-CZ; l=Math.hypot(dx,dz)||1; }
     P.hs=heroTo([b[0]+0.5+dx/l*3.5,b[1]+1,b[2]+0.5+dz/l*3.5],dt,45); aim(b);
     if(T<0.6)return; P.bt+=dt*P.rate; let n=Math.floor(P.bt); P.bt-=n;
@@ -4068,6 +4138,8 @@ function wonderPilot(dt,P){ const sc=demo.sc, T=demo.st, hand=()=>new THREE.Vect
     P.swT-=dt; if(P.swT<=0){ P.swT=0.22; swingT=0.25; sfx('place'); } return; }
   if(P.phase==='fight'){ if(T>sc.secs-2.6)wonderFinale(dt,P); return fightPilot(dt,P,2.4); }
   const out=[pl.p[0]-CX,pl.p[2]-CZ], ol=Math.hypot(out[0],out[1])||1, R=P.ext+10, vy=WGY+Math.min(P.top*0.6,22)+2, spot=[CX+out[0]/ol*R,vy,CZ+out[1]/ol*R];
+  if(WON[P.key].party){ P.t2+=dt; if(P.orb===undefined)P.orb=Math.atan2(pl.p[2]-CZ,pl.p[0]-CX); // a celebration: a slow victory lap round the campus under the fireworks, nothing gets blown up
+    P.orb+=dt*0.2; P.hs=heroTo([CX+Math.cos(P.orb)*(R*0.75),vy+6+Math.sin(P.t2*0.5)*3,CZ+Math.sin(P.orb)*(R*0.55)],dt,16); turnTo(CX,CZ,dt,3); pitch*=0.95; return; }
   const calm=sc.wmon==='off'; // no monsters: a long admiring tour round the wonder, then a short blast at the very end
   if(P.phase==='admire'){ P.t2+=dt;
     if(calm){ if(P.blastAt===undefined){ const left=sc.secs-T; P.blastAt=T+Math.max(1.3,left-Math.max(3.5,Math.min(8,left*0.35))); P.orb=Math.atan2(pl.p[2]-CZ,pl.p[0]-CX); }
@@ -4118,9 +4190,9 @@ function demoRelease(){ if(demo.sc&&demo.sc.act==='ride')rideResume(demo.pil); d
   if(document.pointerLockElement)document.exitPointerLock(); camMode=demo.sc.cam==='first'?1:3; demo.cam=null;
   const P=demo.pil; if(demo.sc.act==='concert'){ P.x=pl.p[0]-CLUB.x; P.z=pl.p[2]-CLUB.z; } if(demo.sc.act==='fire')P.a=Math.atan2(pl.p[2]-camp.position.z,pl.p[0]-camp.position.x); P.d=1e9; P.t=0; P.tree=null; }
 function doHit(){ if(demo)demoHit(); else hitAction(); }
-function demoHit(){ if(!demo||!demo.sc||isConc(demo.sc))return; demoTake(); if(weapon==='bow'){ arrows.explode=999; arrowSel='explode'; }
+function demoHit(){ if(!demo||!demo.sc||isConc(demo.sc))return; demoTake(); if(demo.sc.act==='wonder'&&demo.pil&&WON[demo.pil.key]&&WON[demo.pil.key].party)return; // nothing to shoot at a celebration if(weapon==='bow'){ arrows.explode=999; arrowSel='explode'; }
   const n=shots.length; hitAction(); if(demo.sc.act==='wonder'&&weapon==='bow'&&shots.length>n)shots[shots.length-1].big=demo.pil.phase==='blast'?3.4:2.4; }
-function demoSwap(){ if(!demo||!demo.sc||isConc(demo.sc))return; if(onRanch()){ demoTake(); cycleTool(); return; } demoTake(); weapon=weapon==='bow'?'diamond':'bow'; if(weapon==='bow'){ arrows.explode=999; arrowSel='explode'; } refreshWeapon(); refreshArrowBtn(); }
+function demoSwap(){ if(!demo||!demo.sc||isConc(demo.sc))return; if(demo.sc.act==='wonder'&&demo.pil&&WON[demo.pil.key]&&WON[demo.pil.key].party){ demoTake(); return; } if(onRanch()){ demoTake(); cycleTool(); return; } demoTake(); weapon=weapon==='bow'?'diamond':'bow'; if(weapon==='bow'){ arrows.explode=999; arrowSel='explode'; } refreshWeapon(); refreshArrowBtn(); }
 function demoInput(dt){ pad=padRead(); const conc=isConc(demo.sc);
   const mv=Math.abs(pad.lx)+Math.abs(pad.ly)>0, lk=Math.abs(pad.rx)+Math.abs(pad.ry)>0;
   if(mv||lk||(!conc&&pad.any))demoTake(lk);
@@ -16275,15 +16347,17 @@ function hwPhase5Build(K){ const G=HWC.G, root=K.root, P=K.party=grp(root,0,0,0)
 // fired one at a time or in volleys, each bursting with a bright flash
 const HW_FW_COLS=[0xff2a4a,0xff8a1a,0xffe23a,0x3aff6a,0x2ad8ff,0x3a6aff,0xc84aff,0xff6af2,0xffffff];
 function hwFwSprite(K,c,sc){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:hwPuffTex(),color:c,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})); sp.material.userData.own=true; sp.scale.set(sc,sc,1); K.party.add(sp); return sp; }
-function hwFwBurst(K,f){ const pick=()=>HW_FW_COLS[Math.floor(Math.random()*HW_FW_COLS.length)], kinds=['rainbow','ring','willow','glitter','cross','heart'], kind=kinds[Math.floor(Math.random()*kinds.length)], c1=pick(), c2=pick();
+function hwFwBurst(K,f){ const COLS=K.cols||HW_FW_COLS, pick=()=>COLS[Math.floor(Math.random()*COLS.length)], kinds=['rainbow','ring','willow','glitter','cross','heart'], kind=kinds[Math.floor(Math.random()*kinds.length)], c1=pick(), c2=pick();
   odS(v=>{ noise(260,1.2,0.16*v,'lowpass'); noise(3000,0.5,0.05*v,'highpass'); }); const fl=hwFwSprite(K,0xfff6e0,9); fl.position.set(f.x,f.y,f.z); K.fw.push({sp:fl,flash:true,t:0});
-  const n=K.fw.length>480?40:kind==='heart'?60:78; for(let i=0;i<n;i++){ let vx,vy,vz, c=kind==='rainbow'?HW_FW_COLS[i%HW_FW_COLS.length]:kind==='ring'?(i%2?c1:c2):kind==='willow'?0xffc84a:kind==='glitter'?0xffffff:c1;
+  const n=K.fw.length>480?40:kind==='heart'?60:78; for(let i=0;i<n;i++){ let vx,vy,vz, c=kind==='rainbow'?COLS[i%COLS.length]:kind==='ring'?(i%2?c1:c2):kind==='willow'?0xffc84a:kind==='glitter'?0xffffff:c1;
     if(kind==='ring'){ const a=i/n*6.283; vx=Math.cos(a)*15; vy=Math.sin(a)*15; vz=(Math.random()-0.5)*1.5; }
     else if(kind==='heart'){ const a=i/n*6.283, hx=16*Math.pow(Math.sin(a),3), hy=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a); vx=hx*0.9; vy=hy*0.9; vz=0; c=i%3?0xff4a8a:0xff2a4a; }
     else { const u=Math.random()*2-1, a=Math.random()*6.283, r=Math.sqrt(1-u*u), sp=kind==='willow'?10:kind==='cross'?12:14+Math.random()*3; vx=r*Math.cos(a)*sp; vy=u*sp+2; vz=r*Math.sin(a)*sp; }
     const s=hwFwSprite(K,c,kind==='glitter'?1.6:2.3); s.position.set(f.x,f.y,f.z); K.fw.push({sp:s,vx,vy,vz,t:0,life:kind==='willow'?3.4:2.6,kind,c2:kind==='cross'?c2:null,split:kind==='cross'&&i%6===0}); } }
 function hwFireworks(dt){ const K=hwK, G=HWC.G; K.fwT-=dt; if(K.fwT<=0){ K.fwT=0.35+Math.random()*0.6; const vol=Math.random()<0.25?3:1;
     for(let v=0;v<vol;v++){ const x=106+Math.random()*48, h=G+26+Math.random()*14, c=HW_FW_COLS[Math.floor(Math.random()*HW_FW_COLS.length)]; K.fw.push({rk:true,x,y:G,z:224+Math.random()*12,vy:24,top:h,c,t:0}); odS(vv=>tone('sine',500,1400,0.5,0.03*vv)); } }
+  fwStep(K,dt); }
+function fwStep(K,dt){ // moves the rockets, sparks and flashes in K.fw (sprites in the group K.party); shared with the school's celebration
   for(const f of K.fw.slice()){ f.t+=dt;
     if(f.rk){ f.y+=f.vy*dt; if(!f.sp)f.sp=hwFwSprite(K,0xfff2c0,0.8); f.sp.position.set(f.x+Math.sin(f.t*20)*0.08,f.y,f.z); if(Math.random()<dt*30){ const tr=hwFwSprite(K,0xffc070,0.5); tr.position.copy(f.sp.position); K.fw.push({sp:tr,vx:0,vy:-1,vz:0,t:0,life:0.5,kind:'trail'}); }
       if(f.y>=f.top){ K.party.remove(f.sp); f.sp.material.dispose(); K.fw.splice(K.fw.indexOf(f),1); hwFwBurst(K,f); } continue; }
