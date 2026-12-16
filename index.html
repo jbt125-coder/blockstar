@@ -2753,6 +2753,10 @@ const WON={
     build(K,part){ const P=ID.pink_marble, G=ID.marble_shade, Q=ID.coquina, F=ID.faience, cut=(x,z,h,c)=>Math.abs(x)+Math.abs(z)>2*h-c; // corners cut off, like the tower's chamfered corners
       part('Moat and reflecting pool',0.35);
       K.disc(0,0,-1,8,9.5,ID.water); K.disc(0,0,0,9.5,10.5,ID.limestone); K.box(-2,2,0,0,8,10,ID.limestone); // the moat, and a little bridge to the door
+      part('Garden paths and azaleas',0.4); const C=ID.coquina; K.disc(0,0,-1,11.6,12.8,C); // a path round the moat
+      for(const x of[-7,7])K.box(x,x,-1,-1,12,25,C); K.box(-1,1,-1,-1,-26,-13,C); // beside the pool, and out to the south
+      for(const s of[-1,1])for(let a=13;a<=44;a++){ const z=Math.round(3*Math.sin(a*0.25)); K.box(s*a,s*a,-1,-1,z,z+1,C); } // winding paths east and west
+      for(const [x,z,c] of[[-11,-6,0],[11,-6,1],[-11,6,1],[11,6,0],[-4,-14,0],[4,-14,1],[-15,0,0],[15,0,1],[-7,27,1],[7,27,0]])K.box(x,x+1,0,0,z,z,c?ID.leaves_red:ID.leaves_pink); // azalea bushes, Bok Tower's famous spring flowers
       K.box(-4,4,-1,-1,13,24,ID.water); K.box(-5,5,0,0,12,25,(x,y,z)=>Math.abs(x)===5||z===12||z===25?ID.limestone:0); // the long reflecting pool in front
       for(const z of[15,22])for(const x of[-9,9]){ K.box(x,x,0,3,z,z,ID.log); K.ball(x,5,z,2.2,ID.leaves); } // live oaks along the pool
       for(const [x,z] of[[-14,-6],[14,-6],[-14,6],[14,6],[-12,-14],[12,-14]]){ K.box(x,x,0,7,z,z,ID.log); for(const [dx,dz] of[[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]])K.box(x+dx,x+dx,7-(Math.abs(dx+dz)>1?1:0),7-(Math.abs(dx+dz)>1?1:0),z+dz,z+dz,ID.leaves); K.box(x,x,8,8,z,z,ID.leaves); } // palms
@@ -4009,7 +4013,19 @@ function wonderDecoClear(){ if(!wDeco)return; for(const d of wDeco){ scene.remov
 function wonderDecoMake(L,sc){ wonderDecoClear(); if(L.deco==='swans'){ wDeco=[]; // swans paddling round the reflecting pool at Bok Tower
     const mat=c=>new THREE.MeshLambertMaterial({color:c}); for(let i=0;i<3;i++){ const g=new THREE.Group(), add=(w,h,d,c,x,y,z)=>{ const m=box(w,h,d,mat(c)); m.position.set(x,y,z); g.add(m); return m; };
       add(0.5,0.35,0.8,0xfafafa,0,0.15,0); add(0.4,0.3,0.3,0xfafafa,0,0.32,-0.3); add(0.12,0.55,0.12,0xfafafa,0,0.55,0.32); add(0.16,0.14,0.26,0xfafafa,0,0.84,0.42); add(0.08,0.08,0.16,0xff8c1a,0,0.8,0.6); add(0.18,0.06,0.04,0x111111,0,0.86,0.5);
-      scene.add(g); wDeco.push({g,swan:1,ph:i*2.1,sp:0.12+i*0.02}); } return; }
+      scene.add(g); wDeco.push({g,swan:1,ph:i*2.1,sp:0.12+i*0.02}); }
+    // the hero throws lily pads and koi into the pool and flowers along the paths while he builds
+    const rnd=k=>{ const v=Math.sin(k*91.7+13.1)*43758.5453; return v-Math.floor(v); }, end=Math.max(8,sc.secs*0.62-2), throwIt=(g,kind,to,tl,ph)=>{ g.visible=false; scene.add(g); wDeco.push({g,kind,to,tl,ph,from:null}); };
+    for(let i=0;i<16;i++){ const g=new THREE.Group(), r=0.35+rnd(i)*0.22, pad=new THREE.Mesh(new THREE.CylinderGeometry(r,r,0.04,14,1,false,0.4,5.7),mat(i%3?0x3f8f3a:0x4fa046)); g.add(pad);
+      if(i%3===0){ for(let k=0;k<5;k++){ const pt=box(0.09,0.06,0.22,mat(i%2?0xffffff:0xf7a8c8)); pt.position.set(Math.cos(k*1.26)*0.09,0.08,Math.sin(k*1.26)*0.09); pt.rotation.y=-k*1.26; g.add(pt); } const c=box(0.08,0.08,0.08,mat(0xffd84a)); c.position.y=0.1; g.add(c); } // a water lily
+      throwIt(g,'pad',new THREE.Vector3(CX+0.5+(rnd(i+40)*2-1)*3.6,WGY-0.06,CZ+0.5+13.6+rnd(i+80)*10),3.5+i*0.45,rnd(i+7)*6); }
+    for(let i=0;i<8;i++){ const g=new THREE.Group(), col=[0xff7a1a,0xffffff,0xff9a3a,0xf05a28][i%4], b=box(0.18,0.12,0.5,mat(col)); g.add(b); const t=box(0.04,0.14,0.2,mat(i%2?0xffffff:0xff7a1a)); t.position.z=-0.32; g.add(t); g.userData.tail=t;
+      if(i%2){ const sp=box(0.19,0.13,0.14,mat(0xd02818)); sp.position.z=0.05; g.add(sp); } // some have red patches
+      throwIt(g,'koi',new THREE.Vector3(CX+0.5,WGY-0.16,CZ+0.5+18.5),5+i*0.9,i*0.8); }
+    const spots=[]; for(let a=0;a<28;a++){ const an=a/28*Math.PI*2, x=Math.cos(an)*14.2, z=Math.sin(an)*14.2; if(Math.abs(x)<6.5&&z>10)continue; spots.push([x,z]); } /* round the moat, but not in the pool */ for(const s of[-1,1])for(let a=15;a<=42;a+=3){ const z=Math.round(3*Math.sin(a*0.25)); spots.push([s*a,z-1.2],[s*a+1.5*s,z+2.2]); } for(const x of[-8.6,8.6])for(let z=13;z<=24;z+=2.5)spots.push([x,z]);
+    spots.forEach(([x,z],i)=>{ const g=new THREE.Group(); for(let k=0;k<3;k++){ const st=box(0.04,0.34,0.04,mat(0x3f8f3a)); const ox=(rnd(i*3+k)-0.5)*0.6, oz=(rnd(i*5+k)-0.5)*0.6; st.position.set(ox,0.17,oz); g.add(st); const bl=box(0.17,0.12,0.17,mat([0xff5a8a,0xffd84a,0xffffff,0xb05ae0,0xff3a3a,0xff9ad0][(i+k)%6])); bl.position.set(ox,0.38,oz); g.add(bl); }
+      throwIt(g,'flower',new THREE.Vector3(CX+0.5+x,WGY,CZ+0.5+z),7+i/spots.length*(end-7),i); });
+    return; }
   if(L.deco!=='ships')return; wDeco=[];
   const ship=(len,wid,hull,cargo)=>{ const g=new THREE.Group(), add=(w,h,d,c,x,y,z)=>{ const m=box(w,h,d,new THREE.MeshLambertMaterial({color:c})); m.position.set(x,y,z); g.add(m); return m; };
     add(wid,1.1,len,hull,0,0.1,0); add(wid-0.3,0.25,len-0.5,0x3a3a3a,0,0.75,0); add(wid*0.7,0.8,1.6,hull,0,0.4,len/2-0.2); // the hull and its pointed bow
@@ -4020,7 +4036,18 @@ function wonderDecoMake(L,sc){ wonderDecoClear(); if(L.deco==='swans'){ wDeco=[]
   const T=Math.max(10,sc.secs);
   wDeco.push({g:ship(13,3.4,0x8b1a1a,true),x:CX-6,z0:CZ-21,z1:CZ+21,T,ph:0});
   wDeco.push({g:ship(5,1.6,0x1f4e79,false),x:CX+7,z0:CZ+20,z1:CZ-20,T:T*0.8,ph:1.7}); }
-function wonderDecoTick(dt,t){ if(!wDeco)return; for(const d of wDeco){ if(d.swan){ const a=t*d.sp+d.ph, x=CX+0.5+Math.cos(a)*2.6, z=CZ+0.5+18.5+Math.sin(a)*4.5; d.g.position.set(x,WGY-0.12+Math.sin(t*2+d.ph)*0.02,z); d.g.rotation.y=Math.atan2(-Math.sin(a)*2.6,Math.cos(a)*4.5); continue; } const f=Math.min(1,t/d.T), z=d.z0+(d.z1-d.z0)*f; d.g.position.set(d.x+0.5,WGY-0.35+Math.sin(t*1.3+d.ph)*0.08,z); d.g.rotation.y=d.z1>d.z0?0:Math.PI; d.g.rotation.z=Math.sin(t*0.9+d.ph)*0.03; } }
+function wonderDecoTick(dt,t){ if(!wDeco)return; for(const d of wDeco){ if(d.kind){ // something the hero throws: hidden, then flying from his hand, then landed
+      if(t<d.tl){ d.g.visible=false; continue; } if(!d.from){ d.from=new THREE.Vector3(pl.p[0],pl.p[1]+1.3,pl.p[2]); d.g.visible=true; if(d.kind!=='flower'||d.ph%6===0)sfx('throw'); }
+      const f=Math.min(1,(t-d.tl)/0.8); if(f<1){ d.g.position.lerpVectors(d.from,d.to,f); d.g.position.y+=Math.sin(f*Math.PI)*3; d.g.rotation.y+=dt*8; continue; }
+      if(d.kind==='pad'){ d.g.position.set(d.to.x,d.to.y+Math.sin(t*1.5+d.ph)*0.015,d.to.z); d.g.rotation.y=d.ph+Math.sin(t*0.3+d.ph)*0.3; }
+      else if(d.kind==='koi'){ const w=0.35, a=t*w+d.ph, x=d.to.x+Math.sin(a)*2.9, z=d.to.z+Math.sin(a*0.7+d.ph*1.3)*4.6, vx=Math.cos(a)*2.9, vz=Math.cos(a*0.7+d.ph*1.3)*0.7*4.6; d.g.position.set(x,d.to.y,z); d.g.rotation.y=Math.atan2(vx,vz); d.g.userData.tail.rotation.y=Math.sin(t*9+d.ph)*0.5; }
+      else { d.g.position.copy(d.to); d.g.rotation.y=d.ph; d.g.rotation.z=Math.sin(t*1.7+d.ph)*0.06; } continue; }
+    if(d.swan){ const a=t*d.sp+d.ph, x=CX+0.5+Math.cos(a)*2.6, z=CZ+0.5+18.5+Math.sin(a)*4.5; d.g.position.set(x,WGY-0.12+Math.sin(t*2+d.ph)*0.02,z); d.g.rotation.y=Math.atan2(-Math.sin(a)*2.6,Math.cos(a)*4.5); continue; } const f=Math.min(1,t/d.T), z=d.z0+(d.z1-d.z0)*f; d.g.position.set(d.x+0.5,WGY-0.35+Math.sin(t*1.3+d.ph)*0.08,z); d.g.rotation.y=d.z1>d.z0?0:Math.PI; d.g.rotation.z=Math.sin(t*0.9+d.ph)*0.03; } }
+// Bok Tower's carillon plays a short tune when the tower is finished (bell tones: a few partials that ring out)
+function bokChime(){ if(odUserSong())return; const out=musOut(); if(!out)return; const t0=AC.currentTime+0.05, N=[0,4,7,12,7,9,7,4,5,2,0];
+  N.forEach((n,i)=>{ const f=523.25*Math.pow(2,n/12), t=t0+i*0.42+(i===N.length-1?0.3:0);
+    for(const [m,v,d] of[[1,0.16,2.6],[2,0.07,1.6],[2.4,0.05,1.2],[3,0.04,0.9],[4.2,0.025,0.6]]){ const o=AC.createOscillator(), g=AC.createGain(); o.type='sine'; o.frequency.value=f*m;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(v,t+0.008); g.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(g); g.connect(out); o.start(t); o.stop(t+d+0.05); } }); }
 // a few bricks fly from the hero's hand to the wonder as it goes up
 const brickPool=[];
 function flyBrick(from,to,col){ let b=brickPool.find(q=>!q.on); if(!b){ if(brickPool.length>=14)return; const m=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.45,0.45),new THREE.MeshLambertMaterial({color:0xffffff})); scene.add(m); b={m,on:false}; brickPool.push(b); }
@@ -4031,7 +4058,7 @@ function wonderFinale(dt,P){ P.boomT-=dt; if(P.boomT<=0){ P.boomT=0.1; const b=w
 function heroTo(t,dt,maxS){ const d=[t[0]-pl.p[0],t[1]-pl.p[1],t[2]-pl.p[2]], l=Math.hypot(...d)||1, step=Math.min(l*Math.min(1,dt*3),maxS*dt); for(let i=0;i<3;i++)pl.p[i]+=d[i]/l*step; return step/Math.max(dt,1e-3); }
 function wonderPilot(dt,P){ const sc=demo.sc, T=demo.st, hand=()=>new THREE.Vector3(pl.p[0],pl.p[1]+1.3,pl.p[2]); wonderDecoTick(dt,T);
   const aim=b=>{ turnTo(b[0]+0.5,b[2]+0.5,dt,8); pitch=Math.max(-1.2,Math.min(1.2,Math.atan2(b[1]+0.5-(pl.p[1]+EYE),Math.max(0.5,Math.hypot(b[0]+0.5-pl.p[0],b[2]+0.5-pl.p[2]))))); };
-  if(P.phase==='build'){ if(P.k>=P.q.length){ P.phase='admire'; P.t2=0; return; }
+  if(P.phase==='build'){ if(P.k>=P.q.length){ P.phase='admire'; P.t2=0; if(P.key==='boktower')bokChime(); return; }
     const b=P.q[P.k]; let dx=b[0]-CX, dz=b[2]-CZ, l=Math.hypot(dx,dz); if(l<1){ dx=pl.p[0]-CX; dz=pl.p[2]-CZ; l=Math.hypot(dx,dz)||1; }
     P.hs=heroTo([b[0]+0.5+dx/l*3.5,b[1]+1,b[2]+0.5+dz/l*3.5],dt,45); aim(b);
     if(T<0.6)return; P.bt+=dt*P.rate; let n=Math.floor(P.bt); P.bt-=n;
