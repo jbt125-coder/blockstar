@@ -490,6 +490,10 @@ makeTile('vp_floor',207,(x,y,r)=>{ if(x===0||y===0)return nz([214,180,90],r,.05)
 makeTile('vp_hedge',208,(x,y,r)=>{ const v=r(); return v<0.1?nz([36,84,40],r,.1):v<0.18?nz([128,196,96],r,.1):(x*3+y*5)%23===0?nz([250,160,200],r,.08):nz([70,140,62],r,.12); }); // a trimmed palace hedge with tiny pink flowers
 makeTile('vp_wall',209,(x,y,r)=>{ if(y===0||y===15)return nz([214,180,90],r,.05); if(y===7||y===8)return nz([206,200,186],r,.04); if(y<7?x===4:x===12)return nz([206,200,186],r,.04); return nz([244,240,228],r,.035); }); // cream palace stone with a gold trim
 makeTile('portal_verdania',210,(x,y,r)=>{ let c=nz([150,210,240],r,.05); if(y>=11)c=nz([96,176,92],r,.08); if(y>=6&&y<=10&&x>=3&&x<=12)c=nz([244,240,228],r,.04); if(y>=3&&y<=5&&x>=5&&x<=10&&Math.hypot(x-7.5,y-5.5)<3)c=nz([60,170,110],r,.05); if(y===10&&x>=3&&x<=12)c=[242,194,48]; if(y>=8&&y<=10&&x>=7&&x<=8)c=[90,60,40]; if((x===3||x===12)&&y>=2&&y<=5)c=nz([244,240,228],r,.04); if(y===1&&(x===3||x===12))c=[242,194,48]; return c; }); // a white palace with a green dome
+makeTile('pink_marble',214,(x,y,r)=>{ const v=Math.abs(Math.sin(x*0.3+y*0.6+Math.sin(x*0.5)*1.5)); return v<0.1?nz([200,150,150],r,.06):nz([232,190,182],r,.05); });
+makeTile('coquina',215,(x,y,r)=>{ const q=r(); return q<0.12?nz([150,130,100],r,.1):q<0.25?nz([240,228,200],r,.05):nz([206,184,146],r,.08); });
+makeTile('faience',216,(x,y,r)=>{ if(x%4===0||y%4===0)return nz([60,44,40],r,.1); const q=((x>>2)+(y>>2)*3)%5; return nz([[40,110,190],[230,180,50],[200,70,50],[60,150,110],[240,236,220]][q],r,.05); });
+makeTile('gray_brick',217,(x,y,r)=>{ const off=(y>>2)%2?4:0; if(y%4===3||(x+off)%8===7)return nz([96,94,92],r,.08); return nz((((x+off)>>3)+(y>>2))%3?[148,146,140]:[128,126,122],r,.07); });
 // stained glass: colored shards between dark lead lines, brighter in the middle of each shard (the Sagrada Família's windows)
 for(const [k,sd,pal] of [['stained_cool',211,[[40,90,220],[30,170,210],[50,180,110],[120,210,90],[90,60,200]]],['stained_warm',212,[[220,40,40],[250,130,30],[250,200,40],[200,60,120],[240,90,60]]],['stained_rose',213,[[220,40,40],[250,200,40],[50,180,110],[40,90,220],[150,60,200],[250,130,30]]]])
   makeTile(k,sd,(x,y,r)=>{ const a=x+y, b=x-y+16; if(x===0||y===0||a%7===0||b%9===0)return nz([34,30,36],r,.1); const c=pal[(Math.floor(a/7)*3+Math.floor(b/9)*2)%pal.length], e=Math.min(a%7,7-a%7,b%9,9-b%9);
@@ -649,6 +653,10 @@ addBlock('portal_verdania','Verdania Prime Portal','Portal','A doorway to Verdan
 addBlock('stained_cool','Stained Glass (Blue)','Building','Stained glass. In the Sagrada Família the windows on the east side are blues and greens, lit by the morning sun, and the west side is reds and oranges for the sunset. Real fact: the color comes from metals melted into the glass, like cobalt for blue and gold for red.',{t:'stained_cool'},{glow:1});
 addBlock('stained_warm','Stained Glass (Red)','Building','Stained glass in warm sunset colors. Real fact: medieval glassmakers got ruby red by adding a tiny bit of gold or copper to the melted glass.',{t:'stained_warm'},{glow:1});
 addBlock('stained_rose','Stained Glass (Rainbow)','Building','Rainbow stained glass, like a round rose window. Real fact: the pieces are held together by strips of lead called "cames".',{t:'stained_rose'},{glow:1});
+addBlock('pink_marble','Pink Marble','Metamorphic','Pink marble from Georgia, the stone of Bok Tower in Lake Wales, Florida. Real fact: marble is limestone that was squeezed and heated deep underground until its crystals grew back together.',{t:'pink_marble'});
+addBlock('coquina','Coquina','Sedimentary','A soft stone made of tiny seashells cemented together. Real fact: Florida\'s old Spanish fort in St. Augustine is made of coquina, and cannonballs sank into its walls instead of shattering them.',{t:'coquina'});
+addBlock('faience','Faience Tiles','Building','Glazed ceramic tiles in bright colors. Real fact: the bell chamber of Bok Tower has tall grilles of colorful tiles that let the sound of its 60 bells out.',{t:'faience'},{glow:1});
+addBlock('gray_brick','Gray Stone Brick','Building','Gray stone bricks, like the Ming dynasty\'s Great Wall of China. Real fact: some of its builders mixed sticky rice into the mortar, which made it stronger.',{t:'gray_brick'});
 const isFlam=id=>id&&B[id].flammable;
 
 B.forEach(b=>{ if(!b)return; const id=b.side; const d=actx.getImageData((id%COLS)*T,Math.floor(id/COLS)*T,T,T).data;
@@ -2535,6 +2543,36 @@ function twKit(P){ // drawing helpers in landmark coordinates: x,z from the midd
     for(let k=0;k<=n;k++){ const f=k/n, x=a[0]+(b[0]-a[0])*f, y=a[1]+(b[1]-a[1])*f, z=a[2]+(b[2]-a[2])*f;
       if(!t)P(Math.round(x),Math.round(y),Math.round(z),id); else for(let dy=-R;dy<=R;dy++)for(let dz=-R;dz<=R;dz++)for(let dx=-R;dx<=R;dx++)if(Math.hypot(dx,dy,dz)<=t)P(Math.round(x+dx),Math.round(y+dy),Math.round(z+dz),id); } };
   return {box,disc,ball,line}; }
+// the land under some wonders (site coordinates, heights above the site's ground). The builds use the same shapes, so they sit right on it
+const wHills=(x,z)=>Math.max(0,Math.round(4+3.2*Math.sin(x*0.12+1)+2.2*Math.cos(z*0.21+x*0.07))); // the Great Wall's hills
+const wIslBump=(x,z)=>Math.round(2*Math.max(0,1-Math.hypot(x+12,z-6)/10)+4*Math.max(0,1-Math.hypot(x-14,z-8)/8)); // Easter Island's hills: Terevaka, and the Rano Raraku quarry
+function wonderTerrain(gr,rx,rz){ // null: the old flat grounds. Else {h,water,surf,sub} with h the height of the land (blocks below it are solid)
+  const S=(h,water,surf,sub)=>({h,water,surf,sub:sub||ID.dirt}), fade=Math.max(0,Math.min(1,1-(Math.abs(rz)-18)/8));
+  if(gr==='hills'){ const h=Math.round(wHills(rx,rz)*fade); return S(WGY+h,0,ID.grass); }
+  if(gr==='peak'){ const d=Math.hypot(rx,rz), main=d<=4?12:-4+16*Math.max(0,1-(d-4)/24)**1.3, d2=Math.hypot(rx-30,rz+14), sug=-4+13*Math.max(0,1-d2/7)**0.6, rel=Math.round(Math.max(main,sug));
+    return S(WGY+rel,WGY-1,rel<1?ID.sand:sug>main&&rel>2?ID.granite:ID.grass,sug>main?ID.granite:ID.dirt); } // Corcovado, with Sugarloaf Mountain across the bay
+  if(gr==='island'){ const e=Math.hypot(rx/30,rz/18); if(e>1)return S(WGY-4,WGY-1,ID.sand); if(e>0.86)return S(WGY,WGY-1,ID.sand,ID.sand); return S(WGY+1+wIslBump(rx,rz),0,ID.grass); }
+  if(gr==='acropolis'){ const e=Math.pow((Math.abs(rx)/26)**4+(Math.abs(rz)/15)**4,0.25), rel=e<=1?7:Math.max(0,Math.round(7-(e-1)*40)); return S(WGY+rel,0,rel>0?ID.limestone:ID.grass,rel>0?ID.limestone:ID.dirt); }
+  if(gr==='jungle')return S(WGY,0,ID.grass);
+  if(gr==='castle'){ const e=Math.hypot(rx/10,(rz+2)/18); let rel=e<=1?8:Math.round(8-(e-1)*16); rel=Math.max(rel,rx<-18&&rz<12?-3:0);
+    if(rz>14)rel=Math.max(rel,Math.round(26*Math.min(1,(rz-14)/12)*(0.62+0.38*Math.sin(rx*0.15)))); // the Alps behind
+    return S(WGY+rel,WGY-1,rel>17?ID.snow:rel>11?ID.granite:rel<0?ID.sand:ID.grass,rel>11?ID.granite:ID.dirt); }
+  if(gr==='river'){ if(rz>=9&&rz<=24)return S(WGY-4,WGY-1,ID.sand); return S(WGY,0,rz>=5&&rz<9?ID.concrete:ID.grass,rz>=5&&rz<9?ID.granite:ID.dirt); } // the Thames, with an embankment
+  return null; }
+// trees for some of those lands, kept clear of the building site
+function wonderTrees(gr){ const spots=[], rnd=(i,k)=>{ const v=Math.sin(i*127.1+k*311.7)*43758.5453; return v-Math.floor(v); };
+  for(let i=0;i<260;i++){ const rx=Math.round(rnd(i,1)*92-46), rz=Math.round(rnd(i,2)*48-24), T=wonderTerrain(gr,rx,rz); if(!T||T.water>=T.h)continue; let ok=false, kind='oak';
+    if(gr==='jungle')ok=Math.max(Math.abs(rx),Math.abs(rz))>27&&!(rx<0&&Math.abs(rz)<=4);
+    if(gr==='peak')ok=T.h-WGY>=2&&T.h-WGY<=10&&Math.hypot(rx,rz)>7&&i%2===0;
+    if(gr==='castle'){ const rel=T.h-WGY; ok=(rel>=0&&rel<=14)&&Math.hypot(rx/10,(rz+2)/18)>1.15&&i%2===0; kind='pine'; }
+    if(gr==='acropolis')ok=T.h===WGY&&i%3===0, kind='olive';
+    if(gr==='island')ok=T.surf===ID.sand&&T.h===WGY&&i%5===0, kind='palm';
+    if(ok)spots.push([CX+rx,T.h,CZ+rz,kind]); }
+  const put=(x,y,z,id)=>{ if(!inB(x,y,z))return; const i=idx(x,y,z); if(!world[i]||id===ID.log){ world[i]=id; meta[i]=0; } };
+  for(const [x,y,z,k] of spots){ if(k==='pine'){ for(let t=0;t<6;t++)put(x,y+t,z,ID.log); for(let t=2;t<8;t++){ const r=t<4?2:t<6?1:0; for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++)if(Math.abs(dx)+Math.abs(dz)<=r+0.5)put(x+dx,y+t,z+dz,ID.leaves); } continue; }
+    if(k==='palm'){ for(let t=0;t<5;t++)put(x,y+t,z,ID.log); for(const [dx,dz] of[[0,0],[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]])put(x+dx,y+5,z+dz,ID.leaves); continue; }
+    const th=k==='olive'?2:4, r=k==='olive'?1.6:2.4; for(let t=0;t<th;t++)put(x,y+t,z,ID.log); const R=Math.ceil(r);
+    for(let dy=-1;dy<=R;dy++)for(let dz=-R;dz<=R;dz++)for(let dx=-R;dx<=R;dx++)if(Math.hypot(dx,dy*1.3,dz)<=r)put(x+dx,y+th+dy,z+dz,ID.leaves); } }
 const WON={
   eiffel:{name:'Eiffel Tower',icon:'🗼',place:'Paris, France',year:'1889',value:5e8,ground:'grass',
     history:'Gustave Eiffel\'s company built it for the 1889 World\'s Fair out of 18,000 iron pieces and 2.5 million rivets. It was only supposed to stand for 20 years, and it was the tallest structure humans had ever built until 1930.',
@@ -2709,8 +2747,139 @@ const WON={
       part('Evangelist towers',0.3); for(const [x,z] of[[-5,-5],[5,-5],[-5,5],[5,5]])spire(x,z,2.3,13,28,L,y=>{ K.box(x,x,y,y,z,z,ID.quartz); K.ball(x,y+1,z,1,ID.gold); });
       part('Tower of Mary',0.3); spire(0,11,2.6,11,30,L,y=>{ K.box(0,0,y,y,11,11,ID.quartz); for(const [a,b,c] of[[1,0,0],[0,1,0],[0,0,1]])K.line([-a*2,y+2-b*2,11-c*2],[a*2,y+2+b*2,11+c*2],ID.glass,0); K.box(0,0,y+2,y+2,11,11,ID.gold); }); // its glowing star
       part('Tower of Jesus Christ',0.3); spire(0,0,3.9,14,34,L,y=>{ K.box(0,0,y,y+4,0,0,ID.paint_white); K.box(-2,2,y+2,y+2,0,0,ID.paint_white); K.box(0,0,y+2,y+2,-2,2,ID.paint_white); K.box(0,0,y+2,y+2,0,0,ID.glass); },[ID.paint_white,ID.paint_white,ID.glass]); }}, // the tallest spire, with its four-armed cross
+  boktower:{name:'Bok Tower',icon:'🔔',place:'Lake Wales, Florida, USA',year:'1929',value:4e7,ground:'grass',secs:45,deco:'swans',
+    history:'The Singing Tower rises 62 meters on Iron Mountain, one of the highest hills in peninsular Florida, and holds a carillon of 60 bells that still play every day. It is made of pink and gray Georgia marble and coquina, a stone made of tiny seashells. Edward Bok built the tower and its gardens as a bird sanctuary and gave them to the American people in 1929. A moat circles the tower, swans glide in the reflecting pool, and the Great Brass Door shows the story of creation.',
+    sad:'The Singing Tower has sung its last song. The swans are honking, the birds are squawking, and somebody owes Florida 60 bells.',
+    build(K,part){ const P=ID.pink_marble, G=ID.marble_shade, Q=ID.coquina, F=ID.faience, cut=(x,z,h,c)=>Math.abs(x)+Math.abs(z)>2*h-c; // corners cut off, like the tower's chamfered corners
+      part('Moat and reflecting pool',0.35);
+      K.disc(0,0,-1,8,9.5,ID.water); K.disc(0,0,0,9.5,10.5,ID.limestone); K.box(-2,2,0,0,8,10,ID.limestone); // the moat, and a little bridge to the door
+      K.box(-4,4,-1,-1,13,24,ID.water); K.box(-5,5,0,0,12,25,(x,y,z)=>Math.abs(x)===5||z===12||z===25?ID.limestone:0); // the long reflecting pool in front
+      for(const z of[15,22])for(const x of[-9,9]){ K.box(x,x,0,3,z,z,ID.log); K.ball(x,5,z,2.2,ID.leaves); } // live oaks along the pool
+      for(const [x,z] of[[-14,-6],[14,-6],[-14,6],[14,6],[-12,-14],[12,-14]]){ K.box(x,x,0,7,z,z,ID.log); for(const [dx,dz] of[[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]])K.box(x+dx,x+dx,7-(Math.abs(dx+dz)>1?1:0),7-(Math.abs(dx+dz)>1?1:0),z+dz,z+dz,ID.leaves); K.box(x,x,8,8,z,z,ID.leaves); } // palms
+      part('Tower base',0.3); // coquina base, then pink marble striped with gray, with tall slit windows
+      for(let y=0;y<=26;y++)K.box(-6,6,y,y,-6,6,(x,yy,z)=>{ if(cut(x,z,6,2))return 0; const edge=Math.abs(x)===6||Math.abs(z)===6||Math.abs(x)+Math.abs(z)===10; if(!edge)return yy%9===0?G:0;
+        const along=Math.abs(x)===6?z:x; if(yy>=6&&yy<=24&&Math.abs(along)===2&&yy%9!==0)return ID.window; return yy<=2?Q:yy%5===0?G:P; });
+      part('Great Brass Door',0.4); K.box(-1,1,0,4,6,6,ID.gold); K.box(0,0,5,5,6,6,ID.gold); K.box(-1,1,0,0,7,7,ID.coquina); // north door, facing the pool
+      K.box(-1,1,14,16,-6,-6,ID.gold); K.box(0,0,15,15,-6,-6,G); // the sundial on the south side
+      part('Bell chamber',0.3); // the top: tall openings filled with colorful ceramic grilles, where the 60 bells hang
+      for(let y=27;y<=35;y++)K.box(-6,6,y,y,-6,6,(x,yy,z)=>{ if(cut(x,z,6,3))return 0; const ax=Math.abs(x), az=Math.abs(z), edge=ax===6||az===6||ax+az===9; if(!edge)return yy===27?G:0;
+        const along=ax===6?z:x; if(yy>=28&&yy<=33&&Math.abs(along)<=2&&(ax===6||az===6))return yy===33&&Math.abs(along)===2?P:F; return yy===35||yy===27?G:P; });
+      part('Carved birds and crown',0.35);
+      for(let y=36;y<=37;y++)K.box(-5,5,y,y,-5,5,(x,yy,z)=>{ const ax=Math.abs(x), az=Math.abs(z); if(cut(x,z,5,2))return 0; return (ax===5||az===5||ax+az===8)?(yy===37&&(x+z)%2?0:G):(yy===36?G:0); });
+      for(const [x,z] of[[-5,-1],[-5,1],[5,-1],[5,1],[-1,-5],[1,-5],[-1,5],[1,5]])K.box(x,x,38,38,z,z,ID.paint_white); // carved herons and pelicans along the top
+      for(const [x,z] of[[-4,-4],[4,-4],[-4,4],[4,4]])K.box(x,x,36,39,z,z,P); }}, // corner pinnacles
+  greatwall:{name:'Great Wall of China',icon:'🏯',place:'China',year:'7th century BC to 1644',value:5e10,ground:'hills',secs:45,time:'sunrise',
+    history:'It is not one wall but many, built and rebuilt by different dynasties over about 2,000 years. All its parts together measure about 21,000 kilometers. The stone and brick sections most people visit were built by the Ming dynasty, and soldiers lit fires on the watchtowers to send warnings from tower to tower. And no, you can\'t really see it from space with just your eyes.',
+    sad:'It kept out invading armies for centuries… but not one hero with a bow. Somewhere, a Ming emperor is very disappointed.',
+    build(K,part){ const B=ID.gray_brick, W=ID.limestone, zOf=x=>Math.round(5*Math.sin(x*0.09)), T=[-36,-18,0,18,36];
+      const sec=[0,1,2,3,4,5].map(i=>part('Wall section '+(i+1),0.35));
+      for(let x=-47;x<=47;x++){ const z=zOf(x), g=wHills(x,z); K.use(sec[Math.min(5,Math.floor((x+47)/16))]);
+        K.box(x,x,g-1,g+2,z-1,z+1,B); K.box(x,x,g+3,g+3,z-1,z+1,W); // the wall and its walkway
+        for(const s of[-2,2]){ K.box(x,x,g-1,g+3,z+s,z+s,B); K.box(x,x,g+4,g+4,z+s,z+s,B); if(s<0&&x%2===0)K.box(x,x,g+5,g+5,z+s,z+s,B); } } // battlements on the outer side
+      T.forEach((tx,i)=>{ part('Watchtower '+(i+1),0.3); const z=zOf(tx); let lo=99; for(let x=tx-3;x<=tx+3;x++)for(let dz=-3;dz<=3;dz++)lo=Math.min(lo,wHills(x,z+dz)); const g=wHills(tx,z), top=g+8;
+        K.box(tx-3,tx+3,lo-1,top,z-3,z+3,(x,y,zz)=>{ const ex=Math.abs(x-tx)===3, ez=Math.abs(zz-z)===3; if(!ex&&!ez)return y===g+3||y===top?W:0; if(y>=g+5&&y<=g+6&&(ex?Math.abs(zz-z)===1:Math.abs(x-tx)===1))return 0; return B; });
+        for(let x=tx-3;x<=tx+3;x++)for(let dz=-3;dz<=3;dz++)if((Math.abs(x-tx)===3||Math.abs(dz)===3)&&(x+dz)%2===0)K.box(x,x,top+1,top+1,z+dz,z+dz,B);
+        if(i===2){ for(const [px,pz] of[[-2,-2],[2,-2],[-2,2],[2,2]])K.box(tx+px,tx+px,top+1,top+3,z+pz,z+pz,ID.paint_red); for(let k=0;k<3;k++)K.box(tx-3+k,tx+3-k,top+4+k,top+4+k,z-3+k,z+3-k,ID.roof); } }); }}, // a pavilion on the middle tower
+  bigben:{name:'Big Ben (Elizabeth Tower)',icon:'🕰️',place:'London, England',year:'1859',value:2e9,ground:'river',secs:45,time:'rainy',
+    history:'"Big Ben" is really the name of the giant bell inside, which weighs 13.7 tonnes. The tower was renamed Elizabeth Tower in 2012. Its four clock faces are 7 meters across, and for over 160 years its keepers have fine-tuned the time by adding or taking away old pennies on the pendulum. It stands at the end of the Palace of Westminster, beside the River Thames.',
+    sad:'BONG… bong… b… *clunk*. London is going to be late for tea. Very, very late.',
+    build(K,part){ const S=ID.sandstone, R=ID.slate, G=ID.gold, X=16;
+      part('Palace of Westminster',0.35);
+      K.box(-38,11,0,9,-5,5,(x,y,z)=>{ const e=Math.abs(z)===5||x===-38||x===11; if(!e)return y===9?S:0; return y>=2&&y<=8&&x%2===0&&y%3!==1?ID.window:S; });
+      for(let k=0;k<=3;k++)K.box(-38,11,10+k,10+k,-4+k,4-k,R); // the long roof
+      for(let x=-38;x<=11;x+=3)for(const z of[-5,5])K.box(x,x,10,12,z,z,S); // a row of little spires
+      part('Victoria Tower',0.3); K.box(-37,-30,0,24,-4,3,(x,y,z)=>(x===-37||x===-30||z===-4||z===3)?(y%5===3&&(x+z)%2?ID.window:S):0); for(const [x,z] of[[-37,-4],[-30,-4],[-37,3],[-30,3]])K.box(x,x,25,27,z,z,S); K.box(-34,-34,25,30,0,0,ID.iron); K.box(-33,-31,29,30,0,0,ID.paint_red);
+      part('Central Tower',0.35); for(let y=10;y<=22;y++){ const r=y<16?2.6:Math.max(0.5,2.6*(1-(y-16)/7)); K.disc(-13,0,y,r>1.5?r-1:0,r,y<16?S:R); }
+      part('Elizabeth Tower',0.3);
+      K.box(X-3,X+3,0,21,-3,3,(x,y,z)=>{ const ex=Math.abs(x-X)===3, ez=Math.abs(z)===3; if(!ex&&!ez)return 0; const a=ex?z:x-X; if((ex&&ez))return S; return y>=3&&y%4!==0&&Math.abs(a)===1?ID.window:S; });
+      part('Clock faces',0.4); K.box(X-3,X+3,22,28,-3,3,(x,y,z)=>Math.abs(x-X)===3||Math.abs(z)===3?S:0);
+      const face=(ax,az,nx,nz)=>{ for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){ const x=ax+nz*a, z=az+nx*a, y=25+b, rim=Math.abs(a)===2||Math.abs(b)===2, hand=(a===0&&b>=0)||(b===0&&a===1); K.box(x,x,y,y,z,z,rim?G:hand?ID.obsidian:ID.paint_white); } };
+      face(X+4,0,1,0); face(X-4,0,-1,0); face(X,4,0,1); face(X,-4,0,-1); // four clock faces, all showing three o'clock
+      part('Belfry and spire',0.35); K.box(X-3,X+3,29,31,-3,3,(x,y,z)=>{ const ex=Math.abs(x-X)===3, ez=Math.abs(z)===3; if(!ex&&!ez)return y===29?S:0; if(y===31)return G; return (ex&&ez)||(ex?z:x-X)%2===0?S:0; });
+      K.box(X-1,X+1,29,30,-1,1,ID.copper_dark); // the Great Bell inside
+      for(let k=0;k<=4;k++)K.box(X-3+k,X+3-k,32+k,32+k,-3+k,3-k,(x,y,z)=>Math.abs(x-X)===3-k||Math.abs(z)===3-k?(k%2?G:R):0); K.box(X,X,37,39,0,0,G);
+      part('Westminster Bridge',0.35); for(let z=5;z<=26;z++){ K.box(22,26,2,2,z,z,ID.paint_green); K.box(22,22,3,3,z,z,ID.paint_green); K.box(26,26,3,3,z,z,ID.paint_green); if(z%6===2)K.box(22,26,-4,1,z,z,ID.granite); } }},
+  christ:{name:'Christ the Redeemer',icon:'✝️',place:'Rio de Janeiro, Brazil',year:'1931',value:1e9,ground:'peak',base:12,secs:45,time:'sunrise',
+    history:'The statue stands 30 meters tall with arms 28 meters wide, on top of Corcovado mountain, 700 meters above Rio de Janeiro. It is made of reinforced concrete covered in thousands of little triangles of soapstone, and lightning hits it several times a year. A small chapel is hidden inside its pedestal, and from up there you can see Sugarloaf Mountain across the bay.',
+    sad:'He stood with open arms over Rio for almost 100 years. Now Sugarloaf Mountain is the only one left standing… and it looks nervous.',
+    build(K,part){ const M=ID.marble_shade, C=ID.concrete;
+      part('Viewing platform',0.35); K.disc(0,0,0,0,4.6,ID.limestone); for(let a=0;a<16;a++){ const an=a/16*Math.PI*2; K.box(Math.round(Math.cos(an)*4.4),Math.round(Math.cos(an)*4.4),1,1,Math.round(Math.sin(an)*4.4),Math.round(Math.sin(an)*4.4),ID.limestone); }
+      part('Pedestal and chapel',0.3); K.box(-2,2,1,5,-2,2,(x,y,z)=>Math.abs(x)===2||Math.abs(z)===2||y===5?(z===-2&&x===0&&y<=2?0:C):0);
+      part('Robe',0.3); for(let y=6;y<=19;y++){ const hw=y<9?3:2; K.box(-hw,hw,y,y,-1,1,(x,yy,z)=>(Math.abs(x)===hw&&Math.abs(z)===1)?0:M); }
+      for(let y=10;y<=18;y++)K.box(0,0,y,y,-2,-2,y%3===0?ID.marble:M); // the folds down the front
+      part('Open arms',0.3); K.box(-10,10,19,20,-1,0,(x,y,z)=>Math.abs(x)>8&&z===-1?0:M); K.box(-6,6,17,18,0,0,M); // arms out wide, with the sleeves hanging under them
+      for(const s of[-1,1])K.box(s*11,s*11,18,20,0,0,M); // the hands
+      part('Head',0.4); K.box(0,0,21,21,0,0,M); K.box(-1,1,22,24,-1,1,(x,y,z)=>y===24&&Math.abs(x)+Math.abs(z)===2?0:M); K.box(0,0,22,23,-2,-2,M); K.box(0,0,25,25,0,0,ID.steel); }}, // and a lightning rod on top
+  pisa:{name:'Leaning Tower of Pisa',icon:'🗼',place:'Pisa, Italy',year:'1372',value:4e8,ground:'grass',secs:45,time:'day',
+    history:'It began to lean while it was still being built in 1178, because the ground under it is soft clay. It took almost 200 years to finish, and the builders curved the upper floors to try to make up for the tilt. It is the bell tower of Pisa Cathedral, has 294 steps, and engineers straightened it a little between 1990 and 2001 so it would not fall over.',
+    sad:'For 800 years it leaned and leaned but never fell. You fixed that. Engineers everywhere are holding their heads.',
+    build(K,part){ const M=ID.marble, D=ID.marble_shade, lean=y=>Math.round(y*0.12); // it leans to the east (a bit more than the real 4 degrees, so you can see it)
+      part('Cathedral',0.3); K.box(-38,-16,0,10,-5,5,(x,y,z)=>{ const e=Math.abs(z)===5||x===-38||x===-16; if(!e)return y===10?D:0; if(x===-38&&Math.abs(z)<=1&&y<=4)return 0; return y%3===2?D:(y>=4&&y<=8&&x%3===0&&!(x===-38)?ID.window:M); });
+      for(let k=0;k<=3;k++)K.box(-38,-16,11+k,11+k,-4+k,4-k,D); K.box(-38,-38,11,14,-4,4,(x,y,z)=>Math.abs(z)<=4-(y-11)?M:0); // its roof and the front gable
+      for(let y=11;y<=17;y++){ const r=Math.sqrt(Math.max(0,16-(y-11)**2*0.5)); K.disc(-26,0,y,Math.max(0,r-1),r,y>15?D:M); } // the dome
+      part('Base of the tower',0.3); for(let y=0;y<=5;y++)K.disc(lean(y)+14,0,y,3,4,(x,z)=>{ const a=Math.round(Math.atan2(z,x)/(Math.PI*2)*16+16); return y===5?D:a%2&&y>=1&&y<=4?D:M; });
+      for(let s=0;s<6;s++){ part('Gallery '+(s+1),0.3); for(let k=0;k<3;k++){ const y=6+s*3+k, cx=lean(y)+14; if(k===2)K.disc(cx,0,y,2,4,M); else{ K.disc(cx,0,y,2,3,k?D:M); K.disc(cx,0,y,3.5,4.3,(x,z)=>{ const a=Math.round(Math.atan2(z,x)/(Math.PI*2)*12+12); return a%2===0?M:0; }); } } }
+      part('Bell chamber',0.35); for(let y=24;y<=29;y++){ const cx=lean(y)+14; K.disc(cx,0,y,2,3,(x,z)=>{ const a=Math.round(Math.atan2(z,x)/(Math.PI*2)*8+8); return y>=25&&y<=27&&a%2?0:y===29?D:M; }); }
+      for(let y=24;y<=26;y++)K.box(lean(y)+14,lean(y)+14,y,y,0,0,ID.copper_dark); }}, // a bell inside
+  parthenon:{name:'Parthenon',icon:'🏛️',place:'Athens, Greece',year:'432 BC',value:3e9,ground:'acropolis',base:7,secs:45,time:'sunset',
+    history:'The ancient Greeks built it on the Acropolis, the rocky hill over Athens, as a temple to the goddess Athena. It has 8 columns across each end and 17 down each side, and its builders bent its lines very slightly so they would look perfectly straight from below. It was a temple, a church, a mosque and a gunpowder store, and an explosion in 1687 blew out its middle. Next to it, six statues of women called Caryatids hold up the porch of the Erechtheion.',
+    sad:'It survived 2,400 years, wars, earthquakes and a gunpowder explosion. Athena is NOT going to let this one go.',
+    build(K,part){ const M=ID.marble, D=ID.marble_shade, L=ID.limestone;
+      part('Steps',0.35); K.box(-18,18,0,0,-9,9,L); K.box(-17,17,1,1,-8,8,L); K.box(-16,16,2,2,-7,7,M);
+      part('Columns',0.3); for(let x=-16;x<=16;x+=2)for(const z of[-7,7]){ if(z===7&&x>=-4&&x<=0)continue; K.box(x,x,3,10,z,z,M); } // a few on the north side are missing, like today
+      for(let z=-5;z<=5;z+=2)for(const x of[-16,16])K.box(x,x,3,10,z,z,M);
+      for(let z=-5;z<=5;z+=2)for(const x of[-13,13])K.box(x,x,3,10,z,z,M); // the porches at both ends
+      part('Inner walls',0.35); K.box(-11,11,3,8,-4,4,(x,y,z)=>{ const e=Math.abs(x)===11||Math.abs(z)===4; if(!e)return 0; if(Math.abs(x)<=5&&Math.abs(z)===4&&y>4+((x*7)&3))return 0; return x===-11&&Math.abs(z)<=1&&y<=6?0:D; }); // broken in the middle
+      part('Frieze',0.3); K.box(-16,16,11,12,-7,7,(x,y,z)=>{ if(Math.abs(x)<16&&Math.abs(z)<7)return 0; if(z===7&&x>=-5&&x<=1)return 0; return y===12&&(x+z)%2?D:M; });
+      part('Pediments',0.35); for(let k=0;k<4;k++){ const w=6-k*2; K.box(-16,-16,13+k,13+k,-w,w,k===0?D:M); if(k<2)K.box(16,16,13+k,13+k,-w,k?0:w,M); } // the east one is broken
+      part('Erechtheion',0.35); K.box(-25,-19,0,6,2,8,(x,y,z)=>{ const e=x===-25||x===-19||z===2||z===8; return e?(y===6?D:(z===8&&x%2===0?0:M)):y===6?M:0; });
+      for(let x=-24;x<=-20;x+=2)for(const z of[-1,1]){ K.box(x,x,0,3,z,z,D); K.box(x,x,4,4,z,z,M); } K.box(-25,-19,5,5,-1,1,M); }}, // the Porch of the Caryatids
+  angkor:{name:'Angkor Wat',icon:'🛕',place:'Siem Reap, Cambodia',year:'about 1150',value:4e9,ground:'jungle',secs:45,time:'sunrise',
+    history:'It is the largest religious monument in the world, built for King Suryavarman II about 900 years ago. Its five towers are shaped like lotus buds and stand for Mount Meru, the home of the gods, and a moat 190 meters wide surrounds it like the ocean. Unlike most temples of its time it faces west, and its walls are covered with carvings of gods, battles and almost 2,000 dancing apsaras. Thousands of people come to watch the sun rise behind its towers.',
+    sad:'900 years in the jungle, and the monkeys took good care of it. You did not. The monkeys are furious.',
+    build(K,part){ const B=ID.gray_brick, S=ID.sandstone, cc=(x,z)=>Math.max(Math.abs(x),Math.abs(z));
+      part('Moat and causeway',0.35); K.box(-25,25,-1,-1,-25,25,(x,y,z)=>{ const c=cc(x,z); return c>=21&&c<=24&&!(x<0&&Math.abs(z)<=1)?ID.water:0; });
+      K.box(-25,-20,0,0,-1,1,B); for(let x=-25;x<=-20;x++)for(const z of[-2,2])K.box(x,x,0,1,z,z,x%2?S:B); // the causeway with its serpent railings
+      for(const z of[-6,6])K.box(-40,-34,-1,-1,z-2,z+2,ID.water); // the two reflecting pools out front
+      part('Outer wall',0.35); K.box(-19,19,0,3,-19,19,(x,y,z)=>{ if(cc(x,z)!==19)return 0; if(x===-19&&Math.abs(z)<=2)return y===3?B:0; return y===3?S:B; });
+      for(let y=4;y<=8;y++){ const w=Math.max(0,3-(y-4)); K.box(-20,-18,y,y,-w,w,B); } // the west gate tower
+      const level=(c,y0,y1,nm)=>{ part(nm,0.3); K.box(-c,c,y0,y1,-c,c,(x,y,z)=>{ const e=cc(x,z)===c; if(!e)return y===y1?S:0; if(y===y1)return S; return y>y0&&y<y1&&(x+z)%2===0?0:B; }); };
+      level(15,0,4,'First gallery'); level(10,5,10,'Second gallery'); level(6,11,17,'Top terrace');
+      part('Stairs',0.35); for(const [nx,nz] of[[1,0],[-1,0],[0,1],[0,-1]])for(let d=7;d<=18;d++){ const top=d<=10?Math.round(17-(d-6)*1.5):d<=15?10-(d-10):Math.max(0,4-(d-15)), y0=d<=10?11:d<=15?5:0; for(let w=-1;w<=1;w++){ const x=nx*d+nz*w, z=nz*d+nx*w; K.box(x,x,y0,top,z,z,B); } }
+      const lotus=(cx,cz,y0,h,r0,nm)=>{ part(nm,0.3); for(let y=y0;y<=y0+h;y++){ const f=(y-y0)/h, r=Math.max(0,r0*(f<0.2?1:Math.cos((f-0.2)/0.8*Math.PI/2))-((y-y0)%3===2?0.6:0)), R=Math.round(r);
+          K.box(cx-R,cx+R,y,y,cz-R,cz+R,(x,yy,z)=>{ const ax=Math.abs(x-cx), az=Math.abs(z-cz); if(R>=2&&ax===R&&az===R)return 0; if(ax<R-1&&az<R-1&&R>2)return 0; return (yy-y0)%3===2?S:B; }); }
+        K.box(cx,cx,y0+h+1,y0+h+1,cz,cz,S); };
+      for(const [x,z] of[[-5,-5],[5,-5],[-5,5],[5,5]])lotus(x,z,18,11,2.6,'Corner tower');
+      lotus(0,0,18,18,4,'Central tower'); }},
+  moai:{name:'Moai of Easter Island',icon:'🗿',place:'Easter Island (Rapa Nui), Chile',year:'1250 to 1500',value:1e9,ground:'island',base:1,secs:45,time:'sunset',
+    history:'The Rapa Nui people carved almost 900 moai out of volcanic rock at the Rano Raraku quarry and moved them across the island, maybe by "walking" them upright with ropes. They stand for honored ancestors and face inland, watching over the villages with their backs to the sea. Some wear red stone hats called pukao. Ahu Tongariki has 15 moai in a row, and many unfinished heads are still half-buried at the quarry.',
+    sad:'They watched over the island for 500 years. They did NOT see that coming, because they were facing the other way.',
+    build(K,part){ const P=ID.pumice, A=ID.basalt;
+      part('Ahu (the stone platform)',0.35); K.box(-18,18,-1,-1,-13,-8,A); K.box(-17,17,0,1,-12,-9,A); K.box(-18,18,0,0,-13,-8,A);
+      const moai=(x0,hat,nm)=>{ part(nm,0.3); const z0=-11;
+        K.box(x0-1,x0+1,2,5,z0,z0+1,P); K.box(x0-1,x0+1,6,10,z0,z0+1,P); // body and the long head
+        K.box(x0-1,x0+1,9,9,z0+2,z0+2,P); K.box(x0,x0,7,8,z0+2,z0+2,P); K.box(x0-1,x0+1,6,6,z0+2,z0+2,(x)=>x===x0?0:P); // brow, nose and pouting lips, all facing inland
+        K.box(x0-1,x0-1,3,4,z0+2,z0+2,P); K.box(x0+1,x0+1,3,4,z0+2,z0+2,P); // hands carved on the belly
+        if(hat){ K.box(x0-1,x0+1,11,11,z0,z0+1,ID.red_sandstone); K.box(x0,x0,12,12,z0,z0+1,ID.red_sandstone); } };
+      [-14,-10,-6,-2,2,6,10,14].forEach((x,i)=>moai(x,i===2||i===5,'Moai '+(i+1)));
+      part('Heads at the quarry',0.4); for(const [x,z] of[[10,6],[14,10],[17,5],[12,12]]){ const g=wIslBump(x,z); K.box(x-1,x+1,g,g+4,z-1,z,P); K.box(x-1,x+1,g+3,g+3,z+1,z+1,P); K.box(x,x,g+1,g+2,z+1,z+1,P); } }},
+  neuschwanstein:{name:'Neuschwanstein Castle',icon:'🏰',place:'Bavaria, Germany',year:'1886',value:8e8,ground:'castle',base:8,secs:45,time:'day',wx:'snow',land:'snowy',
+    history:'King Ludwig II of Bavaria built this fairy-tale castle on a rocky hill in the Alps as a private retreat, with a throne hall, an artificial cave and paintings from old legends. He lived there only 172 days and it was never finished, but it opened to visitors just weeks after he died in 1886. It inspired famous fairy-tale castles in movies and theme parks, and over a million people visit it every year.',
+    sad:'King Ludwig waited 17 years for his dream castle… and you knocked it down in 45 seconds. The fairy tale is OVER.',
+    build(K,part){ const W=ID.limestone, R=ID.slate, Br=ID.brick, cone=(cx,cz,y0,r,h)=>{ for(let k=0;k<=h;k++){ const rr=r*(1-k/(h+1)); K.disc(cx,cz,y0+k,0,Math.max(0.5,rr),R); } K.box(cx,cx,y0+h+1,y0+h+1,cz,cz,ID.gold); },
+      tower=(cx,cz,y0,y1,r,nm)=>{ part(nm,0.3); for(let y=y0;y<=y1;y++)K.disc(cx,cz,y,r>1.6?r-1:0,r,(x,z)=>y%4===2&&(x===0||z===0)&&y<y1-1?ID.window:W); cone(cx,cz,y1+1,r+0.4,Math.round(r*2.6)); };
+      part('Gatehouse',0.3); K.box(-5,5,0,9,-17,-13,(x,y,z)=>{ const e=Math.abs(x)===5||z===-17||z===-13; if(Math.abs(x)<=1&&y<=3)return 0; if(!e)return y===9?Br:0; return y>=5&&y<=7&&x%2===0?ID.window:Br; });
+      for(let k=0;k<3;k++)K.box(-5+k,5-k,10+k,10+k,-17,-13,R);
+      for(const x of[-5,5])tower(x,-17,0,12,1.3,'Gatehouse turret');
+      part('Courtyard walls',0.35); K.box(-5,5,0,3,-12,-3,(x,y,z)=>Math.abs(x)===5?(y===3&&z%2?0:W):0);
+      part('Palace (the Palas)',0.3); K.box(-4,4,0,17,-2,10,(x,y,z)=>{ const e=Math.abs(x)===4||z===-2||z===10; if(!e)return y%6===0?W:0; return y>=2&&y%3!==0&&(Math.abs(x)===4?z%2===0:x%2===0)?ID.window:W; });
+      for(let k=0;k<=4;k++)K.box(-4+k,4-k,18+k,18+k,-2,10,R); K.box(0,0,23,23,-2,10,ID.gold); // the steep roof
+      K.box(-5,-5,9,11,2,6,W); K.box(-6,-6,10,10,2,6,W); // a balcony on the west side
+      tower(6,3,0,24,1.8,'Great stair tower'); tower(-4,10,10,18,1.1,'North turret'); tower(4,10,10,18,1.1,'North-east turret');
+      part('Square tower',0.3); K.box(1,5,0,19,-10,-6,(x,y,z)=>x===1||x===5||z===-10||z===-6?(y%5===3&&(x+z)%2?ID.window:W):0); for(let k=0;k<=2;k++)K.box(1+k,5-k,20+k,20+k,-10+k,-6-k,R); K.box(3,3,23,24,-8,-8,ID.gold); }},
 };
 const WON_KEYS=Object.keys(WON);
+const WON_TOUR=['greatwall','bigben','christ','pisa','parthenon','angkor','moai','neuschwanstein','skyway','sagrada','boktower']; // the director's World Tour
 // the beat of the song that's playing: exact for the built-in tunes, 120 beats a minute for anything else
 function musBeat(){ if(musOnNow==='tune'&&tuneSt&&AC&&AC.state==='running'&&tuneSt.t0)return Math.max(0,AC.currentTime-tuneSt.t0)*tuneSt.T.bpm/60; return (demo?demo.t:intK&&intK.club?intK.t:0)*2; }
 // how loud the singing range of your own song file is (0 to 1), or -1 when the browser can't listen to it
@@ -2736,7 +2905,7 @@ function autoSing(beat){ if(Math.floor(beat/16)%4===3)return 0;
 // the time of day, the weather, the land, the camera, how many seconds it lasts and an optional caption.
 const DEMO_KEY='blockstar_demo';
 const DM_ACT={sr1:'🚐 Star Roamer 1: A Very Long Ship',sr2:'👑 Star Roamer 2: The Princess and the Shield',showcase:'🕺 Show off my character',explore:'🚶 Explore',build:'🏠 Build a house',wonder:'🏛️ Build a wonder',chop:'🪓 Chop down trees',city:'🏙️ City life',fight:'⚔️ Fight monsters',concert:'🎤 Night club concert',stadium:'🏟️ Outdoor concert (giant band)',fire:'🔥 Fire concert (burn a giant statue)',ride:'🐴 Horse ride (mountain ranch)',drag:'🏁 Drag race (Car World)',thanks:'🦃 Thanksgiving dinner (mansion)',petshop:'🐾 Pet shop: make a pet',petranch:'🐶 A day at the ranch with your dog',od1:'🏛️ Odyssey 1: The Fall of Troy',od2:'🏛️ Odyssey 2: The Great Voyage',od3:'🏛️ Odyssey 3: The Land of the Cyclops',od4:'🏛️ Odyssey 4: Circe and the Pigs',od5:'🏛️ Odyssey 5: The Sirens',od6:'🏛️ Odyssey 6: The Underworld',od7:'🏛️ Odyssey 7: Scylla and Charybdis',od8:'🏛️ Odyssey 8: The Island of the Sun God',od9:'🏛️ Odyssey 9: Calypso\'s Island',od10:'🏛️ Odyssey 10: The Return to Ithaca',mx1:'💊 Matrix 1: Follow the White Rabbit',mx2:'💊 Matrix 2: The Agents',mx3:'💊 Matrix 3: The Red Pill',mx4:'💊 Matrix 4: The Real World',mx5:'💊 Matrix 5: Training',mx6:'💊 Matrix 6: The Oracle',mx7:'💊 Matrix 7: The Trap',mx8:'💊 Matrix 8: The Rescue',mx9:'💊 Matrix 9: The One',mx10:'💊 Matrix 10: Free Your Mind',rk1:"🥊 Rocky 1: Rocky's Neighborhood",rk2:'🥊 Rocky 2: Adrian and Butkus',rk3:"🥊 Rocky 3: Mickey's Gym",rk4:'🥊 Rocky 4: The Ice Rink',rk5:"🥊 Rocky 5: The Champion's Challenge",rk6:'🥊 Rocky 6: The Meat Locker',rk7:'🥊 Rocky 7: The Training Montage',rk8:'🥊 Rocky 8: The Museum Steps',rk9:'🥊 Rocky 9: Fight Night',rk10:'🥊 Rocky 10: The Last Round',br1:'🌃 Blade Runner 1: The Eye of the Future',br2:'🌃 Blade Runner 2: The Blade Runner Returns',br3:'🌃 Blade Runner 3: The Tyrell Corporation',br4:'🌃 Blade Runner 4: The Hunt Through the City',br5:'🌃 Blade Runner 5: The Artificial Human',br6:'🌃 Blade Runner 6: The Strange World of J.F. Sebastian',br7:'🌃 Blade Runner 7: The Creator and His Creation',br8:'🌃 Blade Runner 8: The Final Hunt at the Bradbury',br9:'🌃 Blade Runner 9: The Rooftop and the Last Moments',br10:'🌃 Blade Runner 10: The Final Escape',el1:'🎄 Elf 1: The North Pole and the Mysterious Baby',el2:'🎄 Elf 2: Buddy Discovers the Truth',el3:'🎄 Elf 3: The Journey to New York',el4:'🎄 Elf 4: The Department Store',el5:'🎄 Elf 5: The Christmas Spaghetti',el6:'🎄 Elf 6: The Snowball Fight',el7:'🎄 Elf 7: The Mail Room and the Fake Santa',el8:'🎄 Elf 8: The Family Trouble',el9:"🎄 Elf 9: Santa's Sleigh Crashes",el10:'🎄 Elf 10: The Great Christmas Flight',wf1:'🛡️ Beowulf 1: The Kingdom of the Vikings',wf2:'🛡️ Beowulf 2: Grendel Attacks the Mead Hall',wf3:'🛡️ Beowulf 3: Beowulf Arrives',wf4:'🛡️ Beowulf 4: The Night of the Monster',wf5:'🛡️ Beowulf 5: The Defeat of Grendel',wf6:"🛡️ Beowulf 6: The Revenge of Grendel's Mother",wf7:'🛡️ Beowulf 7: The Underwater Monster Lair',wf8:'🛡️ Beowulf 8: The Return of the Hero',wf9:'🛡️ Beowulf 9: The Dragon Awakens',wf10:'🛡️ Beowulf 10: The Last Battle of Beowulf',rj1:'🌹 Romeo and Juliet 1: The City of Verona',rj2:'🌹 Romeo and Juliet 2: The Masked Ball',rj3:'🌹 Romeo and Juliet 3: The Balcony Scene',rj4:'🌹 Romeo and Juliet 4: The Secret Wedding',rj5:'🌹 Romeo and Juliet 5: The Street Fight',rj6:'🌹 Romeo and Juliet 6: The Night of Separation',rj7:'🌹 Romeo and Juliet 7: The Dangerous Plan',rj8:'🌹 Romeo and Juliet 8: The False Death',rj9:'🌹 Romeo and Juliet 9: The Tomb of the Capulets',rj10:'🌹 Romeo and Juliet 10: The End of the Feud',hw1:'🌺 Magnus PI 1: Arrival at the Palm Royale',hw2:'🌺 Magnus PI 2: The Chess Championship',hw3:'🌺 Magnus PI 3: The Murder at the Chess Tournament',hw4:'🌺 Magnus PI 4: The Surfing Detective',hw5:'🌺 Magnus PI 5: The Helicopter and the Volcano',hw6:'🌺 Magnus PI 6: The SunBlocka Show',hw7:'🌺 Magnus PI 7: The Secret of the Marina',hw8:'🌺 Magnus PI 8: Everyone Has a Secret',hw9:'🌺 Magnus PI 9: The Final Deduction',hw10:'🌺 Magnus PI 10: The Champion of Hawaii',fly:'🪽 Fly over the world',shortmow:'🚜 Short: Mower vs. Everything',cubemovies:'🧊 Short: One Cube. Nine Movies.',liberty:'🗽 Liberty Blockbuster (build it, fly it, blow it up)',tajmahal:'🕌 Timeline Tragedy: Taj Mahal (Void Reaper)',earthdec:'🌍 The Void Reaper: Earth Declared',kaiju1:'🦖 Kaiju Protocol 1: Tokyo Under Attack',side:'🔭 Rock layers (side view)',flint:'🧔 Visit Flint\'s shop'};
-const DM_TIME={day:'☀️ Day',sunset:'🌅 Sunset',night:'🌙 Night'};
+const DM_TIME={day:'☀️ Day',sunrise:'🌄 Sunrise',sunset:'🌅 Sunset',rainy:'🌧️ Rainy day',night:'🌙 Night'};
 const DM_WX={clear:'Clear',rain:'🌧️ Rain',snow:'❄️ Snow'};
 const DM_LAND={normal:'🌳 Green',snowy:'⛄ Snowy',desert:'🏜️ Desert'};
 const DM_CAM={cine:'🎥 Cinematic',follow:'🏃 Follow',orbit:'🔄 Circle around',wide:'🏞️ Wide shot',first:'👁 First person'};
@@ -2861,7 +3030,7 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
       (s.act==='wonder'?'<label>Wonder'+sel(DM_WON,'wonder',i,s.wonder)+'</label><label>Monsters'+sel(DM_WMON,'wmon',i,s.wmon)+'</label>':'')+'<label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label><label>Land'+sel(DM_LAND,'land',i,s.land)+'</label>')+
     (s.act==='stadium'||s.act==='fire'||s.act==='ride'||s.act==='drag'||s.act==='thanks'||isFilm(s)||s.act==='petshop'||s.act==='petranch'||s.act==='liberty'||s.act==='tajmahal'||s.act==='earthdec'||s.act==='kaiju1'||s.act==='sr1'||s.act==='sr2'?'':'<label>Camera'+sel(DM_CAM,'cam',i,s.cam)+'</label>')+'<label>Color look'+sel(DM_FXS,'fx',i,s.fx)+'</label><label>Seconds<input type="number" min="3" max="300" data-i="'+i+'" data-k="secs" value="'+s.secs+'"></label></div>'+
     '<label class="dmCapL">Caption (leave blank for none)<input maxlength="80" data-i="'+i+'" data-k="cap" value="'+esc(s.cap)+'" placeholder="Words that fade in at the bottom"></label></div>'; });
-  h+='<div class="row"><button class="mbtn gray" id="dmAdd">＋ Add a scene</button><button class="mbtn gray" id="dmReset">↺ Example scenes</button></div><div class="row"><button class="mbtn gold" id="dmOdyssey">🏛️ Load the whole Odyssey (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMatrix">💊 Load the whole Matrix (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRocky">🥊 Load the whole Rocky (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBlade">🌃 Load the whole Blade Runner (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmElf">🎄 Load the whole Elf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBeowulf">🛡️ Load the whole Beowulf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRomeo">🌹 Load the whole Romeo and Juliet (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMagnus">🌺 Load the whole Magnus PI (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRoamer">🚐 Load Star Roamer (Chapters 1 and 2)</button></div>';
+  h+='<div class="row"><button class="mbtn gray" id="dmAdd">＋ Add a scene</button><button class="mbtn gray" id="dmReset">↺ Example scenes</button></div><div class="row"><button class="mbtn gold" id="dmOdyssey">🏛️ Load the whole Odyssey (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMatrix">💊 Load the whole Matrix (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRocky">🥊 Load the whole Rocky (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBlade">🌃 Load the whole Blade Runner (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmElf">🎄 Load the whole Elf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBeowulf">🛡️ Load the whole Beowulf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRomeo">🌹 Load the whole Romeo and Juliet (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMagnus">🌺 Load the whole Magnus PI (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRoamer">🚐 Load Star Roamer (Chapters 1 and 2)</button></div><div class="row"><button class="mbtn gold" id="dmTour">🌍 Load the World Tour (11 wonders, built and blown up)</button></div>';
   h+='<h3>🎵 Song</h3><div class="chips">'+[['none','🔇 No music'],['tune','🎹 Built-in tune'],['mp3','📁 My song file'],['yt','▶️ YouTube link']].map(([k,l])=>'<div class="chip'+(mus.src===k?' on':'')+'" data-src="'+k+'">'+l+'</div>').join('')+'</div>';
   if(mus.src==='tune')h+='<div class="dmRow"><select id="dmTune">'+Object.entries(TUNES).map(([k,t])=>'<option value="'+k+'"'+(k===mus.tune?' selected':'')+'>'+t.name+'</option>').join('')+'</select><button class="ibtn" id="dmPrev">'+(musOnNow?'■ Stop':'▶ Listen')+'</button></div>';
   if(mus.src==='mp3')h+='<div class="dmRow"><button class="ibtn" id="dmPick">📁 Choose a song file</button><span id="dmMp3" class="fx">'+(mp3Name?esc(mp3Name):'No song picked yet')+'</span><button class="ibtn gray" id="dmPrev">'+(musOnNow?'■ Stop':'▶ Listen')+'</button></div><div class="fx">MP3, M4A, WAV or OGG. It stays in this browser, so you only pick it once.</div>';
@@ -2888,7 +3057,7 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
   onClick($('shWatch'),()=>shortRun(false)); onClick($('shRec'),()=>shortRun(true));
   box2.querySelectorAll('[data-i]').forEach(el=>{ const ev=el.tagName==='SELECT'?'change':'input'; el.addEventListener(ev,()=>{ const s=dmCfg.scenes[+el.dataset.i]; s[el.dataset.k]=el.dataset.k==='secs'?el.value:el.value;
     dmCfg.scenes[+el.dataset.i]=cleanScene(s); if(el.dataset.k==='secs'){ dmCfg.scenes[+el.dataset.i].secs=Math.max(3,+el.value||0)||3; dmCfg.scenes[+el.dataset.i].auto=false; } if(el.dataset.k==='act'||el.dataset.k==='mstory'){ const sc2=dmCfg.scenes[+el.dataset.i], want=sc2.act==='thanks'?(sc2.mstory==='tour'?80:sc2.mstory==='bowl'?60:sc2.mstory==='hunt'?82:sc2.mstory==='mow'?46:95):sc2.act==='shortmow'||sc2.act==='cubemovies'?60:sc2.act==='liberty'?40:sc2.act==='kaiju1'?60:sc2.act==='tajmahal'||sc2.act==='earthdec'?30:sc2.act==='drag'?75:isFilm(sc2)?OD_CH[sc2.act].secs:sc2.act==='petshop'?25:sc2.act==='petranch'?32:0; if(want&&(sc2.secs<want||(isFilm(sc2)&&el.dataset.k==='act'))){ sc2.secs=want; sc2.auto=true; } } // long enough for the whole story
-    if(el.dataset.k==='wonder'){ const sc2=dmCfg.scenes[+el.dataset.i], w=WON[sc2.wonder]; if(w&&w.secs){ sc2.secs=w.secs; sc2.auto=true; } } // some wonders want a longer scene
+    if(el.dataset.k==='wonder'){ const sc2=dmCfg.scenes[+el.dataset.i], w=WON[sc2.wonder]; if(w&&w.secs){ sc2.secs=w.secs; sc2.auto=true; } if(w){ sc2.time=w.time||sc2.time; sc2.wx=w.wx||'clear'; sc2.land=w.land||'normal'; } } // some wonders want a longer scene, their own time of day and weather
     saveDemo(); if(el.dataset.k==='act'||el.dataset.k==='mstory'||el.dataset.k==='wonder'){ redraw(); return; } const t2=box2.querySelector('.dmTot'); if(t2)t2.textContent='total '+dmTime(dmCfg.scenes.reduce((a,s2)=>a+s2.secs,0)); }); });
   box2.querySelectorAll('[data-mv]').forEach(el=>onClick(el,()=>{ const i=+el.dataset.mv, j=i+(+el.dataset.d); if(j<0||j>=dmCfg.scenes.length)return; const a=dmCfg.scenes; [a[i],a[j]]=[a[j],a[i]]; saveDemo(); redraw(); }));
   box2.querySelectorAll('[data-dup]').forEach(el=>onClick(el,()=>{ if(dmCfg.scenes.length>=30)return; const i=+el.dataset.dup; dmCfg.scenes.splice(i+1,0,cleanScene(dmCfg.scenes[i])); saveDemo(); redraw(); }));
@@ -2898,6 +3067,8 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
   onClick($('dmElf'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Elf (about 8 minutes)?'))return; loadElf(); redraw(); });
   onClick($('dmBeowulf'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Beowulf (about 8 minutes)?'))return; loadBeowulf(); redraw(); });
   onClick($('dmRomeo'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Romeo and Juliet (about 10 minutes)?'))return; loadRomeo(); redraw(); });
+  onClick($('dmTour'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the World Tour: 11 wonders, each in its own place and weather (about 8 minutes)?'))return;
+    dmCfg.scenes=WON_TOUR.map(k=>{ const w=WON[k]; return cleanScene({act:'wonder',wonder:k,time:w.time||'day',wx:w.wx||'clear',land:w.land||'normal',cam:'cine',secs:w.secs||45,cap:'',wmon:'on'}); }); saveDemo(); redraw(); });
   onClick($('dmRoamer'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with Star Roamer, Chapters 1 and 2 (2 minutes)?'))return; dmCfg.scenes=[cleanScene({act:'sr1',time:'night',wx:'clear',land:'normal',cam:'cine',secs:60,cap:''}),cleanScene({act:'sr2',time:'day',wx:'clear',land:'normal',cam:'cine',secs:60,cap:''})]; saveDemo(); redraw(); });
   onClick($('dmMagnus'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Magnus PI (about 11 minutes)?'))return; loadMagnus(); redraw(); });
   onClick($('dmBlade'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Blade Runner (about 7 minutes)?'))return; loadBlade(); redraw(); });
@@ -2922,9 +3093,21 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
 const hemi=scene.children.find(o=>o.isHemisphereLight);
 const DM_SKY={day:{bg:SKY,blk:[1,1,1],hemi:0.85,sun:0.55,sunC:0xffffff,cloud:0xffffff},
   sunset:{bg:0xf2a272,blk:[1,0.8,0.68],hemi:0.75,sun:0.6,sunC:0xffb070,cloud:0xffc8a0},
-  night:{bg:0x0a1028,blk:[0.3,0.34,0.52],hemi:0.32,sun:0.12,sunC:0x8aa0ff,cloud:0x3a4260}};
+  night:{bg:0x0a1028,blk:[0.3,0.34,0.52],hemi:0.32,sun:0.12,sunC:0x8aa0ff,cloud:0x3a4260},
+  sunrise:{bg:0xf3b8cc,blk:[1,0.9,0.92],hemi:0.8,sun:0.6,sunC:0xffd2dc,cloud:0xffd0e0}, // a crisp blue sky with pink at the horizon (the sky dome draws the gradient)
+  rainy:{bg:0x8b959f,blk:[0.74,0.77,0.82],hemi:0.72,sun:0.22,sunC:0xc8d0dc,cloud:0x9aa3ad}}; // gray and wet (it rains unless the weather says snow)
 let stars=null;
-function setTime(k){ const S=DM_SKY[k]||DM_SKY.day; scene.background.setHex(S.bg); scene.fog.color.setHex(S.bg); blockMat.color.setRGB(...S.blk); waterMat.color.setRGB(...S.blk); fireMat.color.setRGB(1,1,1);
+// the sunrise sky: a dome round the camera, crisp blue overhead, fading to pink and peach at the horizon, brightest where the sun comes up
+let skyDome=null;
+function skyDomeMake(){ const g=new THREE.SphereGeometry(150,32,16), P=g.attributes.position, col=new Float32Array(P.count*3), top=new THREE.Color(0x3f8fe6), mid=new THREE.Color(0x9fcff5), low=new THREE.Color(0xf3b8cc), sunC=new THREE.Color(0xffe0c8), c=new THREE.Color(), sd=new THREE.Vector3(1,0.12,0.35).normalize(), v=new THREE.Vector3();
+  for(let i=0;i<P.count;i++){ v.set(P.getX(i),P.getY(i),P.getZ(i)).normalize(); const h=v.y; if(h>0.35)c.copy(mid).lerp(top,Math.min(1,(h-0.35)/0.45)); else c.copy(low).lerp(mid,Math.max(0,(h+0.05)/0.4));
+    const glow=Math.max(0,v.dot(sd)); c.lerp(sunC,Math.pow(glow,6)*0.8); col.set([c.r,c.g,c.b],i*3); }
+  g.setAttribute('color',new THREE.BufferAttribute(col,3)); skyDome=new THREE.Group();
+  const dome=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false})); skyDome.add(dome);
+  const sunM=new THREE.Mesh(new THREE.CircleGeometry(7,24),new THREE.MeshBasicMaterial({color:0xfff2e0,fog:false,depthWrite:false})); sunM.position.copy(sd).multiplyScalar(140); sunM.lookAt(0,0,0); skyDome.add(sunM);
+  skyDome.renderOrder=-10; dome.renderOrder=-10; sunM.renderOrder=-9; skyDome.visible=false; scene.add(skyDome); }
+function skyDomeTick(){ if(!skyDome)return; const on=!!demo&&demo.sc&&demo.sc.time==='sunrise'&&scene.background.getHex()===DM_SKY.sunrise.bg; skyDome.visible=on; if(on)skyDome.position.copy(camera.position); }
+function setTime(k){ const S=DM_SKY[k]||DM_SKY.day; if(k==='sunrise'&&!skyDome)skyDomeMake(); if(skyDome){ skyDome.visible=k==='sunrise'; skyDome.position.copy(camera.position); } scene.background.setHex(S.bg); scene.fog.color.setHex(S.bg); blockMat.color.setRGB(...S.blk); waterMat.color.setRGB(...S.blk); fireMat.color.setRGB(1,1,1);
   hemi.intensity=S.hemi; sun.intensity=S.sun; sun.color.setHex(S.sunC); cMat.color.setHex(S.cloud);
   if(k==='night'&&!stars){ const n=900, pos=new Float32Array(n*3); for(let i=0;i<n;i++){ const u=Math.random()*2-1, a=Math.random()*Math.PI*2, r=Math.sqrt(1-u*u); pos[i*3]=r*Math.cos(a)*150; pos[i*3+1]=Math.abs(u)*150+8; pos[i*3+2]=r*Math.sin(a)*150; }
     const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); stars=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.4,sizeAttenuation:false,fog:false})); scene.add(stars); }
@@ -2959,7 +3142,7 @@ function demoStart(){ dmSyncFilmLen(); if(document.pointerLockElement)document.e
   if(dmCfg.world==='demo'){ placed.clear(); setWorldSize(96,48,96); generate(dmCfg.seed); rebuildAll(); refreshPortals(); }
   applyMode(); paused=false; document.body.classList.add('demo'); document.body.classList.toggle('vert',!!dmCfg.vert); resize(); $('dmCap').classList.remove('on');
   if(mus.src!=='none')musicPlay(); demoNext(true); }
-function demoStop(){ if(!demo)return; dirBackClear(); shortEnd(); if(drive)exitVehicle(true,true); mobsOn=demo.was.mobsOn; demo=null; document.body.classList.remove('duser','dconc'); clearFallen(); if(clubK)clubK.micHand.visible=false; if(document.pointerLockElement)document.exitPointerLock(); demoUp=demoDown=false; club.visible=false; arena.visible=false; camp.visible=false; if(campK){ campK.mic.visible=false; campK.gl=null; } canvas.style.transform=''; fxSet('normal'); singKeys.clear(); setMouth(rig,0); model.rotation.z=0; for(const b of brickPool){ b.on=false; b.m.visible=false; } wonderDecoClear(); viewF=-1; musicStop(); mxRainOff(); setTime('day'); setLand('normal'); setWeather('clear');
+function demoStop(){ if(!demo)return; dirBackClear(); shortEnd(); if(drive)exitVehicle(true,true); mobsOn=demo.was.mobsOn; demo=null; document.body.classList.remove('duser','dconc'); clearFallen(); if(clubK)clubK.micHand.visible=false; if(document.pointerLockElement)document.exitPointerLock(); demoUp=demoDown=false; club.visible=false; arena.visible=false; camp.visible=false; if(campK){ campK.mic.visible=false; campK.gl=null; } canvas.style.transform=''; fxSet('normal'); singKeys.clear(); setMouth(rig,0); model.rotation.z=0; for(const b of brickPool){ b.on=false; b.m.visible=false; } wonderDecoClear(); if(skyDome)skyDome.visible=false; viewF=-1; musicStop(); mxRainOff(); setTime('day'); setLand('normal'); setWeather('clear');
   document.body.classList.remove('demo','vert'); resize(); $('dmFade').style.opacity=0; $('dmCap').classList.remove('on'); $('dmStop').classList.remove('on');
   for(const m of mobs.slice())removeMob(m); hadSave=loadCurrent(); if(!hadSave)startSurvival(); showTitle(); }
 function demoNext(first){ let i=demo.i+1; if(i>=dmCfg.scenes.length){ if(!dmCfg.loop){ demoStop(); return; } i=0; if(dmCfg.world==='demo'){ placed.clear(); clearEntities(); generate(dmCfg.seed); rebuildAll(); demo.odyWorld=demo.mxWorld=demo.brWorld=demo.elWorld=demo.wfWorld=demo.rjWorld=demo.rkWorld=demo.ranchWorld=demo.dragWorld=demo.mansionWorld=demo.petWorld=false; } }
@@ -2973,7 +3156,7 @@ function groundY(x,z){ const s=surfaceAt(Math.floor(x),Math.floor(z)); return s.
 function landSpot(cx,cz,r){ for(let k=0;k<40;k++){ const a=Math.random()*Math.PI*2, d=Math.random()*r, x=Math.floor(cx+Math.cos(a)*d), z=Math.floor(cz+Math.sin(a)*d);
   if(x<3||z<3||x>=W-3||z>=D-3)continue; const s=surfaceAt(x,z); if(s.y<0||s.id===ID.water||s.id===ID.lava||s.id===ID.leaves||!B[s.id].solid)continue; return [x+0.5,s.y+1,z+0.5]; } return [CX+0.5,groundY(CX,CZ+2),CZ+2.5]; }
 function demoSetup(sc){ dirBackClear(); if(isFilm(sc)){ if(musOnNow==='tune'){ tuneStop(); musOnNow=''; demo.tunePaused=true; } } else if(demo.tunePaused){ demo.tunePaused=false; musicPlay(); } // the stories bring their own soundtrack
-  if(drive)exitVehicle(true,true); petsClear(); storyReset(); if(riding())dismount(true); if((demo.cityWorld&&sc.act!=='city')||(demo.ranchWorld&&sc.act!=='ride')||(demo.dragWorld&&sc.act!=='drag')||(demo.mansionWorld&&sc.act!=='thanks')||(demo.odyWorld&&!isOdy(sc))||(demo.mxWorld&&!isMx(sc))||(demo.rkWorld&&!isRk(sc))||(demo.brWorld&&!isBr(sc))||(demo.elWorld&&!isElf(sc))||(demo.wfWorld&&!isWf(sc))||(demo.rjWorld&&!isRj(sc))||(demo.hwWorld&&!isHw(sc))||(demo.petWorld&&sc.act!=='petshop')||(demo.libWorld&&sc.act!=='liberty')||(demo.tjWorld&&sc.act!=='tajmahal')||(demo.edWorld&&sc.act!=='earthdec')||(demo.kpWorld&&sc.act!=='kaiju1')||(demo.srWorld&&sc.act!=='sr1')||(demo.vpWorld&&sc.act!=='sr2'))demoBaseWorld(); dressHero(); setTime(sc.time); setLand(sc.land); setWeather(sc.wx);
+  if(drive)exitVehicle(true,true); petsClear(); storyReset(); if(riding())dismount(true); if((demo.cityWorld&&sc.act!=='city')||(demo.ranchWorld&&sc.act!=='ride')||(demo.dragWorld&&sc.act!=='drag')||(demo.mansionWorld&&sc.act!=='thanks')||(demo.odyWorld&&!isOdy(sc))||(demo.mxWorld&&!isMx(sc))||(demo.rkWorld&&!isRk(sc))||(demo.brWorld&&!isBr(sc))||(demo.elWorld&&!isElf(sc))||(demo.wfWorld&&!isWf(sc))||(demo.rjWorld&&!isRj(sc))||(demo.hwWorld&&!isHw(sc))||(demo.petWorld&&sc.act!=='petshop')||(demo.libWorld&&sc.act!=='liberty')||(demo.tjWorld&&sc.act!=='tajmahal')||(demo.edWorld&&sc.act!=='earthdec')||(demo.kpWorld&&sc.act!=='kaiju1')||(demo.srWorld&&sc.act!=='sr1')||(demo.vpWorld&&sc.act!=='sr2'))demoBaseWorld(); dressHero(); setTime(sc.time); setLand(sc.land); setWeather(sc.time==='rainy'&&sc.wx==='clear'?'rain':sc.wx);
   for(const m of mobs.slice())removeMob(m); for(const c of drops)scene.remove(c.m); drops.length=0; if(boom){ scene.remove(boom.mesh); boom=null; }
   hp=MAXHP; dead=false; burning=0; clearWeb(false); setFly(false,false); pl.v=[0,0,0]; pl.kb=[0,0,0]; pitch=-0.1;
   weapon=!isFilm(sc)&&dmCfg.dirWeapon&&dmCfg.dirWeapon!=='fists'&&!isConc(sc)&&!['chop','thanks','shortmow','cubemovies','liberty','tajmahal','earthdec','kaiju1','sr1','sr2'].includes(sc.act)?DIR_GAME_WP[dmCfg.dirWeapon]:sc.act==='fight'?'diamond':isConc(sc)||sc.act==='chop'||sc.act==='thanks'||sc.act==='shortmow'||sc.act==='cubemovies'||sc.act==='liberty'||sc.act==='tajmahal'||sc.act==='kaiju1'||sc.act==='sr1'?'fists':demo.was.weapon; refreshWeapon(); camMode=sc.cam==='first'&&sc.act!=='stadium'&&sc.act!=='fire'?1:3;
@@ -3093,7 +3276,7 @@ function demoTick(dt){ if(!demo||!demo.sc)return; fxTick(dt); demo.t+=dt; if(!de
   if(sc.act==='fight')spawnFoes(P,FIGHT_TYPES,dt,3); if(sc.act==='wonder'&&P.phase==='fight')spawnFoes(P,P.foes,dt,5); if(fallen.length)fallTick(dt);
   if(weapon==='bow'&&(demo.user||P.bowPose)){ armR.rotation.x=1.5; armL.rotation.x=1.5; armL.rotation.z=0.3; armR.rotation.z=-0.1; }
   brickTick(dt);
-  hl.visible=false; updateWeather(dt);
+  hl.visible=false; updateWeather(dt); skyDomeTick();
   const capT=sc.cap||(sc.act==='fire'&&campK&&campK.st&&campK.st.name&&demo.st<6?'🔥 Burn the giant '+campK.st.name+'!':'')||(sc.act==='wonder'&&P.key?(P.phase==='build'?WON[P.key].icon+' '+WON[P.key].name+' · '+WON[P.key].place:P.phase==='fight'&&demo.st<P.fightAt+3.5?'⚔️ Here come the monsters!':''):'');
   const cap=$('dmCap'), showCap=!!capT&&demo.st>0.8&&demo.st<sc.secs-1.2; if(cap.textContent!==capT)cap.textContent=capT; cap.classList.toggle('on',showCap);
   if(dmCfg.fades&&demo.st>sc.secs-0.7&&!demo.out){ demo.out=true; $('dmFade').style.transition='opacity .7s'; $('dmFade').style.opacity=1; }
@@ -3802,27 +3985,32 @@ function wonderGround(gr,round){ const top=gr==='sand'?ID.sand:ID.grass; // roun
   for(let z=0;z<D;z++)for(let x=0;x<W;x++){ const rz=z-CZ, rx=x-CX, d=Math.max(0,round?Math.hypot(rx,rz)-24:Math.abs(rz)-26);
     if(d>0){ const cap=WGY+Math.floor(d*0.6); if(cap>=H)continue; let cut=false; // the land outside the site slopes back up to how it was
       for(let y=H-1;y>=cap;y--){ const i=idx(x,y,z); if(world[i]){ world[i]=0; meta[i]=0; cut=true; } } if(cut){ const i=idx(x,cap-1,z); if(world[i]&&world[i]!==ID.water)world[i]=top; } continue; }
+    const TR=wonderTerrain(gr,rx,rz); if(TR){ for(let y=1;y<H;y++){ const i=idx(x,y,z), dp=TR.h-1-y; world[i]=y<TR.h?(dp===0?TR.surf:dp<=2?TR.sub:y<4?ID.granite:ID.limestone):(y<=TR.water?ID.water:0); meta[i]=0; } continue; }
     let h=WGY, surf=top, water=0;
     if(gr==='plaza'&&Math.abs(rx)<=38)surf=ID.concrete;
     if(gr==='water'){ h=WGY-4; water=WGY-1; if(x<4||x>W-5){ h=WGY; water=0; } }
     if(gr==='valley'){ const f=Math.max(0,1-(Math.abs(rz)/22)**2); h=WGY-Math.round(6*f); if(Math.abs(rz)<=2)water=h; }
     if(gr==='stream'&&Math.abs(rx)<=3){ h=WGY-(rz<4?1:3); water=h; }
     for(let y=1;y<H;y++){ const i=idx(x,y,z), dp=h-1-y; world[i]=y<h?(dp===0?(h<WGY&&gr!=='valley'?ID.sand:surf):dp<=2?(surf===ID.sand?ID.sandstone:ID.dirt):y<4?ID.granite:ID.limestone):(y<=water?ID.water:0); meta[i]=0; } }
-  for(const i of [...lavaSet])if(world[i]!==ID.lava)lavaSet.delete(i); lavaArr=null; activeW.clear(); activeL.clear(); fires.clear(); }
+  wonderTrees(gr); for(const i of [...lavaSet])if(world[i]!==ID.lava)lavaSet.delete(i); lavaArr=null; activeW.clear(); activeL.clear(); fires.clear(); }
 function wonderSetup(sc,P){ const key=WON[sc.wonder]?sc.wonder:WON_KEYS[Math.floor(Math.random()*WON_KEYS.length)], L=WON[key];
   demo.bak={w:world.slice(),m:meta.slice(),lava:[...lavaSet]}; clearApples(); merchant.g.visible=false;
   wonderGround(L.ground); rebuildAll();
-  const Q=new Map(), put=(x,y,z,id)=>{ if(!id)return; const X=CX+x, Y=WGY+y, Z=CZ+z; if(!inB(X,Y,Z)||Y<1)return; Q.set(idx(X,Y,Z),id); };
+  const Q=new Map(), put=(x,y,z,id)=>{ if(!id)return; const X=CX+x, Y=WGY+(L.base||0)+y, Z=CZ+z; if(!inB(X,Y,Z)||Y<1)return; Q.set(idx(X,Y,Z),id); };
   const Kt=twKit(put); Kt.use=()=>{}; L.build(Kt,()=>0);
   const q=[]; let ext=4, top=4; for(const [i,id] of Q){ const x=ix_(i), y=iy_(i), z=iz_(i); ext=Math.max(ext,Math.abs(x-CX),Math.abs(z-CZ)); top=Math.max(top,y-WGY); q.push([x,y,z,id,Math.atan2(z-CZ,x-CX)]); }
   q.sort((a,b)=>a[1]-b[1]||a[4]-b[4]); // layer by layer, and round each layer, so the hero can fly round laying them
   const buildEnd=Math.max(4,sc.secs*0.62-1);
   Object.assign(P,{key,q,k:0,ext,top,bt:0,phase:'build',buildEnd,rate:q.length/Math.max(2,buildEnd-0.6),fireT:0,brT:0,swT:0,hs:0,boomT:0});
-  wonderDecoMake(L,sc); setFly(true,false); const a0=Math.random()*6.28; pl.p=[CX+Math.cos(a0)*(ext+6),WGY+3,CZ+Math.sin(a0)*(ext+6)]; yaw=Math.atan2(-(CX-pl.p[0]),-(CZ-pl.p[2])); demo.puppet=true; }
+  wonderDecoMake(L,sc); setFly(true,false); const a0=Math.random()*6.28; pl.p=[CX+Math.cos(a0)*(ext+6),WGY+(L.base||0)+3,CZ+Math.sin(a0)*(ext+6)]; yaw=Math.atan2(-(CX-pl.p[0]),-(CZ-pl.p[2])); demo.puppet=true; }
 // moving decorations at a wonder (not blocks, so the blast leaves them be): ships sailing under the Sunshine Skyway
 let wDeco=null;
 function wonderDecoClear(){ if(!wDeco)return; for(const d of wDeco){ scene.remove(d.g); d.g.traverse(o=>{ if(o.geometry)o.geometry.dispose(); if(o.material)o.material.dispose(); }); } wDeco=null; }
-function wonderDecoMake(L,sc){ wonderDecoClear(); if(L.deco!=='ships')return; wDeco=[];
+function wonderDecoMake(L,sc){ wonderDecoClear(); if(L.deco==='swans'){ wDeco=[]; // swans paddling round the reflecting pool at Bok Tower
+    const mat=c=>new THREE.MeshLambertMaterial({color:c}); for(let i=0;i<3;i++){ const g=new THREE.Group(), add=(w,h,d,c,x,y,z)=>{ const m=box(w,h,d,mat(c)); m.position.set(x,y,z); g.add(m); return m; };
+      add(0.5,0.35,0.8,0xfafafa,0,0.15,0); add(0.4,0.3,0.3,0xfafafa,0,0.32,-0.3); add(0.12,0.55,0.12,0xfafafa,0,0.55,0.32); add(0.16,0.14,0.26,0xfafafa,0,0.84,0.42); add(0.08,0.08,0.16,0xff8c1a,0,0.8,0.6); add(0.18,0.06,0.04,0x111111,0,0.86,0.5);
+      scene.add(g); wDeco.push({g,swan:1,ph:i*2.1,sp:0.12+i*0.02}); } return; }
+  if(L.deco!=='ships')return; wDeco=[];
   const ship=(len,wid,hull,cargo)=>{ const g=new THREE.Group(), add=(w,h,d,c,x,y,z)=>{ const m=box(w,h,d,new THREE.MeshLambertMaterial({color:c})); m.position.set(x,y,z); g.add(m); return m; };
     add(wid,1.1,len,hull,0,0.1,0); add(wid-0.3,0.25,len-0.5,0x3a3a3a,0,0.75,0); add(wid*0.7,0.8,1.6,hull,0,0.4,len/2-0.2); // the hull and its pointed bow
     if(cargo){ const cols=[0xc0392b,0x2e86c1,0xf1c40f,0x27ae60,0xe67e22,0x8e44ad]; let n=0; for(let z=-len/2+4;z<len/2-1.5;z+=1.3)for(let x=-1;x<=1;x++)for(let y=0;y<2;y++)if((n++*7)%5)add(wid/3-0.08,0.85,1.2,cols[n%6],x*wid/3,1.3+y*0.88,z);
@@ -3832,7 +4020,7 @@ function wonderDecoMake(L,sc){ wonderDecoClear(); if(L.deco!=='ships')return; wD
   const T=Math.max(10,sc.secs);
   wDeco.push({g:ship(13,3.4,0x8b1a1a,true),x:CX-6,z0:CZ-21,z1:CZ+21,T,ph:0});
   wDeco.push({g:ship(5,1.6,0x1f4e79,false),x:CX+7,z0:CZ+20,z1:CZ-20,T:T*0.8,ph:1.7}); }
-function wonderDecoTick(dt,t){ if(!wDeco)return; for(const d of wDeco){ const f=Math.min(1,t/d.T), z=d.z0+(d.z1-d.z0)*f; d.g.position.set(d.x+0.5,WGY-0.35+Math.sin(t*1.3+d.ph)*0.08,z); d.g.rotation.y=d.z1>d.z0?0:Math.PI; d.g.rotation.z=Math.sin(t*0.9+d.ph)*0.03; } }
+function wonderDecoTick(dt,t){ if(!wDeco)return; for(const d of wDeco){ if(d.swan){ const a=t*d.sp+d.ph, x=CX+0.5+Math.cos(a)*2.6, z=CZ+0.5+18.5+Math.sin(a)*4.5; d.g.position.set(x,WGY-0.12+Math.sin(t*2+d.ph)*0.02,z); d.g.rotation.y=Math.atan2(-Math.sin(a)*2.6,Math.cos(a)*4.5); continue; } const f=Math.min(1,t/d.T), z=d.z0+(d.z1-d.z0)*f; d.g.position.set(d.x+0.5,WGY-0.35+Math.sin(t*1.3+d.ph)*0.08,z); d.g.rotation.y=d.z1>d.z0?0:Math.PI; d.g.rotation.z=Math.sin(t*0.9+d.ph)*0.03; } }
 // a few bricks fly from the hero's hand to the wonder as it goes up
 const brickPool=[];
 function flyBrick(from,to,col){ let b=brickPool.find(q=>!q.on); if(!b){ if(brickPool.length>=14)return; const m=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.45,0.45),new THREE.MeshLambertMaterial({color:0xffffff})); scene.add(m); b={m,on:false}; brickPool.push(b); }
@@ -3940,7 +4128,7 @@ function fightPilot(dt,P,big){ const foes=mobs; let foe=null, fd=1e9; for(const 
   wield('diamond'); P.walking=true; return walkTo(foe.p[0],foe.p[2],dt,P); }
 // the local monsters at each wonder (from StrataCraft's World Tour); swimmers only where there's water
 const WON_SPEC={eiffel:['gargoyle'],pyramid:['mummy','mummy','scorpion'],colosseum:['lion','lion','skeleton'],burj:['scorpion'],goldengate:['serpent'],opera:['serpent'],atomium:['golem'],
-  needle:['bigfoot'],petronas:['orangutan'],guggenheim:['spider'],louvre:['gargoyle'],shard:['raven'],dancing:['golem'],fallingwater:['koi','zombie'],millau:['wolf','wolf'],skyway:['serpent','serpent'],sagrada:['gargoyle','gargoyle']};
+  needle:['bigfoot'],petronas:['orangutan'],guggenheim:['spider'],louvre:['gargoyle'],shard:['raven'],dancing:['golem'],fallingwater:['koi','zombie'],millau:['wolf','wolf'],skyway:['serpent','serpent'],sagrada:['gargoyle','gargoyle'],boktower:['eagle','eagle'],greatwall:['wolf','orc'],bigben:['raven','gargoyle'],christ:['eagle','eagle'],pisa:['gargoyle','skeleton'],parthenon:['griffin','skeleton'],angkor:['orangutan','orangutan','spider'],moai:['golem'],neuschwanstein:['wolf','troll']};
 function wonderFoes(key){ const wet=['water','stream','valley'].includes(WON[key].ground); return [...WON_SPEC[key],...WON_SPEC[key],'zombie','skeleton'].map(t=>MOBT[t]&&MOBT[t].swim&&!wet?'zombie':t).filter(t=>MOBT[t]); }
 
 // ================= CHOPPING DOWN TREES =================
