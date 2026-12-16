@@ -214,6 +214,7 @@
   #dmCap{left:50%;bottom:calc(9vh + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:88vw;text-align:center;font:900 clamp(22px,4.6vw,44px)/1.15 'Trebuchet MS',Verdana,sans-serif;color:#fff;
     text-shadow:0 3px 0 #3a2a1a,0 4px 14px rgba(0,0,0,.7);opacity:0;transition:opacity 1s;pointer-events:none;z-index:9;display:none}
   body.demo #dmCap{display:block} #dmCap.on{opacity:1}
+  #dmCap.mid{bottom:auto;top:50%;transform:translate(-50%,-50%)} /* the first 5 seconds of a scene: the title starts in the middle, then snaps to the bottom */
   #dmStop{top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:11;font:800 15px sans-serif;padding:10px 16px;border-radius:12px;border:2px solid #fff;background:rgba(200,40,46,.85);color:#fff;
     opacity:0;pointer-events:none;transition:opacity .3s;display:none;cursor:pointer}
   body.demo #dmStop{display:block} #dmStop.on{opacity:1;pointer-events:auto}
@@ -3282,7 +3283,7 @@ function demoTick(dt){ if(!demo||!demo.sc)return; fxTick(dt); demo.t+=dt; if(!de
   brickTick(dt);
   hl.visible=false; updateWeather(dt); skyDomeTick();
   const capT=sc.cap||(sc.act==='fire'&&campK&&campK.st&&campK.st.name&&demo.st<6?'🔥 Burn the giant '+campK.st.name+'!':'')||(sc.act==='wonder'&&P.key?(P.phase==='build'?WON[P.key].icon+' '+WON[P.key].name+' · '+WON[P.key].place:P.phase==='fight'&&demo.st<P.fightAt+3.5?'⚔️ Here come the monsters!':''):'');
-  const cap=$('dmCap'), showCap=!!capT&&demo.st>0.8&&demo.st<sc.secs-1.2; if(cap.textContent!==capT)cap.textContent=capT; cap.classList.toggle('on',showCap);
+  const cap=$('dmCap'), showCap=!!capT&&demo.st>0.8&&demo.st<sc.secs-1.2; if(cap.textContent!==capT)cap.textContent=capT; cap.classList.toggle('on',showCap); cap.classList.toggle('mid',demo.st<5);
   if(dmCfg.fades&&demo.st>sc.secs-0.7&&!demo.out){ demo.out=true; $('dmFade').style.transition='opacity .7s'; $('dmFade').style.opacity=1; }
   if(!dmCfg.loop&&demo.i===dmCfg.scenes.length-1&&demo.st>sc.secs-2.2)musicFade();
   if(demo.st>=sc.secs){ demo.out=false; demoNext(); } }
