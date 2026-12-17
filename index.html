@@ -214,6 +214,11 @@
   #dmCap{left:50%;bottom:calc(9vh + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:88vw;text-align:center;font:900 clamp(22px,4.6vw,44px)/1.15 'Trebuchet MS',Verdana,sans-serif;color:#fff;
     text-shadow:0 3px 0 #3a2a1a,0 4px 14px rgba(0,0,0,.7);opacity:0;transition:opacity 1s;pointer-events:none;z-index:9;display:none}
   body.demo #dmCap{display:block} #dmCap.on{opacity:1}
+  #gbNum{left:50%;top:calc(3vh + env(safe-area-inset-top));transform:translateX(-50%);font:900 clamp(52px,11vw,120px)/1 'Trebuchet MS',Verdana,sans-serif;color:#ffe02a;text-shadow:0 6px 0 #7a3a00,0 8px 24px rgba(0,0,0,.7);z-index:9;display:none;pointer-events:none}
+  #gbNum.on{display:block;animation:gbPop .9s ease-out both} @keyframes gbPop{0%{transform:translateX(-50%) scale(1.8);opacity:0}25%{transform:translateX(-50%) scale(1);opacity:1}100%{transform:translateX(-50%) scale(.92);opacity:.9}}
+  #gbCard{left:50%;bottom:calc(7vh + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;padding:14px 28px 16px;border-radius:18px;background:rgba(24,18,10,.8);border:3px solid #e5bb42;box-shadow:0 6px 24px rgba(0,0,0,.5);color:#fff;z-index:9;display:none;pointer-events:none;font-family:'Trebuchet MS',Verdana,sans-serif}
+  #gbCard.on{display:block;animation:gbIn .6s ease-out both} @keyframes gbIn{from{transform:translateX(-50%) translateY(30px) scale(.8);opacity:0}to{transform:translateX(-50%);opacity:1}}
+  #gbCard b{display:block;font-size:clamp(26px,5vw,54px);font-weight:900;line-height:1.1;color:#ffe9a8} #gbCard i{display:block;font-style:normal;font-weight:700;font-size:clamp(17px,2.9vw,30px);margin-top:6px} #gbCard small{display:block;font-size:clamp(14px,2.3vw,23px);opacity:.92;margin-top:6px}
   #dmCap.mid{bottom:auto;top:50%;transform:translate(-50%,-50%)} /* the first 5 seconds of a scene: the title starts in the middle, then snaps to the bottom */
   #dmStop{top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:11;font:800 15px sans-serif;padding:10px 16px;border-radius:12px;border:2px solid #fff;background:rgba(200,40,46,.85);color:#fff;
     opacity:0;pointer-events:none;transition:opacity .3s;display:none;cursor:pointer}
@@ -306,7 +311,7 @@ const inB=(x,y,z)=>x>=0&&y>=0&&z>=0&&x<W&&y<H&&z<D;
 
 // ================= TEXTURES =================
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
-const T=16, COLS=16, ROWS=10;
+const T=16, COLS=16, ROWS=12; // room for 192 tiles
 const atlas=document.createElement('canvas'); atlas.width=COLS*T; atlas.height=ROWS*T;
 const actx=atlas.getContext('2d');
 const TILES={}; let tileCount=0;
@@ -500,6 +505,9 @@ for(const [k,sd,pal] of [['stained_cool',211,[[40,90,220],[30,170,210],[50,180,1
   makeTile(k,sd,(x,y,r)=>{ const a=x+y, b=x-y+16; if(x===0||y===0||a%7===0||b%9===0)return nz([34,30,36],r,.1); const c=pal[(Math.floor(a/7)*3+Math.floor(b/9)*2)%pal.length], e=Math.min(a%7,7-a%7,b%9,9-b%9);
     return nz(e>=2?c.map(v=>Math.min(255,v+50)):c,r,.08); });
 makeTile('alum',218,(x,y,r)=>{ const k=y%4; return nz(k===0?[226,230,234]:k===1?[198,203,209]:k===2?[176,181,188]:[150,155,162],r,.03); }); // corrugated aluminum siding, ribbed side to side (Strawberry Crest High School's front)
+// art paints: flat, brushy colors for the giant works of art in Demo Mode's "Guess the build"
+for(const [k,sd,c] of [['art_sky',219,[120,170,220]],['art_navy',220,[28,44,104]],['art_skin',221,[236,196,160]],['art_umber',222,[62,44,30]],['art_olive',223,[118,132,82]],['art_orange',224,[232,120,40]],['art_bronze',225,[100,76,48]],['art_rose',226,[232,150,160]],['art_teal',227,[58,118,128]],['art_forest',228,[44,72,38]],['art_glow',229,[255,226,110]]])
+  makeTile(k,sd,(x,y,r)=>nz(c,r,((x*3+y*5)%7<2)?.16:.07));
 const CAT={ Plants:{c:'#8fe07a'}, Portal:{c:'#ff7ae8'}, Soil:{c:'#9be07a'}, Igneous:{c:'#ff9d6e'}, Sedimentary:{c:'#f2cf8a'}, Metamorphic:{c:'#c9a5ff'},
   Mineral:{c:'#8fe4ff'}, Building:{c:'#d0d4dc'}, Fluid:{c:'#7fb6ff'} };
 const B=[null]; const ID={};
@@ -660,6 +668,8 @@ addBlock('coquina','Coquina','Sedimentary','A soft stone made of tiny seashells 
 addBlock('faience','Faience Tiles','Building','Glazed ceramic tiles in bright colors. Real fact: the bell chamber of Bok Tower has tall grilles of colorful tiles that let the sound of its 60 bells out.',{t:'faience'},{glow:1});
 addBlock('gray_brick','Gray Stone Brick','Building','Gray stone bricks, like the Ming dynasty\'s Great Wall of China. Real fact: some of its builders mixed sticky rice into the mortar, which made it stronger.',{t:'gray_brick'});
 addBlock('alum','Aluminum Siding','Building','Corrugated aluminum panels. Real fact: aluminum is the most common metal in the Earth\'s crust, and it never rusts: it makes a thin skin of oxide that protects it.',{t:'alum'});
+for(const [k,n] of [['art_sky','Sky Blue'],['art_navy','Midnight Blue'],['art_skin','Skin Tone'],['art_umber','Raw Umber'],['art_olive','Olive'],['art_orange','Bright Orange'],['art_bronze','Bronze'],['art_rose','Rose Pink'],['art_teal','Teal'],['art_forest','Forest Green'],['art_glow','Starlight']])
+  addBlock(k,n+' Paint','Building','A flat paint color for building giant art. Real fact: the deep blue called ultramarine was once made from crushed lapis lazuli stones, and it cost more than gold.',{t:k},{hidden:true,glow:k==='art_glow'?2:0});
 const isFlam=id=>id&&B[id].flammable;
 
 B.forEach(b=>{ if(!b)return; const id=b.side; const d=actx.getImageData((id%COLS)*T,Math.floor(id/COLS)*T,T,T).data;
@@ -2933,6 +2943,272 @@ const WON={
 };
 const WON_KEYS=Object.keys(WON);
 const WON_TOUR=['greatwall','bigben','christ','pisa','parthenon','angkor','moai','neuschwanstein','skyway','sagrada','boktower']; // the director's World Tour
+// ================= GUESS THE BUILD =================
+// Famous works of art the hero builds as giant 3D scenes in Demo Mode ("Guess the build"): he builds it, asks "Can you guess it?", counts down
+// from 5, then the answer (title, artist, where it is now) comes up and he blows it up like a landmark. Each piece is drawn in picture
+// coordinates: u to the right and v up as you look at it, w toward you (the camera looks at it from the south). The insides of solid
+// shapes are hollowed out when it's set up, so the hero only lays the blocks you can see.
+const artHash=(u,v,w)=>{ const s=Math.sin(u*127.1+v*311.7+w*74.7)*43758.5453; return s-Math.floor(s); };
+function artKit(P,S){ S=S||1; const K={}, put=(U,V,Wd,id)=>{ if(!id||V<0)return; P(-U,V,-Wd,id); }, pick=(id,u,v,w,d)=>typeof id==='function'?id(u,v,w,d):id; // S: built bigger by this much (the shapes stay smooth)
+  const fill=(u0,u1,v0,v1,w0,w1,test)=>{ for(let V=Math.floor(v0*S);V<=Math.ceil(v1*S);V++)for(let Wd=Math.floor(w0*S);Wd<=Math.ceil(w1*S);Wd++)for(let U=Math.floor(u0*S);U<=Math.ceil(u1*S);U++){ const id=test(U/S,V/S,Wd/S); if(id)put(U,V,Wd,id); } };
+  const R=(u,v,w,id,d)=>pick(id,Math.round(u),Math.round(v),Math.round(w),d); // patterns are worked out on the whole blocks of the drawing
+  K.fill=fill;
+  K.box=(x0,x1,y0,y1,z0,z1,id)=>fill(x0-0.5,x1+0.5,y0-0.5,y1+0.5,z0-0.5,z1+0.5,(u,v,w)=>u>=x0-0.5&&u<x1+0.5&&v>=y0-0.5&&v<y1+0.5&&w>=z0-0.5&&w<z1+0.5?R(u,v,w,id):0);
+  K.disc=(cx,cz,y,r0,r1,id)=>fill(cx-r1-1,cx+r1+1,y-0.5,y+0.5,cz-r1-1,cz+r1+1,(u,v,w)=>{ const x=Math.round(u)-cx, z=Math.round(w)-cz, d=Math.hypot(x,z); return v>=y-0.5&&v<y+0.5&&d<=r1+0.01&&d>=r0?(typeof id==='function'?id(x,z,d):id):0; });
+  K.ball=(cx,cy,cz,r,id,shell)=>fill(cx-r,cx+r,cy-r,cy+r,cz-r,cz+r,(u,v,w)=>{ const d=Math.hypot(u-cx,v-cy,w-cz); return d<=r&&(!shell||d>=r-shell)?R(u,v,w,id):0; });
+  K.ell=(cu,cv,cw,ru,rv,rw,id,keep)=>fill(cu-ru,cu+ru,cv-rv,cv+rv,cw-rw,cw+rw,(u,v,w)=>{ const d=((u-cu)/ru)**2+((v-cv)/rv)**2+((w-cw)/rw)**2; return d<=1&&(!keep||keep(Math.round(u),Math.round(v),Math.round(w)))?R(u,v,w,id,d):0; });
+  K.cap=(a,b,r0,r1,id)=>{ r1=r1===undefined?r0:r1; const Rm=Math.max(r0,r1), d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], L2=d[0]*d[0]+d[1]*d[1]+d[2]*d[2]||1e-6;
+    fill(Math.min(a[0],b[0])-Rm,Math.max(a[0],b[0])+Rm,Math.min(a[1],b[1])-Rm,Math.max(a[1],b[1])+Rm,Math.min(a[2],b[2])-Rm,Math.max(a[2],b[2])+Rm,(u,v,w)=>{
+      const t=Math.max(0,Math.min(1,((u-a[0])*d[0]+(v-a[1])*d[1]+(w-a[2])*d[2])/L2)), r=r0+(r1-r0)*t; return Math.hypot(u-a[0]-d[0]*t,v-a[1]-d[1]*t,w-a[2]-d[2]*t)<=r?R(u,v,w,id,t):0; }); };
+  K.line=(a,b,id,th)=>K.cap(a,b,Math.max(th||0,0.5),Math.max(th||0,0.5),id);
+  K.pip=(pts,x,y)=>{ let c=false; for(let i=0,j=pts.length-1;i<pts.length;j=i++){ const [xi,yi]=pts[i], [xj,yj]=pts[j]; if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c; } return c; };
+  K.poly=(pts,w0,w1,id)=>{ const us=pts.map(p=>p[0]), vs=pts.map(p=>p[1]); fill(Math.min(...us),Math.max(...us),Math.min(...vs),Math.max(...vs),w0-0.5,w1+0.5,(u,v,w)=>w>=w0-0.5&&w<w1+0.5&&K.pip(pts,u,v)?R(u,v,w,id):0); };
+  K.panel=(u0,u1,v0,v1,w0,w1,fn)=>K.box(u0,u1,v0,v1,w0,w1,fn);
+  K.field=(u0,u1,w0,w1,top,id)=>fill(u0-0.5,u1+0.5,-0.5,32,w0-0.5,w1+0.5,(u,v,w)=>{ const x=Math.round(u), z=Math.round(w); if(x<u0||x>u1||z<w0||z>w1)return 0; const h=Math.round(top(x,z)); return v<h+0.5?pick(id,x,Math.round(v),z,h-Math.round(v)):0; }); // columns from the ground up to top(u,w)
+  K.fig=(J,Rr,M)=>{ const s=Rr.s||1, m=k=>M[k]||M.body; // a person from joints: J holds the points, Rr the sizes, M the blocks for each part
+    for(const sd of['L','R']){ if(J['hip'+sd]){ K.cap(J['hip'+sd],J['k'+sd],1.6*s*(Rr.leg||1),1.25*s*(Rr.leg||1),m('legs')); K.cap(J['k'+sd],J['f'+sd],1.2*s*(Rr.leg||1),0.8*s*(Rr.leg||1),m('legs')); K.ell(J['f'+sd][0],J['f'+sd][1]-0.3,J['f'+sd][2]+0.5*s,0.8*s,0.6*s,1.3*s,m('feet')); }
+      if(J['s'+sd]){ K.cap(J['s'+sd],J['e'+sd],1.05*s*(Rr.arm||1),0.9*s*(Rr.arm||1),m('arms')); if(J['h'+sd]){ K.cap(J['e'+sd],J['h'+sd],0.9*s*(Rr.arm||1),0.7*s*(Rr.arm||1),m('fore')); K.ball(J['h'+sd][0],J['h'+sd][1],J['h'+sd][2],0.85*s*(Rr.arm||1),m('hands')); } } }
+    if(J.pel){ const c=J.pel, t=J.chest; K.ell(c[0],c[1],c[2],2.4*s*(Rr.hip||1),1.7*s,1.6*s*(Rr.hip||1),m('hips')); K.ell((c[0]+t[0])/2,(c[1]+t[1])/2,(c[2]+t[2])/2,2.5*s*(Rr.waist||1),Math.hypot(t[0]-c[0],t[1]-c[1],t[2]-c[2])/2+0.6*s,1.7*s*(Rr.waist||1),m('torso'));
+      K.ell(t[0],t[1],t[2],3.1*s*(Rr.chest||1),2.4*s,1.9*s*(Rr.chest||1),m('chest')); }
+    if(J.head){ const h=J.head, n0=J.chest?[J.chest[0],J.chest[1]+1.6*s,J.chest[2]]:h; K.cap(n0,[h[0],h[1]-1.4*s,h[2]],0.9*s,0.85*s,m('neck')); K.ell(h[0],h[1],h[2],1.6*s*(Rr.head||1),1.95*s*(Rr.head||1),1.75*s*(Rr.head||1),m('head')); } };
+  return K; }
+// a sheet of blocks that drapes like cloth: a 2D outline in (s,t) mapped into the world by at(s,t) -> [u,v,w]
+function artSheet(K,pts,at,id){ const ss=pts.map(p=>p[0]), ts=pts.map(p=>p[1]), seen=new Set();
+  for(let t=Math.min(...ts);t<=Math.max(...ts);t+=0.5)for(let s=Math.min(...ss);s<=Math.max(...ss);s+=0.5){ if(!K.pip(pts,s,t))continue; const [u,v,w]=at(s,t), k=Math.round(u)+','+Math.round(v)+','+Math.round(w); if(seen.has(k))continue; seen.add(k);
+    K.box(Math.round(u),Math.round(u),Math.round(v),Math.round(v),Math.round(w),Math.round(w),typeof id==='function'?id(s,t):id); } }
+const ART={
+  a_mona:{name:'Mona Lisa',icon:'🖼️',artist:'Leonardo da Vinci',where:'Louvre Museum, Paris, France',year:'about 1503–1519',ground:'grass',
+    history:'Leonardo worked on her for about 16 years, and he never gave the painting away: he carried it with him until he died. It was stolen from the Louvre in 1911 and missing for two years, which made it the most famous painting in the world.',
+    build(K,part){ const S=ID.art_skin, Dr=ID.art_umber, Hr=ID.coal, Sl=ID.iron;
+      part('The faraway landscape',0.3); // hazy blue mountains, a winding road, a lake and a bridge
+      K.panel(-23,23,0,31,-9,-9,(u,v)=>{ const r1=21+2.5*Math.sin(u*0.3)+(u<0?2.5:0)+1.5*Math.cos(u*0.75), r2=15+2*Math.sin(u*0.45+1)+(u>0?-1:1);
+        if(v>r1+1)return artHash(u,v,1)<0.25?ID.quartz:ID.art_sky; if(v>r1-2)return ID.art_teal; if(v>r2)return artHash(u,v,2)<0.3?ID.copper_light:ID.art_teal;
+        if(u<-6&&v>11&&v<=r2)return ID.art_sky; if(u>10&&u<19&&v>=9&&v<=10)return (u%3===0&&v===9)?ID.art_olive:ID.sandstone; // the lake on the left, the bridge on the right
+        if(Math.abs(u-(-8+7*Math.sin(v*0.5)))<1.3)return ID.sandstone; return artHash(u,v,3)<0.35?ID.art_umber:ID.art_olive; });
+      K.field(-23,23,-8,-3,(u,w)=>-1,ID.art_olive);
+      part('The balcony',0.35); K.box(-23,23,0,4,-3,-1,(u,v)=>v===4?ID.limestone:ID.sandstone); for(const u of[-21,21])K.box(u-1,u+1,5,7,-3,-1,ID.limestone);
+      part('Her dark dress',0.3);
+      K.ell(0,4,1,11.5,8,5.5,Dr); K.ell(0,10.5,1,9.5,5,4.6,Dr); K.cap([-8,13,0.5],[8,13,0.5],3.1,3.1,Dr);
+      K.ell(0,13.6,2.6,5.4,2.6,2.6,S); // the neckline
+      K.cap([-9,12,1],[-9.5,5,3],2.6,2.3,Sl); K.cap([-9.5,5,3],[3,4.5,6.2],2.2,1.8,Sl); K.cap([9,12,1],[9.5,5.5,2.5],2.6,2.3,Sl); K.cap([9.5,5.5,2.5],[-1,5.4,5.6],2.1,1.8,Sl); // the mustard sleeves
+      part('Her folded hands',0.3); K.ell(1,4.6,6.6,3,1.3,1.6,S); K.ell(4.4,5.8,7,2.8,1.2,1.5,S);
+      part('The famous smile',0.45); K.cap([0,14.5,1.6],[0,16.5,1.6],2,1.9,S); K.ell(0,21.4,1.8,4.6,5.8,4.4,S);
+      K.ell(0,22,0.9,5.4,6.6,5,Hr,(u,v,w)=>(((u)/4.6)**2+((v-21.4)/5.8)**2+((w-1.8)/4.4)**2>1)&&(w<2.5||Math.abs(u)>=4||v>=26.5)); // her dark hair, parted in the middle, and her high bare forehead
+      for(const s of[-1,1])K.cap([s*4.6,21,0.8],[s*6.2,12.5,0.8],1.7,2,(u,v,w)=>artHash(u,v,w)<0.3?Dr:Hr);
+      for(const u of[-2,-1,1,2])K.box(u,u,22,22,6,6,u===-2||u===2?ID.art_umber:ID.marble); K.box(0,0,20,21,7,7,S); K.box(-1,1,18,18,6,6,ID.stucco); K.box(-2,-2,19,19,6,6,ID.stucco); K.box(2,2,19,19,6,6,ID.stucco); }}, // eyes (no eyebrows!), nose, the smile
+  a_starry:{name:'The Starry Night',icon:'🌌',artist:'Vincent van Gogh',where:'Museum of Modern Art (MoMA), New York City, USA',year:'1889',foes:['gargoyle'],ground:'grass',time:'night',
+    history:'Van Gogh painted it from memory, in the daytime, looking out of his window at an asylum in Saint-Rémy, France. The village was mostly made up. He thought it was a failure.',
+    build(K,part){ const N=ID.art_navy, Bl=ID.paint_blue, Sk=ID.art_sky, Y=ID.art_glow, Yp=ID.paint_yellow, Wh=ID.marble;
+      part('The rolling hills',0.35); K.field(-40,40,-13,12,(u,w)=>w<-6?2+3*Math.max(0,Math.sin(u*0.08+1))+2*Math.sin(u*0.21):0.6+0.8*Math.sin(u*0.3+w*0.4),(u,v,w)=>w<-6?(artHash(u,v,w)<0.3?Bl:N):(artHash(u,v,w)<0.4?ID.art_forest:N));
+      part('The swirling sky',0.45);
+      const stars=[[-31,25],[-22,29],[-8,27],[8,29],[17,22],[25,28],[-33,15],[-15,19],[30,17],[3,18]];
+      K.panel(-40,40,0,31,-14,-14,(u,v)=>{ const mn=Math.hypot(u-31,v-26); if(mn<=3.2&&Math.hypot(u-32.6,v-27.2)>2.3)return Y; if(mn<=4.8)return mn<=3.4?ID.art_navy:Yp; // the crescent moon in its glow
+        for(const [x,y] of stars){ const d=Math.hypot(u-x,v-y); if(d<=1.2)return Y; if(d<=2.3)return Yp; if(d<=3.4)return artHash(u,v,4)<0.5?Sk:Wh; }
+        const cu=-2, cv=22, r=Math.hypot(u-cu,(v-cv)*1.4), a=Math.atan2(v-cv,u-cu), band=(a+Math.log(r+1)*2.6)%(Math.PI*2); if(r<10&&r>1.5){ const b=((band+Math.PI*2)%(Math.PI*2))/(Math.PI*2); return b<0.25?Wh:b<0.55?Sk:b<0.75?Bl:N; } // the great swirl
+        const wave=Math.abs(v-(19+3*Math.sin(u*0.13+0.6))); if(wave<1.3&&(u<-12||u>8))return wave<0.6?Wh:Sk;
+        return artHash(u,v,5)<0.18?Sk:artHash(u,v,6)<0.45?Bl:N; });
+      for(const [x,y] of stars)K.ball(x,y,-12.5,1.3,Y); K.ball(31,26,-12.5,1.6,Y);
+      part('The sleeping village',0.4);
+      for(let i=0;i<16;i++){ const u=-16+((i*13)%34)+artHash(i,1,1)*3, w=-5+((i*7)%10), h=2+Math.floor(artHash(i,2,2)*2), x=Math.round(u), z=Math.round(w); const walls=i%3?ID.slate:ID.paint_blue;
+        K.box(x-1,x+1,1,h,z-1,z+1,walls); K.box(x,x,2,2,z+1,z+1,Y); if(i%2)K.box(x-1,x-1,2,2,z+1,z+1,Y); for(let k=0;k<=1;k++)K.box(x-1+k,x+1-k,h+1+k,h+1+k,z-1,z+1,i%2?ID.art_teal:ID.coal); }
+      K.box(4,7,1,6,-3,1,ID.slate); K.box(5,6,7,8,-2,0,ID.slate); K.cap([5.5,8,-1],[5.5,17,-1],0.9,0.2,ID.slate); K.box(5,5,3,4,1,1,Y); // the church and its tall spire
+      part('The flaming cypress tree',0.45);
+      for(let v=0;v<=30;v++){ const r=Math.max(0.5,4.6*Math.pow(1-v/32,0.7)+0.6*Math.sin(v*1.3)), cu=-27+1.2*Math.sin(v*0.35); K.ell(cu,v,6,r,0.6,r*0.8,(u,vv,w)=>artHash(u,vv,w)<0.25?ID.coal:artHash(u,vv,w+1)<0.2?ID.art_umber:ID.art_forest); } }},
+  a_scream:{name:'The Scream',icon:'😱',artist:'Edvard Munch',where:'National Museum, Oslo, Norway',year:'1893',foes:['skeleton','skeleton'],ground:'grass',time:'sunset',
+    history:'Munch made four versions of it: two paintings and two drawings in pastel, plus a print. He wrote that he was walking at sunset when he felt "an infinite scream passing through nature".',
+    build(K,part){ const O=ID.art_orange, Rd=ID.paint_red, Y=ID.paint_yellow, N=ID.art_navy, Bl=ID.paint_blue;
+      part('The blood-red sky',0.45); K.panel(-40,40,0,31,-24,-24,(u,v)=>{ if(v<13&&u>-10)return artHash(u,v,1)<0.4?Bl:N; const b=Math.floor((v+2.6*Math.sin(u*0.16+v*0.12))/2.3)%4; return [O,Rd,Y,O][(b+4)%4]; });
+      part('The fjord',0.35); // swirling blue water with dark hills round it
+      K.field(-6,40,-23,4,(u,w)=>{ const shore=w<-12||u>30; return shore?2+3*Math.max(0,Math.sin(u*0.17+w*0.2))+(w<-17?3:0):0; },(u,v,w)=>v===0&&!(w<-12||u>30)?((Math.floor(u*0.4+Math.sin(w*0.3)*2)%2)?Bl:N):(artHash(u,v,w)<0.35?ID.art_olive:artHash(u,v,w+3)<0.4?O:ID.art_umber));
+      part('The bridge',0.35); const deck=[[-16,12],[11,12],[-21,-22],[-31,-22]];
+      for(let w=-22;w<=12;w++)for(let u=-31;u<=11;u++)if(K.pip(deck,u,w))K.box(u,u,0,0,w,w,(u+w)%3?ID.planks:ID.art_umber);
+      K.line([11,5,12],[-21,5,-22],ID.art_umber,0.6); K.line([11,3,12],[-21,3,-22],ID.art_umber,0.5); for(let f=0;f<=1;f+=0.07){ const u=11-32*f, w=12-34*f; K.box(Math.round(u),Math.round(u),1,5,Math.round(w),Math.round(w),ID.coal); }
+      for(const [u,w] of[[-25,-16],[-22,-19]]){ K.cap([u,0,w],[u,8,w],1.2,0.9,ID.coal); K.disc(u,w,9,0,1.6,ID.coal); K.box(u,u,10,10,w,w,ID.coal); } // two men in hats walking away
+      part('The screaming figure',0.45); const R=(u,v,w)=>artHash(u,v,w)<0.3?ID.coal:N, Pl=ID.quartzite;
+      K.cap([3,0,8],[1.4,6,8],3.2,2.6,R); K.cap([1.4,6,8],[2.4,11,8.3],2.6,2.2,R);
+      for(const s of[-1,1]){ K.cap([2.4+s*2.2,10.6,8.3],[2.4+s*4,12.6,9.4],1.1,0.9,R); K.cap([2.4+s*4,12.6,9.4],[2.4+s*2.9,15.6,9.8],0.9,0.8,Pl); }
+      K.ell(2.4,16.4,8.6,2.8,3.7,2.6,Pl); for(const u of[1,4])K.box(u,u,16,17,11,11,ID.coal); K.box(2,3,13,14,11,11,ID.coal); K.box(2,3,15,15,11,11,ID.pumice); }}, // hollow eyes and the open mouth
+  a_pearl:{name:'Girl with a Pearl Earring',icon:'💎',artist:'Johannes Vermeer',where:'Mauritshuis, The Hague, Netherlands',year:'about 1665',ground:'grass',
+    history:'She isn\'t a portrait of a real person but a "tronie", a painting of an imaginary face in a costume. Scientists who studied it found she once had eyelashes, and that the dark background was painted as a green curtain.',
+    build(K,part){ const S=ID.art_skin, Sh=ID.stucco, Bl=ID.paint_blue, Y=ID.paint_yellow;
+      part('The dark background',0.3); K.panel(-18,18,0,31,-9,-9,(u,v)=>artHash(u,v,1)<0.2?ID.obsidian:ID.coal);
+      part('Her golden jacket',0.35); K.ell(2,3,-1,11,6.5,6,(u,v,w)=>artHash(u,v,w)<0.2?ID.adobe:u>4&&w<2?ID.art_umber:ID.sandstone); K.cap([-4.5,8.5,1.2],[5.5,8.5,0],1.5,1.4,ID.marble); // the white collar
+      part('Her face',0.45); K.cap([0,7,0],[0,12,0.5],2.6,2.6,S);
+      K.ell(-0.5,16,0.5,5.5,6.5,5.5,(u,v,w)=>u>2.5&&w<3?Sh:S);
+      K.box(-3,-2,17,17,5,5,ID.coal); K.box(1,2,17,17,5,5,ID.coal); K.box(-2,-2,17,17,6,6,ID.marble); K.box(1,1,17,17,6,6,ID.marble); // eyes, with a gleam
+      K.box(-1,-1,15,15,6,7,S); K.box(-1,0,13,13,5,6,ID.paint_red);
+      part('The blue and yellow turban',0.45); K.ell(0,20.5,-0.6,6,4.6,6,(u,v,w)=>artHash(u,v,w)<0.25?ID.art_navy:Bl,(u,v)=>v>=19);
+      K.ell(0.6,24.2,-1.6,4.4,2.4,4.2,Y); K.cap([1.5,22,-4.5],[3.6,9,-6.5],2.5,2,(u,v,w)=>artHash(u,v,w)<0.3?ID.gold:Y); K.ell(-0.5,20.5,-4,2.6,2.6,2.2,Bl);
+      part('The pearl',0.45); K.ball(-5.3,12.2,2.6,1.3,ID.marble); K.box(-6,-6,13,13,3,3,ID.quartz); }},
+  a_wave:{name:'The Great Wave off Kanagawa',icon:'🌊',artist:'Katsushika Hokusai',where:'Metropolitan Museum of Art, New York City, USA (one of many prints)',year:'about 1831',foes:['serpent'],ground:'grass',
+    history:'It isn\'t a painting but a woodblock print, so thousands were made. The Met owns one of them, and there are copies in museums around the world. Mount Fuji is the small peak under the wave.',
+    build(K,part){ const N=ID.art_navy, Bl=ID.paint_blue, Sk=ID.art_sky, F=ID.marble;
+      part('The pale sky',0.3); K.panel(-40,40,0,31,-22,-22,(u,v)=>v>27?ID.gray_brick:v>24&&artHash(u,v,1)<0.4?ID.pumice:ID.limestone);
+      part('The rough sea',0.35); K.field(-40,40,-21,12,(u,w)=>1+Math.sin(u*0.4+w*0.25)+0.6*Math.cos(w*0.5),(u,v,w,d)=>d===0&&artHash(u,v,w)<0.07?F:artHash(u,v,w+1)<0.45?Bl:N);
+      part('Mount Fuji',0.35); for(let v=0;v<=9;v++)K.disc(15,-14,v,0,7*(1-v/10.5),v>=7?ID.snow:artHash(v,1,1)<0.5?ID.slate:N);
+      part('The boats',0.35); for(const [u,v,w,L] of[[-4,3,6,13],[7,2,-4,11],[-22,5,-9,10]]){ K.box(u-L/2|0,u+L/2|0,v,v+1,w-1,w+1,(x,y)=>y===v?ID.planks:ID.sandstone); for(let k=-L/2+2;k<L/2-1;k+=2)K.box(u+k|0,u+k|0,v+2,v+2,w,w,ID.art_navy); }
+      part('The great wave',0.5); // it rises from the left, curls over the boats and breaks into claws of foam; Fuji sits in the trough
+      for(let w=-12;w<=12;w++){ const sc=1-Math.pow(Math.abs(w)/13.5,4), cu=-10+w*0.2, cv=17*sc+1, R=13*sc;
+        for(let v=0;v<=31;v++)for(let u=-40;u<=8;u++){ const du=u-cu, dv=v-cv, a=Math.atan2(dv,du), r=Math.hypot(du,dv); let id=0;
+          const streak=((Math.floor(r*0.9+a*4))%4+4)%4===0;
+          if(du<0&&(r<=R||(dv<0&&r<=R+2))||(u<cu-R&&v<=2+(cv-2)*Math.pow(Math.max(0,(u+40)/(cu-R+40)),1.6))){ // the wave's back
+            id=a>1.45&&a<2.5&&r>R-1.6&&r<=R?F:streak?Sk:r>R-2.2?N:Bl; }
+          else if(a<=Math.PI/2&&a>=-1){ const t=(Math.PI/2-a)/(Math.PI/2+1), rr=R*(1-0.42*t), th=3.6*(1-t)+0.8; // the curling lip
+            if(r<=rr&&r>=rr-th)id=r>rr-1.3?(a>-0.3?F:N):r<rr-th+1?Sk:streak?Sk:Bl; }
+          if(id)K.box(u,u,v,v,w,w,id); } }
+      for(let k=0;k<10;k++){ const a=1.2-k*0.24, t=(Math.PI/2-a)/(Math.PI/2+1), r=13*(1-0.42*t)+0.4, x=-10+Math.cos(a)*r, y=18+Math.sin(a)*r; for(const w of[-8,-3,2,7]){ K.line([x,y,w],[x+1.2+Math.cos(a-1)*1.6,y+Math.sin(a-1)*1.8,w],F,0.45); } } // the claws of foam
+      K.ell(18,2,8,8,3.5,4,(u,v,w)=>v>=4?F:Bl,(u,v)=>v>=1); }}, // a smaller wave up front
+  a_venus:{name:'The Birth of Venus',icon:'🐚',artist:'Sandro Botticelli',where:'Uffizi Gallery, Florence, Italy',year:'about 1485',ground:'grass',
+    history:'It shows the goddess Venus arriving at the shore on a scallop shell, blown along by the winds. It was one of the first big paintings of a story from the old Greek myths since ancient times.',
+    build(K,part){ const S=ID.art_skin, Hr=ID.art_orange;
+      part('The sky',0.3); K.panel(-40,40,0,31,-16,-16,(u,v)=>v>20?ID.art_sky:artHash(u,v,1)<0.4?ID.quartz:ID.art_sky);
+      part('The sea',0.35); K.field(-40,14,-15,16,(u,w)=>0,(u,v,w)=>((u+Math.abs(w)*0.6)%7+7)%7<1?ID.marble:artHash(u,v,w)<0.35?ID.art_teal:ID.art_sky);
+      part('The shore and the orange trees',0.35); K.field(15,40,-15,16,(u,w)=>1+(u-15)*0.06,(u,v,w)=>artHash(u,v,w)<0.3?ID.art_olive:ID.art_forest);
+      for(const [u,w] of[[24,-9],[31,-6],[37,-11]]){ K.cap([u,2,w],[u,20,w],0.8,0.6,ID.log); K.ell(u,22,w,4,5,3,(x,y,z)=>artHash(x,y,z)<0.12?ID.art_orange:ID.art_forest); }
+      part('The scallop shell',0.4);
+      for(let w=-6;w<=7;w++)for(let u=-11;u<=13;u++){ const r=Math.hypot(u-1,w-7), a=Math.atan2(-(w-7),u-1); if(r>11||w>7)continue; const edge=r>10.2; if(r<1.5)continue;
+        K.box(u,u,1+Math.round((7-w)*0.4),1+Math.round((7-w)*0.4),w,w,edge?ID.sandstone:Math.floor(a*6)%2?ID.art_rose:ID.pink_marble); }
+      part('Venus',0.45); const Hm=(u,v,w)=>artHash(u,v,w)<0.3?ID.gold:Hr;
+      K.fig({fR:[-1.5,4.5,1],kR:[-1,11,1.5],hipR:[-1.6,15,0.5],fL:[2,5,0],kL:[2.5,11,2],hipL:[1.6,15,0.5],pel:[0,15.5,0.5],chest:[0,21.5,0.5],sR:[-3,22.5,0.5],eR:[-2.6,18.5,2.6],hR:[0.4,20.8,3],sL:[3,22.5,0.5],eL:[3.6,17.5,1.6],hL:[0.6,14.6,2.6],head:[0.3,27,0.5]},{s:1.15,hip:1.2},{body:S});
+      K.ell(0.3,27.6,0,2.4,2.6,2.4,Hm,(u,v,w)=>w<1.5||v>28.5); for(const [a,b] of[[[-1.5,27,-0.5],[-4.5,20,0.5]],[[-4.5,20,0.5],[-3.5,14,2]],[[1.5,27.5,-0.5],[6,25,-1]],[[-1,28.5,-1],[-6,26.5,-2]]])K.cap(a,b,1.4,1.1,Hm); // long red-gold hair
+      part('The West Wind',0.4); K.ell(-24,21,-1.5,7,4,2.2,ID.art_teal); K.cap([-29,22,0.5],[-18,21.5,0.5],2,1.6,S); K.ball(-16.5,23.6,1,1.8,S); K.ball(-15,23.6,1,0.9,S); K.cap([-28,18,1.5],[-20,18,1.8],1.8,1.4,S); K.ball(-19,19.5,2,1.5,S);
+      for(let k=0;k<10;k++)K.box(-12+k*1.3|0,-12+k*1.3|0,17+Math.round(artHash(k,1,2)*8),17+Math.round(artHash(k,1,2)*8),1,1,k%2?ID.art_rose:ID.marble); // roses tumbling in the wind
+      part('The Hora with her cloak',0.4); K.ell(19,8,0,3.2,8,2.6,(u,v,w)=>artHash(u,v,w)<0.15?ID.paint_blue:ID.marble); K.ell(19,16,0,2.6,3,2,ID.marble); K.ball(19,20,0.3,1.8,S); K.ell(19,21,-0.5,2,1.6,2,Hm);
+      K.poly([[15,18],[9,16.5],[7.5,10],[11,6.5],[16,9]],1,2,(u,v)=>artHash(u,v,0)<0.15?ID.paint_red:ID.art_rose); }},
+  a_adam:{name:'The Creation of Adam',icon:'👆',artist:'Michelangelo',where:'Sistine Chapel, Vatican City',year:'about 1512',ground:'grass',
+    history:'It\'s painted on the ceiling of the Sistine Chapel, 20 meters up, in fresco: paint brushed onto wet plaster. Michelangelo spent four years on the whole ceiling, painting it standing on a scaffold and leaning back.',
+    build(K,part){ const S=ID.art_skin, Rd=ID.paint_red;
+      part('The plaster wall',0.3); K.panel(-40,40,0,31,-10,-10,(u,v)=>artHash(u,v,1)<0.3?ID.quartzite:ID.limestone);
+      part('The green hillside',0.35); K.field(-40,-6,-7,7,(u)=>Math.min(14,(-u-8)*0.65),(u,v,w,d)=>d===0?(artHash(u,v,w)<0.4?ID.art_olive:ID.grass):ID.dirt);
+      part('Adam',0.45); K.fig({pel:[-22,10.5,1],chest:[-16.5,13,1],head:[-14,16.6,1.5],sR:[-16.5,14.2,-1.6],eR:[-19,11.6,-2],hR:[-21,10.8,-1],sL:[-14.6,14,2.6],eL:[-9,15,3],hL:[-4,15.5,3.5],hipR:[-23,10,0],kR:[-29,12.5,-0.5],fR:[-35,13.6,-0.5],hipL:[-23,10.5,2],kL:[-27,15.5,2.6],fL:[-31,12.6,2.6]},{s:1},{body:S});
+      K.cap([-3.4,15.5,3.5],[-2,15.4,3.5],0.45,0.4,S); K.ell(-14,17.7,1,1.7,1.2,1.6,ID.art_umber); // his finger, and his hair
+      part('The red cloak full of angels',0.45);
+      K.ell(21,19,0,13,8,6,(u,v,w)=>artHash(u,v,w)<0.3?ID.brick:Rd,(u,v,w)=>{ const d=((u-21)/13)**2+((v-19)/8)**2+(w/6)**2; return d>0.78&&!(w>1.5&&u<30)&&u>9; });
+      K.ell(21,19,-1,12,7,4.5,ID.art_rose,(u,v,w)=>w<-2.5&&u>9); K.cap([29,13,1],[37,11,2],1.2,0.8,ID.art_forest); // the cloak's pink lining, and a green scarf
+      for(const [u,v,w] of[[18,24.5,1],[24,23,2],[27,17,2],[21,14,2],[31,20,0.5],[15,16,0]]){ K.ball(u,v,w,1.3,S); K.box(Math.round(u),Math.round(u),Math.round(v)+1,Math.round(v)+1,Math.round(w),Math.round(w),ID.art_umber); K.cap([u+0.5,v-1.2,w],[u+2,v-3.5,w-0.5],1,0.8,S); }
+      part('God reaching out',0.45); K.cap([22.5,18,1],[14,20.2,1.6],2.4,2.2,ID.marble); K.ball(12,21.6,2,1.9,S); K.ell(11.4,20.1,3.1,1.6,2,1.2,ID.marble); K.ell(12.3,22.4,1.6,2.1,1.5,2,ID.marble);
+      K.cap([13.5,20.4,3],[8,18.6,3.5],1.1,1,ID.marble); K.cap([8,18.6,3.5],[3.2,16.6,3.5],0.9,0.75,S); K.ball(3,16.5,3.5,0.85,S); K.cap([2.4,16.3,3.5],[1,16,3.5],0.45,0.4,S); // just a finger's width apart
+      K.cap([14,21,-1],[17,24,0],1,0.9,ID.marble); K.cap([22,18,0.5],[28,16.5,0.5],1.7,1.4,ID.marble); K.cap([28,16.5,0.5],[33,15,0.5],1.3,1,ID.marble); }},
+  a_clocks:{name:'The Persistence of Memory',icon:'🕰️',artist:'Salvador Dalí',where:'Museum of Modern Art (MoMA), New York City, USA',year:'1931',foes:['scorpion'],ground:'sand',
+    history:'Its soft, melting pocket watches are some of the most famous images in Surrealist art. The painting is small, only about the size of a sheet of paper, and the cliffs behind are the coast of Catalonia in Spain, where Dalí grew up. (Our block version is our own loose take on it.)',
+    build(K,part){ const Cf=ID.alum, Rim=ID.gold;
+      part('The evening sky',0.3); K.panel(-40,40,0,31,-24,-24,(u,v)=>v>24?ID.paint_blue:v>17?ID.art_sky:v>12?ID.quartz:ID.limestone);
+      part('The calm sea and the golden cliffs',0.35); K.field(-40,40,-23,-14,(u,w)=>u>14?Math.max(0,4+10*Math.max(0,1-Math.abs(w+18)/6)*Math.min(1,(u-14)/6)*(0.7+0.3*Math.sin(u*0.5))):0,(u,v,w)=>v===0&&u<=14?ID.art_sky:artHash(u,v,w)<0.3?ID.gold:artHash(u,v,w+1)<0.4?ID.art_orange:ID.sandstone);
+      part('The beach',0.3); K.field(-40,40,-13,14,()=>0,(u,v,w)=>artHash(u,v,w)<0.3?ID.adobe:ID.sandstone);
+      part('The ledge and the dead tree',0.35); K.box(-38,-16,1,6,-6,6,(u,v,w)=>v===6?ID.art_umber:ID.iron);
+      K.cap([-30,7,-2],[-29,14,-2],1,0.7,ID.art_umber); K.cap([-29,14,-2],[-20,16,-1],0.7,0.5,ID.art_umber); K.cap([-20,16,-1],[-16.5,15.4,-1],0.5,0.4,ID.art_umber);
+      const face=(cx,cy,r)=>(s,t)=>Math.hypot(s-cx,t-cy)>r-0.8?Rim:(Math.abs(s-cx)<0.4&&t>cy&&t<cy+r*0.6)||(Math.abs(t-cy)<0.4&&s>cx&&s<cx+r*0.5)?ID.coal:Cf;
+      part('A clock melting off the branch',0.45); K.box(-24,-17,17,17,-2,-1,Rim); artSheet(K,[[-24.5,16.6],[-16.5,16.6],[-17.5,13],[-19,10.5],[-21,8.8],[-22.8,10.5],[-23.8,13.2]],(s,t)=>[s,t,0],face(-20.5,13.5,4));
+      part('A clock melting over the ledge',0.45); K.ell(-26,7,3,4,0.6,2.6,Cf); artSheet(K,[[-30.5,7],[-21.5,7],[-22.5,4],[-25,1.6],[-27.5,2.8],[-29.5,5]],(s,t)=>[s,t,7],face(-26,4.6,4));
+      K.disc(-35,1,7,0,2.1,ID.art_orange); for(const [u,w] of[[-35,1],[-36,0],[-34,2],[-35,-1]])K.box(u,u,8,8,w,w,ID.coal); // the orange watch with ants on it
+      part('The strange sleeping creature',0.4); K.ell(2,1.5,2,9,2.2,4,(u,v,w)=>artHash(u,v,w)<0.3?ID.pumice:ID.quartzite); K.ell(-6,2.5,3,3,2.4,2.6,ID.quartzite);
+      K.box(-8,-5,3,3,6,6,ID.coal); for(const u of[-8,-7,-6,-5])K.box(u,u,2,2,6,6,ID.coal); // a closed eye with long lashes
+      part('A clock draped over it',0.45); K.ell(4,4,2,4,0.6,3,Cf); artSheet(K,[[0.5,4],[7.5,4],[7,1.2],[4,0],[1.2,1.2]],(s,t)=>[s,t,6],face(4,2.4,3)); }},
+  a_gothic:{name:'American Gothic',icon:'🏡',artist:'Grant Wood',where:'Art Institute of Chicago, Chicago, USA',year:'1930',ground:'grass',
+    history:'The models were the painter\'s sister, Nan, and his dentist, Byron McKeeby. The idea came from a little white farmhouse in Eldon, Iowa, with a Gothic-style window in its gable. The house is still there.',
+    build(K,part){ const S=ID.art_skin, Wh=ID.paint_white;
+      part('The blue sky',0.3); K.panel(-40,40,0,31,-20,-20,(u,v)=>v>22||artHash(u,v,1)<0.85?ID.art_sky:ID.quartz);
+      part('The red barn and the trees',0.35); K.box(18,32,0,9,-18,-14,(u,v)=>v>=8?ID.slate:ID.redboard); for(let k=0;k<=3;k++)K.box(18+k,32-k,10+k,10+k,-18,-14,ID.slate);
+      for(const [u,w,r] of[[-30,-14,4.5],[-22,-16,3.5],[27,-10,3.2],[36,-16,4]]){ K.cap([u,0,w],[u,9,w],0.8,0.6,ID.log); K.ball(u,11+r*0.5,w,r,ID.leaves); }
+      part('The farmhouse',0.4); K.box(-14,14,0,15,-12,-6,(u,v,w)=>(Math.abs(u)%7===3&&v>=2&&v<=7)&&w===-6?ID.window:u===-14||u===14||w===-6||w===-12?(v%2?Wh:ID.marble):0);
+      for(let k=0;k<=12;k++)K.box(-14+k,14-k,16+k,16+k,-12,-6,(u,v,w)=>Math.abs(u)>=13-k-1?ID.slate:w===-6?(v%2?Wh:ID.marble):0); K.box(-1,1,28,28,-12,-6,ID.slate);
+      for(let v=15;v<=24;v++)for(let u=-3;u<=3;u++){ const top=v>21?3-Math.round((v-21)*1.2):3; if(Math.abs(u)>top)continue; K.box(u,u,v,v,-6,-5,Math.abs(u)===top||v===15||v===24-(Math.abs(u)>1?1:0)||u===0?ID.marble:ID.art_umber); } // the famous Gothic window
+      K.box(-14,14,0,0,-5,-2,ID.planks);
+      part('The woman',0.45); const Dr=ID.art_umber;
+      K.ell(-9,6,2,6.5,8,4.2,(u,v,w)=>w>=4&&Math.abs(u+9)<4&&v<9?(Math.abs(u+9)===3||v===8?ID.art_orange:ID.coal):Dr); K.cap([-13,13,2],[-5,13,2],2.4,2.4,Dr);
+      K.disc(-9,2,15,0,3.2,(x,z)=>z>-1?ID.marble:Dr); K.box(-9,-9,14,14,6,6,ID.sandstone); K.cap([-9,15,2.5],[-9,17,2.5],1.3,1.3,S);
+      K.ell(-9,19.5,2.5,3,3.6,3,S); K.ell(-9,20.4,1.6,3.4,3.4,3.2,ID.iron,(u,v,w)=>(((u+9)/3)**2+((v-19.5)/3.6)**2+((w-2.5)/3)**2>1)&&(w<3.5||v>=22)); K.box(-9,-9,23,23,4,4,ID.art_umber);
+      K.box(-10,-10,20,20,5,5,ID.coal); K.box(-8,-8,20,20,5,5,ID.coal); K.box(-9,-9,18,18,5,5,ID.art_rose);
+      part('The farmer with his pitchfork',0.45);
+      K.ell(8,8,2,7,9,4.2,(u,v,w)=>w>=4&&Math.abs(u-8)<3?(Math.abs(u-8)===2&&v<14?ID.art_navy:(v%2?ID.marble:ID.alum)):ID.coal); K.cap([3,15,2],[13,15,2],2.6,2.6,ID.coal);
+      K.cap([8,16,2.5],[8,19,2.5],1.4,1.4,S); K.ell(8,22.3,2.5,3.2,4,3,S); K.ell(8,22.6,2,3.5,2.6,3.2,ID.alum,(u,v,w)=>(((u-8)/3.2)**2+((v-22.3)/4)**2+((w-2.5)/3)**2>1)&&w<2.5&&v<24);
+      for(const u of[6,10])K.box(u,u,23,23,5,5,ID.coal); K.box(7,9,23,23,5,5,ID.steel); K.box(8,8,20,20,5,5,ID.art_rose); // his round glasses
+      K.box(3,3,0,17,7,7,ID.planks); K.box(1,5,17,17,7,7,ID.steel); for(const u of[1,3,5])K.box(u,u,18,23,7,7,ID.steel); K.ball(3,9,7,1.2,S); }},
+  a_kiss:{name:'The Kiss',icon:'💛',artist:'Gustav Klimt',where:'Belvedere Museum, Vienna, Austria',year:'1907–1908',ground:'grass',
+    history:'Klimt used real gold leaf in it, in what\'s called his Golden Period. The Austrian government bought it before it was even finished, and it has hung in Vienna ever since.',
+    build(K,part){ const G=ID.gold, S=ID.art_skin;
+      part('The glittering gold background',0.3); K.panel(-20,20,0,31,-8,-8,(u,v)=>artHash(u,v,1)<0.06?G:artHash(u,v,2)<0.18?ID.adobe:artHash(u,v,3)<0.1?ID.art_umber:ID.sandstone);
+      part('The flower meadow',0.35); K.field(-15,16,-7,8,(u,w)=>2+Math.sin(u*0.3)*0.6,(u,v,w,d)=>d===0&&artHash(u,v,w)<0.35?[ID.coral_pink,ID.coral_orange,ID.coral_purple,ID.paint_white,ID.paint_yellow][Math.floor(artHash(u,v,w+5)*5)]:ID.art_forest);
+      for(let v=0;v<=2;v++)for(let w=-6;w<=7;w+=2)K.box(-16,-16,v,v,w,w,ID.coral_pink); // flowers tumbling over the cliff edge
+      part('His robe of black and white squares',0.45);
+      K.ell(4,16,0.5,6,13.5,4.5,(u,v,w)=>{ const q=(Math.floor(u/2)*3+Math.floor(v/3))%5; return artHash(u,v,w)<0.2?ID.art_umber:q===0?ID.coal:q===2?ID.marble:G; },(u,v)=>v>=3);
+      part('Her robe of colored circles',0.45);
+      K.ell(-3.5,9,2,5.2,7,4,(u,v,w)=>{ const cu=Math.round(u/3)*3, cv=Math.round(v/3)*3, d=Math.hypot(u-cu,v-cv), c=[ID.coral_pink,ID.paint_red,ID.paint_blue,ID.coral_purple][((cu/3+cv/3)%4+4)%4]; return d<1?c:G; },(u,v)=>v>=3);
+      K.cap([-6.5,3.5,3.5],[-11,2.6,4],1.1,0.9,S); K.ball(-12.2,2.8,4.4,0.9,S); // her bare feet at the cliff edge
+      part('The kiss',0.45); K.ell(4,27,0.8,2.8,2.8,2.6,ID.coal); K.ell(4,29,0.8,3,1,2.8,(u,v,w)=>artHash(u,v,w)<0.5?ID.leaves:ID.art_forest); K.cap([2.6,25.3,2],[1.4,24.4,3.4],1.1,1,S); // his dark head crowned with ivy, bent to kiss her
+      K.ell(-1,22.6,3,2.8,2,2,S); K.box(-2,-2,23,23,5,5,ID.art_umber); K.box(0,0,23,23,5,5,ID.art_umber); K.box(-1,-1,22,22,5,5,ID.paint_red); // her face, eyes closed
+      K.ell(-3.8,23,2,1.8,2.6,2,(u,v,w)=>artHash(u,v,w)<0.3?ID.coral_pink:ID.art_orange); K.cap([-2,19.5,3.2],[1,24.4,3.6],0.9,0.8,S); K.ball(2.6,25.4,3,0.9,S);
+      K.ell(1.6,24,4.6,1.2,1.6,0.8,S); K.ell(-3.2,21.4,4.2,1.1,1.4,0.8,S); }}, // his hands holding her face
+  a_supper:{name:'The Last Supper',icon:'🍞',artist:'Leonardo da Vinci',where:'Santa Maria delle Grazie, Milan, Italy',year:'about 1495–1498',ground:'grass',
+    history:'It\'s painted right on the wall of a monastery dining room, so it can never be moved. Leonardo tried a new way of painting on dry plaster, and it started flaking off within his lifetime; it has been restored many times.',
+    build(K,part){ const Wl=ID.limestone, Cl=ID.marble, G=ID.gold;
+      part('The floor',0.3); K.box(-30,30,0,0,-14,6,(u,v,w)=>(u+w)%2?ID.limestone:ID.planks);
+      part('The back wall and its three windows',0.4);
+      const win=(u,v)=>(Math.abs(u)<=5&&v>=6&&v<=18)||(Math.abs(Math.abs(u)-11.5)<=2.5&&v>=7&&v<=16);
+      K.box(-30,30,1,22,-14,-14,(u,v)=>win(u,v)?(v>12?ID.art_sky:artHash(u,v,1)<0.5?ID.art_olive:ID.art_teal):v===22||(v>=19&&v<=20&&Math.abs(u)<=7)?ID.sandstone:Wl);
+      part('The side walls with their tapestries',0.35); for(const s of[-1,1])K.box(s*30,s*30,1,22,-14,5,(u,v,w)=>v===22?ID.sandstone:(v>=3&&v<=15&&((w+14)%5)<3&&w<3)?((w+14)%5===0||v===3||v===15?G:ID.art_forest):Wl);
+      part('The long table',0.4); K.box(-24,24,4,5,0,3,Cl); K.box(-24,24,2,3,3,3,Cl); for(const u of[-23,23])K.box(u,u,1,3,1,2,ID.planks);
+      for(let u=-21;u<=21;u+=3){ K.box(u,u,6,6,2,2,u%2?ID.alum:ID.sandstone); if(u%6===0)K.box(u+1,u+1,6,7,1,1,ID.glass); }
+      part('The thirteen at supper',0.45); const robes=[ID.paint_green,ID.art_orange,ID.paint_blue,ID.art_rose,ID.coal,ID.marble,ID.paint_red,ID.paint_blue,ID.art_teal,ID.paint_yellow,ID.iron,ID.paint_green,ID.marble];
+      [-21,-18,-15,-11,-8,-5,0,5,8,11,15,18,21].forEach((u,i)=>{ const lean=i===6?0:(i<6?(i%3-1)*0.6:((i-7)%3-1)*0.6), R=robes[i], hu=u+lean, hv=i===6?13:12.6+((i*5)%3)*0.5;
+        K.cap([u,5,-1],[hu,10.5,-1],2.1,1.8,R); if(i===6){ K.cap([u+0.5,5,-0.5],[u+1.8,10,-0.5],1.4,1.2,ID.paint_blue); for(const s of[-1,1]){ K.cap([u+s*1.8,10,-0.6],[u+s*4.6,6.2,1.8],0.9,0.8,ID.paint_red); K.ball(u+s*5,6.1,2.2,0.8,ID.art_skin); } }
+        else { const up=(i*7)%3; for(const s of[-1,1]){ const hand=up===0&&s===1?[hu+s*2.2,13,0.5]:up===1&&s===-1?[hu+s*2.6,9.5,1.5]:[u+s*1.4,6.4,1.8]; K.cap([u+s*1.6,9.6,-1],hand,0.85,0.75,R); K.ball(hand[0],hand[1],hand[2],0.7,ID.art_skin); } }
+        K.ball(hu,hv,-0.6,1.5,ID.art_skin); K.ell(hu,hv+0.7,-1.2,1.6,1.2,1.4,i%4===0?ID.marble:ID.art_umber); }); }},
+  a_guernica:{name:'Guernica',icon:'🐂',artist:'Pablo Picasso',where:'Museo Reina Sofía, Madrid, Spain',year:'1937',foes:['golem'],ground:'grass',
+    history:'Picasso painted it in about five weeks, in black, white and gray, after the town of Guernica in Spain was bombed in 1937. It is almost 8 meters wide. (Our block version is a loose take on its shapes, not a copy.)',
+    build(K,part){ const Bk=ID.coal, Dk=ID.basalt, Gy=ID.gray_brick, Lt=ID.concrete, Wh=ID.marble, P=(pts,id,w0)=>K.poly(pts,w0===undefined?-3:w0,w0===undefined?-2:w0,id);
+      part('The great gray wall',0.35); K.panel(-36,36,0,30,-4,-4,(u,v)=>{ const r=Math.floor((u+40)/9)+Math.floor(v/8)*3; return [Bk,Dk,Gy,Bk,Lt,Dk][((r%6)+6)%6]; });
+      part('The bull',0.4); P([[-34,30],[-24,30],[-19,24],[-24,18],[-34,18]],Bk); P([[-27,27],[-21,27],[-19,22],[-23,19],[-28,22]],Wh,-1); P([[-27,27],[-29,31],[-26,28]],Wh,-1); P([[-22,27],[-20,31],[-21,27]],Wh,-1); K.box(-25,-25,24,24,0,0,Bk); K.box(-22,-22,24,24,0,0,Bk);
+      part('The crying mother',0.4); P([[-34,4],[-24,4],[-22,12],[-28,16],[-34,12]],Wh); P([[-30,12],[-25,15],[-24,11],[-28,9]],Lt,-1); K.box(-27,-27,13,13,0,0,Bk); P([[-26,9],[-24,9],[-24.5,7]],Bk,0);
+      part('The screaming horse',0.45); P([[-14,4],[12,4],[14,14],[8,21],[-10,20],[-15,12]],(u,v)=>artHash(u,v,0)<0.25||(u+v*3)%5===0?Dk:Lt);
+      P([[-8,16],[-2,24],[2,26],[5,22],[2,16]],Wh,-1); P([[-2,24],[-5,28],[-3,25]],Wh,0); P([[0,24.5],[-1,29],[1,25.5]],Bk,0); K.box(1,1,21,21,0,0,Bk); K.line([10,4,-1],[2,15,-1],Bk,0.5); // its open mouth with a spiky tongue, and a spear
+      part('The eye-shaped lamp',0.45); P([[-6,27.5],[0,30],[6,27.5],[0,25.5]],Wh,-1); K.box(-1,1,27,28,0,0,ID.art_glow); for(let k=0;k<9;k++){ const a=k/8*Math.PI; K.line([Math.cos(a)*6,27.5+Math.sin(a)*2.5,-1],[Math.cos(a)*8,27.5+Math.sin(a)*3.5,-1],Wh); }
+      part('The woman with the lamp',0.4); P([[22,28],[30,28],[30,20],[22,22]],Gy); P([[14,26],[22,27],[22,22],[16,21]],Wh,-1); K.line([16,23.5,-1],[7,25,-1],Wh,0.6); K.box(5,7,24,26,0,0,ID.art_glow); K.box(17,17,24,24,0,0,Bk);
+      part('The woman running in',0.4); P([[14,4],[24,4],[22,12],[16,16],[12,10]],Lt); P([[16,16],[19,19],[21,15]],Wh,-1);
+      part('The burning house',0.4); P([[27,0],[36,0],[36,16],[27,14]],Dk); P([[29,16],[33,24],[36,16]],Wh,-1); P([[30,11],[33,18],[35,11],[33,14]],Lt,-1);
+      part('The fallen warrior',0.4); P([[-22,0],[-12,0],[-12,4],[-22,4]],Wh,-1); K.ball(-24,3,-1,2.4,Wh); K.box(-25,-25,3,3,1,1,Bk); K.line([-12,2,-1],[-4,2.5,-1],Wh,0.7); K.line([-4,2.5,-1],[-2,5,-1],Lt,0.4); K.box(-1,-1,5,6,0,0,Wh); }}, // his broken sword, and a little flower
+  a_david:{name:'David',icon:'🗿',artist:'Michelangelo',where:'Galleria dell\'Accademia, Florence, Italy',year:'1501–1504',ground:'grass',shade:1,view:0.45,
+    history:'Michelangelo carved him out of a single huge block of marble that other sculptors had given up on, when he was only 26. The real statue is 5.17 meters tall. A copy now stands where the original first stood, in Florence\'s main square.',
+    build(K,part){ const M=(u,v,w)=>w<-0.8?ID.marble_shade:ID.marble;
+      part('The pedestal',0.35); K.box(-6,6,0,2,-5,5,(u,v)=>v===2?ID.limestone:ID.granite);
+      part('The statue',0.5); K.cap([-3,3,-2.2],[-3,9,-2.2],1.3,1.1,M); // the tree stump that holds him up
+      K.fig({fR:[-1.8,3.6,0],kR:[-1.6,10,0.3],hipR:[-1.6,16.3,0],fL:[3.2,3.6,1.5],kL:[2.6,10,1.8],hipL:[1.7,15.8,0.3],pel:[0,16.4,0],chest:[0.2,22.4,0],sR:[-3.2,24,0],eR:[-3.8,19.5,0.2],hR:[-3.6,15.5,0.8],sL:[3.1,24.4,0],eL:[4,20.5,1.2],hL:[2.6,24.6,1.8],head:[0.5,29,0.2]},{s:1.2,head:0.95,arm:1.05,chest:1.12,waist:1.1,hip:1.1,leg:1.1},{body:M});
+      K.ell(0.5,29.8,-0.3,1.95,1.6,1.9,(u,v,w)=>artHash(u,v,w)<0.5?ID.marble_shade:ID.marble,(u,v,w)=>w<1.4||v>=31); // his curly hair
+      K.line([2.6,25,1.4],[-2.2,18,-2],ID.marble_shade,0.4); K.ball(-3.6,15.2,1.3,0.7,ID.marble_shade); }}, // the sling over his shoulder, and the stone in his hand
+  a_thinker:{name:'The Thinker',icon:'🤔',artist:'Auguste Rodin',where:'Musée Rodin, Paris, France',year:'1880–1904',ground:'grass',shade:1,view:0.65,S:1.45,
+    history:'He began as a small figure of the poet Dante, sitting on top of a huge bronze door called The Gates of Hell. Rodin later made him big on his own, and more than 20 full-size castings now sit around the world.',
+    build(K,part){ const Bz=(u,v,w)=>artHash(u,v,w)<0.05?ID.copper_dark:ID.art_bronze;
+      part('The rock',0.4); K.box(-7,7,0,1,-6,7,ID.granite); K.ell(0,4,-0.5,6.5,3.6,5,(u,v,w)=>artHash(u,v,w)<0.4?ID.gray_brick:ID.granite,(u,v)=>v<=7&&v>=2); K.box(-5,5,2,3,4,7,ID.gray_brick);
+      part('The Thinker',0.5); K.fig({pel:[0,8.6,-1],chest:[0,15.4,1.6],head:[-0.4,18.3,4.2],hipR:[-1.8,8.6,-1],kR:[-2.2,9.6,4.4],fR:[-2.4,4.2,5.4],hipL:[1.8,8.6,-1],kL:[2.2,9.8,4.2],fL:[2.6,4.2,5.6],sR:[-3,16,1.4],eR:[1.4,10.9,4.3],hR:[-0.3,16,5.3],sL:[3,16,1.2],eL:[3.6,11.5,3],hL:[2.6,10.4,5.6]},{s:1.2,leg:1.1,chest:1.1,waist:1.1,hip:1.1,arm:1.1},{body:Bz}); }},
+  a_milo:{name:'Venus de Milo',icon:'🏛️',artist:'Alexandros of Antioch (probably)',where:'Louvre Museum, Paris, France',year:'about 150–125 BC',ground:'grass',shade:1,view:0.3,
+    history:'A farmer found her in pieces on the Greek island of Milos in 1820. Her arms were never found. She is carved from two blocks of marble, joined at the hips where her drapery folds.',
+    build(K,part){ const M=(u,v,w)=>w<-0.8?ID.marble_shade:ID.marble, Fd=(u,v,w)=>((u+w)%2+2)%2?ID.marble:ID.marble_shade;
+      part('The pedestal',0.35); K.box(-5,5,0,2,-4,4,(u,v)=>v===2?ID.limestone:ID.granite);
+      part('Her drapery',0.45); K.ell(0,9,0,5,7.2,4,Fd,(u,v)=>v>=3); K.ell(2.2,10,3,2.2,2.4,1.8,Fd); K.cap([-4.2,15.6,0.4],[3.8,14.2,1.2],2,1.8,ID.marble_shade);
+      part('Venus',0.5); K.ell(0,18,0.2,3.2,3.4,2.3,M); K.ell(0.2,21.5,0.3,3.7,2.6,2.4,M); K.cap([-3.6,22.8,0],[-4.4,21,0.3],1.3,1.2,M); K.cap([3.6,23,0],[4.3,22,0],1.3,1.2,M); // her arms are lost
+      K.cap([0,23.4,0.2],[-0.2,25.4,0.3],1.2,1.1,M); K.ell(-0.4,27,0.3,1.9,2.3,2,M); K.ell(-0.4,27.9,-0.4,2.05,1.6,1.9,ID.marble_shade,(u,v,w)=>w<1.2||v>=29); K.ball(-0.4,27.6,-2.1,1.2,ID.marble_shade); }},
+  a_pieta:{name:'Pietà',icon:'🕊️',artist:'Michelangelo',where:'St. Peter\'s Basilica, Vatican City',year:'1498–1499',ground:'grass',shade:1,view:0.3,S:1.25,
+    history:'It is the only work Michelangelo ever signed: he carved his name on the sash across Mary\'s chest after hearing visitors say someone else had made it. He was 24 years old.',
+    build(K,part){ const Mr=(u,v,w)=>w<-1?ID.marble_shade:ID.marble, Fd=(u,v,w)=>((Math.round(u*0.7)+w)%3+3)%3?ID.marble:ID.marble_shade, Cb=ID.quartz;
+      part('The rock',0.35); K.box(-12,12,0,2,-6,6,(u,v)=>v===2?ID.marble_shade:ID.granite);
+      part('Mary\'s great robe',0.45); K.ell(0,6,0,11,6,5.5,Fd,(u,v)=>v>=3); K.ell(-4,8,2.5,3.5,2.6,3,Fd); K.ell(4,8.5,2,3.5,2.6,3,Fd);
+      K.ell(0,14,-1,3.6,4,2.8,Mr); K.cap([-3,16,-0.5],[3,16,-0.5],1.6,1.6,Mr); K.line([-2.5,17,1],[2.5,12,1.2],ID.marble_shade,0.4); // her sash, with his name on it
+      part('Mary',0.45); K.cap([0,17,-0.5],[-0.3,19.2,0],1,1,Mr); K.ell(-0.5,21,0.2,2,2.4,2,ID.marble); K.ell(-0.5,21.4,-0.4,2.7,3.1,2.7,ID.marble_shade,(u,v,w)=>w<1.4||v>=23.6); K.cap([-0.5,22,-1.4],[0,15,-2.4],2.6,3,ID.marble_shade);
+      K.cap([-3,16,0],[-5,12.4,1.2],1,0.9,Mr); K.cap([-5,12.4,1.2],[-5.4,11.6,2.2],0.9,0.8,Mr); K.cap([3,16,0],[6,13,1],1,0.9,Mr); K.cap([6,13,1],[8,14,2.4],0.9,0.8,Mr); K.ball(8.3,14.3,2.6,0.8,Mr); // her hands: one holds him, one is open
+      part('Jesus across her lap',0.5); K.fig({pel:[2,10,3],chest:[-5,11,2.8],head:[-8.6,11.2,3],sR:[-5,11,4.6],eR:[-6,7,5],hR:[-6.2,3.6,5.2],sL:[-5,11.2,0.8],eL:[-3,10.6,0.4],hL:[-1,10.6,0.6],hipR:[2,10,4],kR:[7,10.4,4],fR:[8.6,4.2,4.6],hipL:[2,10,2],kL:[7,10,2],fL:[9.4,4.6,1.6]},{s:1,chest:1.05,waist:1.05},{body:Cb}); K.ell(-1,9.6,3.2,2,1.2,1.8,ID.marble_shade); }},
+  a_nike:{name:'Winged Victory of Samothrace',icon:'🪽',artist:'An unknown ancient Greek sculptor',where:'Louvre Museum, Paris, France',year:'about 190 BC',ground:'grass',shade:1,view:0.6,
+    history:'She is Nike, the goddess of victory, landing on the prow of a warship. She was found in more than 100 pieces on the Greek island of Samothrace in 1863. Her head and arms were never found, but one of her hands was, years later.',
+    build(K,part){ const M=(u,v,w)=>w<-0.8?ID.marble_shade:ID.marble, Fd=(u,v,w)=>((u+v+w)%2+2)%2?ID.marble:ID.marble_shade;
+      part('The stone ship\'s prow',0.4); K.box(-6,6,0,2,-10,5,ID.granite); K.box(-5,5,3,7,-10,3,(u,v)=>v===7?ID.limestone:ID.gray_brick);
+      for(let w=4;w<=11;w++){ const hw=Math.round((11-w)*0.65); K.box(-hw,hw,3+Math.round((w-4)*0.15),7,w,w,ID.gray_brick); }
+      part('Her windblown drapery',0.45); K.fig({hipR:[-1.4,15,-1],kR:[-1.6,10.6,-3],fR:[-1.8,8,-5.4],hipL:[1.4,15,-0.5],kL:[1.6,11,1.5],fL:[1.7,8,1.8]},{s:1.1},{body:Fd});
+      K.ell(0,12,-3.4,3,4,2.4,Fd,(u,v)=>v>=8); K.cap([-2.6,15.4,0],[2.6,15.8,0.6],1.8,1.8,Fd);
+      part('Nike',0.45); K.ell(0,17.6,0,2.6,3,1.9,M); K.ell(0,21,0.4,3.1,2.5,2,M); K.cap([0,22.8,0.2],[0,24,0.4],1,0.8,M); for(const s of[-1,1])K.cap([s*3,22.4,0.2],[s*3.8,21.6,0],1,0.9,M); // no head, no arms
+      part('Her great wings',0.5); const wing=[[-1.5,23],[-4,29],[-8,31],[-13,29.5],[-15.5,24],[-13,19],[-9,15],[-5,16],[-2,20]];
+      for(const s of[-1,1])K.fill(-9,9,14,31,-16,-1,(u,v,w)=>{ const x=s*u, u0=2+(-w)*0.62; return x>=u0-0.5&&x<u0+1.5&&K.pip(wing,w,v)?(((Math.round(v)+Math.round(w*0.6))%3+3)%3?ID.marble:ID.marble_shade):0; }); }},
+};
+const ART_KEYS=Object.keys(ART);
+for(const k of ART_KEYS)WON[k]=Object.assign({art:1,place:ART[k].where,value:1e8,sad:''},ART[k]); // they're built like the landmarks (WON_KEYS above holds only the landmarks)
 // the beat of the song that's playing: exact for the built-in tunes, 120 beats a minute for anything else
 function musBeat(){ if(musOnNow==='tune'&&tuneSt&&AC&&AC.state==='running'&&tuneSt.t0)return Math.max(0,AC.currentTime-tuneSt.t0)*tuneSt.T.bpm/60; return (demo?demo.t:intK&&intK.club?intK.t:0)*2; }
 // how loud the singing range of your own song file is (0 to 1), or -1 when the browser can't listen to it
@@ -2957,7 +3233,7 @@ function autoSing(beat){ if(Math.floor(beat/16)%4===3)return 0;
 // Line up scenes, pick a song and the game plays itself (great for recording a video). A scene is: what the hero does,
 // the time of day, the weather, the land, the camera, how many seconds it lasts and an optional caption.
 const DEMO_KEY='blockstar_demo';
-const DM_ACT={sr1:'🚐 Star Roamer 1: A Very Long Ship',sr2:'👑 Star Roamer 2: The Princess and the Shield',showcase:'🕺 Show off my character',explore:'🚶 Explore',build:'🏠 Build a house',wonder:'🏛️ Build a wonder',chop:'🪓 Chop down trees',city:'🏙️ City life',fight:'⚔️ Fight monsters',concert:'🎤 Night club concert',stadium:'🏟️ Outdoor concert (giant band)',fire:'🔥 Fire concert (burn a giant statue)',ride:'🐴 Horse ride (mountain ranch)',drag:'🏁 Drag race (Car World)',thanks:'🦃 Thanksgiving dinner (mansion)',petshop:'🐾 Pet shop: make a pet',petranch:'🐶 A day at the ranch with your dog',od1:'🏛️ Odyssey 1: The Fall of Troy',od2:'🏛️ Odyssey 2: The Great Voyage',od3:'🏛️ Odyssey 3: The Land of the Cyclops',od4:'🏛️ Odyssey 4: Circe and the Pigs',od5:'🏛️ Odyssey 5: The Sirens',od6:'🏛️ Odyssey 6: The Underworld',od7:'🏛️ Odyssey 7: Scylla and Charybdis',od8:'🏛️ Odyssey 8: The Island of the Sun God',od9:'🏛️ Odyssey 9: Calypso\'s Island',od10:'🏛️ Odyssey 10: The Return to Ithaca',mx1:'💊 Matrix 1: Follow the White Rabbit',mx2:'💊 Matrix 2: The Agents',mx3:'💊 Matrix 3: The Red Pill',mx4:'💊 Matrix 4: The Real World',mx5:'💊 Matrix 5: Training',mx6:'💊 Matrix 6: The Oracle',mx7:'💊 Matrix 7: The Trap',mx8:'💊 Matrix 8: The Rescue',mx9:'💊 Matrix 9: The One',mx10:'💊 Matrix 10: Free Your Mind',rk1:"🥊 Rocky 1: Rocky's Neighborhood",rk2:'🥊 Rocky 2: Adrian and Butkus',rk3:"🥊 Rocky 3: Mickey's Gym",rk4:'🥊 Rocky 4: The Ice Rink',rk5:"🥊 Rocky 5: The Champion's Challenge",rk6:'🥊 Rocky 6: The Meat Locker',rk7:'🥊 Rocky 7: The Training Montage',rk8:'🥊 Rocky 8: The Museum Steps',rk9:'🥊 Rocky 9: Fight Night',rk10:'🥊 Rocky 10: The Last Round',br1:'🌃 Blade Runner 1: The Eye of the Future',br2:'🌃 Blade Runner 2: The Blade Runner Returns',br3:'🌃 Blade Runner 3: The Tyrell Corporation',br4:'🌃 Blade Runner 4: The Hunt Through the City',br5:'🌃 Blade Runner 5: The Artificial Human',br6:'🌃 Blade Runner 6: The Strange World of J.F. Sebastian',br7:'🌃 Blade Runner 7: The Creator and His Creation',br8:'🌃 Blade Runner 8: The Final Hunt at the Bradbury',br9:'🌃 Blade Runner 9: The Rooftop and the Last Moments',br10:'🌃 Blade Runner 10: The Final Escape',el1:'🎄 Elf 1: The North Pole and the Mysterious Baby',el2:'🎄 Elf 2: Buddy Discovers the Truth',el3:'🎄 Elf 3: The Journey to New York',el4:'🎄 Elf 4: The Department Store',el5:'🎄 Elf 5: The Christmas Spaghetti',el6:'🎄 Elf 6: The Snowball Fight',el7:'🎄 Elf 7: The Mail Room and the Fake Santa',el8:'🎄 Elf 8: The Family Trouble',el9:"🎄 Elf 9: Santa's Sleigh Crashes",el10:'🎄 Elf 10: The Great Christmas Flight',wf1:'🛡️ Beowulf 1: The Kingdom of the Vikings',wf2:'🛡️ Beowulf 2: Grendel Attacks the Mead Hall',wf3:'🛡️ Beowulf 3: Beowulf Arrives',wf4:'🛡️ Beowulf 4: The Night of the Monster',wf5:'🛡️ Beowulf 5: The Defeat of Grendel',wf6:"🛡️ Beowulf 6: The Revenge of Grendel's Mother",wf7:'🛡️ Beowulf 7: The Underwater Monster Lair',wf8:'🛡️ Beowulf 8: The Return of the Hero',wf9:'🛡️ Beowulf 9: The Dragon Awakens',wf10:'🛡️ Beowulf 10: The Last Battle of Beowulf',rj1:'🌹 Romeo and Juliet 1: The City of Verona',rj2:'🌹 Romeo and Juliet 2: The Masked Ball',rj3:'🌹 Romeo and Juliet 3: The Balcony Scene',rj4:'🌹 Romeo and Juliet 4: The Secret Wedding',rj5:'🌹 Romeo and Juliet 5: The Street Fight',rj6:'🌹 Romeo and Juliet 6: The Night of Separation',rj7:'🌹 Romeo and Juliet 7: The Dangerous Plan',rj8:'🌹 Romeo and Juliet 8: The False Death',rj9:'🌹 Romeo and Juliet 9: The Tomb of the Capulets',rj10:'🌹 Romeo and Juliet 10: The End of the Feud',hw1:'🌺 Magnus PI 1: Arrival at the Palm Royale',hw2:'🌺 Magnus PI 2: The Chess Championship',hw3:'🌺 Magnus PI 3: The Murder at the Chess Tournament',hw4:'🌺 Magnus PI 4: The Surfing Detective',hw5:'🌺 Magnus PI 5: The Helicopter and the Volcano',hw6:'🌺 Magnus PI 6: The SunBlocka Show',hw7:'🌺 Magnus PI 7: The Secret of the Marina',hw8:'🌺 Magnus PI 8: Everyone Has a Secret',hw9:'🌺 Magnus PI 9: The Final Deduction',hw10:'🌺 Magnus PI 10: The Champion of Hawaii',fly:'🪽 Fly over the world',shortmow:'🚜 Short: Mower vs. Everything',cubemovies:'🧊 Short: One Cube. Nine Movies.',liberty:'🗽 Liberty Blockbuster (build it, fly it, blow it up)',tajmahal:'🕌 Timeline Tragedy: Taj Mahal (Void Reaper)',earthdec:'🌍 The Void Reaper: Earth Declared',kaiju1:'🦖 Kaiju Protocol 1: Tokyo Under Attack',side:'🔭 Rock layers (side view)',flint:'🧔 Visit Flint\'s shop'};
+const DM_ACT={sr1:'🚐 Star Roamer 1: A Very Long Ship',sr2:'👑 Star Roamer 2: The Princess and the Shield',showcase:'🕺 Show off my character',explore:'🚶 Explore',build:'🏠 Build a house',wonder:'🏛️ Build a wonder',guess:'🎨 Guess the build (famous art)',chop:'🪓 Chop down trees',city:'🏙️ City life',fight:'⚔️ Fight monsters',concert:'🎤 Night club concert',stadium:'🏟️ Outdoor concert (giant band)',fire:'🔥 Fire concert (burn a giant statue)',ride:'🐴 Horse ride (mountain ranch)',drag:'🏁 Drag race (Car World)',thanks:'🦃 Thanksgiving dinner (mansion)',petshop:'🐾 Pet shop: make a pet',petranch:'🐶 A day at the ranch with your dog',od1:'🏛️ Odyssey 1: The Fall of Troy',od2:'🏛️ Odyssey 2: The Great Voyage',od3:'🏛️ Odyssey 3: The Land of the Cyclops',od4:'🏛️ Odyssey 4: Circe and the Pigs',od5:'🏛️ Odyssey 5: The Sirens',od6:'🏛️ Odyssey 6: The Underworld',od7:'🏛️ Odyssey 7: Scylla and Charybdis',od8:'🏛️ Odyssey 8: The Island of the Sun God',od9:'🏛️ Odyssey 9: Calypso\'s Island',od10:'🏛️ Odyssey 10: The Return to Ithaca',mx1:'💊 Matrix 1: Follow the White Rabbit',mx2:'💊 Matrix 2: The Agents',mx3:'💊 Matrix 3: The Red Pill',mx4:'💊 Matrix 4: The Real World',mx5:'💊 Matrix 5: Training',mx6:'💊 Matrix 6: The Oracle',mx7:'💊 Matrix 7: The Trap',mx8:'💊 Matrix 8: The Rescue',mx9:'💊 Matrix 9: The One',mx10:'💊 Matrix 10: Free Your Mind',rk1:"🥊 Rocky 1: Rocky's Neighborhood",rk2:'🥊 Rocky 2: Adrian and Butkus',rk3:"🥊 Rocky 3: Mickey's Gym",rk4:'🥊 Rocky 4: The Ice Rink',rk5:"🥊 Rocky 5: The Champion's Challenge",rk6:'🥊 Rocky 6: The Meat Locker',rk7:'🥊 Rocky 7: The Training Montage',rk8:'🥊 Rocky 8: The Museum Steps',rk9:'🥊 Rocky 9: Fight Night',rk10:'🥊 Rocky 10: The Last Round',br1:'🌃 Blade Runner 1: The Eye of the Future',br2:'🌃 Blade Runner 2: The Blade Runner Returns',br3:'🌃 Blade Runner 3: The Tyrell Corporation',br4:'🌃 Blade Runner 4: The Hunt Through the City',br5:'🌃 Blade Runner 5: The Artificial Human',br6:'🌃 Blade Runner 6: The Strange World of J.F. Sebastian',br7:'🌃 Blade Runner 7: The Creator and His Creation',br8:'🌃 Blade Runner 8: The Final Hunt at the Bradbury',br9:'🌃 Blade Runner 9: The Rooftop and the Last Moments',br10:'🌃 Blade Runner 10: The Final Escape',el1:'🎄 Elf 1: The North Pole and the Mysterious Baby',el2:'🎄 Elf 2: Buddy Discovers the Truth',el3:'🎄 Elf 3: The Journey to New York',el4:'🎄 Elf 4: The Department Store',el5:'🎄 Elf 5: The Christmas Spaghetti',el6:'🎄 Elf 6: The Snowball Fight',el7:'🎄 Elf 7: The Mail Room and the Fake Santa',el8:'🎄 Elf 8: The Family Trouble',el9:"🎄 Elf 9: Santa's Sleigh Crashes",el10:'🎄 Elf 10: The Great Christmas Flight',wf1:'🛡️ Beowulf 1: The Kingdom of the Vikings',wf2:'🛡️ Beowulf 2: Grendel Attacks the Mead Hall',wf3:'🛡️ Beowulf 3: Beowulf Arrives',wf4:'🛡️ Beowulf 4: The Night of the Monster',wf5:'🛡️ Beowulf 5: The Defeat of Grendel',wf6:"🛡️ Beowulf 6: The Revenge of Grendel's Mother",wf7:'🛡️ Beowulf 7: The Underwater Monster Lair',wf8:'🛡️ Beowulf 8: The Return of the Hero',wf9:'🛡️ Beowulf 9: The Dragon Awakens',wf10:'🛡️ Beowulf 10: The Last Battle of Beowulf',rj1:'🌹 Romeo and Juliet 1: The City of Verona',rj2:'🌹 Romeo and Juliet 2: The Masked Ball',rj3:'🌹 Romeo and Juliet 3: The Balcony Scene',rj4:'🌹 Romeo and Juliet 4: The Secret Wedding',rj5:'🌹 Romeo and Juliet 5: The Street Fight',rj6:'🌹 Romeo and Juliet 6: The Night of Separation',rj7:'🌹 Romeo and Juliet 7: The Dangerous Plan',rj8:'🌹 Romeo and Juliet 8: The False Death',rj9:'🌹 Romeo and Juliet 9: The Tomb of the Capulets',rj10:'🌹 Romeo and Juliet 10: The End of the Feud',hw1:'🌺 Magnus PI 1: Arrival at the Palm Royale',hw2:'🌺 Magnus PI 2: The Chess Championship',hw3:'🌺 Magnus PI 3: The Murder at the Chess Tournament',hw4:'🌺 Magnus PI 4: The Surfing Detective',hw5:'🌺 Magnus PI 5: The Helicopter and the Volcano',hw6:'🌺 Magnus PI 6: The SunBlocka Show',hw7:'🌺 Magnus PI 7: The Secret of the Marina',hw8:'🌺 Magnus PI 8: Everyone Has a Secret',hw9:'🌺 Magnus PI 9: The Final Deduction',hw10:'🌺 Magnus PI 10: The Champion of Hawaii',fly:'🪽 Fly over the world',shortmow:'🚜 Short: Mower vs. Everything',cubemovies:'🧊 Short: One Cube. Nine Movies.',liberty:'🗽 Liberty Blockbuster (build it, fly it, blow it up)',tajmahal:'🕌 Timeline Tragedy: Taj Mahal (Void Reaper)',earthdec:'🌍 The Void Reaper: Earth Declared',kaiju1:'🦖 Kaiju Protocol 1: Tokyo Under Attack',side:'🔭 Rock layers (side view)',flint:'🧔 Visit Flint\'s shop'};
 const DM_TIME={day:'☀️ Day',sunrise:'🌄 Sunrise',sunset:'🌅 Sunset',rainy:'🌧️ Rainy day',night:'🌙 Night',day1:'🔁 One full day',fastday:'⏩ Fast days'};
 const DM_WX={clear:'Clear',rain:'🌧️ Rain',snow:'❄️ Snow',storm:'⛈️ Thunderstorm'};
 const DM_LAND={normal:'🌳 Green',snowy:'⛄ Snowy',desert:'🏜️ Desert'};
@@ -2967,6 +3243,7 @@ const DM_CROWD={mixed:'🧟🧑 People and monsters',people:'🧑 People',monste
 const DM_PYRO={on:'🔥 Pyro on',off:'No pyro'};
 const DM_MOUTH={auto:'🤖 Moves with the music',button:'🎮 I press a button'};
 const DM_WON={random:'🎲 A random wonder'}; for(const k of WON_KEYS)DM_WON[k]=WON[k].icon+' '+WON[k].name;
+const DM_ART={random:'🎲 A random work of art'}; for(const k of ART_KEYS)DM_ART[k]=ART[k].icon+' '+ART[k].name;
 const DM_CITY={random:'🎲 A random city'}; // filled in below, once the cities exist
 const DM_DSRC={fresh:'🆕 A fresh demo city',mine:'💾 My saved city'};
 const DM_GIANT={cycle:'🎬 Cut between them all',singer:'🎤 The singer (you!)',guitar:'🎸 Guitar player',drums:'🥁 Drummer',synth:'🎹 Synth player',dj:'💿 DJ scratching'};
@@ -2981,10 +3258,11 @@ const DM_DCAR={random:'🎲 A random car'}; // filled in once the Car World vehi
 const DM_MSTORY={party:'🎉 Football, family, cars, pool party, then dinner',bowl:'🎳 Bowling mode (a turkey, black lights, then dinner)',tour:'🗝️ Dinner tour (secret room, toast, disco)',hunt:'🏹 Turkey hunt (it gets away!), bowling, disco, pool float, fire pit',mow:'🪜 Hang the sign with your brother, then mow the lawn'};
 const DM_DEND={stop:'🪂 Stop on the lines, dance, then fly off the ramp',jet:'✈️ Straight off the ramp into a jet'};
 const DM_FX={normal:'🎨 Normal',bw:'⚫ Black and white',sepia:'🟤 Sepia',film:'📼 Old home video',funky:'🌈 Funky colors',glitch:'⚡ Glitchy stutter'};
+function isWon(sc){ return !!sc&&(sc.act==='wonder'||sc.act==='guess'); } // Guess the build runs on the wonder code
 function isConc(sc){ return !!sc&&(sc.act==='concert'||sc.act==='stadium'||sc.act==='fire'); } // both concerts sing with any button
 const DM_FXS=Object.assign({auto:'🎬 Same as the whole demo'},DM_FX);
 const DM_MXLOOK={green:'💚 Matrix green',normal:'🎨 Normal colors'}, DM_MXSHOT={real:'🔫 Real bullets',nerf:'🎯 Nerf darts'};
-const DM_SCENE0={mxlook:'green',mxshot:'real',act:'explore',time:'day',wx:'clear',land:'normal',cam:'cine',secs:12,cap:'',dcity:'random',dsrc:'fresh',singers:2,crowd:'mixed',pyro:'on',mouth:'auto',wonder:'random',wmon:'on',whill:'tall',giant:'cycle',fx:'auto',fstat:'random',fband:'cycle',fcrowd:'mixed',horse:'random',rstory:'day',dcar:'random',dend:'stop',mstory:'party'};
+const DM_SCENE0={mxlook:'green',mxshot:'real',act:'explore',time:'day',wx:'clear',land:'normal',cam:'cine',secs:12,cap:'',dcity:'random',dsrc:'fresh',singers:2,crowd:'mixed',pyro:'on',mouth:'auto',wonder:'random',art:'random',wmon:'on',whill:'tall',giant:'cycle',fx:'auto',fstat:'random',fband:'cycle',fcrowd:'mixed',horse:'random',rstory:'day',dcar:'random',dend:'stop',mstory:'party'};
 const DEMO0={scenes:[
   {act:'showcase',time:'day',wx:'clear',land:'normal',cam:'cine',secs:10,cap:'Meet my hero!'},
   {act:'explore',time:'day',wx:'clear',land:'normal',cam:'cine',secs:14,cap:''},
@@ -3000,7 +3278,7 @@ const DEMO0={scenes:[
   {act:'fly',time:'day',wx:'snow',land:'snowy',cam:'wide',secs:14,cap:''},
   {act:'side',time:'day',wx:'clear',land:'desert',cam:'cine',secs:12,cap:'A Game from Earth'}],loop:true,fades:true,world:'demo',seed:2026};
 function cleanScene(o){ const s=Object.assign({},DM_SCENE0); if(!o||typeof o!=='object')return s;
-  for(const [k,T] of [['act',DM_ACT],['time',DM_TIME],['wx',DM_WX],['land',DM_LAND],['cam',DM_CAM],['crowd',DM_CROWD],['pyro',DM_PYRO],['mouth',DM_MOUTH],['wonder',DM_WON],['dcity',DM_CITY],['dsrc',DM_DSRC],['giant',DM_GIANT],['wmon',DM_WMON],['whill',DM_WHILL],['fx',DM_FXS],['fstat',DM_FSTAT],['fband',DM_FBAND],['fcrowd',DM_FCROWD],['horse',DM_HORSE],['rstory',DM_RSTORY],['dcar',DM_DCAR],['dend',DM_DEND],['mstory',DM_MSTORY],['mxlook',DM_MXLOOK],['mxshot',DM_MXSHOT]])if(T[o[k]]||(k==='dcity'&&typeof o[k]==='string'&&/^(city|newyork|sanfran|orlando|philly)$/.test(o[k])))s[k]=o[k];
+  for(const [k,T] of [['act',DM_ACT],['time',DM_TIME],['wx',DM_WX],['land',DM_LAND],['cam',DM_CAM],['crowd',DM_CROWD],['pyro',DM_PYRO],['mouth',DM_MOUTH],['wonder',DM_WON],['art',DM_ART],['dcity',DM_CITY],['dsrc',DM_DSRC],['giant',DM_GIANT],['wmon',DM_WMON],['whill',DM_WHILL],['fx',DM_FXS],['fstat',DM_FSTAT],['fband',DM_FBAND],['fcrowd',DM_FCROWD],['horse',DM_HORSE],['rstory',DM_RSTORY],['dcar',DM_DCAR],['dend',DM_DEND],['mstory',DM_MSTORY],['mxlook',DM_MXLOOK],['mxshot',DM_MXSHOT]])if(T[o[k]]||(k==='dcity'&&typeof o[k]==='string'&&/^(city|newyork|sanfran|orlando|philly)$/.test(o[k])))s[k]=o[k];
   if(o.singers!==undefined&&isFinite(+o.singers))s.singers=Math.max(0,Math.min(3,Math.round(+o.singers)));
   s.secs=Math.max(3,Math.min(300,Math.round(+o.secs||s.secs))); s.auto=o.auto!==false; /* the length is the scene's default until you type your own */ s.cap=typeof o.cap==='string'?o.cap.slice(0,80):''; return s; }
 // --- the Director's Wardrobe: each movie in the playlist gets a costume card (chosen once, saved with the playlist)
@@ -3012,7 +3290,7 @@ function readDemo(){ let c=null; try{ c=JSON.parse(localStorage.getItem(DEMO_KEY
   return {scenes:c.scenes.slice(0,30).map(cleanScene),loop:c.loop!==false,fades:c.fades!==false,world:c.world==='mine'?'mine':'demo',seed:Math.abs(+c.seed|0)||2026,fx:DM_FX[c.fx]?c.fx:'normal',costumes:cleanCostumes(c.costumes),vert:!!c.vert,dirWeapon:DIR_WEAPONS[c.dirWeapon]?c.dirWeapon:'fists'}; }
 let dmCfg=readDemo();
 function saveDemo(){ dirPrune(); try{ localStorage.setItem(DEMO_KEY,JSON.stringify(dmCfg)); }catch(e){} }
-const dmEl=document.createElement('div'); dmEl.innerHTML='<div id="dmFade" class="ui dm"></div><div id="dmCap" class="ui dm"></div><button id="dmStop" class="ui dm">■ Stop demo</button>';
+const dmEl=document.createElement('div'); dmEl.innerHTML='<div id="dmFade" class="ui dm"></div><div id="dmCap" class="ui dm"></div><div id="gbNum" class="ui dm"></div><div id="gbCard" class="ui dm"></div><button id="dmStop" class="ui dm">■ Stop demo</button>';
 while(dmEl.firstChild)document.body.appendChild(dmEl.firstChild);
 let demo=null, demoUp=false, demoDown=false, dmPokeT=null;
 function dmTime(n){ return Math.floor(n/60)+':'+String(n%60).padStart(2,'0'); }
@@ -3081,10 +3359,10 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
       s.act==='drag'?'<label>Car'+sel(DM_DCAR,'dcar',i,s.dcar)+'</label><label>Ending'+sel(DM_DEND,'dend',i,s.dend)+'</label>':
       s.act==='ride'?'<label>Story'+sel(DM_RSTORY,'rstory',i,s.rstory)+'</label><label>Horse'+sel(DM_HORSE,'horse',i,s.horse)+'</label><label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label>':
       s.act==='city'?'<label>City'+sel(Object.assign({},DM_CITY,...CITY_PLACES.map(k=>({[k]:PLACES[k].icon+' '+PLACES[k].name}))),'dcity',i,s.dcity)+'</label><label>Which city'+sel(DM_DSRC,'dsrc',i,s.dsrc)+'</label>':
-      (s.act==='wonder'?'<label>Wonder'+sel(DM_WON,'wonder',i,s.wonder)+'</label><label>Monsters'+sel(DM_WMON,'wmon',i,s.wmon)+'</label><label>Hills round the site'+sel(DM_WHILL,'whill',i,s.whill)+'</label>':'')+'<label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label><label>Land'+sel(DM_LAND,'land',i,s.land)+'</label>')+
+      (s.act==='wonder'?'<label>Wonder'+sel(DM_WON,'wonder',i,s.wonder)+'</label><label>Monsters'+sel(DM_WMON,'wmon',i,s.wmon)+'</label><label>Hills round the site'+sel(DM_WHILL,'whill',i,s.whill)+'</label>':'')+(s.act==='guess'?'<label>Work of art'+sel(DM_ART,'art',i,s.art)+'</label><label>Monsters'+sel(DM_WMON,'wmon',i,s.wmon)+'</label><label>Hills round the site'+sel(DM_WHILL,'whill',i,s.whill)+'</label>':'')+'<label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label><label>Land'+sel(DM_LAND,'land',i,s.land)+'</label>')+
     (s.act==='stadium'||s.act==='fire'||s.act==='ride'||s.act==='drag'||s.act==='thanks'||isFilm(s)||s.act==='petshop'||s.act==='petranch'||s.act==='liberty'||s.act==='tajmahal'||s.act==='earthdec'||s.act==='kaiju1'||s.act==='sr1'||s.act==='sr2'?'':'<label>Camera'+sel(DM_CAM,'cam',i,s.cam)+'</label>')+'<label>Color look'+sel(DM_FXS,'fx',i,s.fx)+'</label><label>Seconds<input type="number" min="3" max="300" data-i="'+i+'" data-k="secs" value="'+s.secs+'"></label></div>'+
     '<label class="dmCapL">Caption (leave blank for none)<input maxlength="80" data-i="'+i+'" data-k="cap" value="'+esc(s.cap)+'" placeholder="Words that fade in at the bottom"></label></div>'; });
-  h+='<div class="row"><button class="mbtn gray" id="dmAdd">＋ Add a scene</button><button class="mbtn gray" id="dmReset">↺ Example scenes</button></div><div class="row"><button class="mbtn gold" id="dmOdyssey">🏛️ Load the whole Odyssey (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMatrix">💊 Load the whole Matrix (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRocky">🥊 Load the whole Rocky (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBlade">🌃 Load the whole Blade Runner (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmElf">🎄 Load the whole Elf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBeowulf">🛡️ Load the whole Beowulf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRomeo">🌹 Load the whole Romeo and Juliet (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMagnus">🌺 Load the whole Magnus PI (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRoamer">🚐 Load Star Roamer (Chapters 1 and 2)</button></div><div class="row"><button class="mbtn gold" id="dmTour">🌍 Load the World Tour (11 wonders, built and blown up)</button></div>';
+  h+='<div class="row"><button class="mbtn gray" id="dmAdd">＋ Add a scene</button><button class="mbtn gray" id="dmReset">↺ Example scenes</button></div><div class="row"><button class="mbtn gold" id="dmOdyssey">🏛️ Load the whole Odyssey (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMatrix">💊 Load the whole Matrix (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRocky">🥊 Load the whole Rocky (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBlade">🌃 Load the whole Blade Runner (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmElf">🎄 Load the whole Elf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBeowulf">🛡️ Load the whole Beowulf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRomeo">🌹 Load the whole Romeo and Juliet (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMagnus">🌺 Load the whole Magnus PI (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRoamer">🚐 Load Star Roamer (Chapters 1 and 2)</button></div><div class="row"><button class="mbtn gold" id="dmTour">🌍 Load the World Tour (11 wonders, built and blown up)</button></div><div class="row"><button class="mbtn gold" id="dmArt">🎨 Load the Art Gallery (17 famous works to guess)</button></div>';
   h+='<h3>🎵 Song</h3><div class="chips">'+[['none','🔇 No music'],['tune','🎹 Built-in tune'],['mp3','📁 My song file'],['yt','▶️ YouTube link']].map(([k,l])=>'<div class="chip'+(mus.src===k?' on':'')+'" data-src="'+k+'">'+l+'</div>').join('')+'</div>';
   if(mus.src==='tune')h+='<div class="dmRow"><select id="dmTune">'+Object.entries(TUNES).map(([k,t])=>'<option value="'+k+'"'+(k===mus.tune?' selected':'')+'>'+t.name+'</option>').join('')+'</select><button class="ibtn" id="dmPrev">'+(musOnNow?'■ Stop':'▶ Listen')+'</button></div>';
   if(mus.src==='mp3')h+='<div class="dmRow"><button class="ibtn" id="dmPick">📁 Choose a song file</button><span id="dmMp3" class="fx">'+(mp3Name?esc(mp3Name):'No song picked yet')+'</span><button class="ibtn gray" id="dmPrev">'+(musOnNow?'■ Stop':'▶ Listen')+'</button></div><div class="fx">MP3, M4A, WAV or OGG. It stays in this browser, so you only pick it once.</div>';
@@ -3110,9 +3388,10 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
   box2.querySelectorAll('[data-sout]').forEach(el=>onClick(el,()=>{ shortOutfit=el.dataset.sout; try{ localStorage.setItem('blockstar_short_outfit',shortOutfit); }catch(e){} redraw(); }));
   onClick($('shWatch'),()=>shortRun(false)); onClick($('shRec'),()=>shortRun(true));
   box2.querySelectorAll('[data-i]').forEach(el=>{ const ev=el.tagName==='SELECT'?'change':'input'; el.addEventListener(ev,()=>{ const s=dmCfg.scenes[+el.dataset.i]; s[el.dataset.k]=el.dataset.k==='secs'?el.value:el.value;
-    dmCfg.scenes[+el.dataset.i]=cleanScene(s); if(el.dataset.k==='secs'){ dmCfg.scenes[+el.dataset.i].secs=Math.max(3,+el.value||0)||3; dmCfg.scenes[+el.dataset.i].auto=false; } if(el.dataset.k==='act'||el.dataset.k==='mstory'){ const sc2=dmCfg.scenes[+el.dataset.i], want=sc2.act==='thanks'?(sc2.mstory==='tour'?80:sc2.mstory==='bowl'?60:sc2.mstory==='hunt'?82:sc2.mstory==='mow'?46:95):sc2.act==='shortmow'||sc2.act==='cubemovies'?60:sc2.act==='liberty'?40:sc2.act==='kaiju1'?60:sc2.act==='tajmahal'||sc2.act==='earthdec'?30:sc2.act==='drag'?75:isFilm(sc2)?OD_CH[sc2.act].secs:sc2.act==='petshop'?25:sc2.act==='petranch'?32:0; if(want&&(sc2.secs<want||(isFilm(sc2)&&el.dataset.k==='act'))){ sc2.secs=want; sc2.auto=true; } } // long enough for the whole story
+    dmCfg.scenes[+el.dataset.i]=cleanScene(s); if(el.dataset.k==='secs'){ dmCfg.scenes[+el.dataset.i].secs=Math.max(3,+el.value||0)||3; dmCfg.scenes[+el.dataset.i].auto=false; } if(el.dataset.k==='act'||el.dataset.k==='mstory'){ const sc2=dmCfg.scenes[+el.dataset.i], want=sc2.act==='thanks'?(sc2.mstory==='tour'?80:sc2.mstory==='bowl'?60:sc2.mstory==='hunt'?82:sc2.mstory==='mow'?46:95):sc2.act==='shortmow'||sc2.act==='cubemovies'?60:sc2.act==='guess'?80:sc2.act==='liberty'?40:sc2.act==='kaiju1'?60:sc2.act==='tajmahal'||sc2.act==='earthdec'?30:sc2.act==='drag'?75:isFilm(sc2)?OD_CH[sc2.act].secs:sc2.act==='petshop'?25:sc2.act==='petranch'?32:0; if(want&&(sc2.secs<want||(isFilm(sc2)&&el.dataset.k==='act'))){ sc2.secs=want; sc2.auto=true; } } // long enough for the whole story
+    if(el.dataset.k==='art'){ const sc2=dmCfg.scenes[+el.dataset.i], w=ART[sc2.art]; if(w)sc2.time=w.time||'day'; } // some art wants its own time of day (The Starry Night is at night)
     if(el.dataset.k==='wonder'){ const sc2=dmCfg.scenes[+el.dataset.i], w=WON[sc2.wonder]; if(w&&w.secs){ sc2.secs=w.secs; sc2.auto=true; } if(w){ sc2.time=w.time||sc2.time; sc2.wx=w.wx||'clear'; sc2.land=w.land||'normal'; } } // some wonders want a longer scene, their own time of day and weather
-    saveDemo(); if(el.dataset.k==='act'||el.dataset.k==='mstory'||el.dataset.k==='wonder'){ redraw(); return; } const t2=box2.querySelector('.dmTot'); if(t2)t2.textContent='total '+dmTime(dmCfg.scenes.reduce((a,s2)=>a+s2.secs,0)); }); });
+    saveDemo(); if(el.dataset.k==='act'||el.dataset.k==='mstory'||el.dataset.k==='wonder'||el.dataset.k==='art'){ redraw(); return; } const t2=box2.querySelector('.dmTot'); if(t2)t2.textContent='total '+dmTime(dmCfg.scenes.reduce((a,s2)=>a+s2.secs,0)); }); });
   box2.querySelectorAll('[data-mv]').forEach(el=>onClick(el,()=>{ const i=+el.dataset.mv, j=i+(+el.dataset.d); if(j<0||j>=dmCfg.scenes.length)return; const a=dmCfg.scenes; [a[i],a[j]]=[a[j],a[i]]; saveDemo(); redraw(); }));
   box2.querySelectorAll('[data-dup]').forEach(el=>onClick(el,()=>{ if(dmCfg.scenes.length>=30)return; const i=+el.dataset.dup; dmCfg.scenes.splice(i+1,0,cleanScene(dmCfg.scenes[i])); saveDemo(); redraw(); }));
   box2.querySelectorAll('[data-rm]').forEach(el=>onClick(el,()=>{ dmCfg.scenes.splice(+el.dataset.rm,1); saveDemo(); redraw(); }));
@@ -3123,6 +3402,8 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
   onClick($('dmRomeo'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Romeo and Juliet (about 10 minutes)?'))return; loadRomeo(); redraw(); });
   onClick($('dmTour'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the World Tour: 11 wonders, each in its own place and weather (about 8 minutes)?'))return;
     dmCfg.scenes=WON_TOUR.map(k=>{ const w=WON[k]; return cleanScene({act:'wonder',wonder:k,time:w.time||'day',wx:w.wx||'clear',land:w.land||'normal',cam:'cine',secs:w.secs||45,cap:'',wmon:'on'}); }); saveDemo(); redraw(); });
+  onClick($('dmArt'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the Art Gallery: 17 famous works of art to guess (about 23 minutes)?'))return;
+    dmCfg.scenes=ART_KEYS.map(k=>cleanScene({act:'guess',art:k,time:ART[k].time||'day',wx:'clear',land:'normal',cam:'cine',secs:80,cap:'',wmon:'on'})); saveDemo(); redraw(); });
   onClick($('dmRoamer'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with Star Roamer, Chapters 1 and 2 (2 minutes)?'))return; dmCfg.scenes=[cleanScene({act:'sr1',time:'night',wx:'clear',land:'normal',cam:'cine',secs:60,cap:''}),cleanScene({act:'sr2',time:'day',wx:'clear',land:'normal',cam:'cine',secs:60,cap:''})]; saveDemo(); redraw(); });
   onClick($('dmMagnus'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Magnus PI (about 11 minutes)?'))return; loadMagnus(); redraw(); });
   onClick($('dmBlade'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Blade Runner (about 7 minutes)?'))return; loadBlade(); redraw(); });
@@ -3173,7 +3454,7 @@ function stormTick(dt,sc){ if(!sc||sc.wx!=='storm'||!skyPlain(sc)){ if(storm)sto
   if(storm.flash>0){ if(!demo.stormF){ demo.stormF={bg:scene.background.clone(),hemi:hemi.intensity}; } if(fl){ scene.background.setHex(0xb8c4d8); hemi.intensity=demo.stormF.hemi+1.3; } else { scene.background.copy(demo.stormF.bg); hemi.intensity=demo.stormF.hemi; } scene.fog.color.copy(scene.background); }
   else if(demo.stormF){ scene.background.copy(demo.stormF.bg); scene.fog.color.copy(scene.background); hemi.intensity=demo.stormF.hemi; demo.stormF=null; } }
 function stormStrike(sc){ const P=demo.pil; let tx, ty, tz, hitWonder=false;
-  if(sc.act==='wonder'&&P&&P.q&&P.phase!=='build'&&!WON[P.key].party&&Math.random()<0.65){ let best=null; for(let k=0;k<8;k++){ const b=wonderLeft(P,20); if(b&&(!best||b[1]>best[1]))best=b; } if(best){ tx=best[0]+0.5; ty=best[1]+1; tz=best[2]+0.5; hitWonder=true; } } // lightning likes the highest point
+  if(isWon(sc)&&P&&P.q&&P.phase!=='build'&&!WON[P.key].party&&Math.random()<0.65){ let best=null; for(let k=0;k<8;k++){ const b=wonderLeft(P,20); if(b&&(!best||b[1]>best[1]))best=b; } if(best){ tx=best[0]+0.5; ty=best[1]+1; tz=best[2]+0.5; hitWonder=true; } } // lightning likes the highest point
   if(!hitWonder){ const a=Math.random()*Math.PI*2, r=12+Math.random()*30; tx=camera.position.x+Math.sin(a)*r; tz=camera.position.z+Math.cos(a)*r; const ix=Math.max(0,Math.min(W-1,Math.floor(tx))), iz=Math.max(0,Math.min(D-1,Math.floor(tz))); let y=H-1; while(y>0&&!world[idx(ix,y,iz)])y--; ty=y+1; }
   const g=new THREE.Group(), mat=new THREE.MeshBasicMaterial({color:0xe8f0ff,transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}); let x=tx+(Math.random()-0.5)*8, y=ty+45, z=tz+(Math.random()-0.5)*8;
   const seg=(x0,y0,z0,x1,y1,z1,w)=>{ const L=Math.hypot(x1-x0,y1-y0,z1-z0), m=new THREE.Mesh(new THREE.BoxGeometry(w,L,w),mat); m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); m.lookAt(x1,y1,z1); m.rotateX(Math.PI/2); g.add(m); };
@@ -3228,7 +3509,7 @@ function demoStart(){ dmSyncFilmLen(); if(document.pointerLockElement)document.e
   if(dmCfg.world==='demo'){ placed.clear(); setWorldSize(96,48,96); generate(dmCfg.seed); rebuildAll(); refreshPortals(); }
   applyMode(); paused=false; document.body.classList.add('demo'); document.body.classList.toggle('vert',!!dmCfg.vert); resize(); $('dmCap').classList.remove('on');
   if(mus.src!=='none')musicPlay(); demoNext(true); }
-function demoStop(){ if(!demo)return; dirBackClear(); stormClear(); shortEnd(); if(drive)exitVehicle(true,true); mobsOn=demo.was.mobsOn; demo=null; document.body.classList.remove('duser','dconc'); clearFallen(); if(clubK)clubK.micHand.visible=false; if(document.pointerLockElement)document.exitPointerLock(); demoUp=demoDown=false; club.visible=false; arena.visible=false; camp.visible=false; if(campK){ campK.mic.visible=false; campK.gl=null; } canvas.style.transform=''; fxSet('normal'); singKeys.clear(); setMouth(rig,0); model.rotation.z=0; for(const b of brickPool){ b.on=false; b.m.visible=false; } wonderDecoClear(); if(skyDome)skyDome.visible=false; viewF=-1; musicStop(); mxRainOff(); setTime('day'); setLand('normal'); setWeather('clear');
+function demoStop(){ if(!demo)return; dirBackClear(); stormClear(); artUiHide(); shortEnd(); if(drive)exitVehicle(true,true); mobsOn=demo.was.mobsOn; demo=null; document.body.classList.remove('duser','dconc'); clearFallen(); if(clubK)clubK.micHand.visible=false; if(document.pointerLockElement)document.exitPointerLock(); demoUp=demoDown=false; club.visible=false; arena.visible=false; camp.visible=false; if(campK){ campK.mic.visible=false; campK.gl=null; } canvas.style.transform=''; fxSet('normal'); singKeys.clear(); setMouth(rig,0); model.rotation.z=0; for(const b of brickPool){ b.on=false; b.m.visible=false; } wonderDecoClear(); if(skyDome)skyDome.visible=false; viewF=-1; musicStop(); mxRainOff(); setTime('day'); setLand('normal'); setWeather('clear');
   document.body.classList.remove('demo','vert'); resize(); $('dmFade').style.opacity=0; $('dmCap').classList.remove('on'); $('dmStop').classList.remove('on');
   for(const m of mobs.slice())removeMob(m); hadSave=loadCurrent(); if(!hadSave)startSurvival(); showTitle(); }
 function demoNext(first){ let i=demo.i+1; if(i>=dmCfg.scenes.length){ if(!dmCfg.loop){ demoStop(); return; } i=0; if(dmCfg.world==='demo'){ placed.clear(); clearEntities(); generate(dmCfg.seed); rebuildAll(); demo.odyWorld=demo.mxWorld=demo.brWorld=demo.elWorld=demo.wfWorld=demo.rjWorld=demo.rkWorld=demo.ranchWorld=demo.dragWorld=demo.mansionWorld=demo.petWorld=false; } }
@@ -3242,13 +3523,13 @@ function groundY(x,z){ const s=surfaceAt(Math.floor(x),Math.floor(z)); return s.
 function landSpot(cx,cz,r){ for(let k=0;k<40;k++){ const a=Math.random()*Math.PI*2, d=Math.random()*r, x=Math.floor(cx+Math.cos(a)*d), z=Math.floor(cz+Math.sin(a)*d);
   if(x<3||z<3||x>=W-3||z>=D-3)continue; const s=surfaceAt(x,z); if(s.y<0||s.id===ID.water||s.id===ID.lava||s.id===ID.leaves||!B[s.id].solid)continue; return [x+0.5,s.y+1,z+0.5]; } return [CX+0.5,groundY(CX,CZ+2),CZ+2.5]; }
 function demoSetup(sc){ dirBackClear(); if(isFilm(sc)){ if(musOnNow==='tune'){ tuneStop(); musOnNow=''; demo.tunePaused=true; } } else if(demo.tunePaused){ demo.tunePaused=false; musicPlay(); } // the stories bring their own soundtrack
-  if(drive)exitVehicle(true,true); petsClear(); storyReset(); if(riding())dismount(true); if((demo.cityWorld&&sc.act!=='city')||(demo.ranchWorld&&sc.act!=='ride')||(demo.dragWorld&&sc.act!=='drag')||(demo.mansionWorld&&sc.act!=='thanks')||(demo.odyWorld&&!isOdy(sc))||(demo.mxWorld&&!isMx(sc))||(demo.rkWorld&&!isRk(sc))||(demo.brWorld&&!isBr(sc))||(demo.elWorld&&!isElf(sc))||(demo.wfWorld&&!isWf(sc))||(demo.rjWorld&&!isRj(sc))||(demo.hwWorld&&!isHw(sc))||(demo.petWorld&&sc.act!=='petshop')||(demo.libWorld&&sc.act!=='liberty')||(demo.tjWorld&&sc.act!=='tajmahal')||(demo.edWorld&&sc.act!=='earthdec')||(demo.kpWorld&&sc.act!=='kaiju1')||(demo.srWorld&&sc.act!=='sr1')||(demo.vpWorld&&sc.act!=='sr2'))demoBaseWorld(); dressHero(); setTime(sc.time); setLand(sc.land); setWeather(sc.time==='rainy'&&sc.wx==='clear'?'rain':sc.wx); stormDim(sc); demo.tH=null; stormClear();
+  if(drive)exitVehicle(true,true); petsClear(); storyReset(); if(riding())dismount(true); if((demo.cityWorld&&sc.act!=='city')||(demo.ranchWorld&&sc.act!=='ride')||(demo.dragWorld&&sc.act!=='drag')||(demo.mansionWorld&&sc.act!=='thanks')||(demo.odyWorld&&!isOdy(sc))||(demo.mxWorld&&!isMx(sc))||(demo.rkWorld&&!isRk(sc))||(demo.brWorld&&!isBr(sc))||(demo.elWorld&&!isElf(sc))||(demo.wfWorld&&!isWf(sc))||(demo.rjWorld&&!isRj(sc))||(demo.hwWorld&&!isHw(sc))||(demo.petWorld&&sc.act!=='petshop')||(demo.libWorld&&sc.act!=='liberty')||(demo.tjWorld&&sc.act!=='tajmahal')||(demo.edWorld&&sc.act!=='earthdec')||(demo.kpWorld&&sc.act!=='kaiju1')||(demo.srWorld&&sc.act!=='sr1')||(demo.vpWorld&&sc.act!=='sr2'))demoBaseWorld(); dressHero(); setTime(sc.time); setLand(sc.land); setWeather(sc.time==='rainy'&&sc.wx==='clear'?'rain':sc.wx); stormDim(sc); demo.tH=null; stormClear(); artUiHide();
   for(const m of mobs.slice())removeMob(m); for(const c of drops)scene.remove(c.m); drops.length=0; if(boom){ scene.remove(boom.mesh); boom=null; }
   hp=MAXHP; dead=false; burning=0; clearWeb(false); setFly(false,false); pl.v=[0,0,0]; pl.kb=[0,0,0]; pitch=-0.1;
   weapon=!isFilm(sc)&&dmCfg.dirWeapon&&dmCfg.dirWeapon!=='fists'&&!isConc(sc)&&!['chop','thanks','shortmow','cubemovies','liberty','tajmahal','earthdec','kaiju1','sr1','sr2'].includes(sc.act)?DIR_GAME_WP[dmCfg.dirWeapon]:sc.act==='fight'?'diamond':isConc(sc)||sc.act==='chop'||sc.act==='thanks'||sc.act==='shortmow'||sc.act==='cubemovies'||sc.act==='liberty'||sc.act==='tajmahal'||sc.act==='kaiju1'||sc.act==='sr1'?'fists':demo.was.weapon; refreshWeapon(); camMode=sc.cam==='first'&&sc.act!=='stadium'&&sc.act!=='fire'?1:3;
   const P=demo.pil={t:0,d:1e9,up:0,side:0,n:0,wp:null,wpT:0,jT:2+Math.random()*2};
   demo.puppet=false; club.visible=false; merchant.g.visible=sc.act==='flint'; /* Flint only appears in his own scene */ model.rotation.z=0; setMouth(rig,0); viewF=-1; for(const b of brickPool){ b.on=false; b.m.visible=false; }
-  if(sc.act==='fight'||sc.act==='wonder')arrows.explode=999; // bomb arrows for the show (nothing the demo does is saved)
+  if(sc.act==='fight'||isWon(sc))arrows.explode=999; // bomb arrows for the show (nothing the demo does is saved)
   clearFallen(); if(clubK)clubK.micHand.visible=false; document.body.classList.toggle('dconc',isConc(sc)); arena.visible=false; camp.visible=false; if(campK)campK.mic.visible=false; canvas.style.transform=''; for(const c of clouds)c.visible=true;
   if(sc.act==='shortmow'){ shortSetup(sc,P); return; }
   if(sc.act==='cubemovies'){ cbSetup(sc,P); return; }
@@ -3274,7 +3555,7 @@ function demoSetup(sc){ dirBackClear(); if(isFilm(sc)){ if(musOnNow==='tune'){ t
   if(isHw(sc)){ demoHwSetup(sc,P); return; }
   if(sc.act==='petshop'||sc.act==='petranch'){ demoPetSetup(sc,P); return; }
   if(sc.act==='thanks'){ if(demo.odyWorld){ odStageClear(); clearOdyLife(); demo.odyWorld=false; } if(demo.dragWorld){ clearDragLife(); demo.dragWorld=false; } if(demo.ranchWorld){ clearRanchLife(); clearApples(); demo.ranchWorld=false; } demoMansionSetup(sc,P); return; }
-  if(sc.act==='wonder'){ wonderSetup(sc,P); return; }
+  if(isWon(sc)){ wonderSetup(sc,P); return; }
   if(sc.act==='showcase'){ pl.p=[CX+0.5,groundY(CX,CZ+3),CZ+3.5]; yaw=Math.PI; }
   else if(sc.act==='explore'){ pl.p=landSpot(CX,CZ,22); yaw=Math.random()*6.28; }
   else if(sc.act==='flint'){ pl.p=landSpot(MX,MZ+12,3); yaw=0; }
@@ -3313,7 +3594,7 @@ function demoPilot(dt){ const sc=demo.sc, P=demo.pil; demoUp=demoDown=false; if(
   if(sc.act==='stadium'){ stadiumPilot(dt,P); return {ix:0,iz:0}; }
   if(sc.act==='fire'){ firePilot(dt,P); return {ix:0,iz:0}; }
   if(sc.act==='ride'){ if(P.story&&!riding())storyPilot(dt,P); else if(!riding())rejoinHorse(dt,P); else ridePilot(dt,P); return {ix:0,iz:0}; }
-  if(sc.act==='wonder'){ P.bowPose=false; wonderPilot(dt,P); return {ix:0,iz:0}; }
+  if(isWon(sc)){ P.bowPose=false; wonderPilot(dt,P); return {ix:0,iz:0}; }
   pitch+=((sc.act==='side'?-0.12:-0.08)-pitch)*Math.min(1,dt*2);
   if(sc.act==='showcase'){ P.jT-=dt; if(P.jT<=0){ P.jT=3+Math.random()*2; if(pl.onGround)demoUp=true; } yaw+=Math.sin(demo.t*0.6)*dt*0.5; return {ix:0,iz:0}; }
   if(sc.act==='explore'){ P.wpT-=dt; if(!P.wp||P.wpT<=0||Math.hypot(P.wp[0]-pl.p[0],P.wp[2]-pl.p[2])<1.2){ P.wp=landSpot(pl.p[0],pl.p[2],14); P.wpT=9; }
@@ -3330,7 +3611,7 @@ function demoPilot(dt){ const sc=demo.sc, P=demo.pil; demoUp=demoDown=false; if(
     turnTo(pl.p[0]-5,pl.p[2],dt,2); P.wave=true; return {ix:0,iz:0}; } // done: turn round and wave, with the house behind
   return {ix:0,iz:0}; }
 // the camera: smooth moves around the hero. Cinematic sways from side to side behind them (in front for show-off scenes)
-function demoCamera(dt){ if(isFilm(demo.sc)){ odyCam(dt); return; } if(demo.sc.act==='petshop'||demo.sc.act==='petranch'){ petDemoCam(dt); return; } if(demo.sc.act==='drag'){ dragDemoCam(dt); return; } if(demo.sc.act==='thanks'){ mansionDemoCam(dt); return; } if(demo.sc.act==='shortmow'){ shortCam(dt); return; } if(demo.sc.act==='cubemovies'){ cbCam(dt); return; } if(demo.sc.act==='liberty'){ libCam(dt); return; } if(demo.sc.act==='tajmahal'){ tjCam(dt); return; } if(demo.sc.act==='earthdec'){ edCam(dt); return; } if(demo.sc.act==='kaiju1'){ kpCam(dt); return; } if(demo.sc.act==='sr1'){ srDemoCam(dt); return; } if(demo.sc.act==='sr2'){ vpDemoCam(dt); return; } if(demo.sc.act==='concert'){ concertCam(dt); return; } if(demo.sc.act==='stadium'){ stadiumCam(dt); return; } if(demo.sc.act==='fire'){ fireCam(dt); return; } if(demo.sc.act==='ride'){ const P=demo.pil; if(P.story&&!riding())storyCam(dt,P); else if(P.view>0)vistaCam(dt,P); else rideDemoCam(dt); return; } if(demo.sc.act==='wonder'&&demo.sc.cam==='director'){ wonderDirCam(dt); return; } if(demo.sc.act==='wonder'&&demo.sc.cam!=='follow'&&demo.pil.phase!=='fight'){ wonderCam(dt); return; } // in the fight, the camera follows the hero
+function demoCamera(dt){ if(isFilm(demo.sc)){ odyCam(dt); return; } if(demo.sc.act==='petshop'||demo.sc.act==='petranch'){ petDemoCam(dt); return; } if(demo.sc.act==='drag'){ dragDemoCam(dt); return; } if(demo.sc.act==='thanks'){ mansionDemoCam(dt); return; } if(demo.sc.act==='shortmow'){ shortCam(dt); return; } if(demo.sc.act==='cubemovies'){ cbCam(dt); return; } if(demo.sc.act==='liberty'){ libCam(dt); return; } if(demo.sc.act==='tajmahal'){ tjCam(dt); return; } if(demo.sc.act==='earthdec'){ edCam(dt); return; } if(demo.sc.act==='kaiju1'){ kpCam(dt); return; } if(demo.sc.act==='sr1'){ srDemoCam(dt); return; } if(demo.sc.act==='sr2'){ vpDemoCam(dt); return; } if(demo.sc.act==='concert'){ concertCam(dt); return; } if(demo.sc.act==='stadium'){ stadiumCam(dt); return; } if(demo.sc.act==='fire'){ fireCam(dt); return; } if(demo.sc.act==='ride'){ const P=demo.pil; if(P.story&&!riding())storyCam(dt,P); else if(P.view>0)vistaCam(dt,P); else rideDemoCam(dt); return; } if(isWon(demo.sc)&&(demo.pil.phase==='guess'||demo.pil.phase==='reveal')){ artFrontCam(dt); return; } if(isWon(demo.sc)&&demo.sc.cam==='director'){ wonderDirCam(dt); return; } if(isWon(demo.sc)&&demo.sc.cam!=='follow'&&demo.pil.phase!=='fight'){ wonderCam(dt); return; } // in the fight, the camera follows the hero
   const sc=demo.sc, T=demo.t, k=sc.cam, front=sc.act==='showcase'||(sc.act==='flint'&&demo.pil.wave)||(sc.act==='build'&&demo.pil.k>=demo.pil.plan.length);
   const tgt=new THREE.Vector3(pl.p[0],pl.p[1]+1.15,pl.p[2]); const base=yaw+(front?Math.PI:0);
   if(!demo.cam)demo.cam={a:base,p:null,l:tgt.clone(),orb:base};
@@ -3358,12 +3639,12 @@ function demoTick(dt){ if(!demo||!demo.sc)return; fxTick(dt); demo.t+=dt; if(!de
   if(sc.act==='stadium')stadiumTick(dt);
   if(sc.act==='fire')fireConcertTick(dt);
   if(sc.act==='ride'&&P.story){ storyGrow(dt,P); if(!riding()&&!demo.user)storyPose(dt,P); }
-  if(sc.act==='wonder'&&sc.cam==='follow'){ scene.fog.near=60; scene.fog.far=170; }
-  if(sc.act==='fight')spawnFoes(P,FIGHT_TYPES,dt,3); if(sc.act==='wonder'&&P.phase==='fight')spawnFoes(P,P.foes,dt,5); if(fallen.length)fallTick(dt);
+  if(isWon(sc)&&sc.cam==='follow'){ scene.fog.near=60; scene.fog.far=170; }
+  if(sc.act==='fight')spawnFoes(P,FIGHT_TYPES,dt,3); if(isWon(sc)&&P.phase==='fight')spawnFoes(P,P.foes,dt,5); if(fallen.length)fallTick(dt);
   if(weapon==='bow'&&(demo.user||P.bowPose)){ armR.rotation.x=1.5; armL.rotation.x=1.5; armL.rotation.z=0.3; armR.rotation.z=-0.1; }
   brickTick(dt);
   hl.visible=false; skyCycleTick(sc); stormTick(dt,sc); updateWeather(dt); skyDomeTick();
-  const capT=sc.cap||(sc.act==='fire'&&campK&&campK.st&&campK.st.name&&demo.st<6?'🔥 Burn the giant '+campK.st.name+'!':'')||(sc.act==='wonder'&&P.key?(WON[P.key].party&&P.phase==='admire'?(demo.st<P.admT+6?'⚡ Go Chargers! ⚡':''):P.phase==='build'?WON[P.key].icon+' '+WON[P.key].name+' · '+WON[P.key].place:P.phase==='fight'&&demo.st<P.fightAt+3.5?'⚔️ Here come the monsters!':''):'');
+  const capT=sc.cap||(sc.act==='fire'&&campK&&campK.st&&campK.st.name&&demo.st<6?'🔥 Burn the giant '+campK.st.name+'!':'')||(isWon(sc)&&P.key?WON[P.key].art?artCap(P):(WON[P.key].party&&P.phase==='admire'?(demo.st<P.admT+6?'⚡ Go Chargers! ⚡':''):P.phase==='build'?WON[P.key].icon+' '+WON[P.key].name+' · '+WON[P.key].place:P.phase==='fight'&&demo.st<P.fightAt+3.5?'⚔️ Here come the monsters!':''):'');
   const cap=$('dmCap'), showCap=!!capT&&demo.st>0.8&&demo.st<sc.secs-1.2; if(cap.textContent!==capT)cap.textContent=capT; cap.classList.toggle('on',showCap); cap.classList.toggle('mid',demo.st<5);
   if(dmCfg.fades&&demo.st>sc.secs-0.7&&!demo.out){ demo.out=true; $('dmFade').style.transition='opacity .7s'; $('dmFade').style.opacity=1; }
   if(!dmCfg.loop&&demo.i===dmCfg.scenes.length-1&&demo.st>sc.secs-2.2)musicFade();
@@ -4081,15 +4362,18 @@ function wonderGround(gr,round,low){ const top=gr==='sand'?ID.sand:ID.grass; // 
     if(gr==='stream'&&Math.abs(rx)<=3){ h=WGY-(rz<4?1:3); water=h; }
     for(let y=1;y<H;y++){ const i=idx(x,y,z), dp=h-1-y; world[i]=y<h?(dp===0?(h<WGY&&gr!=='valley'?ID.sand:surf):dp<=2?(surf===ID.sand?ID.sandstone:ID.dirt):y<4?ID.granite:ID.limestone):(y<=water?ID.water:0); meta[i]=0; } }
   wonderTrees(gr); for(const i of [...lavaSet])if(world[i]!==ID.lava)lavaSet.delete(i); lavaArr=null; activeW.clear(); activeL.clear(); fires.clear(); }
-function wonderSetup(sc,P){ const key=WON[sc.wonder]?sc.wonder:WON_KEYS[Math.floor(Math.random()*WON_KEYS.length)], L=WON[key];
+function wonderSetup(sc,P){ const key=sc.act==='guess'?(ART[sc.art]?sc.art:ART_KEYS[Math.floor(Math.random()*ART_KEYS.length)]):WON[sc.wonder]?sc.wonder:WON_KEYS[Math.floor(Math.random()*WON_KEYS.length)], L=WON[key];
   demo.bak={w:world.slice(),m:meta.slice(),lava:[...lavaSet]}; clearApples(); merchant.g.visible=false;
   wonderGround(L.ground,false,sc.whill==='low'); demo.tH=wonderHeights(); rebuildAll();
   const Q=new Map(), put=(x,y,z,id)=>{ if(!id)return; const X=CX+x, Y=WGY+(L.base||0)+y, Z=CZ+z; if(!inB(X,Y,Z)||Y<1)return; Q.set(idx(X,Y,Z),id); };
-  const Kt=twKit(put); Kt.use=()=>{}; L.build(Kt,()=>0);
-  const q=[]; let ext=4, top=4; for(const [i,id] of Q){ const x=ix_(i), y=iy_(i), z=iz_(i); ext=Math.max(ext,Math.abs(x-CX),Math.abs(z-CZ)); top=Math.max(top,y-WGY); q.push([x,y,z,id,Math.atan2(z-CZ,x-CX)]); }
-  q.sort((a,b)=>a[1]-b[1]||a[4]-b[4]); // layer by layer, and round each layer, so the hero can fly round laying them
-  const buildEnd=Math.max(4,sc.secs*0.62-1);
-  Object.assign(P,{key,q,k:0,ext,top,bt:0,phase:'build',buildEnd,rate:q.length/Math.max(2,buildEnd-0.6),fireT:0,brT:0,swT:0,hs:0,boomT:0});
+  const Kt=L.art?artKit(put,L.S):twKit(put); Kt.use=()=>{}; L.build(Kt,()=>0);
+  if(L.shade){ const dk={[ID.marble]:ID.marble_shade,[ID.quartz]:ID.marble_shade,[ID.art_bronze]:ID.art_umber}, sh=[]; for(const [i,id] of Q)if(dk[id]&&(!Q.has(i+1)||!Q.has(i-W*D)))sh.push(i); for(const i of sh)Q.set(i,dk[Q.get(i)]); } // statues: darker on the sides away from the light, so their shapes show
+  if(L.art){ const hid=[]; for(const i of Q.keys())if(Q.has(i+1)&&Q.has(i-1)&&Q.has(i+W)&&Q.has(i-W)&&Q.has(i+W*D)&&Q.has(i-W*D))hid.push(i); for(const i of hid)Q.delete(i); } // art is hollow: only the blocks you can see
+  const q=[]; let ext=4, top=4, xw=4, zmin=0; for(const [i,id] of Q){ const x=ix_(i), y=iy_(i), z=iz_(i); ext=Math.max(ext,Math.abs(x-CX),Math.abs(z-CZ)); xw=Math.max(xw,Math.abs(x-CX)); zmin=Math.min(zmin,z-CZ); top=Math.max(top,y-WGY); q.push([x,y,z,id,Math.atan2(z-CZ,x-CX)]); }
+  if(L.art&&!L.shade)q.sort((a,b)=>a[1]-b[1]||(a[1]%2?b[0]-a[0]:a[0]-b[0])); // a painting: row by row from the front, snaking left and right, so the picture comes up from the bottom
+  else q.sort((a,b)=>a[1]-b[1]||a[4]-b[4]); // layer by layer, and round each layer, so the hero can fly round laying them
+  const buildEnd=L.art?Math.min(45,Math.max(6,sc.secs-30)):Math.max(4,sc.secs*0.62-1); // art: 45 seconds to build it, then the guessing game
+  Object.assign(P,{key,q,k:0,ext,top,xw,zmin,bt:0,phase:'build',buildEnd,rate:q.length/Math.max(2,buildEnd-0.6),fireT:0,brT:0,swT:0,hs:0,boomT:0});
   wonderDecoMake(L,sc,P); setFly(true,false); const a0=Math.random()*6.28; pl.p=[CX+Math.cos(a0)*(ext+6),WGY+(L.base||0)+3,CZ+Math.sin(a0)*(ext+6)]; yaw=Math.atan2(-(CX-pl.p[0]),-(CZ-pl.p[2])); demo.puppet=true; }
 // moving decorations at a wonder (not blocks, so the blast leaves them be): ships sailing under the Sunshine Skyway
 let wDeco=null;
@@ -4184,9 +4468,10 @@ function wonderFinale(dt,P){ P.boomT-=dt; if(P.boomT<=0){ P.boomT=0.1; const b=w
 function heroTo(t,dt,maxS){ const d=[t[0]-pl.p[0],t[1]-pl.p[1],t[2]-pl.p[2]], l=Math.hypot(...d)||1, step=Math.min(l*Math.min(1,dt*3),maxS*dt); for(let i=0;i<3;i++)pl.p[i]+=d[i]/l*step; return step/Math.max(dt,1e-3); }
 function wonderPilot(dt,P){ const sc=demo.sc, T=demo.st, hand=()=>new THREE.Vector3(pl.p[0],pl.p[1]+1.3,pl.p[2]); wonderDecoTick(dt,T);
   const aim=b=>{ turnTo(b[0]+0.5,b[2]+0.5,dt,8); pitch=Math.max(-1.2,Math.min(1.2,Math.atan2(b[1]+0.5-(pl.p[1]+EYE),Math.max(0.5,Math.hypot(b[0]+0.5-pl.p[0],b[2]+0.5-pl.p[2]))))); };
-  if(P.phase==='build'){ if(P.k>=P.q.length){ P.phase='admire'; P.t2=0; P.admT=T; if(P.key==='boktower')bokChime(); if(P.key==='school')schoolCharge(); return; }
+  if(WON[P.key].art)artUiTick(P,T); if(P.phase==='guess'||P.phase==='reveal'){ artGuessTick(dt,P,T); return; }
+  if(P.phase==='build'){ if(P.k>=P.q.length){ if(WON[P.key].art){ P.phase='guess'; P.gT=T; P.gN=0; return; } P.phase='admire'; P.t2=0; P.admT=T; if(P.key==='boktower')bokChime(); if(P.key==='school')schoolCharge(); return; }
     const b=P.q[P.k]; let dx=b[0]-CX, dz=b[2]-CZ, l=Math.hypot(dx,dz); if(l<1){ dx=pl.p[0]-CX; dz=pl.p[2]-CZ; l=Math.hypot(dx,dz)||1; }
-    P.hs=heroTo([b[0]+0.5+dx/l*3.5,b[1]+1,b[2]+0.5+dz/l*3.5],dt,45); aim(b);
+    P.hs=heroTo(artFront(P)?[b[0]+0.5,b[1]+1.5,CZ+P.zmin-3.5]:[b[0]+0.5+dx/l*3.5,b[1]+1,b[2]+0.5+dz/l*3.5],dt,45); aim(b);
     if(T<0.6)return; P.bt+=dt*P.rate; let n=Math.floor(P.bt); P.bt-=n;
     while(n-->0&&P.k<P.q.length){ const q=P.q[P.k++]; setBlock(q[0],q[1],q[2],q[3]); }
     P.brT-=dt; if(P.brT<=0){ P.brT=0.07; const ahead=P.q[Math.min(P.q.length-1,P.k+Math.round(P.rate*0.3))]; if(ahead)flyBrick(hand(),new THREE.Vector3(ahead[0]+0.5,ahead[1]+0.5,ahead[2]+0.5),B[ahead[3]].avg); }
@@ -4219,8 +4504,8 @@ function wonderLift(dt,C,live){ const tH=demo.tH; if(!tH)return; const p=camera.
 function wonderDirCam(dt){ const sc=demo.sc, P=demo.pil, T=demo.st, C=demo.cam||(demo.cam={a:Math.atan2(pl.p[0]-CX,pl.p[2]-CZ)+0.6,p:null,l:null,ph:'',t0:0});
   if(C.ph!==P.phase){ C.ph=P.phase; C.t0=T; } const since=T-C.t0, sm=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
   const R0=Math.max(P.ext,P.top*0.8)+26, R=Math.min(R0,44); C.a+=dt*0.06; /* never outside the world: a big wonder is framed from higher up instead */ const ctr=new THREE.Vector3(CX+0.5,WGY+P.top*0.4,CZ+0.5), hero=new THREE.Vector3(pl.p[0],pl.p[1]+1,pl.p[2]);
-  const wideP=new THREE.Vector3(CX+Math.sin(C.a)*R,WGY+P.top*0.6+8+(R0-R)*0.6,CZ+Math.cos(C.a)*R); let want, look, rate=1.5, live=false;
-  const close=()=>{ let ha=Math.atan2(pl.p[0]-CX,pl.p[2]-CZ)+0.3, d=ha-(C.ha===undefined?ha:C.ha); while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; C.ha=(C.ha===undefined?ha:C.ha)+d*Math.min(1,dt*2.5);
+  const wa=artA(P,C.a), wideP=new THREE.Vector3(CX+Math.sin(wa)*R,WGY+P.top*0.6+8+(R0-R)*0.6,CZ+Math.cos(wa)*R); let want, look, rate=1.5, live=false;
+  const close=()=>{ if(artFront(P))return new THREE.Vector3(pl.p[0]+2,pl.p[1]+2.5,CZ+P.zmin-11); let ha=Math.atan2(pl.p[0]-CX,pl.p[2]-CZ)+0.3, d=ha-(C.ha===undefined?ha:C.ha); while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; C.ha=(C.ha===undefined?ha:C.ha)+d*Math.min(1,dt*2.5);
     const r=Math.hypot(pl.p[0]-CX,pl.p[2]-CZ)+7; return new THREE.Vector3(CX+Math.sin(C.ha)*r,pl.p[1]+3,CZ+Math.cos(C.ha)*r); };
   const finale=T>sc.secs-2.6&&P.phase!=='build';
   if(P.phase==='build'){ const z=sm((T/Math.max(1,P.buildEnd)-0.12)/0.3); want=wideP.clone().lerp(close(),z); look=ctr.clone().lerp(hero,z); rate=z>0&&z<1?2:4; live=z>0.5; } // wide, then slowly in to the hero
@@ -4230,14 +4515,35 @@ function wonderDirCam(dt){ const sc=demo.sc, P=demo.pil, T=demo.st, C=demo.cam||
   else { const fx=-Math.sin(yaw), fz=-Math.cos(yaw); want=new THREE.Vector3(pl.p[0]-fx*5.5,pl.p[1]+3.2,pl.p[2]-fz*5.5); look=new THREE.Vector3(pl.p[0]+fx*4,pl.p[1]+1.2,pl.p[2]+fz*4); rate=3; live=true; } // the fight: behind the hero
   if(!C.p){ C.p=want.clone(); C.l=look.clone(); } else { C.p.lerp(want,Math.min(1,dt*rate)); C.l.lerp(look,Math.min(1,dt*Math.max(3,rate*1.5))); }
   camera.position.copy(C.p); camera.lookAt(C.l); wonderLift(dt,C,live); scene.fog.near=R0+10; scene.fog.far=R0+120; if(camera.far<R0+160){ camera.far=R0+160; camera.updateProjectionMatrix(); } }
+// Guess the build: once the art is finished the hero turns to the camera and asks "Can you guess it?", counts down from 5, then the answer comes up
+function artGuessTick(dt,P,T){ const L=WON[P.key], spot=[CX+0.5-Math.min(P.xw*0.5,13),WGY+5,CZ+P.zmin-4];
+  P.hs=heroTo(spot,dt,22); turnTo(CX+0.5,CZ-200,dt,6); pitch*=0.9; // in front of it, facing you
+  if(P.phase==='guess'){ const n=5-Math.floor(T-P.gT);
+    if(!P.gN){ heroSay('Can you guess it? 🤔'); edVoice('Can you guess it','hero',1.3); }
+    if(n!==P.gN&&n>=1){ P.gN=n; const el=$('gbNum'); el.textContent=n; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); odS(v=>tone('square',n===1?1175:880,n===1?1175:880,0.12,0.05*v)); }
+    if(T-P.gT>=5){ P.phase='reveal'; P.revT=T; $('gbNum').classList.remove('on');
+      const c=$('gbCard'); c.innerHTML='<b>'+L.icon+' '+esc(L.name)+'</b><i>by '+esc(L.artist)+(L.year?' · '+esc(L.year):'')+'</i><small>📍 '+esc(L.where)+'</small>'; c.classList.add('on');
+      heroSay('Ta-da! 🎉'); odS(v=>[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone('triangle',f,f,i===3?0.7:0.3,0.08*v,i*0.13))); }
+    return; }
+  if(T-P.revT>=2.5){ P.phase='admire'; P.t2=0; P.admT=T; } } // then he blows it up, like the landmarks
+function artFront(P){ const L=WON[P.key]; return !!(L&&L.art&&!L.shade); } // a painting (with a backdrop) is only watched from the front: its back is a plain wall
+const artA=(P,a)=>artFront(P)?Math.PI+0.85*Math.sin(a):a; // keeps a camera's angle round the site on the front side
+function artUiTick(P,T){ if(P.revT!==undefined&&T>P.revT+9)$('gbCard').classList.remove('on'); }
+function artUiHide(){ for(const id of['gbNum','gbCard']){ const el=$(id); if(el)el.classList.remove('on'); } }
+function artCap(P){ return P.phase==='build'?'🎨 Guess the build!':P.phase==='guess'?'🤔 Can you guess it?':P.phase==='fight'&&demo.st<P.fightAt+3.5?'⚔️ Here come the monsters!':''; }
+// the camera looks straight at the art from the front for the guessing game
+function artFrontCam(dt){ const P=demo.pil, C=demo.cam||(demo.cam={a:0,p:null,l:null}), vf=camera.fov*Math.PI/360, asp=camera.aspect||1.6, top=P.top+1;
+  const dist=Math.min(CZ-1,-P.zmin*0.4+Math.max((top/2+2.5)/Math.tan(vf),(P.xw+3)/(Math.tan(vf)*asp),12)*1.05), look=new THREE.Vector3(CX+0.5,WGY+top*0.5,CZ+0.5), ang=WON[P.key].view||0, want=new THREE.Vector3(CX+0.5-Math.sin(ang)*dist,WGY+top*0.5+1.5,CZ+0.5-Math.cos(ang)*dist); // statues are seen from three-quarters
+  const F=C.fc||(C.fc={p:camera.position.clone(),l:look.clone()}); F.p.lerp(want,Math.min(1,dt*2.5)); F.l.lerp(look,Math.min(1,dt*3));
+  camera.position.copy(F.p); camera.lookAt(F.l); wonderLift(dt,F,false); scene.fog.near=dist+10; scene.fog.far=dist+140; if(camera.far<dist+160){ camera.far=dist+160; camera.updateProjectionMatrix(); } }
 function wonderCam(dt){ const sc=demo.sc, P=demo.pil, k=sc.cam, C=demo.cam||(demo.cam={a:Math.atan2(pl.p[0]-CX,pl.p[2]-CZ)+0.6,p:null,l:null});
-  const R=Math.max(P.ext,P.top*0.8)+(k==='wide'?28:15); C.a+=dt*(k==='orbit'?0.25:0.07); const a=k==='cine'?C.a+Math.sin(demo.t*0.15)*0.4:C.a;
+  const R=Math.max(P.ext,P.top*0.8)+(k==='wide'?28:15); C.a+=dt*(k==='orbit'?0.25:0.07); const a=artA(P,k==='cine'?C.a+Math.sin(demo.t*0.15)*0.4:C.a);
   const ctr=new THREE.Vector3(CX+0.5,WGY+P.top*0.4,CZ+0.5), hero=new THREE.Vector3(pl.p[0],pl.p[1]+1,pl.p[2]);
   let want=new THREE.Vector3(CX+Math.sin(a)*R,WGY+P.top*0.55+5,CZ+Math.cos(a)*R), look=ctr.clone().lerp(hero,0.35);
   if(P.phase==='build'&&k!=='wide'){ // on the hero's side of the wonder, just outside it, level with the hero
     let ha=Math.atan2(pl.p[0]-CX,pl.p[2]-CZ)+(k==='orbit'?Math.sin(demo.t*0.3)*0.9:0.35), d=ha-(C.ha===undefined?ha:C.ha); while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI;
     C.ha=(C.ha===undefined?ha:C.ha)+d*Math.min(1,dt*2.5); const r=P.ext+9;
-    want=new THREE.Vector3(CX+Math.sin(C.ha)*r,pl.p[1]+3.5,CZ+Math.cos(C.ha)*r); look=hero; }
+    want=artFront(P)?new THREE.Vector3(pl.p[0]-Math.sin(C.ha*0.5)*6,pl.p[1]+3.5,CZ+P.zmin-15):new THREE.Vector3(CX+Math.sin(C.ha)*r,pl.p[1]+3.5,CZ+Math.cos(C.ha)*r); look=artFront(P)?new THREE.Vector3(pl.p[0],pl.p[1],CZ+0.5):hero; }
   const fast=P.phase==='build'&&k!=='wide'; if(!C.p){ C.p=want.clone(); C.l=look.clone(); } else { C.p.lerp(want,Math.min(1,dt*(fast?4:1.5))); C.l.lerp(look,Math.min(1,dt*(fast?7:3))); }
   camera.position.copy(C.p); camera.lookAt(C.l); wonderLift(dt,C); scene.fog.near=R+10; scene.fog.far=R+120; if(camera.far<R+160){ camera.far=R+160; camera.updateProjectionMatrix(); } }
 
@@ -4267,9 +4573,9 @@ function demoRelease(){ if(demo.sc&&demo.sc.act==='ride')rideResume(demo.pil); d
   if(document.pointerLockElement)document.exitPointerLock(); camMode=demo.sc.cam==='first'?1:3; demo.cam=null;
   const P=demo.pil; if(demo.sc.act==='concert'){ P.x=pl.p[0]-CLUB.x; P.z=pl.p[2]-CLUB.z; } if(demo.sc.act==='fire')P.a=Math.atan2(pl.p[2]-camp.position.z,pl.p[0]-camp.position.x); P.d=1e9; P.t=0; P.tree=null; }
 function doHit(){ if(demo)demoHit(); else hitAction(); }
-function demoHit(){ if(!demo||!demo.sc||isConc(demo.sc))return; demoTake(); if(demo.sc.act==='wonder'&&demo.pil&&WON[demo.pil.key]&&WON[demo.pil.key].party)return; // nothing to shoot at a celebration if(weapon==='bow'){ arrows.explode=999; arrowSel='explode'; }
-  const n=shots.length; hitAction(); if(demo.sc.act==='wonder'&&weapon==='bow'&&shots.length>n)shots[shots.length-1].big=demo.pil.phase==='blast'?3.4:2.4; }
-function demoSwap(){ if(!demo||!demo.sc||isConc(demo.sc))return; if(demo.sc.act==='wonder'&&demo.pil&&WON[demo.pil.key]&&WON[demo.pil.key].party){ demoTake(); return; } if(onRanch()){ demoTake(); cycleTool(); return; } demoTake(); weapon=weapon==='bow'?'diamond':'bow'; if(weapon==='bow'){ arrows.explode=999; arrowSel='explode'; } refreshWeapon(); refreshArrowBtn(); }
+function demoHit(){ if(!demo||!demo.sc||isConc(demo.sc))return; demoTake(); if(isWon(demo.sc)&&demo.pil&&WON[demo.pil.key]&&WON[demo.pil.key].party)return; /* nothing to shoot at a celebration */ if(weapon==='bow'){ arrows.explode=999; arrowSel='explode'; }
+  const n=shots.length; hitAction(); if(isWon(demo.sc)&&weapon==='bow'&&shots.length>n)shots[shots.length-1].big=demo.pil.phase==='blast'?3.4:2.4; }
+function demoSwap(){ if(!demo||!demo.sc||isConc(demo.sc))return; if(isWon(demo.sc)&&demo.pil&&WON[demo.pil.key]&&WON[demo.pil.key].party){ demoTake(); return; } if(onRanch()){ demoTake(); cycleTool(); return; } demoTake(); weapon=weapon==='bow'?'diamond':'bow'; if(weapon==='bow'){ arrows.explode=999; arrowSel='explode'; } refreshWeapon(); refreshArrowBtn(); }
 function demoInput(dt){ pad=padRead(); const conc=isConc(demo.sc);
   const mv=Math.abs(pad.lx)+Math.abs(pad.ly)>0, lk=Math.abs(pad.rx)+Math.abs(pad.ry)>0;
   if(mv||lk||(!conc&&pad.any))demoTake(lk);
@@ -4306,7 +4612,7 @@ function fightPilot(dt,P,big){ const foes=mobs; let foe=null, fd=1e9; for(const 
 // the local monsters at each wonder (from StrataCraft's World Tour); swimmers only where there's water
 const WON_SPEC={eiffel:['gargoyle'],pyramid:['mummy','mummy','scorpion'],colosseum:['lion','lion','skeleton'],burj:['scorpion'],goldengate:['serpent'],opera:['serpent'],atomium:['golem'],
   needle:['bigfoot'],petronas:['orangutan'],guggenheim:['spider'],louvre:['gargoyle'],shard:['raven'],dancing:['golem'],fallingwater:['koi','zombie'],millau:['wolf','wolf'],skyway:['serpent','serpent'],sagrada:['gargoyle','gargoyle'],boktower:['eagle','eagle'],greatwall:['wolf','orc'],bigben:['raven','gargoyle'],christ:['eagle','eagle'],pisa:['gargoyle','skeleton'],parthenon:['griffin','skeleton'],angkor:['orangutan','orangutan','spider'],moai:['golem'],neuschwanstein:['wolf','troll']};
-function wonderFoes(key){ const wet=['water','stream','valley'].includes(WON[key].ground); return [...WON_SPEC[key],...WON_SPEC[key],'zombie','skeleton'].map(t=>MOBT[t]&&MOBT[t].swim&&!wet?'zombie':t).filter(t=>MOBT[t]); }
+function wonderFoes(key){ const wet=['water','stream','valley'].includes(WON[key].ground), sp=WON_SPEC[key]||WON[key].foes||['golem','gargoyle']; return [...sp,...sp,'zombie','skeleton'].map(t=>MOBT[t]&&MOBT[t].swim&&!wet?'zombie':t).filter(t=>MOBT[t]); }
 
 // ================= CHOPPING DOWN TREES =================
 const fallen=[]; let axeMats=null;
