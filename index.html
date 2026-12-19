@@ -3438,15 +3438,36 @@ const MVG={
       K.line([-5,by,bw],[0,by+2,bw],Bk); K.line([0,by+2,bw],[5,by,bw],Bk); K.line([0,by+2,bw],[-2,by+5,bw],Bk); K.line([4,by+5,bw],[5,by,bw],Bk); // the frame and handlebars
       K.cap([-2,by+6,bw],[0,by+11,bw],1.6,1.3,Bk); K.ball(0.6,by+13,bw,1.6,Bk); K.line([0,by+10,bw],[4,by+6,bw],Bk); K.line([-2,by+6,bw],[1,by+2,bw],Bk); // the rider
       K.box(3,6,by+5,by+7,bw,bw,Bk); K.ball(4.6,by+9,bw,1.7,Bk); K.box(4,5,by+7,by+7,bw,bw,Bk); }}, // the basket, with someone small in a blanket
-  m_jaws:{name:'Jaws',icon:'🦈',year:'1975',kind:'thriller',fact:'The crew nicknamed the mechanical shark "Bruce". It broke down so often that for much of the movie you only see its fin.',ground:'water',fx:['gulls'],view:0.25,cols:[0x3a8aff,0xffffff,0xff3a3a,0x6ae0ff],
-    build(K,part){ const Gy=ID.toon_gray, Wb=ID.paint_white, Pk=ID.art_rose, Wt=ID.toon_white;
-      part('The little fishing boat',0.35); K.box(-24,-8,0,3,-4,4,(u,v,w)=>{ if(Math.abs(w)>4-Math.max(0,(-u-20))*1.2)return 0; return v===3?ID.planks:v===2?ID.paint_blue:Wb; });
-      K.box(-20,-14,4,7,-3,3,(u,v,w)=>v===6&&w===3&&u%2===0?ID.glass:Wb); K.box(-21,-13,8,8,-3,3,Wb); K.box(-17,-17,9,20,0,0,ID.planks); K.box(-19,-15,17,17,-2,2,ID.planks); // the cabin, mast and lookout
-      part('The shark',0.6);
-      K.cap([10,0,-10],[4,10,-2],5.6,5.4,(u,v,w)=>w>1.5&&u<6?Wb:Gy); K.cap([4,10,-2],[2,18,3],5.4,3.6,(u,v,w)=>w>3.5?Wb:Gy); // the body rising out of the water
-      K.cap([5,13,-6],[9,20,-10],1.2,0.4,Gy); for(const s of[-1,1])K.cap([4+s*4,8,0],[4+s*9,5,3],1.4,0.5,Gy); // fins
-      K.ell(1.5,19.8,4.8,3.4,2.6,1.6,Pk); for(let k=-3;k<=3;k++){ K.box(1+k,1+k,22,22,5,5,Wt); K.box(1+k,1+k,17,17,5,5,Wt); } // the open mouth and its rows of teeth
-      for(const s of[-1,1])K.box(1+s*4,1+s*4,22,22,3,3,ID.toon_black); }},
+  m_jaws:{name:'Jaws',icon:'🦈',year:'1975',kind:'thriller',fact:'The crew nicknamed the mechanical shark "Bruce". It broke down so often that for much of the movie you only see its fin.',ground:'water',fx:['gulls'],view:0.12,cols:[0x3a8aff,0xffffff,0xff3a3a,0x6ae0ff],
+    build(K,part){ const Gy=ID.toon_gray, Wb=ID.paint_white, Pk=ID.art_rose, Wt=ID.toon_white, Bk=ID.toon_black, Dg=ID.toon_dkgray;
+      /* a side view: the shark bursts out of the sea with its jaws wide open round the boat. H is the hinge of the jaws; each jaw is a flat rounded bar along D (N points away from the mouth) */
+      const K0=K, X=-18; K={box:(a,b,c,d,e,f,id)=>K0.box(a+X,b+X,c,d,e,f,id),cap:(p,q,r0,r1,id)=>K0.cap([p[0]+X,p[1],p[2]],[q[0]+X,q[1],q[2]],r0,r1,id)}; /* the whole picture is drawn 18 blocks to the left so the shark is in the middle */
+      const H=[16,10], dot=(x,y,a)=>x*a[0]+y*a[1], dir=a=>[Math.cos(a),Math.sin(a)];
+      const jw=(ang,L,R0,R1,out)=>{ const D=dir(ang), N=out>0?[D[1],-D[0]]:[-D[1],D[0]]; return {D,N,L,R0,R1,P0:[H[0]+N[0]*R0*0.9,H[1]+N[1]*R0*0.9],P1:[H[0]+D[0]*L+N[0]*R1,H[1]+D[1]*L+N[1]*R1]}; };
+      const UJ=jw(2.18,22,6,3.2,1), LJ=jw(3.49,20,3.6,1.8,-1);
+      const seg=(u,v,P0,P1,R0,R1)=>{ const ax=P1[0]-P0[0], ay=P1[1]-P0[1], l2=ax*ax+ay*ay, f=Math.max(0,Math.min(1,((u-P0[0])*ax+(v-P0[1])*ay)/l2)), px=P0[0]+ax*f, py=P0[1]+ay*f, dd=Math.hypot(u-px,v-py), r=R0+(R1-R0)*f; return dd<=r?{f,dd,r,side:(u-px)*-ay/Math.sqrt(l2)+(v-py)*ax/Math.sqrt(l2)}:null; };
+      const tw=(c,k)=>Math.max(1,Math.round(c.r*k*Math.sqrt(Math.max(0,1-(c.dd/c.r)**2))));
+      const UT=[H[0]+UJ.D[0]*UJ.L,H[1]+UJ.D[1]*UJ.L], LT=[H[0]+LJ.D[0]*LJ.L,H[1]+LJ.D[1]*LJ.L];
+      const mouth=(u,v)=>{ const x=u-H[0], y=v-H[1]; return dot(x,y,UJ.N)<0&&dot(x,y,LJ.N)<0&&dot(x,y,UJ.D)>0&&dot(x,y,LJ.D)>0&&((LT[0]-UT[0])*(v-UT[1])-(LT[1]-UT[1])*(u-UT[0]))*((LT[0]-UT[0])*(H[1]-UT[1])-(LT[1]-UT[1])*(H[0]-UT[0]))>0; };
+      const tooth=(J,u,v)=>{ const x=u-H[0], y=v-H[1], d=dot(x,y,J.D), sN=dot(x,y,J.N); return d>3&&d<J.L-1.5&&sN<0&&-sN<=3.4-Math.abs((d%4)-2)*1.7; };
+      const jaw=(u,v)=>{ for(const [J,up] of[[UJ,1],[LJ,0]]){ const c=seg(u,v,J.P0,J.P1,J.R0,J.R1); if(!c)continue; const sN=dot(u-H[0],v-H[1],J.N), t=tw(c,0.75), eye=up&&Math.hypot(u-12.5,v-20)<=1.5;
+          return {t,id:eye?Bk:sN<1.3?Pk:up?(sN<2.6?Wb:Gy):Wb}; }
+        for(const J of[UJ,LJ])if(tooth(J,u,v)){ const d=dot(u-H[0],v-H[1],J.D), r=J.R0+(J.R1-J.R0)*Math.min(1,d/J.L); return {t:Math.max(1,Math.round(r*0.6)),id:Wt}; } return null; };
+      const A=[21,9], B=[42,-7];
+      const body=(u,v)=>{ const c=seg(u,v,A,B,11,7); if(!c)return null; const t=tw(c,0.8), gill=(u===21||u===23||u===25)&&c.side>-4&&c.side<5;
+        return {t,id:(uu,vv,w)=>gill&&Math.abs(w)>=t-1?Dg:c.side<-c.r*0.25?Wb:Gy}; };
+      const inTri=(u,v,a,b,c)=>{ const sg=(p,q,r)=>(p[0]-r[0])*(q[1]-r[1])-(q[0]-r[0])*(p[1]-r[1]), P=[u,v], d1=sg(P,a,b), d2=sg(P,b,c), d3=sg(P,c,a); return !((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0)); };
+      part('The shark bursting out of the sea',0.3);
+      for(let u=-6;u<=46;u++)for(let v=0;v<=36;v++){ if(mouth(u,v))continue; const c=body(u,v); if(c)K.box(u,u,v,v,-c.t,c.t,c.id);
+        else if(inTri(u,v,[29,15],[39,8],[42,26]))K.box(u,u,v,v,-1,1,Gy); /* the dorsal fin */
+        else if(v<=1&&u>=10&&u<=46&&artHash(u,v,7)<0.45)K.box(u,u,v,v,-9,9,(uu,vv,w)=>artHash(uu,w,3)<0.5?Wb:0); } /* foam where it leaves the water */
+      K.cap([20,5,8],[13,1,11],2,0.5,Gy);
+      part('Its huge open jaws and rows of teeth',0.55);
+      for(let u=-6;u<=26;u++)for(let v=0;v<=38;v++){ const c=jaw(u,v); if(!c&&mouth(u,v)){ const dd=Math.hypot(u-H[0],v-H[1]); if(dd<17)K.box(u,u,v,v,-4,-3,dd<7?Bk:dd<12?ID.paint_red:Pk); continue; } if(c){ const b=body(u,v); K.box(u,u,v,v,-Math.max(c.t,b?b.t:0),Math.max(c.t,b?b.t:0),c.id); } }
+      part('The little fishing boat in its mouth',0.85); const base=u=>Math.floor(H[1]+(u-H[0])*(LJ.D[1]/LJ.D[0]))+2;
+      for(let u=-1;u<=10;u++){ const b=base(u), hw=u<=1?1:2; K.box(u,u,b,b+2,-hw,hw,(uu,v)=>v===b+2?ID.planks:v===b+1?ID.paint_blue:Wb); }
+      for(let u=3;u<=7;u++){ const b=base(u)+3; K.box(u,u,b,b+3,-2,2,(uu,v,w)=>v===b+2&&w===2&&u%2===0?ID.glass:Wb); K.box(u,u,b+4,b+4,-2,2,ID.planks); }
+      { const b=base(1)+3; K.box(1,1,b,b+10,0,0,ID.planks); K.box(2,4,b+8,b+9,0,0,ID.paint_red); } }},
   m_titanic:{name:'Titanic',icon:'🚢',year:'1997',kind:'romance',fact:'The real ship sank in 1912 on its very first voyage, after hitting an iceberg in the North Atlantic.',ground:'water',time:'sunset',view:0.5,cols:[0xffd84a,0xff8a2a,0xffffff,0xff6ad0],
     build(K,part){ const Hl=ID.toon_black, Wh=ID.paint_white, Fn=ID.sandstone;
       part('The great ship',0.5);
