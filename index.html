@@ -218,7 +218,7 @@
   #gbNum.on{display:block;animation:gbPop .9s ease-out both} @keyframes gbPop{0%{transform:translateX(-50%) scale(1.8);opacity:0}25%{transform:translateX(-50%) scale(1);opacity:1}100%{transform:translateX(-50%) scale(.92);opacity:.9}}
   #gbCard{left:50%;bottom:calc(7vh + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;padding:14px 28px 16px;border-radius:18px;background:rgba(24,18,10,.8);border:3px solid #e5bb42;box-shadow:0 6px 24px rgba(0,0,0,.5);color:#fff;z-index:9;display:none;pointer-events:none;font-family:'Trebuchet MS',Verdana,sans-serif}
   #gbCard.on{display:block;animation:gbIn .6s ease-out both} @keyframes gbIn{from{transform:translateX(-50%) translateY(30px) scale(.8);opacity:0}to{transform:translateX(-50%);opacity:1}}
-  #gbCard b{display:block;font-size:clamp(26px,5vw,54px);font-weight:900;line-height:1.1;color:#ffe9a8} #gbCard i{display:block;font-style:normal;font-weight:700;font-size:clamp(17px,2.9vw,30px);margin-top:6px} #gbCard small{display:block;font-size:clamp(14px,2.3vw,23px);opacity:.92;margin-top:6px}
+  #gbCard b{display:block;font-size:clamp(26px,5vw,54px);font-weight:900;line-height:1.1;color:#ffe9a8} #gbCard i{display:block;font-style:normal;font-weight:700;font-size:clamp(17px,2.9vw,30px);margin-top:6px} #gbCard small{display:block;font-size:clamp(14px,2.3vw,23px);opacity:.92;margin-top:6px} #gbCard small.fan{font-size:clamp(11px,1.5vw,15px);opacity:.7;font-style:italic}
   #dmCap.mid{bottom:auto;top:50%;transform:translate(-50%,-50%)} /* the first 5 seconds of a scene: the title starts in the middle, then snaps to the bottom */
   #dmStop{top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:11;font:800 15px sans-serif;padding:10px 16px;border-radius:12px;border:2px solid #fff;background:rgba(200,40,46,.85);color:#fff;
     opacity:0;pointer-events:none;transition:opacity .3s;display:none;cursor:pointer}
@@ -508,6 +508,9 @@ makeTile('alum',218,(x,y,r)=>{ const k=y%4; return nz(k===0?[226,230,234]:k===1?
 // art paints: flat, brushy colors for the giant works of art in Demo Mode's "Guess the build"
 for(const [k,sd,c] of [['art_sky',219,[120,170,220]],['art_navy',220,[28,44,104]],['art_skin',221,[236,196,160]],['art_umber',222,[62,44,30]],['art_olive',223,[118,132,82]],['art_orange',224,[232,120,40]],['art_bronze',225,[100,76,48]],['art_rose',226,[232,150,160]],['art_teal',227,[58,118,128]],['art_forest',228,[44,72,38]],['art_glow',229,[255,226,110]]])
   makeTile(k,sd,(x,y,r)=>nz(c,r,((x*3+y*5)%7<2)?.16:.07));
+// cartoon paints: flat, bright colors for the giant cartoon characters in Demo Mode's "Guess the cartoon"
+for(const [k,sd,c] of [['toon_black',230,[26,26,30]],['toon_yellow',231,[248,228,72]],['toon_pore',232,[196,178,40]],['toon_lime',233,[150,186,64]],['toon_brown',234,[176,124,60]],['toon_gray',235,[152,156,168]],['toon_honey',236,[230,170,58]],['toon_cream',237,[240,226,182]],['toon_dkgray',238,[78,82,92]],['toon_white',239,[236,238,240]]])
+  makeTile(k,sd,(x,y,r)=>nz(c,r,.035));
 const CAT={ Plants:{c:'#8fe07a'}, Portal:{c:'#ff7ae8'}, Soil:{c:'#9be07a'}, Igneous:{c:'#ff9d6e'}, Sedimentary:{c:'#f2cf8a'}, Metamorphic:{c:'#c9a5ff'},
   Mineral:{c:'#8fe4ff'}, Building:{c:'#d0d4dc'}, Fluid:{c:'#7fb6ff'} };
 const B=[null]; const ID={};
@@ -670,6 +673,8 @@ addBlock('gray_brick','Gray Stone Brick','Building','Gray stone bricks, like the
 addBlock('alum','Aluminum Siding','Building','Corrugated aluminum panels. Real fact: aluminum is the most common metal in the Earth\'s crust, and it never rusts: it makes a thin skin of oxide that protects it.',{t:'alum'});
 for(const [k,n] of [['art_sky','Sky Blue'],['art_navy','Midnight Blue'],['art_skin','Skin Tone'],['art_umber','Raw Umber'],['art_olive','Olive'],['art_orange','Bright Orange'],['art_bronze','Bronze'],['art_rose','Rose Pink'],['art_teal','Teal'],['art_forest','Forest Green'],['art_glow','Starlight']])
   addBlock(k,n+' Paint','Building','A flat paint color for building giant art. Real fact: the deep blue called ultramarine was once made from crushed lapis lazuli stones, and it cost more than gold.',{t:k},{hidden:true,glow:k==='art_glow'?2:0});
+for(const [k,n] of [['toon_black','Ink Black'],['toon_yellow','Lemon Yellow'],['toon_pore','Sponge Yellow'],['toon_lime','Ogre Green'],['toon_brown','Puppy Brown'],['toon_gray','Bunny Gray'],['toon_honey','Honey'],['toon_cream','Cream'],['toon_dkgray','Charcoal'],['toon_white','Bright White']])
+  addBlock(k,n+' Paint','Building','A flat cartoon color. Real fact: early cartoons were drawn and painted by hand on clear sheets called cels, about 12 to 24 for every second of film.',{t:k},{hidden:true,glow:k==='toon_white'?2:0}); // bright white: eyes, teeth and faces that still show at night
 const isFlam=id=>id&&B[id].flammable;
 
 B.forEach(b=>{ if(!b)return; const id=b.side; const d=actx.getImageData((id%COLS)*T,Math.floor(id/COLS)*T,T,T).data;
@@ -2560,6 +2565,7 @@ function twKit(P){ // drawing helpers in landmark coordinates: x,z from the midd
 const wHills=(x,z)=>Math.max(0,Math.round(4+3.2*Math.sin(x*0.12+1)+2.2*Math.cos(z*0.21+x*0.07))); // the Great Wall's hills
 const wIslBump=(x,z)=>Math.round(2*Math.max(0,1-Math.hypot(x+12,z-6)/10)+4*Math.max(0,1-Math.hypot(x-14,z-8)/8)); // Easter Island's hills: Terevaka, and the Rano Raraku quarry
 function wonderTerrain(gr,rx,rz){ // null: the old flat grounds. Else {h,water,surf,sub} with h the height of the land (blocks below it are solid)
+  if(TOON_SCENES[gr])return toonTerrain(gr,rx,rz); // the cartoons' scenes
   const S=(h,water,surf,sub)=>({h,water,surf,sub:sub||ID.dirt}), fade=Math.max(0,Math.min(1,1-(Math.abs(rz)-18)/8));
   if(gr==='hills'){ const h=Math.round(wHills(rx,rz)*fade); return S(WGY+h,0,ID.grass); }
   if(gr==='peak'){ const d=Math.hypot(rx,rz), main=d<=4?12:-4+16*Math.max(0,1-(d-4)/24)**1.3, d2=Math.hypot(rx-30,rz+14), sug=-4+13*Math.max(0,1-d2/7)**0.6, rel=Math.round(Math.max(main,sug));
@@ -2579,6 +2585,7 @@ function wonderTrees(gr){ const spots=[], rnd=(i,k)=>{ const v=Math.sin(i*127.1+
     if(gr==='peak')ok=T.h-WGY>=2&&T.h-WGY<=10&&Math.hypot(rx,rz)>7&&i%2===0;
     if(gr==='castle'){ const rel=T.h-WGY; ok=(rel>=0&&rel<=14)&&Math.hypot(rx/10,(rz+2)/18)>1.15&&i%2===0; kind='pine'; }
     if(gr==='acropolis')ok=T.h===WGY&&i%3===0, kind='olive';
+    if(gr==='woods')ok=(Math.abs(rx)>15||rz>9)&&rz>-16&&Math.hypot(rx-18,rz-12)>9&&i%2===0;
     if(gr==='island')ok=T.surf===ID.sand&&T.h===WGY&&i%5===0, kind='palm';
     if(ok)spots.push([CX+rx,T.h,CZ+rz,kind]); }
   const put=(x,y,z,id)=>{ if(!inB(x,y,z))return; const i=idx(x,y,z); if(!world[i]||id===ID.log){ world[i]=id; meta[i]=0; } };
@@ -3209,6 +3216,249 @@ const ART={
 };
 const ART_KEYS=Object.keys(ART);
 for(const k of ART_KEYS)WON[k]=Object.assign({art:1,place:ART[k].where,value:1e8,sad:''},ART[k]); // they're built like the landmarks (WON_KEYS above holds only the landmarks)
+// ================= GUESS THE CARTOON =================
+// Fan art of famous cartoon characters for Demo Mode's "Guess the cartoon". They're built like Guess the build (artKit, picture coordinates:
+// u to the right, v up, w toward the camera), each in its own scene (TOON_SCENES: the land in wonderTerrain, props from toonProps, moving
+// meshes from toonDecoMake). After the reveal there's no blast: fireworks and a victory lap (party:1). Mickey, Popeye, Pooh and Felix are their
+// earliest looks, which are now public domain (1928 Mickey in black and white, Pooh with no shirt).
+const TOON_SCENES={steamboat:1,dock:1,woods:1,rooftops:1,sea:1,backyard:1,haunted:1,swamp:1,carrots:1,livingroom:1};
+const TOON={
+  t_mickey:{name:'Mickey Mouse',icon:'🐭',by:'Walt Disney and Ub Iwerks',year:'1928',first:'Steamboat Willie (this is his 1928 look)',ground:'steamboat',base:3,view:0.3,cols:[0xffffff,0xd8d8d8,0xffd84a,0xff3a3a],
+    history:'Steamboat Willie was one of the first cartoons with sound made right along with the pictures, and Mickey whistles a tune at the wheel. Walt Disney did Mickey\'s voice himself.',
+    build(K,part){ const Bk=ID.toon_black, Wt=ID.toon_white, Fc=ID.paint_white, Dg=ID.toon_dkgray, Wd=ID.planks, Ir=ID.iron;
+      part('The ship\'s wheel',0.2); K.box(12,13,0,11,-1,0,Ir);
+      K.fill(6.5,18.5,9.5,21.5,1,1.5,(u,v)=>{ const x=u-12.5, y=v-15.5, d=Math.hypot(x,y); if(d>=3.5&&d<=4.6)return Wd; if(d<1.4)return Ir;
+        for(let k=0;k<8;k++){ const a=k*Math.PI/4, t=x*Math.cos(a)+y*Math.sin(a), n=Math.abs(-x*Math.sin(a)+y*Math.cos(a)); if(n<0.6&&t>0&&t<6)return Wd; } return 0; });
+      part('Mickey',0.5);
+      for(const s of[-1,1]){ K.ell(s*3.2,1.3,1.4,2.3,1.5,3.4,Dg); K.cap([s*2.6,2.4,0],[s*2.3,9.5,0],0.8,0.8,Bk); }
+      K.ell(0,11.2,0,4.4,2.8,3.2,Dg); for(const s of[-1,1])K.ell(s*1.7,11.8,2.8,1.0,1.2,0.8,Wt); // his shorts and their two buttons
+      K.ell(0,15.6,0,3.2,3.6,2.6,Bk); K.cap([0,18,0],[0,19.5,0],1.2,1.2,Bk);
+      for(const s of[-1,1])K.ell(s*5.0,28.8,-0.6,3.0,3.0,0.9,Bk); // the round ears
+      K.ball(0,23.5,0,5.4,(u,v,w)=>{ const a=Math.abs(u); return w>=1.5&&a<=4.4&&v<=27.6-(a<0.8?1.4:0)?Fc:Bk; }); // a black head with a pale face, like a mask
+      K.ell(0,21.6,4.0,2.4,1.9,2.9,(u,v,w)=>v<=20.2&&w>=5&&Math.abs(u)<1.9?Bk:Fc); K.ell(0,22.9,6.5,1.2,0.9,0.9,Bk); // the long snout, a grin and the nose
+      for(const s of[-1,1])K.ell(s*1.4,25.6,4.7,0.8,1.5,0.7,Bk); // tall black eyes
+      K.cap([-3,17.6,0],[-6.4,19.6,0.6],0.8,0.8,Bk); K.cap([-6.4,19.6,0.6],[-7.4,23.4,0.8],0.8,0.8,Bk); K.ball(-7.4,23.8,0.8,1.1,Bk); // waving
+      K.cap([3,17.6,0],[6.2,16.4,1.2],0.8,0.8,Bk); K.cap([6.2,16.4,1.2],[8.2,16.2,1.6],0.8,0.8,Bk); K.ball(8.4,16.2,1.6,1.1,Bk); // a hand on the wheel
+      K.cap([0,10.4,-2.8],[-2.6,8.2,-5.4],0.7,0.7,Bk); K.cap([-2.6,8.2,-5.4],[-4.8,10.6,-7],0.7,0.7,Bk); }}, // his long thin tail
+  t_popeye:{name:'Popeye',icon:'⚓',by:'E. C. Segar',year:'1929',first:'the Thimble Theatre comic strip',ground:'dock',view:0.2,cols:[0x3a7aff,0xffffff,0x30c050,0xff3a3a],
+    history:'Popeye first showed up as a side character in a comic strip about Olive Oyl\'s family, and he was so popular he took it over. A town in Texas that grew lots of spinach put up a statue of him.',
+    build(K,part){ const Sk=ID.art_skin, Nv=ID.toon_black, Pn=ID.paint_blue, Rd=ID.paint_red, Wt=ID.paint_white, Bk=ID.toon_black, Br=ID.art_umber, Gr=ID.paint_green, Yl=ID.paint_yellow;
+      part('Popeye',0.5);
+      for(const s of[-1,1]){ K.ell(s*3.4,1.3,1.6,2.4,1.5,3.6,Bk); K.cap([s*2.6,2.6,0],[s*2.4,10,0],1.6,1.3,Pn); }
+      K.ell(0,11.4,0,3.8,2.2,2.6,Pn); K.ell(0,15.6,0,3.4,3.8,2.5,(u,v,w)=>w>1.4&&Math.abs(u)<0.6&&v<16.6&&Math.round(v)%2===0?Yl:Nv); // his shirt, with buttons
+      K.ell(0,18.7,0.3,3.6,1.2,2.8,(u,v,w)=>Math.round(v)===19&&w<0?Wt:Rd); // the red sailor's collar
+      K.cap([0,19,0],[0,20.6,0.3],1.2,1.2,Sk);
+      K.ell(0,23.6,0.3,3.5,3.4,3.3,Sk); K.ell(0,21.2,2.5,2.7,2.1,2.3,Sk); K.ell(1.9,22.2,2.7,1.4,1.2,1.2,Sk); // the head and his huge jutting chin
+      K.ell(0.2,23.5,3.7,1.1,0.9,1.1,Sk); for(const s of[-1,1])K.ell(s*3.5,23.6,0,0.7,1.1,0.9,Sk);
+      K.box(-2,-1,24,24,3,3,Bk); K.ell(1.3,24.6,3.1,0.6,0.7,0.5,Bk); // one eye squinting shut
+      K.cap([1.6,21.8,3.6],[4.4,22.8,5.2],0.6,0.6,Br); K.ell(4.7,23.8,5.3,0.9,1.2,0.9,Br); // the corncob pipe
+      K.ell(0,26.4,0.2,3.2,1.6,3.2,Wt,(u,v)=>v>=26); K.ell(0,26.6,0.2,3.6,0.6,3.6,Wt); // the little white sailor's cap
+      const anchor=(cu,cv)=>(u,v,w)=>{ const x=u-cu, y=v-cv; return w>1.2&&((Math.abs(x)<0.6&&y>-1.6&&y<1.8)||(Math.abs(y-1.2)<0.6&&Math.abs(x)<1.4)||(Math.abs(y+1.4)<0.6&&Math.abs(x)<1.7))?ID.art_navy:Sk; };
+      K.cap([-3.4,17.4,0],[-7.6,17.8,0.8],0.9,0.9,Sk); K.cap([-7.6,17.8,0.8],[-8.2,24.4,1.2],1.7,2.6,anchor(-8,21.4)); K.ball(-8.2,25.6,1.3,1.7,Sk); // flexing a giant forearm with an anchor tattoo
+      K.cap([3.4,17.4,0],[5.4,14,1.2],0.9,0.9,Sk); K.cap([5.4,14,1.2],[7.4,15.4,4.6],1.7,2.5,anchor(6.6,14.8)); K.ball(7.6,15.8,5.0,1.7,Sk);
+      K.cap([7.6,16.8,5.0],[7.6,20.4,5.0],1.5,1.5,(u,v)=>v>=17.6&&v<=19.4?(v>=18.2&&v<=18.8?Wt:Gr):ID.steel); // a can of spinach
+      K.ell(7.6,21.2,5.0,1.3,0.9,1.3,ID.art_forest); }},
+  t_pooh:{name:'Winnie-the-Pooh',icon:'🍯',by:'A. A. Milne and E. H. Shepard',year:'1926',first:'the book Winnie-the-Pooh (his first, shirtless look)',ground:'woods',S:1.25,view:0.2,cols:[0xffc83a,0xff8a2a,0xffffff,0x6ad04a],
+    history:'Pooh is named after a real Canadian black bear called Winnipeg at the London Zoo, and a swan called Pooh. Christopher Robin was the author\'s real son, and his toy animals are now in the New York Public Library.',
+    build(K,part){ const Hn=ID.toon_honey, Bk=ID.toon_black, Pot=ID.adobe, Hy=ID.paint_yellow;
+      part('Pooh Bear',0.5);
+      K.ell(0,8.6,0.4,6.2,6.8,5.4,Hn); // his round tummy, sitting down
+      for(const s of[-1,1]){ K.cap([s*3.6,3.6,1.2],[s*4.4,2.8,7],2.6,2.3,Hn); K.ell(s*4.6,3.2,8.4,2.0,2.4,1.2,Hn); }
+      K.ball(0,19.2,0.6,5.1,Hn); K.ell(0,17.9,4.6,2.6,2.0,2.0,Hn); K.ell(0,18.9,6.4,0.9,0.7,0.7,Bk); // head, muzzle and a little nose
+      for(const s of[-1,1]){ K.box(s*2,s*2,21,21,5,5,Bk); K.ell(s*3.9,23.6,0,1.7,1.7,1.0,Hn); } // dot eyes and round ears
+      K.line([-1,16.2,5.6],[1,16.2,5.6],ID.art_umber);
+      K.ell(0,6.6,7.4,3.6,3.6,3.4,Pot,(u,v)=>v<=9); K.disc(0,7,9,2.6,3.6,Pot); K.disc(0,7,9,0,2.5,Hy); // the honey pot in his lap
+      K.cap([-5,13,1],[-3,10.6,5],1.7,1.4,Hn); K.cap([-3,10.6,5],[-0.8,10.6,7.4],1.4,1.2,Hn); K.ball(-0.6,10.6,7.6,1.3,Hy); // a sticky paw in the honey
+      K.cap([5,13,1],[4.2,9,5.8],1.7,1.4,Hn); K.ball(3.8,8.6,7.2,1.3,Hn); K.ell(0.7,16.4,5.3,0.8,0.8,0.6,Hy); }}, // and honey on his chin
+  t_felix:{name:'Felix the Cat',icon:'🐈‍⬛',by:'Pat Sullivan and Otto Messmer',year:'1919',first:'Feline Follies (this is his 1920s look)',ground:'rooftops',time:'dusk',view:0.2,cols:[0xffffff,0xffe066,0x9ad0ff,0xff6ad0],
+    history:'Felix was the first cartoon superstar, years before Mickey. In 1928 a Felix doll was the very first picture ever sent in an early TV test, spinning on a record player for hours.',
+    build(K,part){ const Bk=ID.toon_black, Wt=ID.toon_white;
+      part('Felix',0.5);
+      for(const s of[-1,1]){ K.ell(s*2.8,1.1,1.0,1.8,1.2,2.6,Bk); K.cap([s*2.2,2,0],[s*1.8,9,0],0.9,0.9,Bk); }
+      K.ell(0,13,0,3.8,4.8,3.2,Bk); K.cap([0,17,0],[0,18.4,0],1.4,1.4,Bk);
+      K.ball(0,23,0,6,(u,v,w)=>{ const eye=Math.hypot(Math.abs(u)-2.1,v-23.6)<2.6&&w>3, low=v<21.8&&w>1.6&&Math.abs(u)<5.2, g=v-(19.2+0.1*u*u), grin=w>3&&g>-1.1&&g<0.6&&Math.abs(u)<4.4; return grin?Bk:eye||low?Wt:Bk; }); // a black head, white face and a huge grin
+      for(const s of[-1,1]){ K.ell(s*2.1,23.8,5.3,1.4,2.0,0.8,Wt); K.box(s*2,s*2,23,24,6,6,Bk); // big eyes
+        K.cap([s*3.8,27.2,0],[s*5.4,31,0],1.9,0.4,Bk); K.line([s*2.6,21.2,5.2],[s*7.6,22,4.2],Bk); K.line([s*2.6,20.4,5.2],[s*7.4,19.6,4.2],Bk); } // pointy ears and whiskers
+      K.ell(0,21.8,6.3,0.9,0.7,0.6,Bk);
+      K.cap([3.4,15.6,0],[6.6,18.6,0.5],0.9,0.9,Bk); K.cap([6.6,18.6,0.5],[7.4,22.6,0.8],0.9,0.9,Bk); K.ball(7.5,23.2,0.8,1.3,Bk); // waving hello
+      K.cap([-3.4,15.6,0],[-5.6,12.8,0.8],0.9,0.9,Bk); K.cap([-5.6,12.8,0.8],[-3.6,10.6,1.6],0.9,0.9,Bk); K.ball(-3.4,10.4,1.8,1.1,Bk); // a hand on his hip
+      K.cap([0,9.6,-3],[-3.4,8.4,-6],0.8,0.8,Bk); K.cap([-3.4,8.4,-6],[-5.6,11.6,-7],0.8,0.8,Bk); K.cap([-5.6,11.6,-7],[-5.8,15.4,-6],0.8,0.6,Bk); }},
+  t_sponge:{name:'SpongeBob SquarePants',icon:'🧽',by:'Stephen Hillenburg',year:'1999',first:'the TV show SpongeBob SquarePants',ground:'sea',time:'undersea',view:0.25,cols:[0xfff04a,0xff6ad0,0x6ae0ff,0xffffff],
+    history:'His creator was a marine biology teacher before he made cartoons, and he first drew sea creatures for a comic book to teach kids about tide pools. Real sea sponges are animals, not plants.',
+    build(K,part){ const Y=ID.toon_yellow, Pr=ID.toon_pore, Wt=ID.paint_white, Bk=ID.toon_black, Br=ID.art_umber, Rd=ID.paint_red, Bl=ID.paint_blue, Pk=ID.art_rose, Sk=ID.art_sky;
+      part('Shoes, socks and square pants',0.3);
+      for(const s of[-1,1]){ K.ell(s*3,1.1,1.6,1.8,1.1,2.6,Bk); K.cap([s*3,2,0.4],[s*3,7.2,0.4],0.8,0.8,(u,v)=>v>=4.6?(Math.round(v)===5?Rd:Math.round(v)===6?Bl:Wt):Wt); }
+      K.box(-6,6,8,11,-2,2,(u,v,w)=>v===11?(Math.abs(u)<5&&w===2&&Math.abs(u)%3===1?Bk:Br):Br); // brown square pants with a belt
+      K.box(-6,6,12,12,-2,2,Wt); K.box(0,0,9,12,3,3,Rd); K.box(-1,1,12,12,3,3,Rd); // white shirt and red tie
+      part('SpongeBob',0.5);
+      K.box(-7,7,13,30,-3,3,(u,v,w)=>{ const h=artHash(u,v,w); return h<0.12?Pr:Y; }); // the sponge, full of holes
+      for(const s of[-1,1]){ K.ball(s*2.8,23.6,3.6,2.6,ID.toon_white); K.ell(s*2.6,23.4,5.9,1.5,1.5,0.6,(u,v)=>Math.hypot(u-s*2.6,v-23.4)<0.8?Bk:Sk); // big eyes
+        for(const k of[-1,0,1])K.line([s*2.8+k*1.1,26.2,4.6],[s*2.8+k*1.6,27.6,5.2],Bk); // eyelashes
+        K.ell(s*4.8,19.6,3.2,1.2,1.0,0.4,(u,v)=>artHash(u,v,3)<0.5?Rd:Pk); } // freckled cheeks
+      K.cap([0,21.4,3.2],[0,22,6],0.9,0.8,Y);
+      K.fill(-4.6,4.6,15,20,3,3,(u,v)=>{ const d=18.6+0.08*u*u-v; return Math.abs(u)<=4.5&&d>=0&&d<2.2?(d<1?Bk:Rd):0; }); // the big smile
+      K.box(-1,-1,17,17,3,3,ID.toon_white); K.box(1,1,17,17,3,3,ID.toon_white); // his two buck teeth
+      for(const s of[-1,1]){ K.box(s*7,s*8,15,16,-1,1,Wt); K.cap([s*8,14.6,0],[s*9.4,10,0.6],0.7,0.7,Y); K.ball(s*9.6,9.4,0.8,1.0,Y); } }}, // short sleeves, thin arms
+  t_snoopy:{name:'Snoopy',icon:'🐶',by:'Charles M. Schulz',year:'1950',first:'the Peanuts comic strip',ground:'backyard',S:1.35,view:0.2,cols:[0xff3a3a,0xffffff,0xffd84a,0x3a8aff],
+    history:'Snoopy is a beagle, and in the comic strip his doghouse is much bigger inside than out: it has a pool table and a painting by Van Gogh. NASA\'s astronauts named a lunar module after him in 1969.',
+    build(K,part){ const Rd=ID.paint_red, Rf=ID.roof, Wt=ID.paint_white, Bk=ID.toon_black;
+      part('The red doghouse',0.3);
+      K.box(-7,7,0,7,-4,4,(u,v,w)=>w===4&&Math.abs(u)<=1.6&&v<=2.6+Math.sqrt(Math.max(0,2.6-u*u))?Bk:Rd); // with an arched door
+      K.fill(-8,8,7.5,13,-6,6,(u,v,w)=>{ if(Math.abs(u)>8.5)return 0; const e=5.5-(v-7.5); if(Math.abs(Math.abs(w)-e)<0.8&&v<12.6)return Rf; if(Math.abs(w)<e-0.5&&Math.abs(u)<=7)return Rd; return 0; });
+      part('Snoopy',0.55);
+      K.ell(1,15.4,0,7,3,3.8,Wt); // lying on his back on the roof
+      K.ell(-8,16.4,0,3.6,3.6,3.6,Wt); K.ell(-8.6,20.6,0.3,2.3,4,2.3,Wt); K.ell(-8.6,24.6,0.5,1.5,1.1,1.4,Bk); // head, his long snout pointing up, the nose
+      K.ell(-6.2,13.8,3.6,1.5,3.4,1.0,Bk); K.line([-9.8,18,3.2],[-8.2,18,3.5],Bk); // a floppy black ear, an eye shut
+      for(const s of[-1,1]){ K.cap([7,16.4,s*2],[9,19.2,s*2],1.3,1.3,Wt); K.ell(9.4,19.8,s*2,1.5,1.0,1.3,Wt); K.cap([-2.6,17.8,s*2.2],[0.6,18.6,s*1.5],1.0,1.0,Wt); }
+      K.ell(9.4,14.6,0,1.1,1.1,1.0,Wt); }},
+  t_scooby:{name:'Scooby-Doo',icon:'🐕',by:'Joe Ruby, Ken Spears and Iwao Takamoto',year:'1969',first:'Scooby-Doo, Where Are You!',ground:'haunted',time:'dusk',S:1.2,view:0.3,cols:[0x3ad0c0,0x8a4aff,0xffd84a,0x5aff6a],
+    history:'Iwao Takamoto designed Scooby after talking to a woman who bred Great Danes, and then he did the opposite of everything she said makes a prize dog: a sloping back, bowed legs and a double chin.',
+    build(K,part){ const Bn=ID.toon_brown, Bk=ID.toon_black, Tl=ID.art_teal, Gd=ID.gold, Wt=ID.paint_white, Dk=ID.art_umber, Pk=ID.art_rose;
+      part('Scooby-Doo',0.5); const spots=[[-3,15.2],[1.6,16.2],[5,14],[-0.6,12.4],[3.4,11.6],[-5,13]];
+      for(const s of[-1,1]){ K.cap([-6,12,s*2],[-6.6,2,s*2.2],1.5,1.1,Bn); K.ell(-7.2,1,s*2.2,1.9,1.0,1.4,Bn); // front legs
+        K.ell(6,11.6,s*2.2,2.6,3.4,1.6,Bn); K.cap([6.6,9,s*2.2],[6.2,2,s*2.2],1.3,1.0,Bn); K.ell(5.6,1,s*2.2,1.9,1.0,1.4,Bn); } // back legs
+      K.ell(0,13.6,0,9,3.6,3.4,(u,v,w)=>spots.some(([a,b])=>Math.hypot(u-a,v-b)<1.3)&&Math.abs(w)>1.4?Bk:Bn); // his body, with black spots
+      K.cap([-7,14,0],[-9,22,0.4],2.6,2.0,Bn);
+      K.ell(-8.4,20,0.2,3.0,0.7,3.0,Tl); K.ell(-9.6,18.6,3.0,0.9,1.1,0.5,Gd); // the teal collar and its diamond tag
+      K.ell(-10,24.6,0.6,3.4,3.0,3.0,Bn); K.ell(-12.4,23.2,2.4,2.8,1.8,1.9,Bn); K.ell(-12,21.6,2,2.2,1.0,1.6,Bn); K.ell(-14.6,23.9,3.4,1.0,0.8,0.8,Bk); K.ell(-13.4,21.6,3.6,0.6,0.4,0.8,Pk); // head, snout, chin, nose, tongue
+      for(const [x,z] of[[-11,3.2],[-9.2,3.4]]){ K.ell(x,26,z,0.9,1.0,0.6,Wt); K.ell(x-0.2,25.8,z+0.5,0.4,0.5,0.3,Bk); K.line([x-0.8,27.4,z],[x+0.6,27.2,z],Bk); } // eyes and eyebrows
+      for(const s of[-1,1])K.ell(-8.6,25,0.6+s*3.0,1.0,2.6,0.8,Dk); // floppy ears
+      K.cap([8.6,15,0],[11,19,0],0.9,0.7,Bn); K.cap([11,19,0],[11.4,22.4,0],0.7,0.5,Bn); }},
+  t_shrek:{name:'Shrek',icon:'👹',by:'William Steig',year:'1990',first:'the picture book Shrek!',ground:'swamp',time:'sunset',S:1.12,view:0.2,cols:[0x8ad040,0xffd84a,0xff8a2a,0xffffff],
+    history:'He started in a picture book by William Steig, who was 82 when he wrote it. In the book Shrek is so ugly that the flowers wilt when he walks by, and he loves it.',
+    build(K,part){ const Gn=ID.toon_lime, Cr=ID.toon_cream, Vs=ID.art_umber, Bt=ID.toon_brown, Pt=ID.art_bronze, Wt=ID.paint_white, Dg=ID.art_olive, Gd=ID.gold;
+      part('Shrek',0.5);
+      for(const s of[-1,1]){ K.ell(s*3.2,1.6,1,2.4,1.8,3.4,Vs); K.cap([s*2.8,3,0],[s*3,10,0],2.2,2.4,Pt); }
+      K.ell(0,14,0.6,6.2,5.6,5,(u,v,w)=>{ if(v>=10.4&&v<=11.8)return w>4&&Math.abs(u)<1.2?Gd:Bt; return w<1||Math.abs(u)>2.3?Vs:Cr; }); // tunic, open vest and belt
+      for(const s of[-1,1]){ K.cap([s*5.4,18,0.4],[s*7.4,14,1],1.8,1.6,Cr); K.cap([s*7.4,14,1],[s*6.2,10.6,3],1.6,1.5,Gn); K.ball(s*5.8,10.4,3.4,1.6,Gn); } // hands on his belt
+      K.ell(0,22.6,1,4.8,2.8,4,Gn); K.ell(0,24.6,0.6,4.6,4.2,4.2,Gn); // his round green head
+      for(const s of[-1,1]){ K.cap([s*4,25.6,0],[s*7.6,27.4,0],1.0,1.5,Gn); K.ell(s*7.8,27.5,0,0.5,1.3,1.3,Dg); // trumpet ears
+        K.ell(s*1.6,25.6,4.2,0.7,0.8,0.4,Wt); K.ell(s*1.6,25.5,4.6,0.35,0.45,0.2,Vs); K.cap([s*0.6,26.8,4.0],[s*2.8,26.4,3.6],0.6,0.6,Dg); } // eyes and heavy brows
+      K.ell(0,24.2,4.6,1.3,0.9,0.8,Gn);
+      K.fill(-3,3,21,23.2,3,6,(u,v,w)=>{ const top=22.1+0.06*u*u; return Math.abs(u)<=2.6&&Math.abs(v-top)<0.5&&w>=3.4?ID.art_forest:0; }); }},
+  t_bugs:{name:'Bugs Bunny',icon:'🐰',by:'Tex Avery and Bob Givens',year:'1940',first:'the cartoon A Wild Hare',ground:'carrots',S:1.15,view:0.25,cols:[0xff8a2a,0xffffff,0x6ad04a,0xff6ad0],
+    history:'"What\'s up, Doc?" was a popular saying in Texas when his director was growing up. The voice actor who played him was allergic to carrots, and in 1985 Bugs got a star on the Hollywood Walk of Fame.',
+    build(K,part){ const Gy=ID.toon_gray, Wt=ID.paint_white, Pk=ID.art_rose, Or=ID.art_orange, Lf=ID.leaves, Bk=ID.toon_black;
+      part('Bugs Bunny',0.5);
+      for(const s of[-1,1]){ K.ell(s*3,1.2,2.4,1.8,1.2,3.8,Gy); K.cap([s*2.2,2.4,0],[s*2,10,0],1.6,1.9,Gy); }
+      K.ell(0,14,0,4.2,5.4,3.4,(u,v,w)=>w>1.2&&Math.abs(u)<2.4&&v<17.5?Wt:Gy); K.ball(0,10.5,-3.2,1.4,Wt); // his white tummy and a cotton tail
+      K.cap([0,18.4,0],[0,20,0.3],1.3,1.3,Gy);
+      K.ell(0,23,0.4,3.6,3.4,3.2,(u,v,w)=>w>1.5&&v<22.6?Wt:Gy); K.ell(0,21.8,2.6,2.8,1.8,1.8,(u,v,w)=>Math.round(v)===21&&w>3.6&&Math.abs(u)<2.2?ID.art_umber:Wt); // his white muzzle
+      K.ell(0,23,4.2,0.8,0.6,0.6,Pk); K.box(0,1,19,20,4,4,Wt);
+      for(const s of[-1,1]){ K.ell(s*1.2,25,3.0,0.9,1.3,0.7,Wt); K.ell(s*0.9,24.8,3.7,0.4,0.6,0.3,Bk); // eyes
+        K.ell(s*2,31,0,1.3,4.8,0.9,(u,v,w)=>w>0.3&&Math.abs(u-s*2)<0.8&&v<34.6&&v>27.6?Pk:Gy); // tall ears with pink insides
+        K.line([s*1.4,21.8,4.2],[s*5.4,22.6,3.4],Bk); K.line([s*1.4,21.2,4.2],[s*5.2,20.6,3.4],Bk); } // whiskers
+      K.cap([3.4,17.5,0],[6,14.5,0],0.9,0.9,Gy); K.cap([6,14.5,0],[3.6,12,1],0.9,0.9,Gy); K.ball(3.4,11.8,1.4,1.1,ID.toon_white); // leaning, a glove on his hip
+      K.cap([-3.4,17.5,0],[-5.2,14,1.6],0.9,0.9,Gy); K.cap([-5.2,14,1.6],[-2.8,19,3.8],0.9,0.9,Gy); K.ball(-2.6,19.5,4.2,1.1,ID.toon_white); // munching a carrot
+      K.cap([-1.6,20.6,4.6],[-6.6,17.6,6.2],1.0,0.4,Or); for(const k of[-1,0,1])K.line([-1.2,20.8,4.6],[-0.2+k,23.2,4.4+k*0.4],Lf); }},
+  t_garfield:{name:'Garfield',icon:'🐈',by:'Jim Davis',year:'1978',first:'the Garfield comic strip',ground:'livingroom',S:1.3,front:1,cols:[0xff8a2a,0xffd84a,0xff3a3a,0xffffff],
+    history:'He was named after his creator\'s grandfather, James A. Garfield Davis, who was named after a U.S. president. Garfield holds the record as the world\'s most widely syndicated comic strip.',
+    build(K,part){ const Or=ID.art_orange, Bk=ID.toon_black, Cr=ID.toon_cream, Pk=ID.art_rose, Wt=ID.paint_white, St=ID.steel, Rd=ID.paint_red, Yl=ID.paint_yellow;
+      part('A pan of lasagna',0.25); K.box(-6,6,0,1,7,13,St); K.box(-5,5,2,4,8,12,(u,v)=>v===2||v===4?(v===4&&artHash(u,v,9)<0.3?Rd:Yl):Rd);
+      part('Garfield',0.5);
+      K.ell(0,8,0,6.6,7.5,5.4,(u,v,w)=>w<1.5&&Math.round(v)%3===0?Bk:Or); // his round body, with stripes on the back
+      for(const s of[-1,1]){ K.ell(s*3.6,1.4,4.8,2.2,1.4,3,Or); K.cap([s*5,11,2],[s*3.6,6.6,6.4],1.5,1.3,Or); K.ball(s*3.4,6.2,6.8,1.3,Or); }
+      K.ell(0,18.4,1,5.6,4.6,4.6,(u,v,w)=>v>21.4&&w>0&&[-1.6,0,1.6].some(a=>Math.abs(u-a)<0.5)?Bk:Or); // stripes on his forehead
+      for(const s of[-1,1]){ K.ell(s*1.4,16.6,5,2.0,1.6,1.4,Cr); K.ell(s*1.5,20.2,4.8,1.6,2.0,0.8,(u,v)=>v>20.4?Or:Wt); K.ell(s*1.0,19.6,5.5,0.5,0.6,0.3,Bk); // muzzle, half-shut eyes
+        K.cap([s*3.6,21.6,0.5],[s*4.6,24.4,0.4],1.7,0.4,Or); K.line([s*2.6,16.8,5.6],[s*7,17.6,4.6],Bk); K.line([s*2.6,16,5.6],[s*6.8,15.2,4.6],Bk); } // ears and whiskers
+      K.ell(0,17.6,5.9,0.8,0.6,0.5,Pk);
+      K.cap([5,3,-4],[9,4,-2],1.2,1.1,(u,v,w,t)=>Math.floor(t*5)%2?Bk:Or); K.cap([9,4,-2],[10,8.4,1],1.1,0.9,(u,v,w,t)=>Math.floor(t*5)%2?Or:Bk); }}, // a striped tail
+};
+const TOON_KEYS=Object.keys(TOON);
+for(const k of TOON_KEYS)WON[k]=Object.assign({art:1,toon:1,party:1,artist:TOON[k].by,where:'',place:'',value:1e8,sad:''},TOON[k]); // they're built like the art (and the school's party)
+// the land of each cartoon's scene (wonderTerrain asks this for the strip round the site)
+function toonTerrain(gr,rx,rz){ const S=(h,water,surf,sub)=>({h,water,surf,sub:sub||ID.dirt}), n=Math.sin(rx*0.21+1.3)+Math.cos(rz*0.27+rx*0.1);
+  if(gr==='steamboat'){ if(rz>=-13&&rz<=17)return S(WGY-4,WGY-1,ID.sand); if(rz>=-16&&rz<=20)return S(WGY-1,WGY-1,ID.sand,ID.sand); return S(WGY,0,ID.grass); } // a wide river
+  if(gr==='dock'){ if(rz>=21)return S(WGY,0,ID.sand,ID.sand); if(Math.abs(rx)<=13&&rz>=-11)return S(WGY,0,ID.planks,ID.log); if(Math.hypot(rx-33,rz-10)<=4.5)return S(WGY+1,0,ID.granite,ID.granite); return S(WGY-4,WGY-1,ID.sand); } // a pier in the harbor, and a rock for the lighthouse
+  if(gr==='woods')return S(WGY,0,ID.grass);
+  if(gr==='rooftops')return S(WGY,0,Math.abs(rx)<=14&&rz<=8?ID.gray_brick:ID.grass);
+  if(gr==='sea'){ const d=Math.hypot(rx,rz); return S(WGY+(d>13?Math.max(0,Math.round(1.2+1.4*n)):0),0,artHash(rx,rz,5)<0.06?ID.seaweed_sand:ID.sand,ID.sand); } // the seafloor
+  if(gr==='backyard')return S(WGY,0,ID.grass);
+  if(gr==='haunted')return S(WGY,0,artHash(rx,rz,6)<0.3?ID.dirt:ID.grass);
+  if(gr==='swamp'){ if(Math.hypot(rx,rz)>13&&n>0.75)return S(WGY-2,WGY-1,ID.dirt); return S(WGY,0,n>0.2?ID.dirt:ID.grass); } // murky pools and mud
+  if(gr==='carrots'){ const row=!(Math.abs(rx)<12&&rz>-12&&rz<10)&&rz%3===0; return S(WGY,0,row?ID.farmland:ID.grass); }
+  if(gr==='livingroom')return S(WGY,0,Math.abs(rx)<=26&&rz<=18?ID.planks:ID.grass,ID.planks);
+  return null; }
+// the props of each scene, written straight into the world (y is blocks above the site's ground)
+function toonProps(gr){ const P=(x,y,z,id)=>{ const X=CX+x, Y=WGY+y, Z=CZ+z; if(!inB(X,Y,Z)||Y<1)return; const i=idx(X,Y,Z); world[i]=id; meta[i]=0; };
+  const bx=(x0,x1,y0,y1,z0,z1,id)=>{ for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){ const v=typeof id==='function'?id(x,y,z):id; if(v)P(x,y,z,v); } };
+  const tree=(x,z,th,r,lf,bare)=>{ for(let t=0;t<th;t++)P(x,t,z,ID.log); if(bare){ for(const [dx,dz,h] of[[1,0,th-2],[-1,1,th-3],[0,-1,th-1]])for(let k=1;k<=3;k++)P(x+dx*k,h+(k>>1),z+dz*k,ID.log); return; } const R=Math.ceil(r);
+    for(let dy=-2;dy<=R;dy++)for(let dz=-R;dz<=R;dz++)for(let dx=-R;dx<=R;dx++)if(Math.hypot(dx,dy*1.2,dz)<=r)P(x+dx,th+dy,z+dz,lf||ID.leaves); };
+  const house=(x0,x1,z0,z1,h,wall,roof,win)=>{ bx(x0,x1,0,h,z0,z1,(x,y,z)=>(x===x0||x===x1||z===z0||z===z1)?(y>=2&&y<h&&(x+z)%3===0&&y%3!==1?win:wall):0); const mz=(z0+z1)/2, hz=(z1-z0)/2+1;
+    for(let k=0;k<=hz;k++)bx(x0-1,x1+1,h+1+k,h+1+k,Math.ceil(mz-hz+k),Math.floor(mz+hz-k),(x,y,z)=>Math.abs(z-mz)>=hz-k-1||x===x0-1||x===x1+1?roof:0); bx(x1-2,x1-2,h+2,h+hz+2,z0+1,z0+1,ID.brick); };
+  if(gr==='steamboat'){ // a white paddle steamer with a red stripe, a cabin and two tall smokestacks
+    bx(-18,18,-3,2,-8,8,(x,y,z)=>{ const half=8-Math.max(0,(-x-12))*1.3; if(Math.abs(z)>half)return 0; return y===2?ID.planks:y===1?ID.paint_red:ID.paint_white; });
+    for(let x=-12;x<=17;x+=2)for(const z of[-8,8])P(x,3,z,ID.iron);
+    bx(-12,12,3,7,4,8,(x,y,z)=>y>=5&&y<=6&&z===4&&x%3===0?ID.glass:ID.paint_white); bx(-13,13,8,8,3,8,ID.paint_red); bx(-6,6,9,11,5,8,(x,y,z)=>y===10&&z===5&&x%3===0?ID.glass:ID.paint_white); bx(-7,7,12,12,4,8,ID.paint_red);
+    for(const sx of[-15,14])bx(sx,sx+1,3,22,5,6,(x,y)=>y>=20?ID.paint_red:ID.toon_black); }
+  if(gr==='dock'){ for(let z=-11;z<=20;z+=4)for(const x of[-13,13])bx(x,x,1,2,z,z,ID.log); // mooring posts
+    bx(-11,-9,1,2,10,12,ID.crate); bx(-10,-10,3,3,11,11,ID.crate); bx(9,11,1,1,12,13,ID.barrel);
+    for(let y=2;y<=19;y++)for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)if(Math.hypot(dx,dz)<=2.3)P(33+dx,y,10+dz,y>=17?(y===19?ID.paint_red:ID.glass):Math.floor(y/3)%2?ID.paint_red:ID.paint_white); // the lighthouse
+    P(33,18,10,ID.art_glow); bx(16,19,-1,-1,0,6,(x,y,z)=>(x===16||x===19||z===0||z===6)?ID.planks:0); } // a rowboat by the pier
+  if(gr==='woods'){ for(let t=0;t<22;t++)bx(17,19,t,t,11,13,ID.log); for(const [dx,dy,dz] of[[-1,14,-1],[-2,15,-1],[-3,15,-2],[-4,16,-2],[1,17,0],[2,18,1]])P(18+dx,dy,12+dz,ID.log); // the honey tree
+    for(let dy=-4;dy<=6;dy++)for(let dz=-8;dz<=8;dz++)for(let dx=-8;dx<=8;dx++)if(Math.hypot(dx,dy*1.4,dz)<=7.5)P(18+dx,24+dy,12+dz,ID.leaves);
+    for(let dy=-2;dy<=1;dy++)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)if(Math.hypot(dx,dy*0.8,dz)<=1.6)P(14+dx,12+dy,10+dz,dy===-2?ID.gold:ID.hay); bx(18,18,8,10,11,11,ID.toon_black); } // a beehive, and a hole in the trunk
+  if(gr==='rooftops'){ house(-14,-3,13,21,7,ID.brick,ID.roof,ID.lit_window); house(2,14,12,20,9,ID.stucco,ID.slate,ID.lit_window); house(-34,-20,-6,6,8,ID.brick,ID.slate,ID.lit_window); house(21,33,-8,4,6,ID.adobe,ID.roof,ID.lit_window);
+    bx(-16,16,0,3,9,9,(x,y)=>y===3&&x%2?0:ID.planks); for(const x of[-17,17])bx(x,x,0,8,9,9,ID.iron); } // a back fence and two lamp posts
+  if(gr==='sea'){ const cl=[[-20,-6,ID.coral_pink],[-24,8,ID.coral_purple],[19,-8,ID.coral_orange],[24,6,ID.coral_pink],[-14,12,ID.coral_orange],[13,13,ID.coral_purple],[-30,-14,ID.coral_purple],[30,-14,ID.coral_orange]];
+    for(const [x,z,c] of cl){ const r=2+((x*7+z)&1); for(let dy=0;dy<=r*2;dy++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++)if(Math.hypot(dx,dy*0.6,dz)<=r&&artHash(dx+x,dy,dz+z)<0.7)P(x+dx,dy,z+dz,c); }
+    for(const [x,z] of[[-8,18],[8,20],[-34,2],[34,0]])for(let dy=0;dy<=3;dy++)for(let dz=-3;dz<=3;dz++)for(let dx=-4;dx<=4;dx++)if(Math.hypot(dx*0.8,dy*1.3,dz)<=3.2)P(x+dx,dy,z+dz,dy>=2?ID.granite:ID.basalt);
+    bx(15,17,0,1,-14,-13,ID.crate); bx(15,17,2,2,-14,-13,ID.gold); } // a treasure chest
+  if(gr==='backyard'){ for(let x=-26;x<=26;x++)bx(x,x,0,x%2?1:2,14,14,(xx,y)=>y===2||x%2===0||y===1?ID.paint_white:0); for(let z=-14;z<14;z++)for(const x of[-26,26])bx(x,x,0,z%2?1:2,z,z,ID.paint_white); // a white picket fence
+    house(-24,-4,18,28,8,ID.paint_yellow,ID.roof,ID.glass); tree(19,8,5,3.4); tree(-19,-8,4,2.6); bx(10,10,0,3,-12,-12,ID.planks); bx(9,11,4,5,-12,-12,ID.paint_blue); } // the house, trees and a mailbox
+  if(gr==='haunted'){ bx(-18,16,0,14,18,26,(x,y,z)=>(x===-18||x===16||z===18||z===26)?(y>=2&&y%4!==1&&(x%4===0)&&z===18?(artHash(x,y,z)<0.5?ID.lit_window:ID.obsidian):ID.gray_brick):0); // the old mansion
+    for(let k=0;k<=5;k++)bx(-19+k,17-k,15+k,15+k,17+k,27-k,ID.slate); bx(8,14,15,24,20,25,(x,y,z)=>x===8||x===14||z===20||z===25?(y%4===2&&z===20&&x===11?ID.lit_window:ID.gray_brick):0); // a tower
+    for(let k=0;k<=4;k++)bx(8+k,14-k,25+k,25+k,20+k,25-k,ID.slate); bx(-3,-1,0,4,18,18,ID.door);
+    for(const [x,z] of[[-24,4],[24,10],[-30,-10],[30,-6],[-20,14]])tree(x,z,7,0,0,1); // dead trees
+    for(const [x,z] of[[-16,-6],[-21,-2],[-17,3],[17,-5],[22,-1],[18,4],[-25,-12],[25,-12]]){ bx(x,x+1,0,2,z,z,ID.granite); P(x,3,z,ID.granite); } // gravestones
+    for(let x=-34;x<=34;x+=2)if(Math.abs(x)>20)bx(x,x,0,3,-16,-16,ID.iron); }
+  if(gr==='swamp'){ bx(19,22,0,5,9,12,(x,y,z)=>x===19||x===22||z===9||z===12?(z===9&&x>=20&&x<=21&&y<=3?ID.door:ID.barnwood):0); bx(18,23,6,6,8,13,ID.barnwood); P(21,4,8,ID.toon_black); // the outhouse
+    for(let x=-26;x<=-17;x++)P(x,0,6,ID.log); for(let z=-8;z<=-2;z++)P(24,0,z,ID.log); tree(-26,14,6,3,ID.leaves); tree(28,-12,5,2.6,ID.leaves); bx(-12,-12,0,4,14,14,ID.planks); bx(-14,-10,3,4,14,14,ID.planks); } // logs, trees, a sign
+  if(gr==='carrots'){ for(let z=-26;z<=26;z++){ if(z%3)continue; for(let x=-44;x<=44;x++){ if(Math.abs(x)<12&&z>-12&&z<10)continue; if((x+z*2)%2)continue; P(x,-1,z,ID.art_orange); P(x,0,z,ID.leaves); } } // rows of carrots
+    for(let t=0;t<7;t++)P(22,t,13,ID.planks); bx(20,24,5,5,13,13,ID.planks); bx(21,23,6,8,13,13,ID.hay); P(22,9,13,ID.hay); bx(21,23,10,10,12,14,ID.toon_brown); // a scarecrow
+    for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++)if(Math.hypot(dx,dz)<=2.4)P(-17+dx,0,-6+dz,ID.dirt); P(-17,0,-6,ID.toon_black); P(-17,-1,-6,ID.toon_black); } // the rabbit hole
+  if(gr==='livingroom'){ bx(-27,27,0,24,18,18,(x,y)=>{ if(y===0)return ID.planks; if(y>=8&&y<=17&&x>=6&&x<=20)return y===8||y===17||x===6||x===20||x===13?ID.planks:ID.glass; if(y>=8&&y<=18&&(x===4||x===5||x===21||x===22))return ID.paint_red; if(y>=10&&y<=15&&x>=-20&&x<=-10)return y===10||y===15||x===-20||x===-10?ID.gold:ID.art_teal; return Math.abs(x)%4<2?ID.art_rose:ID.toon_cream; }); // wallpaper, a window with curtains and a picture
+    for(const x of[-27,27])bx(x,x,0,24,-12,18,(xx,y,z)=>y===0?ID.planks:Math.abs(z)%4<2?ID.art_rose:ID.toon_cream);
+    bx(-12,12,-1,-1,-6,12,(x,y,z)=>Math.abs(x)===12||z===-6||z===12?ID.paint_red:ID.art_navy); // a rug
+    bx(-24,-15,0,4,2,10,ID.paint_blue); bx(-24,-15,5,13,9,10,ID.paint_blue); bx(-25,-25,5,7,2,10,ID.paint_blue); bx(-14,-14,5,7,2,10,ID.paint_blue); // an armchair
+    bx(19,19,0,12,8,8,ID.iron); bx(17,21,13,16,6,10,(x,y,z)=>x===17||x===21||z===6||z===10?ID.toon_cream:0); P(19,13,8,ID.art_glow); } // a lamp
+  }
+// moving things in each cartoon's scene (meshes, so they're not part of the build): smoke, gulls, bees, the moon, bubbles and fish, bats, fireflies; and fireworks for everyone
+function toonDecoMake(L,sc,P){ wDeco=[]; const mat=c=>new THREE.MeshLambertMaterial({color:c}), rnd=k=>{ const v=Math.sin(k*71.3+5.1)*43758.5453; return v-Math.floor(v); }, gr=L.ground;
+  const add=(g,o)=>{ scene.add(g); wDeco.push(Object.assign({g,toon:1},o)); return g; }, at=(x,y,z)=>new THREE.Vector3(CX+x+0.5,WGY+y,CZ+z+0.5);
+  const flyer=(body,wing,sz)=>{ const g=new THREE.Group(), b=box(0.3*sz,0.22*sz,0.55*sz,mat(body)); g.add(b); const W=[]; for(const s of[-1,1]){ const pv=new THREE.Group(); pv.position.x=s*0.14*sz; const w=box(0.7*sz,0.04*sz,0.34*sz,mat(wing)); w.position.x=s*0.36*sz; pv.add(w); g.add(pv); W.push(pv); } g.userData.w=W; return g; };
+  const puffs=(x,y,z,col,n,rise,life,size)=>{ for(let i=0;i<n;i++){ const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:col,transparent:true,opacity:0.7,depthWrite:false})); add(m,{puff:1,from:at(x,y,z),rise,life,ph:i/n*life,size}); } };
+  if(gr==='steamboat'){ for(const sx of[-14.5,14.5])puffs(sx,23,5.5,0x9a9aa2,7,1.6,4,1.6); // smoke from the stacks, and the turning paddle wheel at the stern
+    const wh=new THREE.Group(); for(let k=0;k<8;k++){ const pd=box(0.3,5.6,2.6,mat(0xc82626)); pd.rotation.z=k*Math.PI/8; wh.add(pd); } const hub=box(1,1,3,mat(0x2a2a2a)); wh.add(hub); add(wh,{spin:1,p:at(19.6,0.6,-0.5)}); }
+  if(gr==='dock')for(let i=0;i<5;i++)add(flyer(0xffffff,0xe8e8e8,1.6),{fly:1,c:at(rnd(i)*20-10,18+rnd(i+9)*6,4+rnd(i+3)*10),r:9+rnd(i+5)*8,sp:0.35+rnd(i+7)*0.2,ph:i*1.3,fl:7});
+  if(gr==='woods')for(let i=0;i<10;i++)add(flyer(0xffd23a,0xeef6ff,0.7),{fly:1,bee:1,c:i<6?at(14,12,10):at(0,12,8),r:1.6+rnd(i)*2.2,sp:1.6+rnd(i+4),ph:i*0.9,fl:40});
+  if(gr==='rooftops'){ const mc=document.createElement('canvas'); mc.width=mc.height=128; const m=mc.getContext('2d'), gd=m.createRadialGradient(64,64,30,64,64,64); gd.addColorStop(0,'#fff8d8'); gd.addColorStop(0.72,'#fff1b8'); gd.addColorStop(0.75,'rgba(255,240,180,0.35)'); gd.addColorStop(1,'rgba(255,240,180,0)'); m.fillStyle=gd; m.fillRect(0,0,128,128);
+    m.fillStyle='rgba(200,190,150,0.5)'; for(const [x,y,r] of[[50,52,8],[76,70,6],[60,84,5]]){ m.beginPath(); m.arc(x,y,r,0,7); m.fill(); }
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(mc),fog:false,depthWrite:false})); sp.scale.set(26,26,1); add(sp,{moon:1,p:at(-14,40,70)}); sp.material.userData.own=true; }
+  if(gr==='sea'){ for(let i=0;i<26;i++){ const m=new THREE.Mesh(new THREE.SphereGeometry(0.25+rnd(i)*0.3,8,6),new THREE.MeshLambertMaterial({color:0xdff6ff,transparent:true,opacity:0.6,depthWrite:false})); add(m,{bub:1,from:at(rnd(i+1)*60-30,0,rnd(i+2)*36-14),life:6+rnd(i+3)*5,ph:rnd(i+4)*10}); }
+    const fc=[0xff8a2a,0xffd23a,0x3ad0ff,0xff5ab0,0x8aff5a]; for(let i=0;i<9;i++){ const g=new THREE.Group(), c=fc[i%5], b=box(0.4,0.5,1,mat(c)); g.add(b); const t=box(0.08,0.5,0.5,mat(c)); t.position.z=-0.7; g.add(t); g.userData.tail=t; add(g,{fish:1,c:at(rnd(i+20)*40-20,3+rnd(i+21)*14,rnd(i+22)*20-4),r:6+rnd(i+23)*14,sp:(0.25+rnd(i+24)*0.3)*(i%2?1:-1),ph:i}); }
+    for(let i=0;i<22;i++){ const g=new THREE.Group(), n=6+Math.floor(rnd(i+40)*8), S=[]; let par=g; for(let k=0;k<n;k++){ const s=new THREE.Group(); s.position.y=k?1:0; const lf=box(0.5,1.05,0.12,mat(k%2?0x2f8a3a:0x3fa046)); lf.position.y=0.5; s.add(lf); par.add(s); S.push(s); par=s; }
+      const a=rnd(i+41)*6.28, r=14+rnd(i+42)*22; add(g,{kelp:1,S,ph:i,p:at(Math.cos(a)*r,0,Math.sin(a)*r*0.6+6)}); } }
+  if(gr==='haunted')for(let i=0;i<9;i++)add(flyer(0x1a1420,0x2a2030,1.3),{fly:1,c:at(rnd(i)*30-15,20+rnd(i+9)*8,18+rnd(i+3)*8),r:4+rnd(i+5)*8,sp:0.8+rnd(i+7)*0.6,ph:i*1.1,fl:14});
+  if(gr==='swamp'||gr==='haunted')for(let i=0;i<(gr==='swamp'?24:10);i++){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:hwPuffTex(),color:gr==='swamp'?0xd8ff6a:0x8affc8,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})); sp.material.userData.own=true; sp.scale.set(0.7,0.7,1); add(sp,{bug:1,c:at(rnd(i+60)*60-30,1.5+rnd(i+61)*4,rnd(i+62)*40-14),ph:i*2.3}); }
+  if(gr==='swamp'){ for(let k=0;k<70;k++){ const an=rnd(k+80)*6.28, rr=14+rnd(k+81)*20, x=Math.cos(an)*rr, z=Math.sin(an)*rr*0.7; const g=new THREE.Group(); for(let j=0;j<5;j++){ const h=0.8+rnd(k*5+j)*1.2, bl=box(0.07,h,0.07,mat([0x5f8a3a,0x7a9a45,0x4f7a32][j%3])); bl.position.set((rnd(k*3+j)-0.5)*0.5,h/2,(rnd(k*7+j)-0.5)*0.5); bl.rotation.z=(rnd(k+j*11)-0.5)*0.4; g.add(bl); }
+      if(k%2===0){ const ct=box(0.13,0.4,0.13,mat(0x5a3a1e)); ct.position.y=1.7; g.add(ct); } add(g,{reed:1,ph:k,p:at(x,0,z)}); } } // cattails
+  if(gr==='carrots'||gr==='backyard')for(let i=0;i<8;i++)add(flyer(0x2a2a2a,[0xffffff,0xffd23a,0xff8ad0,0x8ad0ff][i%4],0.9),{fly:1,c:at(rnd(i)*40-20,2.5+rnd(i+9)*3,rnd(i+3)*24-12),r:2+rnd(i+5)*3,sp:0.9+rnd(i+7)*0.6,ph:i*1.7,fl:16});
+  if(gr==='livingroom')puffs(0,6.5,-13,0xffffff,6,1.1,3,0.7); // steam off the lasagna
+  const fk={party:new THREE.Group(),fw:[],fwT:0,cols:L.cols||[0xff3a3a,0xffd84a,0x3a8aff,0xffffff]}; scene.add(fk.party); wDeco.push({g:fk.party,toon:1,fwK:fk}); }
+function toonDecoTick(d,dt,t){ const P=demo.pil, g=d.g;
+  if(d.fwK){ const K=d.fwK; if(P&&P.phase==='admire'){ K.fwT-=dt; if(K.fwT<=0){ K.fwT=0.35+Math.random()*0.5; const vol=Math.random()<0.3?3:1, R=Math.max(14,P.ext+6);
+      for(let v=0;v<vol;v++){ K.fw.push({rk:true,x:CX+(Math.random()*2-1)*R,y:WGY+2,z:CZ+4+Math.random()*16,vy:24,top:WGY+Math.min(42,P.top+8+Math.random()*10),c:0xffffff,t:0}); odS(vv=>tone('sine',500,1400,0.5,0.03*vv)); } } }
+    fwStep(K,dt); return; }
+  if(d.spin){ g.position.copy(d.p); g.rotation.z=-t*1.4; return; }
+  if(d.moon){ g.position.copy(d.p); return; }
+  if(d.puff){ const k=((t+d.ph)%d.life)/d.life; g.position.set(d.from.x+Math.sin(t+d.ph)*0.6*k,d.from.y+k*d.rise*d.life,d.from.z); g.scale.setScalar(d.size*(0.5+k*1.5)); g.material.opacity=0.7*(1-k); return; }
+  if(d.fly){ const a=t*d.sp+d.ph; g.position.set(d.c.x+Math.cos(a)*d.r,d.c.y+Math.sin(a*2.3+d.ph)*(d.bee?0.8:1.4),d.c.z+Math.sin(a)*d.r*(d.bee?1:0.7)); g.rotation.y=Math.atan2(-Math.sin(a)*d.sp,Math.cos(a)*d.sp*(d.bee?1:0.7)); const f=Math.sin(t*d.fl+d.ph)*0.7; g.userData.w[0].rotation.z=f; g.userData.w[1].rotation.z=-f; return; }
+  if(d.bub){ const k=((t+d.ph)%d.life)/d.life; g.position.set(d.from.x+Math.sin(t*2+d.ph)*0.4,d.from.y+k*34,d.from.z); g.material.opacity=0.6*(1-k*0.6); return; }
+  if(d.fish){ const a=t*d.sp+d.ph; g.position.set(d.c.x+Math.cos(a)*d.r,d.c.y+Math.sin(a*1.7)*0.8,d.c.z+Math.sin(a)*d.r*0.5); g.rotation.y=Math.atan2(-Math.sin(a)*d.sp,Math.cos(a)*d.sp*0.5); g.userData.tail.rotation.y=Math.sin(t*10+d.ph)*0.5; return; }
+  if(d.kelp){ g.position.copy(d.p); d.S.forEach((s,k)=>{ s.rotation.z=Math.sin(t*1.1+d.ph+k*0.5)*0.08; s.rotation.x=Math.cos(t*0.9+d.ph+k*0.4)*0.05; }); return; }
+  if(d.bug){ g.position.set(d.c.x+Math.sin(t*0.5+d.ph)*3,d.c.y+Math.sin(t*0.8+d.ph*1.7),d.c.z+Math.cos(t*0.4+d.ph)*3); g.material.opacity=0.4+0.6*Math.max(0,Math.sin(t*2+d.ph)); return; }
+  if(d.reed){ g.position.copy(d.p); g.rotation.z=Math.sin(t*1.3+d.ph)*0.05; return; } }
 // the beat of the song that's playing: exact for the built-in tunes, 120 beats a minute for anything else
 function musBeat(){ if(musOnNow==='tune'&&tuneSt&&AC&&AC.state==='running'&&tuneSt.t0)return Math.max(0,AC.currentTime-tuneSt.t0)*tuneSt.T.bpm/60; return (demo?demo.t:intK&&intK.club?intK.t:0)*2; }
 // how loud the singing range of your own song file is (0 to 1), or -1 when the browser can't listen to it
@@ -3233,8 +3483,8 @@ function autoSing(beat){ if(Math.floor(beat/16)%4===3)return 0;
 // Line up scenes, pick a song and the game plays itself (great for recording a video). A scene is: what the hero does,
 // the time of day, the weather, the land, the camera, how many seconds it lasts and an optional caption.
 const DEMO_KEY='blockstar_demo';
-const DM_ACT={sr1:'🚐 Star Roamer 1: A Very Long Ship',sr2:'👑 Star Roamer 2: The Princess and the Shield',showcase:'🕺 Show off my character',explore:'🚶 Explore',build:'🏠 Build a house',wonder:'🏛️ Build a wonder',guess:'🎨 Guess the build (famous art)',chop:'🪓 Chop down trees',city:'🏙️ City life',fight:'⚔️ Fight monsters',concert:'🎤 Night club concert',stadium:'🏟️ Outdoor concert (giant band)',fire:'🔥 Fire concert (burn a giant statue)',ride:'🐴 Horse ride (mountain ranch)',drag:'🏁 Drag race (Car World)',thanks:'🦃 Thanksgiving dinner (mansion)',petshop:'🐾 Pet shop: make a pet',petranch:'🐶 A day at the ranch with your dog',od1:'🏛️ Odyssey 1: The Fall of Troy',od2:'🏛️ Odyssey 2: The Great Voyage',od3:'🏛️ Odyssey 3: The Land of the Cyclops',od4:'🏛️ Odyssey 4: Circe and the Pigs',od5:'🏛️ Odyssey 5: The Sirens',od6:'🏛️ Odyssey 6: The Underworld',od7:'🏛️ Odyssey 7: Scylla and Charybdis',od8:'🏛️ Odyssey 8: The Island of the Sun God',od9:'🏛️ Odyssey 9: Calypso\'s Island',od10:'🏛️ Odyssey 10: The Return to Ithaca',mx1:'💊 Matrix 1: Follow the White Rabbit',mx2:'💊 Matrix 2: The Agents',mx3:'💊 Matrix 3: The Red Pill',mx4:'💊 Matrix 4: The Real World',mx5:'💊 Matrix 5: Training',mx6:'💊 Matrix 6: The Oracle',mx7:'💊 Matrix 7: The Trap',mx8:'💊 Matrix 8: The Rescue',mx9:'💊 Matrix 9: The One',mx10:'💊 Matrix 10: Free Your Mind',rk1:"🥊 Rocky 1: Rocky's Neighborhood",rk2:'🥊 Rocky 2: Adrian and Butkus',rk3:"🥊 Rocky 3: Mickey's Gym",rk4:'🥊 Rocky 4: The Ice Rink',rk5:"🥊 Rocky 5: The Champion's Challenge",rk6:'🥊 Rocky 6: The Meat Locker',rk7:'🥊 Rocky 7: The Training Montage',rk8:'🥊 Rocky 8: The Museum Steps',rk9:'🥊 Rocky 9: Fight Night',rk10:'🥊 Rocky 10: The Last Round',br1:'🌃 Blade Runner 1: The Eye of the Future',br2:'🌃 Blade Runner 2: The Blade Runner Returns',br3:'🌃 Blade Runner 3: The Tyrell Corporation',br4:'🌃 Blade Runner 4: The Hunt Through the City',br5:'🌃 Blade Runner 5: The Artificial Human',br6:'🌃 Blade Runner 6: The Strange World of J.F. Sebastian',br7:'🌃 Blade Runner 7: The Creator and His Creation',br8:'🌃 Blade Runner 8: The Final Hunt at the Bradbury',br9:'🌃 Blade Runner 9: The Rooftop and the Last Moments',br10:'🌃 Blade Runner 10: The Final Escape',el1:'🎄 Elf 1: The North Pole and the Mysterious Baby',el2:'🎄 Elf 2: Buddy Discovers the Truth',el3:'🎄 Elf 3: The Journey to New York',el4:'🎄 Elf 4: The Department Store',el5:'🎄 Elf 5: The Christmas Spaghetti',el6:'🎄 Elf 6: The Snowball Fight',el7:'🎄 Elf 7: The Mail Room and the Fake Santa',el8:'🎄 Elf 8: The Family Trouble',el9:"🎄 Elf 9: Santa's Sleigh Crashes",el10:'🎄 Elf 10: The Great Christmas Flight',wf1:'🛡️ Beowulf 1: The Kingdom of the Vikings',wf2:'🛡️ Beowulf 2: Grendel Attacks the Mead Hall',wf3:'🛡️ Beowulf 3: Beowulf Arrives',wf4:'🛡️ Beowulf 4: The Night of the Monster',wf5:'🛡️ Beowulf 5: The Defeat of Grendel',wf6:"🛡️ Beowulf 6: The Revenge of Grendel's Mother",wf7:'🛡️ Beowulf 7: The Underwater Monster Lair',wf8:'🛡️ Beowulf 8: The Return of the Hero',wf9:'🛡️ Beowulf 9: The Dragon Awakens',wf10:'🛡️ Beowulf 10: The Last Battle of Beowulf',rj1:'🌹 Romeo and Juliet 1: The City of Verona',rj2:'🌹 Romeo and Juliet 2: The Masked Ball',rj3:'🌹 Romeo and Juliet 3: The Balcony Scene',rj4:'🌹 Romeo and Juliet 4: The Secret Wedding',rj5:'🌹 Romeo and Juliet 5: The Street Fight',rj6:'🌹 Romeo and Juliet 6: The Night of Separation',rj7:'🌹 Romeo and Juliet 7: The Dangerous Plan',rj8:'🌹 Romeo and Juliet 8: The False Death',rj9:'🌹 Romeo and Juliet 9: The Tomb of the Capulets',rj10:'🌹 Romeo and Juliet 10: The End of the Feud',hw1:'🌺 Magnus PI 1: Arrival at the Palm Royale',hw2:'🌺 Magnus PI 2: The Chess Championship',hw3:'🌺 Magnus PI 3: The Murder at the Chess Tournament',hw4:'🌺 Magnus PI 4: The Surfing Detective',hw5:'🌺 Magnus PI 5: The Helicopter and the Volcano',hw6:'🌺 Magnus PI 6: The SunBlocka Show',hw7:'🌺 Magnus PI 7: The Secret of the Marina',hw8:'🌺 Magnus PI 8: Everyone Has a Secret',hw9:'🌺 Magnus PI 9: The Final Deduction',hw10:'🌺 Magnus PI 10: The Champion of Hawaii',fly:'🪽 Fly over the world',shortmow:'🚜 Short: Mower vs. Everything',cubemovies:'🧊 Short: One Cube. Nine Movies.',liberty:'🗽 Liberty Blockbuster (build it, fly it, blow it up)',tajmahal:'🕌 Timeline Tragedy: Taj Mahal (Void Reaper)',earthdec:'🌍 The Void Reaper: Earth Declared',kaiju1:'🦖 Kaiju Protocol 1: Tokyo Under Attack',side:'🔭 Rock layers (side view)',flint:'🧔 Visit Flint\'s shop'};
-const DM_TIME={day:'☀️ Day',sunrise:'🌄 Sunrise',sunset:'🌅 Sunset',rainy:'🌧️ Rainy day',night:'🌙 Night',day1:'🔁 One full day',fastday:'⏩ Fast days'};
+const DM_ACT={sr1:'🚐 Star Roamer 1: A Very Long Ship',sr2:'👑 Star Roamer 2: The Princess and the Shield',showcase:'🕺 Show off my character',explore:'🚶 Explore',build:'🏠 Build a house',wonder:'🏛️ Build a wonder',guess:'🎨 Guess the build (famous art)',toon:'📺 Guess the cartoon (fan art)',chop:'🪓 Chop down trees',city:'🏙️ City life',fight:'⚔️ Fight monsters',concert:'🎤 Night club concert',stadium:'🏟️ Outdoor concert (giant band)',fire:'🔥 Fire concert (burn a giant statue)',ride:'🐴 Horse ride (mountain ranch)',drag:'🏁 Drag race (Car World)',thanks:'🦃 Thanksgiving dinner (mansion)',petshop:'🐾 Pet shop: make a pet',petranch:'🐶 A day at the ranch with your dog',od1:'🏛️ Odyssey 1: The Fall of Troy',od2:'🏛️ Odyssey 2: The Great Voyage',od3:'🏛️ Odyssey 3: The Land of the Cyclops',od4:'🏛️ Odyssey 4: Circe and the Pigs',od5:'🏛️ Odyssey 5: The Sirens',od6:'🏛️ Odyssey 6: The Underworld',od7:'🏛️ Odyssey 7: Scylla and Charybdis',od8:'🏛️ Odyssey 8: The Island of the Sun God',od9:'🏛️ Odyssey 9: Calypso\'s Island',od10:'🏛️ Odyssey 10: The Return to Ithaca',mx1:'💊 Matrix 1: Follow the White Rabbit',mx2:'💊 Matrix 2: The Agents',mx3:'💊 Matrix 3: The Red Pill',mx4:'💊 Matrix 4: The Real World',mx5:'💊 Matrix 5: Training',mx6:'💊 Matrix 6: The Oracle',mx7:'💊 Matrix 7: The Trap',mx8:'💊 Matrix 8: The Rescue',mx9:'💊 Matrix 9: The One',mx10:'💊 Matrix 10: Free Your Mind',rk1:"🥊 Rocky 1: Rocky's Neighborhood",rk2:'🥊 Rocky 2: Adrian and Butkus',rk3:"🥊 Rocky 3: Mickey's Gym",rk4:'🥊 Rocky 4: The Ice Rink',rk5:"🥊 Rocky 5: The Champion's Challenge",rk6:'🥊 Rocky 6: The Meat Locker',rk7:'🥊 Rocky 7: The Training Montage',rk8:'🥊 Rocky 8: The Museum Steps',rk9:'🥊 Rocky 9: Fight Night',rk10:'🥊 Rocky 10: The Last Round',br1:'🌃 Blade Runner 1: The Eye of the Future',br2:'🌃 Blade Runner 2: The Blade Runner Returns',br3:'🌃 Blade Runner 3: The Tyrell Corporation',br4:'🌃 Blade Runner 4: The Hunt Through the City',br5:'🌃 Blade Runner 5: The Artificial Human',br6:'🌃 Blade Runner 6: The Strange World of J.F. Sebastian',br7:'🌃 Blade Runner 7: The Creator and His Creation',br8:'🌃 Blade Runner 8: The Final Hunt at the Bradbury',br9:'🌃 Blade Runner 9: The Rooftop and the Last Moments',br10:'🌃 Blade Runner 10: The Final Escape',el1:'🎄 Elf 1: The North Pole and the Mysterious Baby',el2:'🎄 Elf 2: Buddy Discovers the Truth',el3:'🎄 Elf 3: The Journey to New York',el4:'🎄 Elf 4: The Department Store',el5:'🎄 Elf 5: The Christmas Spaghetti',el6:'🎄 Elf 6: The Snowball Fight',el7:'🎄 Elf 7: The Mail Room and the Fake Santa',el8:'🎄 Elf 8: The Family Trouble',el9:"🎄 Elf 9: Santa's Sleigh Crashes",el10:'🎄 Elf 10: The Great Christmas Flight',wf1:'🛡️ Beowulf 1: The Kingdom of the Vikings',wf2:'🛡️ Beowulf 2: Grendel Attacks the Mead Hall',wf3:'🛡️ Beowulf 3: Beowulf Arrives',wf4:'🛡️ Beowulf 4: The Night of the Monster',wf5:'🛡️ Beowulf 5: The Defeat of Grendel',wf6:"🛡️ Beowulf 6: The Revenge of Grendel's Mother",wf7:'🛡️ Beowulf 7: The Underwater Monster Lair',wf8:'🛡️ Beowulf 8: The Return of the Hero',wf9:'🛡️ Beowulf 9: The Dragon Awakens',wf10:'🛡️ Beowulf 10: The Last Battle of Beowulf',rj1:'🌹 Romeo and Juliet 1: The City of Verona',rj2:'🌹 Romeo and Juliet 2: The Masked Ball',rj3:'🌹 Romeo and Juliet 3: The Balcony Scene',rj4:'🌹 Romeo and Juliet 4: The Secret Wedding',rj5:'🌹 Romeo and Juliet 5: The Street Fight',rj6:'🌹 Romeo and Juliet 6: The Night of Separation',rj7:'🌹 Romeo and Juliet 7: The Dangerous Plan',rj8:'🌹 Romeo and Juliet 8: The False Death',rj9:'🌹 Romeo and Juliet 9: The Tomb of the Capulets',rj10:'🌹 Romeo and Juliet 10: The End of the Feud',hw1:'🌺 Magnus PI 1: Arrival at the Palm Royale',hw2:'🌺 Magnus PI 2: The Chess Championship',hw3:'🌺 Magnus PI 3: The Murder at the Chess Tournament',hw4:'🌺 Magnus PI 4: The Surfing Detective',hw5:'🌺 Magnus PI 5: The Helicopter and the Volcano',hw6:'🌺 Magnus PI 6: The SunBlocka Show',hw7:'🌺 Magnus PI 7: The Secret of the Marina',hw8:'🌺 Magnus PI 8: Everyone Has a Secret',hw9:'🌺 Magnus PI 9: The Final Deduction',hw10:'🌺 Magnus PI 10: The Champion of Hawaii',fly:'🪽 Fly over the world',shortmow:'🚜 Short: Mower vs. Everything',cubemovies:'🧊 Short: One Cube. Nine Movies.',liberty:'🗽 Liberty Blockbuster (build it, fly it, blow it up)',tajmahal:'🕌 Timeline Tragedy: Taj Mahal (Void Reaper)',earthdec:'🌍 The Void Reaper: Earth Declared',kaiju1:'🦖 Kaiju Protocol 1: Tokyo Under Attack',side:'🔭 Rock layers (side view)',flint:'🧔 Visit Flint\'s shop'};
+const DM_TIME={day:'☀️ Day',sunrise:'🌄 Sunrise',sunset:'🌅 Sunset',rainy:'🌧️ Rainy day',night:'🌙 Night',dusk:'🌆 Spooky dusk',undersea:'🌊 Under the sea',day1:'🔁 One full day',fastday:'⏩ Fast days'};
 const DM_WX={clear:'Clear',rain:'🌧️ Rain',snow:'❄️ Snow',storm:'⛈️ Thunderstorm'};
 const DM_LAND={normal:'🌳 Green',snowy:'⛄ Snowy',desert:'🏜️ Desert'};
 const DM_CAM={cine:'🎥 Cinematic',director:'🎬 Director (zooms in and out)',follow:'🏃 Follow',orbit:'🔄 Circle around',wide:'🏞️ Wide shot',first:'👁 First person'};
@@ -3244,6 +3494,7 @@ const DM_PYRO={on:'🔥 Pyro on',off:'No pyro'};
 const DM_MOUTH={auto:'🤖 Moves with the music',button:'🎮 I press a button'};
 const DM_WON={random:'🎲 A random wonder'}; for(const k of WON_KEYS)DM_WON[k]=WON[k].icon+' '+WON[k].name;
 const DM_ART={random:'🎲 A random work of art'}; for(const k of ART_KEYS)DM_ART[k]=ART[k].icon+' '+ART[k].name;
+const DM_TOON={random:'🎲 A random cartoon character'}; for(const k of TOON_KEYS)DM_TOON[k]=TOON[k].icon+' '+TOON[k].name;
 const DM_CITY={random:'🎲 A random city'}; // filled in below, once the cities exist
 const DM_DSRC={fresh:'🆕 A fresh demo city',mine:'💾 My saved city'};
 const DM_GIANT={cycle:'🎬 Cut between them all',singer:'🎤 The singer (you!)',guitar:'🎸 Guitar player',drums:'🥁 Drummer',synth:'🎹 Synth player',dj:'💿 DJ scratching'};
@@ -3258,11 +3509,11 @@ const DM_DCAR={random:'🎲 A random car'}; // filled in once the Car World vehi
 const DM_MSTORY={party:'🎉 Football, family, cars, pool party, then dinner',bowl:'🎳 Bowling mode (a turkey, black lights, then dinner)',tour:'🗝️ Dinner tour (secret room, toast, disco)',hunt:'🏹 Turkey hunt (it gets away!), bowling, disco, pool float, fire pit',mow:'🪜 Hang the sign with your brother, then mow the lawn'};
 const DM_DEND={stop:'🪂 Stop on the lines, dance, then fly off the ramp',jet:'✈️ Straight off the ramp into a jet'};
 const DM_FX={normal:'🎨 Normal',bw:'⚫ Black and white',sepia:'🟤 Sepia',film:'📼 Old home video',funky:'🌈 Funky colors',glitch:'⚡ Glitchy stutter'};
-function isWon(sc){ return !!sc&&(sc.act==='wonder'||sc.act==='guess'); } // Guess the build runs on the wonder code
+function isWon(sc){ return !!sc&&(sc.act==='wonder'||sc.act==='guess'||sc.act==='toon'); } // Guess the build and Guess the cartoon run on the wonder code
 function isConc(sc){ return !!sc&&(sc.act==='concert'||sc.act==='stadium'||sc.act==='fire'); } // both concerts sing with any button
 const DM_FXS=Object.assign({auto:'🎬 Same as the whole demo'},DM_FX);
 const DM_MXLOOK={green:'💚 Matrix green',normal:'🎨 Normal colors'}, DM_MXSHOT={real:'🔫 Real bullets',nerf:'🎯 Nerf darts'};
-const DM_SCENE0={mxlook:'green',mxshot:'real',act:'explore',time:'day',wx:'clear',land:'normal',cam:'cine',secs:12,cap:'',dcity:'random',dsrc:'fresh',singers:2,crowd:'mixed',pyro:'on',mouth:'auto',wonder:'random',art:'random',wmon:'on',whill:'tall',giant:'cycle',fx:'auto',fstat:'random',fband:'cycle',fcrowd:'mixed',horse:'random',rstory:'day',dcar:'random',dend:'stop',mstory:'party'};
+const DM_SCENE0={mxlook:'green',mxshot:'real',act:'explore',time:'day',wx:'clear',land:'normal',cam:'cine',secs:12,cap:'',dcity:'random',dsrc:'fresh',singers:2,crowd:'mixed',pyro:'on',mouth:'auto',wonder:'random',art:'random',toon:'random',wmon:'on',whill:'tall',giant:'cycle',fx:'auto',fstat:'random',fband:'cycle',fcrowd:'mixed',horse:'random',rstory:'day',dcar:'random',dend:'stop',mstory:'party'};
 const DEMO0={scenes:[
   {act:'showcase',time:'day',wx:'clear',land:'normal',cam:'cine',secs:10,cap:'Meet my hero!'},
   {act:'explore',time:'day',wx:'clear',land:'normal',cam:'cine',secs:14,cap:''},
@@ -3278,7 +3529,7 @@ const DEMO0={scenes:[
   {act:'fly',time:'day',wx:'snow',land:'snowy',cam:'wide',secs:14,cap:''},
   {act:'side',time:'day',wx:'clear',land:'desert',cam:'cine',secs:12,cap:'A Game from Earth'}],loop:true,fades:true,world:'demo',seed:2026};
 function cleanScene(o){ const s=Object.assign({},DM_SCENE0); if(!o||typeof o!=='object')return s;
-  for(const [k,T] of [['act',DM_ACT],['time',DM_TIME],['wx',DM_WX],['land',DM_LAND],['cam',DM_CAM],['crowd',DM_CROWD],['pyro',DM_PYRO],['mouth',DM_MOUTH],['wonder',DM_WON],['art',DM_ART],['dcity',DM_CITY],['dsrc',DM_DSRC],['giant',DM_GIANT],['wmon',DM_WMON],['whill',DM_WHILL],['fx',DM_FXS],['fstat',DM_FSTAT],['fband',DM_FBAND],['fcrowd',DM_FCROWD],['horse',DM_HORSE],['rstory',DM_RSTORY],['dcar',DM_DCAR],['dend',DM_DEND],['mstory',DM_MSTORY],['mxlook',DM_MXLOOK],['mxshot',DM_MXSHOT]])if(T[o[k]]||(k==='dcity'&&typeof o[k]==='string'&&/^(city|newyork|sanfran|orlando|philly)$/.test(o[k])))s[k]=o[k];
+  for(const [k,T] of [['act',DM_ACT],['time',DM_TIME],['wx',DM_WX],['land',DM_LAND],['cam',DM_CAM],['crowd',DM_CROWD],['pyro',DM_PYRO],['mouth',DM_MOUTH],['wonder',DM_WON],['art',DM_ART],['toon',DM_TOON],['dcity',DM_CITY],['dsrc',DM_DSRC],['giant',DM_GIANT],['wmon',DM_WMON],['whill',DM_WHILL],['fx',DM_FXS],['fstat',DM_FSTAT],['fband',DM_FBAND],['fcrowd',DM_FCROWD],['horse',DM_HORSE],['rstory',DM_RSTORY],['dcar',DM_DCAR],['dend',DM_DEND],['mstory',DM_MSTORY],['mxlook',DM_MXLOOK],['mxshot',DM_MXSHOT]])if(T[o[k]]||(k==='dcity'&&typeof o[k]==='string'&&/^(city|newyork|sanfran|orlando|philly)$/.test(o[k])))s[k]=o[k];
   if(o.singers!==undefined&&isFinite(+o.singers))s.singers=Math.max(0,Math.min(3,Math.round(+o.singers)));
   s.secs=Math.max(3,Math.min(300,Math.round(+o.secs||s.secs))); s.auto=o.auto!==false; /* the length is the scene's default until you type your own */ s.cap=typeof o.cap==='string'?o.cap.slice(0,80):''; return s; }
 // --- the Director's Wardrobe: each movie in the playlist gets a costume card (chosen once, saved with the playlist)
@@ -3359,10 +3610,10 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
       s.act==='drag'?'<label>Car'+sel(DM_DCAR,'dcar',i,s.dcar)+'</label><label>Ending'+sel(DM_DEND,'dend',i,s.dend)+'</label>':
       s.act==='ride'?'<label>Story'+sel(DM_RSTORY,'rstory',i,s.rstory)+'</label><label>Horse'+sel(DM_HORSE,'horse',i,s.horse)+'</label><label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label>':
       s.act==='city'?'<label>City'+sel(Object.assign({},DM_CITY,...CITY_PLACES.map(k=>({[k]:PLACES[k].icon+' '+PLACES[k].name}))),'dcity',i,s.dcity)+'</label><label>Which city'+sel(DM_DSRC,'dsrc',i,s.dsrc)+'</label>':
-      (s.act==='wonder'?'<label>Wonder'+sel(DM_WON,'wonder',i,s.wonder)+'</label><label>Monsters'+sel(DM_WMON,'wmon',i,s.wmon)+'</label><label>Hills round the site'+sel(DM_WHILL,'whill',i,s.whill)+'</label>':'')+(s.act==='guess'?'<label>Work of art'+sel(DM_ART,'art',i,s.art)+'</label><label>Monsters'+sel(DM_WMON,'wmon',i,s.wmon)+'</label><label>Hills round the site'+sel(DM_WHILL,'whill',i,s.whill)+'</label>':'')+'<label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label><label>Land'+sel(DM_LAND,'land',i,s.land)+'</label>')+
+      (s.act==='wonder'?'<label>Wonder'+sel(DM_WON,'wonder',i,s.wonder)+'</label><label>Monsters'+sel(DM_WMON,'wmon',i,s.wmon)+'</label><label>Hills round the site'+sel(DM_WHILL,'whill',i,s.whill)+'</label>':'')+(s.act==='toon'?'<label>Cartoon character'+sel(DM_TOON,'toon',i,s.toon)+'</label><label>Hills round the site'+sel(DM_WHILL,'whill',i,s.whill)+'</label>':'')+(s.act==='guess'?'<label>Work of art'+sel(DM_ART,'art',i,s.art)+'</label><label>Monsters'+sel(DM_WMON,'wmon',i,s.wmon)+'</label><label>Hills round the site'+sel(DM_WHILL,'whill',i,s.whill)+'</label>':'')+'<label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label><label>Land'+sel(DM_LAND,'land',i,s.land)+'</label>')+
     (s.act==='stadium'||s.act==='fire'||s.act==='ride'||s.act==='drag'||s.act==='thanks'||isFilm(s)||s.act==='petshop'||s.act==='petranch'||s.act==='liberty'||s.act==='tajmahal'||s.act==='earthdec'||s.act==='kaiju1'||s.act==='sr1'||s.act==='sr2'?'':'<label>Camera'+sel(DM_CAM,'cam',i,s.cam)+'</label>')+'<label>Color look'+sel(DM_FXS,'fx',i,s.fx)+'</label><label>Seconds<input type="number" min="3" max="300" data-i="'+i+'" data-k="secs" value="'+s.secs+'"></label></div>'+
     '<label class="dmCapL">Caption (leave blank for none)<input maxlength="80" data-i="'+i+'" data-k="cap" value="'+esc(s.cap)+'" placeholder="Words that fade in at the bottom"></label></div>'; });
-  h+='<div class="row"><button class="mbtn gray" id="dmAdd">＋ Add a scene</button><button class="mbtn gray" id="dmReset">↺ Example scenes</button></div><div class="row"><button class="mbtn gold" id="dmOdyssey">🏛️ Load the whole Odyssey (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMatrix">💊 Load the whole Matrix (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRocky">🥊 Load the whole Rocky (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBlade">🌃 Load the whole Blade Runner (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmElf">🎄 Load the whole Elf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBeowulf">🛡️ Load the whole Beowulf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRomeo">🌹 Load the whole Romeo and Juliet (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMagnus">🌺 Load the whole Magnus PI (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRoamer">🚐 Load Star Roamer (Chapters 1 and 2)</button></div><div class="row"><button class="mbtn gold" id="dmTour">🌍 Load the World Tour (11 wonders, built and blown up)</button></div><div class="row"><button class="mbtn gold" id="dmArt">🎨 Load the Art Gallery (17 famous works to guess)</button></div>';
+  h+='<div class="row"><button class="mbtn gray" id="dmAdd">＋ Add a scene</button><button class="mbtn gray" id="dmReset">↺ Example scenes</button></div><div class="row"><button class="mbtn gold" id="dmOdyssey">🏛️ Load the whole Odyssey (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMatrix">💊 Load the whole Matrix (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRocky">🥊 Load the whole Rocky (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBlade">🌃 Load the whole Blade Runner (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmElf">🎄 Load the whole Elf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBeowulf">🛡️ Load the whole Beowulf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRomeo">🌹 Load the whole Romeo and Juliet (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMagnus">🌺 Load the whole Magnus PI (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRoamer">🚐 Load Star Roamer (Chapters 1 and 2)</button></div><div class="row"><button class="mbtn gold" id="dmTour">🌍 Load the World Tour (11 wonders, built and blown up)</button></div><div class="row"><button class="mbtn gold" id="dmArt">🎨 Load the Art Gallery (17 famous works to guess)</button></div><div class="row"><button class="mbtn gold" id="dmToon">📺 Load the Cartoon Gallery (10 characters to guess)</button></div>';
   h+='<h3>🎵 Song</h3><div class="chips">'+[['none','🔇 No music'],['tune','🎹 Built-in tune'],['mp3','📁 My song file'],['yt','▶️ YouTube link']].map(([k,l])=>'<div class="chip'+(mus.src===k?' on':'')+'" data-src="'+k+'">'+l+'</div>').join('')+'</div>';
   if(mus.src==='tune')h+='<div class="dmRow"><select id="dmTune">'+Object.entries(TUNES).map(([k,t])=>'<option value="'+k+'"'+(k===mus.tune?' selected':'')+'>'+t.name+'</option>').join('')+'</select><button class="ibtn" id="dmPrev">'+(musOnNow?'■ Stop':'▶ Listen')+'</button></div>';
   if(mus.src==='mp3')h+='<div class="dmRow"><button class="ibtn" id="dmPick">📁 Choose a song file</button><span id="dmMp3" class="fx">'+(mp3Name?esc(mp3Name):'No song picked yet')+'</span><button class="ibtn gray" id="dmPrev">'+(musOnNow?'■ Stop':'▶ Listen')+'</button></div><div class="fx">MP3, M4A, WAV or OGG. It stays in this browser, so you only pick it once.</div>';
@@ -3388,10 +3639,11 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
   box2.querySelectorAll('[data-sout]').forEach(el=>onClick(el,()=>{ shortOutfit=el.dataset.sout; try{ localStorage.setItem('blockstar_short_outfit',shortOutfit); }catch(e){} redraw(); }));
   onClick($('shWatch'),()=>shortRun(false)); onClick($('shRec'),()=>shortRun(true));
   box2.querySelectorAll('[data-i]').forEach(el=>{ const ev=el.tagName==='SELECT'?'change':'input'; el.addEventListener(ev,()=>{ const s=dmCfg.scenes[+el.dataset.i]; s[el.dataset.k]=el.dataset.k==='secs'?el.value:el.value;
-    dmCfg.scenes[+el.dataset.i]=cleanScene(s); if(el.dataset.k==='secs'){ dmCfg.scenes[+el.dataset.i].secs=Math.max(3,+el.value||0)||3; dmCfg.scenes[+el.dataset.i].auto=false; } if(el.dataset.k==='act'||el.dataset.k==='mstory'){ const sc2=dmCfg.scenes[+el.dataset.i], want=sc2.act==='thanks'?(sc2.mstory==='tour'?80:sc2.mstory==='bowl'?60:sc2.mstory==='hunt'?82:sc2.mstory==='mow'?46:95):sc2.act==='shortmow'||sc2.act==='cubemovies'?60:sc2.act==='guess'?80:sc2.act==='liberty'?40:sc2.act==='kaiju1'?60:sc2.act==='tajmahal'||sc2.act==='earthdec'?30:sc2.act==='drag'?75:isFilm(sc2)?OD_CH[sc2.act].secs:sc2.act==='petshop'?25:sc2.act==='petranch'?32:0; if(want&&(sc2.secs<want||(isFilm(sc2)&&el.dataset.k==='act'))){ sc2.secs=want; sc2.auto=true; } } // long enough for the whole story
-    if(el.dataset.k==='art'){ const sc2=dmCfg.scenes[+el.dataset.i], w=ART[sc2.art]; if(w)sc2.time=w.time||'day'; } // some art wants its own time of day (The Starry Night is at night)
+    dmCfg.scenes[+el.dataset.i]=cleanScene(s); if(el.dataset.k==='secs'){ dmCfg.scenes[+el.dataset.i].secs=Math.max(3,+el.value||0)||3; dmCfg.scenes[+el.dataset.i].auto=false; } if(el.dataset.k==='act'||el.dataset.k==='mstory'){ const sc2=dmCfg.scenes[+el.dataset.i], want=sc2.act==='thanks'?(sc2.mstory==='tour'?80:sc2.mstory==='bowl'?60:sc2.mstory==='hunt'?82:sc2.mstory==='mow'?46:95):sc2.act==='shortmow'||sc2.act==='cubemovies'?60:sc2.act==='guess'?80:sc2.act==='toon'?75:sc2.act==='liberty'?40:sc2.act==='kaiju1'?60:sc2.act==='tajmahal'||sc2.act==='earthdec'?30:sc2.act==='drag'?75:isFilm(sc2)?OD_CH[sc2.act].secs:sc2.act==='petshop'?25:sc2.act==='petranch'?32:0; if(want&&(sc2.secs<want||(isFilm(sc2)&&el.dataset.k==='act'))){ sc2.secs=want; sc2.auto=true; } } // long enough for the whole story
+    if(el.dataset.k==='art'){ const sc2=dmCfg.scenes[+el.dataset.i], w=ART[sc2.art]; if(w)sc2.time=w.time||'day'; }
+    if(el.dataset.k==='toon'){ const sc2=dmCfg.scenes[+el.dataset.i], w=TOON[sc2.toon]; if(w)sc2.time=w.time||'day'; } // each cartoon's scene has its own time of day (under the sea, at night...) // some art wants its own time of day (The Starry Night is at night)
     if(el.dataset.k==='wonder'){ const sc2=dmCfg.scenes[+el.dataset.i], w=WON[sc2.wonder]; if(w&&w.secs){ sc2.secs=w.secs; sc2.auto=true; } if(w){ sc2.time=w.time||sc2.time; sc2.wx=w.wx||'clear'; sc2.land=w.land||'normal'; } } // some wonders want a longer scene, their own time of day and weather
-    saveDemo(); if(el.dataset.k==='act'||el.dataset.k==='mstory'||el.dataset.k==='wonder'||el.dataset.k==='art'){ redraw(); return; } const t2=box2.querySelector('.dmTot'); if(t2)t2.textContent='total '+dmTime(dmCfg.scenes.reduce((a,s2)=>a+s2.secs,0)); }); });
+    saveDemo(); if(el.dataset.k==='act'||el.dataset.k==='mstory'||el.dataset.k==='wonder'||el.dataset.k==='art'||el.dataset.k==='toon'){ redraw(); return; } const t2=box2.querySelector('.dmTot'); if(t2)t2.textContent='total '+dmTime(dmCfg.scenes.reduce((a,s2)=>a+s2.secs,0)); }); });
   box2.querySelectorAll('[data-mv]').forEach(el=>onClick(el,()=>{ const i=+el.dataset.mv, j=i+(+el.dataset.d); if(j<0||j>=dmCfg.scenes.length)return; const a=dmCfg.scenes; [a[i],a[j]]=[a[j],a[i]]; saveDemo(); redraw(); }));
   box2.querySelectorAll('[data-dup]').forEach(el=>onClick(el,()=>{ if(dmCfg.scenes.length>=30)return; const i=+el.dataset.dup; dmCfg.scenes.splice(i+1,0,cleanScene(dmCfg.scenes[i])); saveDemo(); redraw(); }));
   box2.querySelectorAll('[data-rm]').forEach(el=>onClick(el,()=>{ dmCfg.scenes.splice(+el.dataset.rm,1); saveDemo(); redraw(); }));
@@ -3404,6 +3656,8 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
     dmCfg.scenes=WON_TOUR.map(k=>{ const w=WON[k]; return cleanScene({act:'wonder',wonder:k,time:w.time||'day',wx:w.wx||'clear',land:w.land||'normal',cam:'cine',secs:w.secs||45,cap:'',wmon:'on'}); }); saveDemo(); redraw(); });
   onClick($('dmArt'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the Art Gallery: 17 famous works of art to guess (about 23 minutes)?'))return;
     dmCfg.scenes=ART_KEYS.map(k=>cleanScene({act:'guess',art:k,time:ART[k].time||'day',wx:'clear',land:'normal',cam:'cine',secs:80,cap:'',wmon:'on'})); saveDemo(); redraw(); });
+  onClick($('dmToon'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the Cartoon Gallery: 10 cartoon characters to guess (about 13 minutes)?'))return;
+    dmCfg.scenes=TOON_KEYS.map(k=>cleanScene({act:'toon',toon:k,time:TOON[k].time||'day',wx:'clear',land:'normal',cam:'cine',secs:75,cap:''})); saveDemo(); redraw(); });
   onClick($('dmRoamer'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with Star Roamer, Chapters 1 and 2 (2 minutes)?'))return; dmCfg.scenes=[cleanScene({act:'sr1',time:'night',wx:'clear',land:'normal',cam:'cine',secs:60,cap:''}),cleanScene({act:'sr2',time:'day',wx:'clear',land:'normal',cam:'cine',secs:60,cap:''})]; saveDemo(); redraw(); });
   onClick($('dmMagnus'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Magnus PI (about 11 minutes)?'))return; loadMagnus(); redraw(); });
   onClick($('dmBlade'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Blade Runner (about 7 minutes)?'))return; loadBlade(); redraw(); });
@@ -3430,7 +3684,9 @@ const DM_SKY={day:{bg:SKY,blk:[1,1,1],hemi:0.85,sun:0.55,sunC:0xffffff,cloud:0xf
   sunset:{bg:0xf2a272,blk:[1,0.8,0.68],hemi:0.75,sun:0.6,sunC:0xffb070,cloud:0xffc8a0},
   night:{bg:0x0a1028,blk:[0.3,0.34,0.52],hemi:0.32,sun:0.12,sunC:0x8aa0ff,cloud:0x3a4260},
   sunrise:{bg:0xf3b8cc,blk:[1,0.9,0.92],hemi:0.8,sun:0.6,sunC:0xffd2dc,cloud:0xffd0e0}, // a crisp blue sky with pink at the horizon (the sky dome draws the gradient)
-  rainy:{bg:0x8b959f,blk:[0.74,0.77,0.82],hemi:0.72,sun:0.22,sunC:0xc8d0dc,cloud:0x9aa3ad}}; // gray and wet (it rains unless the weather says snow)
+  rainy:{bg:0x8b959f,blk:[0.74,0.77,0.82],hemi:0.72,sun:0.22,sunC:0xc8d0dc,cloud:0x9aa3ad}, // gray and wet (it rains unless the weather says snow)
+  dusk:{bg:0x4a3a72,blk:[0.62,0.58,0.82],hemi:0.62,sun:0.32,sunC:0xb89aff,cloud:0x5e4c88}, // a spooky purple evening
+  undersea:{bg:0x1f78a8,blk:[0.96,0.98,1],hemi:0.85,sun:0.4,sunC:0xa8e4ff,cloud:0x2a86b4}}; // blue water light, no clouds
 let stars=null;
 // a whole day passing: one day across the scene (day1), or a day every 12 seconds (fastday). The sky blends between the times of day
 const SKY_DAY=[[0,'night'],[0.06,'sunrise'],[0.2,'day'],[0.5,'day'],[0.64,'sunset'],[0.8,'night'],[1,'night']], SKY_FAST=[[0,'sunrise'],[0.15,'day'],[0.5,'day'],[0.62,'sunset'],[0.75,'night'],[0.93,'night'],[1,'sunrise']];
@@ -3440,7 +3696,7 @@ function skyCycleTick(sc){ if(!skyPlain(sc)||(sc.time!=='day1'&&sc.time!=='fastd
   let i=0; while(i<K.length-2&&f>K[i+1][0])i++; const u=(f-K[i][0])/(K[i+1][0]-K[i][0]), A=DM_SKY[K[i][1]], Bk=DM_SKY[K[i+1][1]], mix=(a,b)=>a+(b-a)*u;
   _c1.setHex(A.bg).lerp(_c2.setHex(Bk.bg),u); scene.background.copy(_c1); scene.fog.color.copy(_c1); const blk=A.blk.map((v,j)=>mix(v,Bk.blk[j])); blockMat.color.setRGB(...blk); waterMat.color.setRGB(...blk);
   hemi.intensity=mix(A.hemi,Bk.hemi); sun.intensity=mix(A.sun,Bk.sun); sun.color.copy(_c1.setHex(A.sunC).lerp(_c2.setHex(Bk.sunC),u)); cMat.color.copy(_c1.setHex(A.cloud).lerp(_c2.setHex(Bk.cloud),u));
-  const nt=(K[i][1]==='night'?1-u:0)+(K[i+1][1]==='night'?u:0); if(nt>0.4&&!stars)setTime('night'); // makes the stars (the next frame puts the sky back) if(stars)stars.visible=nt>0.4;
+  const nt=(K[i][1]==='night'?1-u:0)+(K[i+1][1]==='night'?u:0); if(nt>0.4&&!stars)setTime('night'); /* makes the stars (the next frame puts the sky back) */ if(stars)stars.visible=nt>0.4;
   stormDim(sc); }
 // the thunderstorm: a dark sky, heavy rain, and lightning that strikes the ground, or the wonder once it's built (knocking blocks off, except at the school)
 function stormDim(sc){ if(!sc||sc.wx!=='storm'||!skyPlain(sc))return; scene.background.lerp(_c2.setHex(0x30363e),0.6); scene.fog.color.copy(scene.background); const b=blockMat.color; b.multiplyScalar(0.62); waterMat.color.copy(b); hemi.intensity*=0.65; sun.intensity*=0.35; cMat.color.lerp(_c2.setHex(0x4a5058),0.7); }
@@ -3478,7 +3734,8 @@ function setTime(k){ const S=DM_SKY[k]||DM_SKY.day; if(k==='sunrise'&&!skyDome)s
   hemi.intensity=S.hemi; sun.intensity=S.sun; sun.color.setHex(S.sunC); cMat.color.setHex(S.cloud);
   if(k==='night'&&!stars){ const n=900, pos=new Float32Array(n*3); for(let i=0;i<n;i++){ const u=Math.random()*2-1, a=Math.random()*Math.PI*2, r=Math.sqrt(1-u*u); pos[i*3]=r*Math.cos(a)*150; pos[i*3+1]=Math.abs(u)*150+8; pos[i*3+2]=r*Math.sin(a)*150; }
     const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); stars=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.4,sizeAttenuation:false,fog:false})); scene.add(stars); }
-  if(stars)stars.visible=k==='night'; }
+  if(stars)stars.visible=k==='night'; if(k==='undersea'){ for(const c of clouds)c.visible=false; seaClouds=true; } else if(seaClouds){ for(const c of clouds)c.visible=true; seaClouds=false; } } // no clouds under the sea
+let seaClouds=false;
 const landOrig={};
 function setLand(k){ const ids=['grass_top','grass_side','leaves'];
   for(const n of ids){ const id=TILES[n], ox=(id%COLS)*T, oy=Math.floor(id/COLS)*T; if(!landOrig[n])landOrig[n]=actx.getImageData(ox,oy,T,T); actx.putImageData(landOrig[n],ox,oy); }
@@ -4348,7 +4605,7 @@ function fireCam(dt){ const sc=demo.sc, K=campK, C=demo.cam||(demo.cam={st:0,i:-
   const pr=SH[C.cur](C.k); camera.position.copy(pr[0]); camera.lookAt(pr[1]); }
 
 // ================= WONDER BUILDING =================
-function wonderGround(gr,round,low){ const top=gr==='sand'?ID.sand:ID.grass; // round: a flat circle (the fire concert's bowl) instead of a strip; low: gentle hills round the site instead of the land's own slopes
+function wonderGround(gr,round,low){ const top=gr==='sand'||gr==='sea'?ID.sand:ID.grass; // round: a flat circle (the fire concert's bowl) instead of a strip; low: gentle hills round the site instead of the land's own slopes
   for(let z=0;z<D;z++)for(let x=0;x<W;x++){ const rz=z-CZ, rx=x-CX, d=Math.max(0,round?Math.hypot(rx,rz)-24:Math.abs(rz)-26);
     if(d>0&&low){ const h=WGY+Math.max(0,Math.round(Math.min(d*0.3,1.6+1.4*Math.sin(x*0.16+0.5)+1.1*Math.cos(z*0.13+x*0.05)))); // low rolling land, at most a few blocks high
       for(let y=1;y<H;y++){ const i=idx(x,y,z), dp=h-1-y; world[i]=y<h?(dp===0?top:dp<=2?ID.dirt:ID.granite):0; meta[i]=0; } continue; }
@@ -4361,24 +4618,24 @@ function wonderGround(gr,round,low){ const top=gr==='sand'?ID.sand:ID.grass; // 
     if(gr==='valley'){ const f=Math.max(0,1-(Math.abs(rz)/22)**2); h=WGY-Math.round(6*f); if(Math.abs(rz)<=2)water=h; }
     if(gr==='stream'&&Math.abs(rx)<=3){ h=WGY-(rz<4?1:3); water=h; }
     for(let y=1;y<H;y++){ const i=idx(x,y,z), dp=h-1-y; world[i]=y<h?(dp===0?(h<WGY&&gr!=='valley'?ID.sand:surf):dp<=2?(surf===ID.sand?ID.sandstone:ID.dirt):y<4?ID.granite:ID.limestone):(y<=water?ID.water:0); meta[i]=0; } }
-  wonderTrees(gr); for(const i of [...lavaSet])if(world[i]!==ID.lava)lavaSet.delete(i); lavaArr=null; activeW.clear(); activeL.clear(); fires.clear(); }
-function wonderSetup(sc,P){ const key=sc.act==='guess'?(ART[sc.art]?sc.art:ART_KEYS[Math.floor(Math.random()*ART_KEYS.length)]):WON[sc.wonder]?sc.wonder:WON_KEYS[Math.floor(Math.random()*WON_KEYS.length)], L=WON[key];
+  wonderTrees(gr); if(TOON_SCENES[gr])toonProps(gr); for(const i of [...lavaSet])if(world[i]!==ID.lava)lavaSet.delete(i); lavaArr=null; activeW.clear(); activeL.clear(); fires.clear(); }
+function wonderSetup(sc,P){ const key=sc.act==='toon'?(TOON[sc.toon]?sc.toon:TOON_KEYS[Math.floor(Math.random()*TOON_KEYS.length)]):sc.act==='guess'?(ART[sc.art]?sc.art:ART_KEYS[Math.floor(Math.random()*ART_KEYS.length)]):WON[sc.wonder]?sc.wonder:WON_KEYS[Math.floor(Math.random()*WON_KEYS.length)], L=WON[key];
   demo.bak={w:world.slice(),m:meta.slice(),lava:[...lavaSet]}; clearApples(); merchant.g.visible=false;
-  wonderGround(L.ground,false,sc.whill==='low'); demo.tH=wonderHeights(); rebuildAll();
+  wonderGround(L.ground,false,sc.whill==='low'||!!L.toon); demo.tH=wonderHeights(); rebuildAll();
   const Q=new Map(), put=(x,y,z,id)=>{ if(!id)return; const X=CX+x, Y=WGY+(L.base||0)+y, Z=CZ+z; if(!inB(X,Y,Z)||Y<1)return; Q.set(idx(X,Y,Z),id); };
   const Kt=L.art?artKit(put,L.S):twKit(put); Kt.use=()=>{}; L.build(Kt,()=>0);
   if(L.shade){ const dk={[ID.marble]:ID.marble_shade,[ID.quartz]:ID.marble_shade,[ID.art_bronze]:ID.art_umber}, sh=[]; for(const [i,id] of Q)if(dk[id]&&(!Q.has(i+1)||!Q.has(i-W*D)))sh.push(i); for(const i of sh)Q.set(i,dk[Q.get(i)]); } // statues: darker on the sides away from the light, so their shapes show
   if(L.art){ const hid=[]; for(const i of Q.keys())if(Q.has(i+1)&&Q.has(i-1)&&Q.has(i+W)&&Q.has(i-W)&&Q.has(i+W*D)&&Q.has(i-W*D))hid.push(i); for(const i of hid)Q.delete(i); } // art is hollow: only the blocks you can see
   const q=[]; let ext=4, top=4, xw=4, zmin=0; for(const [i,id] of Q){ const x=ix_(i), y=iy_(i), z=iz_(i); ext=Math.max(ext,Math.abs(x-CX),Math.abs(z-CZ)); xw=Math.max(xw,Math.abs(x-CX)); zmin=Math.min(zmin,z-CZ); top=Math.max(top,y-WGY); q.push([x,y,z,id,Math.atan2(z-CZ,x-CX)]); }
-  if(L.art&&!L.shade)q.sort((a,b)=>a[1]-b[1]||(a[1]%2?b[0]-a[0]:a[0]-b[0])); // a painting: row by row from the front, snaking left and right, so the picture comes up from the bottom
+  if(L.art&&!L.shade&&(!L.toon||L.front))q.sort((a,b)=>a[1]-b[1]||(a[1]%2?b[0]-a[0]:a[0]-b[0])); // a painting: row by row from the front, snaking left and right, so the picture comes up from the bottom
   else q.sort((a,b)=>a[1]-b[1]||a[4]-b[4]); // layer by layer, and round each layer, so the hero can fly round laying them
   const buildEnd=L.art?Math.min(45,Math.max(6,sc.secs-30)):Math.max(4,sc.secs*0.62-1); // art: 45 seconds to build it, then the guessing game
   Object.assign(P,{key,q,k:0,ext,top,xw,zmin,bt:0,phase:'build',buildEnd,rate:q.length/Math.max(2,buildEnd-0.6),fireT:0,brT:0,swT:0,hs:0,boomT:0});
   wonderDecoMake(L,sc,P); setFly(true,false); const a0=Math.random()*6.28; pl.p=[CX+Math.cos(a0)*(ext+6),WGY+(L.base||0)+3,CZ+Math.sin(a0)*(ext+6)]; yaw=Math.atan2(-(CX-pl.p[0]),-(CZ-pl.p[2])); demo.puppet=true; }
 // moving decorations at a wonder (not blocks, so the blast leaves them be): ships sailing under the Sunshine Skyway
 let wDeco=null;
-function wonderDecoClear(){ if(!wDeco)return; for(const d of wDeco){ if(d.fwK){ for(const f of d.fwK.fw)if(f.sp)f.sp.material.dispose(); } if((d.sign||d.logo)&&d.g.material.map)d.g.material.map.dispose(); scene.remove(d.g); d.g.traverse(o=>{ if(o.geometry)o.geometry.dispose(); if(o.material)o.material.dispose(); }); } wDeco=null; }
-function wonderDecoMake(L,sc,P){ wonderDecoClear(); if(L.deco==='school')return schoolDecoMake(sc,P); if(L.deco==='swans'){ wDeco=[]; // swans paddling round the reflecting pool at Bok Tower
+function wonderDecoClear(){ if(!wDeco)return; for(const d of wDeco){ if(d.fwK){ for(const f of d.fwK.fw)if(f.sp)f.sp.material.dispose(); } if((d.sign||d.logo||d.moon)&&d.g.material.map)d.g.material.map.dispose(); scene.remove(d.g); d.g.traverse(o=>{ if(o.geometry)o.geometry.dispose(); if(o.material)o.material.dispose(); }); } wDeco=null; }
+function wonderDecoMake(L,sc,P){ wonderDecoClear(); if(L.toon)return toonDecoMake(L,sc,P); if(L.deco==='school')return schoolDecoMake(sc,P); if(L.deco==='swans'){ wDeco=[]; // swans paddling round the reflecting pool at Bok Tower
     const mat=c=>new THREE.MeshLambertMaterial({color:c}); for(let i=0;i<3;i++){ const g=new THREE.Group(), add=(w,h,d,c,x,y,z)=>{ const m=box(w,h,d,mat(c)); m.position.set(x,y,z); g.add(m); return m; };
       add(0.5,0.35,0.8,0xfafafa,0,0.15,0); add(0.4,0.3,0.3,0xfafafa,0,0.32,-0.3); add(0.12,0.55,0.12,0xfafafa,0,0.55,0.32); add(0.16,0.14,0.26,0xfafafa,0,0.84,0.42); add(0.08,0.08,0.16,0xff8c1a,0,0.8,0.6); add(0.18,0.06,0.04,0x111111,0,0.86,0.5);
       scene.add(g); wDeco.push({g,swan:1,ph:i*2.1,sp:0.12+i*0.02}); }
@@ -4404,7 +4661,7 @@ function wonderDecoMake(L,sc,P){ wonderDecoClear(); if(L.deco==='school')return 
   const T=Math.max(10,sc.secs);
   wDeco.push({g:ship(13,3.4,0x8b1a1a,true),x:CX-6,z0:CZ-21,z1:CZ+21,T,ph:0});
   wDeco.push({g:ship(5,1.6,0x1f4e79,false),x:CX+7,z0:CZ+20,z1:CZ-20,T:T*0.8,ph:1.7}); }
-function wonderDecoTick(dt,t){ if(!wDeco)return; for(const d of wDeco){ if(d.school){ schoolDecoTick(d,dt,t); continue; } if(d.kind){ // something the hero throws: hidden, then flying from his hand, then landed
+function wonderDecoTick(dt,t){ if(!wDeco)return; for(const d of wDeco){ if(d.school){ schoolDecoTick(d,dt,t); continue; } if(d.toon){ toonDecoTick(d,dt,t); continue; } if(d.kind){ // something the hero throws: hidden, then flying from his hand, then landed
       if(t<d.tl){ d.g.visible=false; continue; } if(!d.from){ d.from=new THREE.Vector3(pl.p[0],pl.p[1]+1.3,pl.p[2]); d.g.visible=true; if(d.kind!=='flower'||d.ph%6===0)sfx('throw'); }
       const f=Math.min(1,(t-d.tl)/0.8); if(f<1){ d.g.position.lerpVectors(d.from,d.to,f); d.g.position.y+=Math.sin(f*Math.PI)*3; d.g.rotation.y+=dt*8; continue; }
       if(d.kind==='pad'){ d.g.position.set(d.to.x,d.to.y+Math.sin(t*1.5+d.ph)*0.015,d.to.z); d.g.rotation.y=d.ph+Math.sin(t*0.3+d.ph)*0.3; }
@@ -4522,18 +4779,18 @@ function artGuessTick(dt,P,T){ const L=WON[P.key], spot=[CX+0.5-Math.min(P.xw*0.
     if(!P.gN){ heroSay('Can you guess it? 🤔'); edVoice('Can you guess it','hero',1.3); }
     if(n!==P.gN&&n>=1){ P.gN=n; const el=$('gbNum'); el.textContent=n; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); odS(v=>tone('square',n===1?1175:880,n===1?1175:880,0.12,0.05*v)); }
     if(T-P.gT>=5){ P.phase='reveal'; P.revT=T; $('gbNum').classList.remove('on');
-      const c=$('gbCard'); c.innerHTML='<b>'+L.icon+' '+esc(L.name)+'</b><i>by '+esc(L.artist)+(L.year?' · '+esc(L.year):'')+'</i><small>📍 '+esc(L.where)+'</small>'; c.classList.add('on');
+      const c=$('gbCard'); c.innerHTML='<b>'+L.icon+' '+esc(L.name)+'</b><i>by '+esc(L.artist)+(L.year?' · '+esc(L.year):'')+'</i>'+(L.toon?'<small>📺 First seen in '+esc(L.first)+'</small><small class="fan">Fan art · not affiliated with the owners</small>':'<small>📍 '+esc(L.where)+'</small>'); c.classList.add('on');
       heroSay('Ta-da! 🎉'); odS(v=>[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone('triangle',f,f,i===3?0.7:0.3,0.08*v,i*0.13))); }
     return; }
-  if(T-P.revT>=2.5){ P.phase='admire'; P.t2=0; P.admT=T; } } // then he blows it up, like the landmarks
-function artFront(P){ const L=WON[P.key]; return !!(L&&L.art&&!L.shade); } // a painting (with a backdrop) is only watched from the front: its back is a plain wall
-const artA=(P,a)=>artFront(P)?Math.PI+0.85*Math.sin(a):a; // keeps a camera's angle round the site on the front side
+  if(T-P.revT>=2.5){ P.phase='admire'; P.t2=0; P.admT=T; } } // then he blows it up, like the landmarks (a cartoon gets fireworks and a victory lap instead)
+function artFront(P){ const L=WON[P.key]; return !!(L&&L.art&&!L.shade&&(!L.toon||L.front)); } // a painting (with a backdrop) is only watched from the front: its back is a plain wall
+const artA=(P,a)=>artFront(P)||(WON[P.key]&&WON[P.key].toon)?Math.PI+0.85*Math.sin(a):a; // keeps a camera's angle round the site on the front side
 function artUiTick(P,T){ if(P.revT!==undefined&&T>P.revT+9)$('gbCard').classList.remove('on'); }
 function artUiHide(){ for(const id of['gbNum','gbCard']){ const el=$(id); if(el)el.classList.remove('on'); } }
-function artCap(P){ return P.phase==='build'?'🎨 Guess the build!':P.phase==='guess'?'🤔 Can you guess it?':P.phase==='fight'&&demo.st<P.fightAt+3.5?'⚔️ Here come the monsters!':''; }
+function artCap(P){ const L=WON[P.key]; if(L.toon)return P.phase==='build'?'📺 Guess the cartoon!':P.phase==='guess'?'🤔 Who is it?':P.phase==='admire'&&demo.st<P.admT+7?'🎆 '+L.name+'! 🎆':''; return P.phase==='build'?'🎨 Guess the build!':P.phase==='guess'?'🤔 Can you guess it?':P.phase==='fight'&&demo.st<P.fightAt+3.5?'⚔️ Here come the monsters!':''; }
 // the camera looks straight at the art from the front for the guessing game
 function artFrontCam(dt){ const P=demo.pil, C=demo.cam||(demo.cam={a:0,p:null,l:null}), vf=camera.fov*Math.PI/360, asp=camera.aspect||1.6, top=P.top+1;
-  const dist=Math.min(CZ-1,-P.zmin*0.4+Math.max((top/2+2.5)/Math.tan(vf),(P.xw+3)/(Math.tan(vf)*asp),12)*1.05), look=new THREE.Vector3(CX+0.5,WGY+top*0.5,CZ+0.5), ang=WON[P.key].view||0, want=new THREE.Vector3(CX+0.5-Math.sin(ang)*dist,WGY+top*0.5+1.5,CZ+0.5-Math.cos(ang)*dist); // statues are seen from three-quarters
+  const tn=WON[P.key].toon?1:0, dist=Math.min(CZ-1,-P.zmin*(tn?0.7:0.4)+Math.max((top/2+2.5)/Math.tan(vf),(P.xw+3)/(Math.tan(vf)*asp),12)*(tn?1.16:1.05)), ly=WGY+top*(tn?0.56:0.5), look=new THREE.Vector3(CX+0.5,ly,CZ+0.5), ang=WON[P.key].view||0, want=new THREE.Vector3(CX+0.5-Math.sin(ang)*dist,ly+1.5,CZ+0.5-Math.cos(ang)*dist); // cartoons: a bit farther, aimed higher (the countdown is at the top) // statues are seen from three-quarters
   const F=C.fc||(C.fc={p:camera.position.clone(),l:look.clone()}); F.p.lerp(want,Math.min(1,dt*2.5)); F.l.lerp(look,Math.min(1,dt*3));
   camera.position.copy(F.p); camera.lookAt(F.l); wonderLift(dt,F,false); scene.fog.near=dist+10; scene.fog.far=dist+140; if(camera.far<dist+160){ camera.far=dist+160; camera.updateProjectionMatrix(); } }
 function wonderCam(dt){ const sc=demo.sc, P=demo.pil, k=sc.cam, C=demo.cam||(demo.cam={a:Math.atan2(pl.p[0]-CX,pl.p[2]-CZ)+0.6,p:null,l:null});
