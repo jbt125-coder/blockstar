@@ -3223,7 +3223,7 @@ for(const k of ART_KEYS)WON[k]=Object.assign({art:1,place:ART[k].where,value:1e8
 // u to the right, v up, w toward the camera), each in its own scene (TOON_SCENES: the land in wonderTerrain, props from toonProps, moving
 // meshes from toonDecoMake). After the reveal there's no blast: fireworks and a victory lap (party:1). Mickey, Popeye, Pooh and Felix are their
 // earliest looks, which are now public domain (1928 Mickey in black and white, Pooh with no shirt).
-const TOON_SCENES={steamboat:1,dock:1,woods:1,rooftops:1,sea:1,backyard:1,haunted:1,swamp:1,carrots:1,livingroom:1,xmas:1,golf:1,pines:1,oz:1,city:1,savanna:1,temple:1,farm:1,dunes:1,bedroom:1}; // (the movies' scenes too)
+const TOON_SCENES={steamboat:1,dock:1,woods:1,rooftops:1,sea:1,backyard:1,haunted:1,swamp:1,carrots:1,livingroom:1,xmas:1,golf:1,pines:1,oz:1,city:1,savanna:1,temple:1,farm:1,dunes:1,bedroom:1,meadow:1}; // (the movies' scenes too)
 let toonCur=null; // the cartoon or movie being set up, for its scene's props
 const TOON={
   t_mickey:{name:'Mickey Mouse',icon:'🐭',by:'Walt Disney and Ub Iwerks',year:'1928',first:'Steamboat Willie (this is his 1928 look)',ground:'steamboat',base:3,view:0.3,cols:[0xffffff,0xd8d8d8,0xffd84a,0xff3a3a],
@@ -3512,13 +3512,15 @@ const MVG={
       part('Holding up the new cub',0.8); mvMan(K,-5,16,-3,1,{shirt:ID.toon_gray,pants:ID.toon_gray,shoes:ID.toon_gray,skin:ID.art_rose,hair:ID.paint_white,arms:'up'}); K.ell(-5,33,-3,2.6,1.4,1.4,ID.toon_honey); K.ball(-7.4,33.6,-3,1.2,ID.toon_honey);
       part('The animals below',0.9); K.ell(-22,6,4,5,3.6,2.6,ID.toon_gray); K.cap([-27,6,4],[-28,1,5],1,0.8,ID.toon_gray); for(const u of[-24,-19])K.cap([u,4,4],[u,0,4],1.2,1.2,ID.toon_gray); // an elephant
       K.cap([-14,0,8],[-14,8,8],0.7,0.7,ID.toon_honey); K.cap([-11,0,8],[-11,8,8],0.7,0.7,ID.toon_honey); K.ell(-12.5,10,8,2.6,1.6,1.4,ID.toon_honey); K.cap([-14,10,8],[-16,19,8],0.7,0.6,ID.toon_honey); K.ell(-16.6,19.6,8,1.2,0.8,0.8,ID.toon_honey); }}, // a giraffe
-  m_up:{name:'Up',icon:'🎈',year:'2009',kind:'animated adventure',fact:'In the movie it takes more than 20,000 balloons to lift the old man\'s house into the sky.',ground:'hills',fx:['birds'],cols:[0xff3a3a,0x3a8aff,0xffd84a,0x6aff6a],
-    build(K,part){ part('The little house',0.35);
-      K.box(-7,7,4,12,-6,4,(u,v,w)=>w===4&&v>=6&&v<=9&&Math.abs(u)>=3&&Math.abs(u)<=5?ID.glass:w===4&&v<=10&&Math.abs(u)<=1?ID.art_teal:v%2?ID.toon_cream:ID.art_rose); K.box(-8,8,4,4,4,7,ID.planks); for(const u of[-8,8])K.box(u,u,5,10,7,7,ID.paint_white); // the porch
-      for(let k=0;k<=5;k++)K.box(-8+k,8-k,13+k,13+k,-7,5,ID.art_navy); K.box(4,5,14,20,-2,-1,ID.brick);
-      part('Thousands of balloons',0.7); const C=[ID.paint_red,ID.paint_blue,ID.paint_yellow,ID.paint_green,ID.art_orange,ID.art_rose,ID.art_teal];
-      for(let i=0;i<150;i++){ const a=artHash(i,1,2)*6.283, r=Math.sqrt(artHash(i,3,4))*12, h=artHash(i,5,6); K.ball(4.5+Math.cos(a)*r,28+h*10-r*0.35,-1.5+Math.sin(a)*r*0.7,1.4,C[i%7]); }
-      for(const s of[-1,1])K.line([4.5,21,-1.5],[4.5+s*6,25,-1.5],ID.paint_white); }},
+  m_up:{name:'Up',icon:'🎈',year:'2009',kind:'animated adventure',down:1,fact:'In the movie it takes more than 20,000 balloons to lift the old man\'s house into the sky.',ground:'meadow',fx:['birds'],cols:[0xff3a3a,0x3a8aff,0xffd84a,0x6aff6a],
+    build(K,part){ const L=8; /* the house floats L blocks higher than it would stand */
+      part('Thousands of balloons',0.3); const C=[ID.paint_red,ID.paint_blue,ID.paint_yellow,ID.paint_green,ID.art_orange,ID.art_rose,ID.art_teal], B=[];
+      for(let i=0;i<150;i++){ const a=artHash(i,1,2)*6.283, r=Math.sqrt(artHash(i,3,4))*12, h=artHash(i,5,6), b=[4.5+Math.cos(a)*r,33+h*4-r*0.25,-1.5+Math.sin(a)*r*0.7]; B.push(b); K.ball(b[0],b[1],b[2],1.4,C[i%7]); }
+      part('The strings tying them to the chimney',0.5); for(let i=0;i<150;i+=5){ const b=B[i]; K.line([4.5,20+L,-1.5],[b[0],b[1]-1.4,b[2]],ID.paint_white); }
+      part('The little house, lifted off the ground',0.75);
+      K.box(-7,7,4+L,12+L,-6,4,(u,v,w)=>w===4&&v>=6+L&&v<=9+L&&Math.abs(u)>=3&&Math.abs(u)<=5?ID.glass:w===4&&v<=10+L&&Math.abs(u)<=1?ID.art_teal:v%2?ID.toon_cream:ID.art_rose); K.box(-8,8,3+L,3+L,-7,7,ID.planks); for(const u of[-8,8])K.box(u,u,4+L,10+L,7,7,ID.paint_white); /* the floor and porch */
+      for(let k=0;k<=5;k++)K.box(-8+k,8-k,13+k+L,13+k+L,-7,5,ID.art_navy); K.box(4,5,14+L,19+L,-2,-1,ID.brick);
+      part('Its shadow on the grass far below',0.95); K.fill(-10,10,0,0,-9,9,(u,v,w)=>(u/9.5)**2+(w/8.5)**2<=1?ID.art_forest:0); }},
   m_nemo:{name:'Finding Nemo',icon:'🐠',year:'2003',kind:'animated adventure',fact:'Real clownfish live safely among the stinging tentacles of sea anemones, which protect them from bigger fish.',ground:'sea',time:'undersea',cols:[0xff8a2a,0xffffff,0x3a8aff,0xffd84a],
     build(K,part){ const Or=ID.art_orange, Wt=ID.toon_white, Bk=ID.toon_black;
       part('The sea anemone',0.4); for(let i=0;i<46;i++){ const a=artHash(i,1,1)*6.283, r=Math.sqrt(artHash(i,2,2))*9, x=Math.cos(a)*r, z=Math.sin(a)*r*0.6-2, h=7+artHash(i,3,3)*5; K.cap([x,0,z],[x*1.15,h,z+1],1.0,0.7,i%3?ID.coral_purple:ID.coral_pink); }
@@ -3561,7 +3563,12 @@ const MVG={
       part('The cowboy doll',0.6); mvMan(K,-9,0,0,2,{shirt:(u,v)=>(u%3===0||v%3===0)?ID.paint_red:ID.paint_yellow,pants:ID.paint_blue,shoes:ID.art_umber,hair:ID.art_umber,hat:ID.toon_brown,arms:'down'});
       K.box(-13,-6,13,20,3,3,(u,v)=>Math.abs(u+9.5)<=1?0:artHash(u,v,3)<0.3?ID.toon_black:ID.paint_white); K.box(-10,-9,21,21,3,3,ID.paint_red); K.box(-12,-12,17,17,4,4,ID.gold); // the cow-print vest, the bandana, the sheriff's star
       part('The space ranger',0.85); mvMan(K,9,0,0,2,{shirt:(u,v,w)=>w>=1&&Math.abs(u-8.5)<=2&&v>=14?ID.paint_green:ID.paint_white,pants:(u,v)=>v>=8?ID.paint_white:ID.paint_green,shoes:ID.paint_white,sleeve:ID.paint_white,hair:ID.sjviolet,arms:'down'});
-      K.box(5,12,22,30,-5,4,(u,v,w)=>w===4||Math.abs(u-8.5)===3.5||v===30?ID.glass:0); for(const s of[-1,1])K.box(9+s*5,9+s*10,16,19,-2,-2,(u)=>Math.abs(u-9)>=13?ID.paint_red:ID.paint_white); }}, // the helmet dome and the wings
+      K.box(5,12,22,31,-5,5,(u,v,w)=>w===5||Math.abs(u-8.5)===3.5||v===31?ID.glass:0); K.box(7,10,22,27,3,3,(u,v)=>v===26&&(u===7||u===10)?ID.toon_black:v===23&&(u===8||u===9)?ID.art_umber:ID.art_skin); /* his face inside the helmet (the glass stands a block off it, so the face isn't taken for a hidden inside block) */
+      for(const s of[-1,1])for(let i=1;i<=8;i++){ const u=s<0?5-i:12+i, v0=15+Math.floor(i/3), v1=19-Math.floor(i/4); K.box(u,u,v0,v1,-3,-3,i>=7?ID.paint_red:v1-v0>2&&(v0+v1)/2===17?ID.paint_green:ID.paint_white); } /* two wings spread open on his back */
+      part('A potato toy and a toy dinosaur on the floor',0.95);
+      { const pu=19, pw=7; K.ell(pu,4,pw,3,4,2.6,ID.toon_brown); for(const s of[-1,1]){ K.box(pu+s,pu+s,5,5,pw+2,pw+2,ID.toon_white); K.ball(pu+s*3.2,4.5,pw,0.9,ID.art_rose); K.box(pu+s*2-1,pu+s*2,0,0,pw-1,pw+1,ID.paint_blue); K.cap([pu+s*3,3.5,pw],[pu+s*4.4,2,pw+1],0.45,0.4,ID.toon_white); } K.ball(pu,3.8,pw+2.6,0.8,ID.art_orange); K.box(pu-1,pu+1,2,2,pw+2,pw+2,ID.paint_red); } /* round brown potato with eyes, a nose, a smile, pink ears, arms and feet */
+      { const du=-1, dw=6, Gr=ID.toon_lime, Dk=ID.art_forest; K.ell(du,6,dw,3.4,2.6,2.2,(u,v,w)=>artHash(u,v,w)<0.18?Dk:v<5&&w>dw+0.5?ID.toon_yellow:Gr); K.cap([du+3,5.5,dw],[du+8,1.5,dw-1],1.6,0.5,Gr); K.cap([du-2,7.5,dw+0.5],[du-3.5,10,dw+1],1.3,1.1,Gr); K.ell(du-4.2,11,dw+1.2,1.9,1.5,1.5,Gr);
+        K.box(du-5,du-4,11,11,dw+2,dw+2,ID.toon_black); K.box(du-6,du-5,10,10,dw+1,dw+2,ID.toon_white); for(const s of[-1,1]){ K.cap([du+0.5,4.5,dw+s*1.4],[du+1,0,dw+s*1.6],0.9,0.9,Gr); K.cap([du-2.2,6.5,dw+s*1.1+1],[du-3.2,5.2,dw+s*1.1+1.6],0.4,0.3,Gr); } } }}, /* a friendly green dinosaur with a long tail */
 };
 const MVG_KEYS=Object.keys(MVG);
 for(const k of MVG_KEYS)WON[k]=Object.assign({art:1,toon:1,movie:1,party:1,front:1,artist:'',where:'',place:'',value:1e8,sad:''},MVG[k]); // fan art of a scene, built and celebrated like the cartoons
@@ -3583,6 +3590,7 @@ function toonTerrain(gr,rx,rz){ const S=(h,water,surf,sub)=>({h,water,surf,sub:s
   if(gr==='city')return S(WGY,0,Math.abs(rx)<=11?ID.asphalt:ID.concrete);
   if(gr==='temple')return S(WGY,0,ID.sandstone,ID.sandstone);
   if(gr==='farm')return S(WGY,0,Math.abs(rx)<=14&&rz<8?ID.grass:Math.abs(rz)%3===0?ID.dirt:ID.hay); // wheat fields
+  if(gr==='meadow'){ const k=Math.max(0,Math.min(1,(Math.hypot(rx,rz)-16)/10)); return S(WGY+Math.round(k*Math.max(0,1.5+1.5*Math.sin(rx*0.13)+1.2*Math.cos(rz*0.19))),0,ID.grass); } /* flat grass under the floating house, low hills beyond */
   if(gr==='dunes'){ const e=Math.max(Math.abs(rx)/30,Math.abs(rz)/16), k=Math.max(0,Math.min(1,(e-1)*1.4)); return S(WGY+Math.round(k*Math.max(0,2+2*Math.sin(rx*0.11+1)+1.5*Math.cos(rz*0.17))),0,ID.sand,ID.sand); } /* flat sand round the farm and the farm boy, dunes rising gently beyond */
   return null; }
 // the props of each scene, written straight into the world (y is blocks above the site's ground)
@@ -3619,6 +3627,7 @@ function toonProps(gr){ const P=(x,y,z,id)=>{ const X=CX+x, Y=WGY+y, Z=CZ+z; if(
     for(const [x,z] of[[-16,-6],[-21,-2],[-17,3],[17,-5],[22,-1],[18,4],[-25,-12],[25,-12]]){ bx(x,x+1,0,2,z,z,ID.granite); P(x,3,z,ID.granite); } // gravestones
     for(let x=-34;x<=34;x+=2)if(Math.abs(x)>20)bx(x,x,0,3,-16,-16,ID.iron); }
   if(gr==='swamp'){ bx(19,22,0,5,9,12,(x,y,z)=>x===19||x===22||z===9||z===12?(z===9&&x>=20&&x<=21&&y<=3?ID.door:ID.barnwood):0); bx(18,23,6,6,8,13,ID.barnwood); P(21,4,8,ID.toon_black); // the outhouse
+  if(gr==='meadow'){ for(const [x,z,h] of[[-24,10,6],[25,12,7],[-29,-6,5],[29,-10,6]])tree(x,z,h,2.8,ID.leaves); } /* a few trees round the field the house floated up from */
     for(let x=-26;x<=-17;x++)P(x,0,6,ID.log); for(let z=-8;z<=-2;z++)P(24,0,z,ID.log); tree(-26,14,6,3,ID.leaves); tree(28,-12,5,2.6,ID.leaves); bx(-12,-12,0,4,14,14,ID.planks); bx(-14,-10,3,4,14,14,ID.planks); } // logs, trees, a sign
   if(gr==='carrots'){ for(let z=-26;z<=26;z++){ if(z%3)continue; for(let x=-44;x<=44;x++){ if(Math.abs(x)<12&&z>-12&&z<10)continue; if((x+z*2)%2)continue; P(x,-1,z,ID.art_orange); P(x,0,z,ID.leaves); } } // rows of carrots
     for(let t=0;t<7;t++)P(22,t,13,ID.planks); bx(20,24,5,5,13,13,ID.planks); bx(21,23,6,8,13,13,ID.hay); P(22,9,13,ID.hay); bx(21,23,10,10,12,14,ID.toon_brown); // a scarecrow
@@ -4855,7 +4864,7 @@ function wonderSetup(sc,P){ const key=sc.act==='movie'?(MVG[sc.movie]?sc.movie:M
   if(L.shade){ const dk={[ID.marble]:ID.marble_shade,[ID.quartz]:ID.marble_shade,[ID.art_bronze]:ID.art_umber}, sh=[]; for(const [i,id] of Q)if(dk[id]&&(!Q.has(i+1)||!Q.has(i-W*D)))sh.push(i); for(const i of sh)Q.set(i,dk[Q.get(i)]); } // statues: darker on the sides away from the light, so their shapes show
   if(L.art){ const hid=[]; for(const i of Q.keys())if(Q.has(i+1)&&Q.has(i-1)&&Q.has(i+W)&&Q.has(i-W)&&Q.has(i+W*D)&&Q.has(i-W*D))hid.push(i); for(const i of hid)Q.delete(i); } // art is hollow: only the blocks you can see
   const q=[]; let ext=4, top=4, xw=4, zmin=0; for(const [i,id] of Q){ const x=ix_(i), y=iy_(i), z=iz_(i); ext=Math.max(ext,Math.abs(x-CX),Math.abs(z-CZ)); xw=Math.max(xw,Math.abs(x-CX)); zmin=Math.min(zmin,z-CZ); top=Math.max(top,y-WGY); q.push([x,y,z,id,Math.atan2(z-CZ,x-CX)]); }
-  if(L.art&&!L.shade&&(!L.toon||L.front))q.sort((a,b)=>a[1]-b[1]||(a[1]%2?b[0]-a[0]:a[0]-b[0])); // a painting: row by row from the front, snaking left and right, so the picture comes up from the bottom
+  if(L.art&&!L.shade&&(!L.toon||L.front))q.sort((a,b)=>(L.down?b[1]-a[1]:a[1]-b[1])||(a[1]%2?b[0]-a[0]:a[0]-b[0])); /* down:1 builds from the top down (Up's balloons first, then the house hanging under them) */ // a painting: row by row from the front, snaking left and right, so the picture comes up from the bottom
   else q.sort((a,b)=>a[1]-b[1]||a[4]-b[4]); // layer by layer, and round each layer, so the hero can fly round laying them
   const buildEnd=L.art?Math.min(45,Math.max(6,sc.secs-30)):Math.max(4,sc.secs*0.62-1); // art: 45 seconds to build it, then the guessing game
   Object.assign(P,{key,q,k:0,ext,top,xw,zmin,bt:0,phase:'build',buildEnd,rate:q.length/Math.max(2,buildEnd-0.6),fireT:0,brT:0,swT:0,hs:0,boomT:0});
