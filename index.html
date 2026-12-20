@@ -511,6 +511,7 @@ for(const [k,sd,c] of [['art_sky',219,[120,170,220]],['art_navy',220,[28,44,104]
 // cartoon paints: flat, bright colors for the giant cartoon characters in Demo Mode's "Guess the cartoon"
 for(const [k,sd,c] of [['toon_black',230,[26,26,30]],['toon_yellow',231,[248,228,72]],['toon_pore',232,[196,178,40]],['toon_lime',233,[150,186,64]],['toon_brown',234,[176,124,60]],['toon_gray',235,[152,156,168]],['toon_honey',236,[230,170,58]],['toon_cream',237,[240,226,182]],['toon_dkgray',238,[78,82,92]],['toon_white',239,[236,238,240]]])
   makeTile(k,sd,(x,y,r)=>nz(c,r,.035));
+makeTile('toon_outline',240,(x,y,r)=>x===0||y===0||x===T-1||y===T-1?[72,76,86]:nz([212,216,222],r,.03)); /* soft white with a dark gray outline round each block */
 const CAT={ Plants:{c:'#8fe07a'}, Portal:{c:'#ff7ae8'}, Soil:{c:'#9be07a'}, Igneous:{c:'#ff9d6e'}, Sedimentary:{c:'#f2cf8a'}, Metamorphic:{c:'#c9a5ff'},
   Mineral:{c:'#8fe4ff'}, Building:{c:'#d0d4dc'}, Fluid:{c:'#7fb6ff'} };
 const B=[null]; const ID={};
@@ -675,6 +676,7 @@ for(const [k,n] of [['art_sky','Sky Blue'],['art_navy','Midnight Blue'],['art_sk
   addBlock(k,n+' Paint','Building','A flat paint color for building giant art. Real fact: the deep blue called ultramarine was once made from crushed lapis lazuli stones, and it cost more than gold.',{t:k},{hidden:true,glow:k==='art_glow'?2:0});
 for(const [k,n] of [['toon_black','Ink Black'],['toon_yellow','Lemon Yellow'],['toon_pore','Sponge Yellow'],['toon_lime','Ogre Green'],['toon_brown','Puppy Brown'],['toon_gray','Bunny Gray'],['toon_honey','Honey'],['toon_cream','Cream'],['toon_dkgray','Charcoal'],['toon_white','Bright White']])
   addBlock(k,n+' Paint','Building','A flat cartoon color. Real fact: early cartoons were drawn and painted by hand on clear sheets called cels, about 12 to 24 for every second of film.',{t:k},{hidden:true,glow:k==='toon_white'?2:0}); // bright white: eyes, teeth and faces that still show at night
+addBlock('toon_outline','Outlined White Paint','Building','A soft white with a dark gray edge, so every block shows. Real fact: cartoonists call the dark line around a drawing its outline or ink line, and it is often drawn before any color.',{t:'toon_outline'},{hidden:true});
 const isFlam=id=>id&&B[id].flammable;
 
 B.forEach(b=>{ if(!b)return; const id=b.side; const d=actx.getImageData((id%COLS)*T,Math.floor(id/COLS)*T,T,T).data;
@@ -3550,10 +3552,10 @@ const MVG={
     build(K,part){ part('Two suns setting',0.3); K.fill(-20,14,6,28,-30,-30,(u,v)=>Math.hypot(u+8,v-19)<=7?ID.art_glow:Math.hypot(u-6,v-14)<=5.2?ID.neon_orange:0);
       part('The farm\'s dome',0.6); K.ball(-15,0,-6,6,ID.adobe,1.2); K.box(-16,-14,0,3,0,0,ID.toon_black); K.cap([16,0,-10],[16,14,-10],0.9,0.5,ID.steel); K.box(15,17,9,9,-11,-9,ID.steel); // and a tall moisture tower
       part('A farm boy watching the suns go down',0.85); mvMan(K,12,0,6,1,{shirt:ID.paint_white,sleeve:ID.paint_white,pants:ID.toon_cream,shoes:ID.art_umber,hair:ID.toon_honey,back:1});
-      part('His little droid, looking up at him',0.95); { const cu=1, cw=4, Wh=ID.toon_white, Bl=ID.paint_blue, Sv=ID.steel; /* round body and dome, facing the farm boy (to the right), its two side legs toward and away from the camera */
-        for(let v=1;v<=10;v++){ const r=v<=7?3:[3,2.6,1.7][v-8]; for(let u=cu-3;u<=cu+3;u++)for(let w=cw-3;w<=cw+3;w++){ const dd=Math.hypot(u-cu,w-cw); if(dd>r+0.25)continue; const a=Math.atan2(w-cw,u-cu), c=Math.cos(a);
-          let id=v<=6?Wh:Sv; if(v<=6&&((v===3||v===5)&&Math.cos(a*3)>0.3||c>0.8&&v>=2&&v<=5))id=Bl; if(v===7)id=Sv; if(v===9&&Math.cos(a*4)>0.55)id=Bl; if(v===9&&c>0.85)id=ID.toon_black; if(v===8&&Math.abs(a-0.6)<0.35)id=ID.paint_red; K.box(u,u,v,v,w,w,id); } }
-        for(const s of[-1,1]){ const lw=cw+s*4; K.box(cu-1,cu,1,6,lw,lw,(u,v)=>v===3||v===4?Bl:Wh); K.box(cu-1,cu,7,7,lw,lw,Sv); K.box(cu-2,cu+1,0,0,lw,lw,Wh); } K.box(cu-1,cu+1,0,0,cw-1,cw+1,Sv); } }},
+      part('His little droid',0.95); { const cu=1, cw=4, Wh=ID.toon_outline, Bl=ID.paint_blue, Sv=ID.steel; /* round body and dome facing the camera, its two side legs to the left and right */
+        for(let v=1;v<=10;v++){ const r=v<=7?3:[3,2.6,1.7][v-8]; for(let u=cu-3;u<=cu+3;u++)for(let w=cw-3;w<=cw+3;w++){ const dd=Math.hypot(u-cu,w-cw); if(dd>r+0.25)continue; const a=Math.atan2(u-cu,w-cw), c=Math.cos(a);
+          let id=v<=6?Wh:Sv; if(v<=6&&((v===3||v===5)&&Math.cos(a*3)>0.3&&c<0.8||c>0.8&&v>=2&&v<=5&&u===cu))id=Bl; if(v===7)id=Sv; if(v===9&&Math.cos(a*4)>0.55)id=Bl; if(v===9&&c>0.85)id=ID.toon_black; if(v===8&&Math.abs(a-0.6)<0.35)id=ID.paint_red; K.box(u,u,v,v,w,w,id); } }
+        for(const s of[-1,1]){ const lu=cu+s*4; K.box(lu,lu,1,6,cw-1,cw,(u,v)=>v===3||v===4?Bl:Wh); K.box(lu,lu,7,7,cw-1,cw,Sv); K.box(lu,lu,0,0,cw-2,cw+1,Wh); } K.box(cu-1,cu+1,0,0,cw-1,cw+1,Sv); } }},
   m_toystory:{name:'Toy Story',icon:'🤠',year:'1995',kind:'animated adventure',fact:'It was the first feature film ever made entirely with computer animation.',ground:'bedroom',cols:[0xffd84a,0x6aff6a,0xff3a3a,0x3a8aff],
     build(K,part){ part('Toy blocks',0.25); for(const [u,w,c] of[[-20,6,ID.paint_red],[-17,7,ID.paint_blue],[-18.5,6.5,ID.paint_yellow]])K.box(Math.round(u),Math.round(u)+2,c===ID.paint_yellow?3:0,c===ID.paint_yellow?5:2,w,w+2,c);
       part('The cowboy doll',0.6); mvMan(K,-9,0,0,2,{shirt:(u,v)=>(u%3===0||v%3===0)?ID.paint_red:ID.paint_yellow,pants:ID.paint_blue,shoes:ID.art_umber,hair:ID.art_umber,hat:ID.toon_brown,arms:'down'});
