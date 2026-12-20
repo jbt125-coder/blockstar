@@ -3550,7 +3550,7 @@ const MVG={
       part('Wheat blowing in the wind',0.85); for(let i=0;i<30;i++){ const a=i*0.9, r=4+i*0.35; K.box(Math.round(Math.cos(a)*r),Math.round(Math.cos(a)*r),Math.round(2+i*0.9),Math.round(2+i*0.9),Math.round(-8+Math.sin(a)*r),Math.round(-8+Math.sin(a)*r),i%3?ID.hay:ID.planks); } }},
   m_starwars:{name:'Star Wars',icon:'🌅',year:'1977',kind:'space adventure',fact:'The scenes on the desert planet with two suns were filmed in the deserts of Tunisia, and some of the sets are still standing there.',ground:'dunes',time:'sunset',cols:[0xffd84a,0xff8a2a,0xffffff,0x6ae0ff],
     build(K,part){ part('Two suns setting',0.3); K.fill(-20,14,6,28,-30,-30,(u,v)=>Math.hypot(u+8,v-19)<=7?ID.art_glow:Math.hypot(u-6,v-14)<=5.2?ID.neon_orange:0);
-      part('The farm\'s dome',0.6); K.ball(-15,0,-6,6,ID.adobe,1.2); K.box(-16,-14,0,3,0,0,ID.toon_black); K.cap([16,0,-10],[16,14,-10],0.9,0.5,ID.steel); K.box(15,17,9,9,-11,-9,ID.steel); // and a tall moisture tower
+      part('The farm\'s dome',0.6); K.ball(-15,0,-6,6,ID.adobe,1.2); K.box(-16,-14,0,3,0,0,ID.toon_black); { const mu=29, mw=-4; K.cap([mu,0,mw],[mu,3,mw],1.6,1.6,ID.steel); K.cap([mu,3,mw],[mu,13,mw],0.8,0.8,ID.steel); for(const v of[6,10])K.box(mu-1,mu+1,v,v,mw-1,mw+1,ID.toon_dkgray); K.box(mu-2,mu+2,13,13,mw,mw,ID.steel); } /* a moisture farm's water collector, beside the farm boy */
       part('A farm boy watching the suns go down',0.85); mvMan(K,12,0,6,1,{shirt:ID.paint_white,sleeve:ID.paint_white,pants:ID.toon_cream,shoes:ID.art_umber,hair:ID.toon_honey,back:1});
       part('His little droid',0.95); { const cu=1, cw=4, Wh=ID.toon_outline, Bl=ID.paint_blue, Sv=ID.steel; /* round body and dome facing the camera, its two side legs to the left and right */
         for(let v=1;v<=10;v++){ const r=v<=7?3:[3,2.6,1.7][v-8]; for(let u=cu-3;u<=cu+3;u++)for(let w=cw-3;w<=cw+3;w++){ const dd=Math.hypot(u-cu,w-cw); if(dd>r+0.25)continue; const a=Math.atan2(u-cu,w-cw), c=Math.cos(a);
@@ -3583,7 +3583,7 @@ function toonTerrain(gr,rx,rz){ const S=(h,water,surf,sub)=>({h,water,surf,sub:s
   if(gr==='city')return S(WGY,0,Math.abs(rx)<=11?ID.asphalt:ID.concrete);
   if(gr==='temple')return S(WGY,0,ID.sandstone,ID.sandstone);
   if(gr==='farm')return S(WGY,0,Math.abs(rx)<=14&&rz<8?ID.grass:Math.abs(rz)%3===0?ID.dirt:ID.hay); // wheat fields
-  if(gr==='dunes'){ const d=Math.hypot(rx,rz); return S(WGY+(d>12?Math.max(0,Math.round(1.5+2*Math.sin(rx*0.15)+1.5*Math.cos(rz*0.2))):0),0,ID.sand,ID.sand); }
+  if(gr==='dunes'){ const e=Math.max(Math.abs(rx)/30,Math.abs(rz)/16), k=Math.max(0,Math.min(1,(e-1)*1.4)); return S(WGY+Math.round(k*Math.max(0,2+2*Math.sin(rx*0.11+1)+1.5*Math.cos(rz*0.17))),0,ID.sand,ID.sand); } /* flat sand round the farm and the farm boy, dunes rising gently beyond */
   return null; }
 // the props of each scene, written straight into the world (y is blocks above the site's ground)
 function toonProps(gr){ const P=(x,y,z,id)=>{ const X=CX+x, Y=WGY+y, Z=CZ+z; if(!inB(X,Y,Z)||Y<1)return; const i=idx(X,Y,Z); world[i]=id; meta[i]=0; };
