@@ -3700,6 +3700,7 @@ function toonDecoMake(L,sc,P){ wDeco=[]; const mat=c=>new THREE.MeshLambertMater
   if(gr==='carrots'||gr==='backyard'||fx.includes('butterflies'))for(let i=0;i<8;i++)add(flyer(0x2a2a2a,[0xffffff,0xffd23a,0xff8ad0,0x8ad0ff][i%4],0.9),{fly:1,c:at(rnd(i)*40-20,2.5+rnd(i+9)*3,rnd(i+3)*24-12),r:2+rnd(i+5)*3,sp:0.9+rnd(i+7)*0.6,ph:i*1.7,fl:16});
   if(gr==='livingroom')puffs(0,6.5,-13,0xffffff,6,1.1,3,0.7); // steam off the lasagna
   const fk={party:new THREE.Group(),fw:[],fwT:0,cols:L.cols||[0xff3a3a,0xffd84a,0x3a8aff,0xffffff]}; scene.add(fk.party); wDeco.push({g:fk.party,toon:1,fwK:fk}); }
+function wonderFwAdd(L){ wDeco=wDeco||[]; const fk={party:new THREE.Group(),fw:[],fwT:0,cols:L.cols||[0xff3a3a,0xffd84a,0x3a8aff,0xffffff,0x5aff8a]}; scene.add(fk.party); wDeco.push({g:fk.party,toon:1,fwK:fk}); } // the fireworks ending, for a landmark or a work of art
 function toonDecoTick(d,dt,t){ const P=demo.pil, g=d.g;
   if(d.fwK){ const K=d.fwK; if(P&&P.phase==='admire'){ K.fwT-=dt; if(K.fwT<=0){ K.fwT=0.35+Math.random()*0.5; const vol=Math.random()<0.3?3:1, R=Math.max(14,P.ext+6);
       for(let v=0;v<vol;v++){ K.fw.push({rk:true,x:CX+(Math.random()*2-1)*R,y:WGY+2,z:CZ+4+Math.random()*16,vy:24,top:WGY+Math.min(42,P.top+8+Math.random()*10),c:0xffffff,t:0}); odS(vv=>tone('sine',500,1400,0.5,0.03*vv)); } } }
@@ -3760,6 +3761,12 @@ const DM_FCROWD={mixed:'🧟🧑 People and monsters',people:'🧑 People',monst
 const DM_HORSE={random:'🎲 A random horse',bay:'🐴 Bay',black:'🐴 Black',white:'🐴 White',palomino:'🐴 Palomino',chestnut:'🐴 Chestnut',pinto:'🐴 Pinto',appaloosa:'🐴 Appaloosa',grullo:'🐴 Grullo'}; // the breeds in HORSES
 const DM_RSTORY={day:'🌄 A day on the ranch (hay, ride, farm, guitar)',ride:'🐴 Just the ride'};
 const DM_WMON={on:'🧟 Monsters attack',off:'🚫 No monsters'};
+const DM_WEND={blast:'💥 Exploding arrows',fw:'🎆 Fireworks'}, DM_WGUESS={off:'🏷️ Show its name',on:'🌍 Guess the location'};
+// no repeats: a random pick takes each choice once, in a shuffled order, before any comes round again (a fresh order each time the page loads)
+const DM_BAG={};
+function dmPick(name,list){ if(!list.length)return undefined; const b=DM_BAG[name]||(DM_BAG[name]={left:[],last:undefined}); b.left=b.left.filter(k=>list.includes(k));
+  if(!b.left.length){ b.left=list.slice(); for(let i=b.left.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b.left[i],b.left[j]]=[b.left[j],b.left[i]]; } if(b.left.length>1&&b.left[b.left.length-1]===b.last)[b.left[0],b.left[b.left.length-1]]=[b.left[b.left.length-1],b.left[0]]; } /* never the same one twice in a row across a new round */
+  const k=b.left.pop(); b.last=k; return k; }
 const DM_WHILL={tall:'⛰️ Hills as they are',low:'🌾 Gentle hills'};
 const DM_DCAR={random:'🎲 A random car'}; // filled in once the Car World vehicles exist
 const DM_MSTORY={party:'🎉 Football, family, cars, pool party, then dinner',bowl:'🎳 Bowling mode (a turkey, black lights, then dinner)',tour:'🗝️ Dinner tour (secret room, toast, disco)',hunt:'🏹 Turkey hunt (it gets away!), bowling, disco, pool float, fire pit',mow:'🪜 Hang the sign with your brother, then mow the lawn'};
@@ -3769,7 +3776,7 @@ function isWon(sc){ return !!sc&&(sc.act==='wonder'||sc.act==='guess'||sc.act===
 function isConc(sc){ return !!sc&&(sc.act==='concert'||sc.act==='stadium'||sc.act==='fire'); } // both concerts sing with any button
 const DM_FXS=Object.assign({auto:'🎬 Same as the whole demo'},DM_FX);
 const DM_MXLOOK={green:'💚 Matrix green',normal:'🎨 Normal colors'}, DM_MXSHOT={real:'🔫 Real bullets',nerf:'🎯 Nerf darts'};
-const DM_SCENE0={mxlook:'green',mxshot:'real',act:'explore',time:'day',wx:'clear',land:'normal',cam:'cine',secs:12,cap:'',dcity:'random',dsrc:'fresh',singers:2,crowd:'mixed',pyro:'on',mouth:'auto',wonder:'random',art:'random',toon:'random',movie:'random',wmon:'on',whill:'tall',giant:'cycle',fx:'auto',fstat:'random',fband:'cycle',fcrowd:'mixed',horse:'random',rstory:'day',dcar:'random',dend:'stop',mstory:'party'};
+const DM_SCENE0={mxlook:'green',mxshot:'real',act:'explore',time:'day',wx:'clear',land:'normal',cam:'cine',secs:12,cap:'',dcity:'random',dsrc:'fresh',singers:2,crowd:'mixed',pyro:'on',mouth:'auto',wonder:'random',art:'random',toon:'random',movie:'random',wmon:'on',wend:'blast',wguess:'off',whill:'tall',giant:'cycle',fx:'auto',fstat:'random',fband:'cycle',fcrowd:'mixed',horse:'random',rstory:'day',dcar:'random',dend:'stop',mstory:'party'};
 const DEMO0={scenes:[
   {act:'showcase',time:'day',wx:'clear',land:'normal',cam:'cine',secs:10,cap:'Meet my hero!'},
   {act:'explore',time:'day',wx:'clear',land:'normal',cam:'cine',secs:14,cap:''},
@@ -3785,7 +3792,7 @@ const DEMO0={scenes:[
   {act:'fly',time:'day',wx:'snow',land:'snowy',cam:'wide',secs:14,cap:''},
   {act:'side',time:'day',wx:'clear',land:'desert',cam:'cine',secs:12,cap:'A Game from Earth'}],loop:true,fades:true,world:'demo',seed:2026};
 function cleanScene(o){ const s=Object.assign({},DM_SCENE0); if(!o||typeof o!=='object')return s;
-  for(const [k,T] of [['act',DM_ACT],['time',DM_TIME],['wx',DM_WX],['land',DM_LAND],['cam',DM_CAM],['crowd',DM_CROWD],['pyro',DM_PYRO],['mouth',DM_MOUTH],['wonder',DM_WON],['art',DM_ART],['toon',DM_TOON],['movie',DM_MOVIE],['dcity',DM_CITY],['dsrc',DM_DSRC],['giant',DM_GIANT],['wmon',DM_WMON],['whill',DM_WHILL],['fx',DM_FXS],['fstat',DM_FSTAT],['fband',DM_FBAND],['fcrowd',DM_FCROWD],['horse',DM_HORSE],['rstory',DM_RSTORY],['dcar',DM_DCAR],['dend',DM_DEND],['mstory',DM_MSTORY],['mxlook',DM_MXLOOK],['mxshot',DM_MXSHOT]])if(T[o[k]]||(k==='dcity'&&typeof o[k]==='string'&&/^(city|newyork|sanfran|orlando|philly)$/.test(o[k])))s[k]=o[k];
+  for(const [k,T] of [['act',DM_ACT],['time',DM_TIME],['wx',DM_WX],['land',DM_LAND],['cam',DM_CAM],['crowd',DM_CROWD],['pyro',DM_PYRO],['mouth',DM_MOUTH],['wonder',DM_WON],['art',DM_ART],['toon',DM_TOON],['movie',DM_MOVIE],['dcity',DM_CITY],['dsrc',DM_DSRC],['giant',DM_GIANT],['wmon',DM_WMON],['wend',DM_WEND],['wguess',DM_WGUESS],['whill',DM_WHILL],['fx',DM_FXS],['fstat',DM_FSTAT],['fband',DM_FBAND],['fcrowd',DM_FCROWD],['horse',DM_HORSE],['rstory',DM_RSTORY],['dcar',DM_DCAR],['dend',DM_DEND],['mstory',DM_MSTORY],['mxlook',DM_MXLOOK],['mxshot',DM_MXSHOT]])if(T[o[k]]||(k==='dcity'&&typeof o[k]==='string'&&/^(city|newyork|sanfran|orlando|philly)$/.test(o[k])))s[k]=o[k];
   if(o.singers!==undefined&&isFinite(+o.singers))s.singers=Math.max(0,Math.min(3,Math.round(+o.singers)));
   s.secs=Math.max(3,Math.min(300,Math.round(+o.secs||s.secs))); s.auto=o.auto!==false; /* the length is the scene's default until you type your own */ s.cap=typeof o.cap==='string'?o.cap.slice(0,80):''; return s; }
 // --- the Director's Wardrobe: each movie in the playlist gets a costume card (chosen once, saved with the playlist)
@@ -3866,7 +3873,7 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
       s.act==='drag'?'<label>Car'+sel(DM_DCAR,'dcar',i,s.dcar)+'</label><label>Ending'+sel(DM_DEND,'dend',i,s.dend)+'</label>':
       s.act==='ride'?'<label>Story'+sel(DM_RSTORY,'rstory',i,s.rstory)+'</label><label>Horse'+sel(DM_HORSE,'horse',i,s.horse)+'</label><label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label>':
       s.act==='city'?'<label>City'+sel(Object.assign({},DM_CITY,...CITY_PLACES.map(k=>({[k]:PLACES[k].icon+' '+PLACES[k].name}))),'dcity',i,s.dcity)+'</label><label>Which city'+sel(DM_DSRC,'dsrc',i,s.dsrc)+'</label>':
-      (s.act==='wonder'?'<label>Wonder'+sel(DM_WON,'wonder',i,s.wonder)+'</label><label>Monsters'+sel(DM_WMON,'wmon',i,s.wmon)+'</label><label>Hills round the site'+sel(DM_WHILL,'whill',i,s.whill)+'</label>':'')+(s.act==='movie'?'<label>Movie'+sel(DM_MOVIE,'movie',i,s.movie)+'</label><label>Hills round the site'+sel(DM_WHILL,'whill',i,s.whill)+'</label>':'')+(s.act==='toon'?'<label>Cartoon character'+sel(DM_TOON,'toon',i,s.toon)+'</label><label>Hills round the site'+sel(DM_WHILL,'whill',i,s.whill)+'</label>':'')+(s.act==='guess'?'<label>Work of art'+sel(DM_ART,'art',i,s.art)+'</label><label>Monsters'+sel(DM_WMON,'wmon',i,s.wmon)+'</label><label>Hills round the site'+sel(DM_WHILL,'whill',i,s.whill)+'</label>':'')+'<label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label><label>Land'+sel(DM_LAND,'land',i,s.land)+'</label>')+
+      (s.act==='wonder'?'<label>Wonder'+sel(DM_WON,'wonder',i,s.wonder)+'</label><label>At the start'+sel(DM_WGUESS,'wguess',i,s.wguess)+'</label><label>Ending'+sel(DM_WEND,'wend',i,s.wend)+'</label>'+(s.wend==='fw'?'':'<label>Monsters'+sel(DM_WMON,'wmon',i,s.wmon)+'</label>')+'<label>Hills round the site'+sel(DM_WHILL,'whill',i,s.whill)+'</label>':'')+(s.act==='movie'?'<label>Movie'+sel(DM_MOVIE,'movie',i,s.movie)+'</label><label>Hills round the site'+sel(DM_WHILL,'whill',i,s.whill)+'</label>':'')+(s.act==='toon'?'<label>Cartoon character'+sel(DM_TOON,'toon',i,s.toon)+'</label><label>Hills round the site'+sel(DM_WHILL,'whill',i,s.whill)+'</label>':'')+(s.act==='guess'?'<label>Work of art'+sel(DM_ART,'art',i,s.art)+'</label><label>Ending'+sel(DM_WEND,'wend',i,s.wend)+'</label>'+(s.wend==='fw'?'':'<label>Monsters'+sel(DM_WMON,'wmon',i,s.wmon)+'</label>')+'<label>Hills round the site'+sel(DM_WHILL,'whill',i,s.whill)+'</label>':'')+'<label>Time of day'+sel(DM_TIME,'time',i,s.time)+'</label><label>Weather'+sel(DM_WX,'wx',i,s.wx)+'</label><label>Land'+sel(DM_LAND,'land',i,s.land)+'</label>')+
     (s.act==='stadium'||s.act==='fire'||s.act==='ride'||s.act==='drag'||s.act==='thanks'||isFilm(s)||s.act==='petshop'||s.act==='petranch'||s.act==='liberty'||s.act==='tajmahal'||s.act==='earthdec'||s.act==='kaiju1'||s.act==='sr1'||s.act==='sr2'?'':'<label>Camera'+sel(DM_CAM,'cam',i,s.cam)+'</label>')+'<label>Color look'+sel(DM_FXS,'fx',i,s.fx)+'</label><label>Seconds<input type="number" min="3" max="300" data-i="'+i+'" data-k="secs" value="'+s.secs+'"></label></div>'+
     '<label class="dmCapL">Caption (leave blank for none)<input maxlength="80" data-i="'+i+'" data-k="cap" value="'+esc(s.cap)+'" placeholder="Words that fade in at the bottom"></label></div>'; });
   h+='<div class="row"><button class="mbtn gray" id="dmAdd">＋ Add a scene</button><button class="mbtn gray" id="dmReset">↺ Example scenes</button></div><div class="row"><button class="mbtn gold" id="dmOdyssey">🏛️ Load the whole Odyssey (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMatrix">💊 Load the whole Matrix (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRocky">🥊 Load the whole Rocky (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBlade">🌃 Load the whole Blade Runner (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmElf">🎄 Load the whole Elf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmBeowulf">🛡️ Load the whole Beowulf (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRomeo">🌹 Load the whole Romeo and Juliet (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmMagnus">🌺 Load the whole Magnus PI (10 chapters)</button></div><div class="row"><button class="mbtn gold" id="dmRoamer">🚐 Load Star Roamer (Chapters 1 and 2)</button></div><div class="row"><button class="mbtn gold" id="dmTour">🌍 Load the World Tour (11 wonders, built and blown up)</button></div><div class="row"><button class="mbtn gold" id="dmArt">🎨 Load the Art Gallery (17 famous works to guess)</button></div><div class="row"><button class="mbtn gold" id="dmToon">📺 Load the Cartoon Gallery (10 characters to guess)</button></div><div class="row"><button class="mbtn gold" id="dmMovie">🎬 Load the Movie Gallery (19 movies and a fairy tale to guess)</button></div>';
@@ -3900,7 +3907,8 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
     if(el.dataset.k==='toon'){ const sc2=dmCfg.scenes[+el.dataset.i], w=TOON[sc2.toon]; if(w)sc2.time=w.time||'day'; }
     if(el.dataset.k==='movie'){ const sc2=dmCfg.scenes[+el.dataset.i], w=MVG[sc2.movie]; if(w){ sc2.time=w.time||'day'; sc2.wx=w.wx||'clear'; sc2.land=w.land||'normal'; } } // each movie's scene brings its own sky, weather and land // each cartoon's scene has its own time of day (under the sea, at night...) // some art wants its own time of day (The Starry Night is at night)
     if(el.dataset.k==='wonder'){ const sc2=dmCfg.scenes[+el.dataset.i], w=WON[sc2.wonder]; if(w&&w.secs){ sc2.secs=w.secs; sc2.auto=true; } if(w){ sc2.time=w.time||sc2.time; sc2.wx=w.wx||'clear'; sc2.land=w.land||'normal'; } } // some wonders want a longer scene, their own time of day and weather
-    saveDemo(); if(el.dataset.k==='act'||el.dataset.k==='mstory'||el.dataset.k==='wonder'||el.dataset.k==='art'||el.dataset.k==='toon'||el.dataset.k==='movie'){ redraw(); return; } const t2=box2.querySelector('.dmTot'); if(t2)t2.textContent='total '+dmTime(dmCfg.scenes.reduce((a,s2)=>a+s2.secs,0)); }); });
+    if(el.dataset.k==='wguess'){ const sc2=dmCfg.scenes[+el.dataset.i]; if(sc2.auto)sc2.secs=Math.max(3,Math.min(300,sc2.secs+(sc2.wguess==='on'?8:-8))); } /* the guessing game needs about 8 more seconds */
+    saveDemo(); if(el.dataset.k==='wend'||el.dataset.k==='wguess'||el.dataset.k==='act'||el.dataset.k==='mstory'||el.dataset.k==='wonder'||el.dataset.k==='art'||el.dataset.k==='toon'||el.dataset.k==='movie'){ redraw(); return; } const t2=box2.querySelector('.dmTot'); if(t2)t2.textContent='total '+dmTime(dmCfg.scenes.reduce((a,s2)=>a+s2.secs,0)); }); });
   box2.querySelectorAll('[data-mv]').forEach(el=>onClick(el,()=>{ const i=+el.dataset.mv, j=i+(+el.dataset.d); if(j<0||j>=dmCfg.scenes.length)return; const a=dmCfg.scenes; [a[i],a[j]]=[a[j],a[i]]; saveDemo(); redraw(); }));
   box2.querySelectorAll('[data-dup]').forEach(el=>onClick(el,()=>{ if(dmCfg.scenes.length>=30)return; const i=+el.dataset.dup; dmCfg.scenes.splice(i+1,0,cleanScene(dmCfg.scenes[i])); saveDemo(); redraw(); }));
   box2.querySelectorAll('[data-rm]').forEach(el=>onClick(el,()=>{ dmCfg.scenes.splice(+el.dataset.rm,1); saveDemo(); redraw(); }));
@@ -3969,7 +3977,7 @@ function stormTick(dt,sc){ if(!sc||sc.wx!=='storm'||!skyPlain(sc)){ if(storm)sto
   if(storm.flash>0){ if(!demo.stormF){ demo.stormF={bg:scene.background.clone(),hemi:hemi.intensity}; } if(fl){ scene.background.setHex(0xb8c4d8); hemi.intensity=demo.stormF.hemi+1.3; } else { scene.background.copy(demo.stormF.bg); hemi.intensity=demo.stormF.hemi; } scene.fog.color.copy(scene.background); }
   else if(demo.stormF){ scene.background.copy(demo.stormF.bg); scene.fog.color.copy(scene.background); hemi.intensity=demo.stormF.hemi; demo.stormF=null; } }
 function stormStrike(sc){ const P=demo.pil; let tx, ty, tz, hitWonder=false;
-  if(isWon(sc)&&P&&P.q&&P.phase!=='build'&&!WON[P.key].party&&Math.random()<0.65){ let best=null; for(let k=0;k<8;k++){ const b=wonderLeft(P,20); if(b&&(!best||b[1]>best[1]))best=b; } if(best){ tx=best[0]+0.5; ty=best[1]+1; tz=best[2]+0.5; hitWonder=true; } } // lightning likes the highest point
+  if(isWon(sc)&&P&&P.q&&P.phase!=='build'&&!wParty(P)&&Math.random()<0.65){ let best=null; for(let k=0;k<8;k++){ const b=wonderLeft(P,20); if(b&&(!best||b[1]>best[1]))best=b; } if(best){ tx=best[0]+0.5; ty=best[1]+1; tz=best[2]+0.5; hitWonder=true; } } // lightning likes the highest point
   if(!hitWonder){ const a=Math.random()*Math.PI*2, r=12+Math.random()*30; tx=camera.position.x+Math.sin(a)*r; tz=camera.position.z+Math.cos(a)*r; const ix=Math.max(0,Math.min(W-1,Math.floor(tx))), iz=Math.max(0,Math.min(D-1,Math.floor(tz))); let y=H-1; while(y>0&&!world[idx(ix,y,iz)])y--; ty=y+1; }
   const g=new THREE.Group(), mat=new THREE.MeshBasicMaterial({color:0xe8f0ff,transparent:true,opacity:0.95,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}); let x=tx+(Math.random()-0.5)*8, y=ty+45, z=tz+(Math.random()-0.5)*8;
   const seg=(x0,y0,z0,x1,y1,z1,w)=>{ const L=Math.hypot(x1-x0,y1-y0,z1-z0), m=new THREE.Mesh(new THREE.BoxGeometry(w,L,w),mat); m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); m.lookAt(x1,y1,z1); m.rotateX(Math.PI/2); g.add(m); };
@@ -4160,7 +4168,7 @@ function demoTick(dt){ if(!demo||!demo.sc)return; fxTick(dt); demo.t+=dt; if(!de
   if(weapon==='bow'&&(demo.user||P.bowPose)){ armR.rotation.x=1.5; armL.rotation.x=1.5; armL.rotation.z=0.3; armR.rotation.z=-0.1; }
   brickTick(dt);
   hl.visible=false; skyCycleTick(sc); stormTick(dt,sc); updateWeather(dt); skyDomeTick();
-  const capT=sc.cap||(sc.act==='fire'&&campK&&campK.st&&campK.st.name&&demo.st<6?'🔥 Burn the giant '+campK.st.name+'!':'')||(isWon(sc)&&P.key?WON[P.key].art?artCap(P):(WON[P.key].party&&P.phase==='admire'?(demo.st<P.admT+6?'⚡ Go Chargers! ⚡':''):P.phase==='build'?WON[P.key].icon+' '+WON[P.key].name+' · '+WON[P.key].place:P.phase==='fight'&&demo.st<P.fightAt+3.5?'⚔️ Here come the monsters!':''):'');
+  const capT=sc.cap||(sc.act==='fire'&&campK&&campK.st&&campK.st.name&&demo.st<6?'🔥 Burn the giant '+campK.st.name+'!':'')||(isWon(sc)&&P.key?WON[P.key].art?artCap(P):P.gl&&(P.phase==='build'||P.phase==='guess'||P.phase==='reveal')?(P.phase==='build'?'🌍 Guess the location!':P.phase==='guess'?'🤔 Where in the world is it?':''):(wParty(P)&&P.phase==='admire'?(demo.st<P.admT+6&&!P.gl?(P.key==='school'?'⚡ Go Chargers! ⚡':'🎆 '+WON[P.key].name+'! 🎆'):''):P.phase==='build'?WON[P.key].icon+' '+WON[P.key].name+' · '+WON[P.key].place:P.phase==='fight'&&demo.st<P.fightAt+3.5?'⚔️ Here come the monsters!':''):'');
   const cap=$('dmCap'), showCap=!!capT&&demo.st>0.8&&demo.st<sc.secs-1.2; if(cap.textContent!==capT)cap.textContent=capT; cap.classList.toggle('on',showCap); cap.classList.toggle('mid',demo.st<5);
   if(dmCfg.fades&&demo.st>sc.secs-0.7&&!demo.out){ demo.out=true; $('dmFade').style.transition='opacity .7s'; $('dmFade').style.opacity=1; }
   if(!dmCfg.loop&&demo.i===dmCfg.scenes.length-1&&demo.st>sc.secs-2.2)musicFade();
@@ -4789,7 +4797,7 @@ function nextBand(K,sc){ if(sc.fband!=='cycle')return sc.fband; if(!K.cur)return
 function fireSetup(sc,P){ if(!campK)campK=buildCamp(); const K=campK;
   demo.bak={w:world.slice(),m:meta.slice(),lava:[...lavaSet]}; clearApples(); merchant.g.visible=false; // a round clearing for the fire (put back after the scene)
   wonderGround('grass',true); rebuildAll(); camp.position.set(CX+0.5,WGY,CZ+0.5); camp.visible=true;
-  const kind=sc.fstat==='random'?['golem','slime','skull','pick','flint','turkey'][Math.floor(Math.random()*6)]:sc.fstat; campStatue(K,kind); campTimes(K.st,sc.secs);
+  const kind=sc.fstat==='random'?dmPick('fstat',['golem','slime','skull','pick','flint','turkey']):sc.fstat; campStatue(K,kind); campTimes(K.st,sc.secs);
   if(K.crowdKind!==sc.fcrowd)campCrowd(K,sc.fcrowd); K.flames.life.fill(0); K.sparks.life.fill(0); K.mosh=0;
   for(const k in K.ring){ ringShow(K,k,false); for(const M of K.ring[k]){ M.g.scale.setScalar(GS); M.g.position.y=-20; for(const [j,x] of M.jb)j.position.x=x; } } if(K.ring.sing)for(const M of K.ring.sing)dressRig(M.R,look); // the giant singers are you
   K.cur=''; K.gl=null; K.lastSw=-1; if(sc.fband!=='off'){ K.cur=nextBand(K,sc); campRing(K,K.cur); ringShow(K,K.cur,true); }
@@ -4878,7 +4886,7 @@ function wonderGround(gr,round,low){ const top=gr==='sand'||gr==='sea'?ID.sand:I
     if(gr==='stream'&&Math.abs(rx)<=3){ h=WGY-(rz<4?1:3); water=h; }
     for(let y=1;y<H;y++){ const i=idx(x,y,z), dp=h-1-y; world[i]=y<h?(dp===0?(h<WGY&&gr!=='valley'?ID.sand:surf):dp<=2?(surf===ID.sand?ID.sandstone:ID.dirt):y<4?ID.granite:ID.limestone):(y<=water?ID.water:0); meta[i]=0; } }
   wonderTrees(gr); if(TOON_SCENES[gr])toonProps(gr); for(const i of [...lavaSet])if(world[i]!==ID.lava)lavaSet.delete(i); lavaArr=null; activeW.clear(); activeL.clear(); fires.clear(); }
-function wonderSetup(sc,P){ const key=sc.act==='movie'?(MVG[sc.movie]?sc.movie:MVG_KEYS[Math.floor(Math.random()*MVG_KEYS.length)]):sc.act==='toon'?(TOON[sc.toon]?sc.toon:TOON_KEYS[Math.floor(Math.random()*TOON_KEYS.length)]):sc.act==='guess'?(ART[sc.art]?sc.art:ART_KEYS[Math.floor(Math.random()*ART_KEYS.length)]):WON[sc.wonder]?sc.wonder:WON_KEYS[Math.floor(Math.random()*WON_KEYS.length)], L=WON[key];
+function wonderSetup(sc,P){ const key=sc.act==='movie'?(MVG[sc.movie]?sc.movie:dmPick('movie',MVG_KEYS)):sc.act==='toon'?(TOON[sc.toon]?sc.toon:dmPick('toon',TOON_KEYS)):sc.act==='guess'?(ART[sc.art]?sc.art:dmPick('art',ART_KEYS)):WON[sc.wonder]?sc.wonder:dmPick('wonder',WON_KEYS), L=WON[key];
   demo.bak={w:world.slice(),m:meta.slice(),lava:[...lavaSet]}; clearApples(); merchant.g.visible=false;
   toonCur=L.toon?L:null; wonderGround(L.ground,false,sc.whill==='low'||!!L.toon); demo.tH=wonderHeights(); rebuildAll();
   const Q=new Map(), put=(x,y,z,id)=>{ if(!id)return; const X=CX+x, Y=WGY+(L.base||0)+y, Z=CZ+z; if(!inB(X,Y,Z)||Y<1)return; Q.set(idx(X,Y,Z),id); };
@@ -4888,9 +4896,10 @@ function wonderSetup(sc,P){ const key=sc.act==='movie'?(MVG[sc.movie]?sc.movie:M
   const q=[]; let ext=4, top=4, xw=4, zmin=0; for(const [i,id] of Q){ const x=ix_(i), y=iy_(i), z=iz_(i); ext=Math.max(ext,Math.abs(x-CX),Math.abs(z-CZ)); xw=Math.max(xw,Math.abs(x-CX)); zmin=Math.min(zmin,z-CZ); top=Math.max(top,y-WGY); q.push([x,y,z,id,Math.atan2(z-CZ,x-CX)]); }
   if(L.art&&!L.shade&&(!L.toon||L.front))q.sort((a,b)=>(L.down?b[1]-a[1]:a[1]-b[1])||(a[1]%2?b[0]-a[0]:a[0]-b[0])); /* down:1 builds from the top down (Up's balloons first, then the house hanging under them) */ // a painting: row by row from the front, snaking left and right, so the picture comes up from the bottom
   else q.sort((a,b)=>a[1]-b[1]||a[4]-b[4]); // layer by layer, and round each layer, so the hero can fly round laying them
-  const buildEnd=L.art?Math.min(45,Math.max(6,sc.secs-30)):Math.max(4,sc.secs*0.62-1); // art: 45 seconds to build it, then the guessing game
-  Object.assign(P,{key,q,k:0,ext,top,xw,zmin,bt:0,phase:'build',buildEnd,rate:q.length/Math.max(2,buildEnd-0.6),fireT:0,brT:0,swT:0,hs:0,boomT:0});
-  wonderDecoMake(L,sc,P); setFly(true,false); const a0=Math.random()*6.28; pl.p=[CX+Math.cos(a0)*(ext+6),WGY+(L.base||0)+3,CZ+Math.sin(a0)*(ext+6)]; yaw=Math.atan2(-(CX-pl.p[0]),-(CZ-pl.p[2])); demo.puppet=true; }
+  const gl=sc.act==='wonder'&&sc.wguess==='on', party=!!L.party||(!L.toon&&(sc.act==='wonder'||sc.act==='guess')&&sc.wend==='fw'); /* Guess the location; the fireworks ending (a victory lap, nothing blown up, no monsters) */
+  const buildEnd=L.art?Math.min(45,Math.max(6,sc.secs-30)):gl?Math.max(4,(sc.secs-7.5)*0.62-1):Math.max(4,sc.secs*0.62-1); // art: 45 seconds to build it, then the guessing game
+  Object.assign(P,{key,gl,party,q,k:0,ext,top,xw,zmin,bt:0,phase:'build',buildEnd,rate:q.length/Math.max(2,buildEnd-0.6),fireT:0,brT:0,swT:0,hs:0,boomT:0});
+  wonderDecoMake(L,sc,P); if(party&&!(wDeco||[]).some(d=>d.fwK))wonderFwAdd(L); setFly(true,false); const a0=Math.random()*6.28; pl.p=[CX+Math.cos(a0)*(ext+6),WGY+(L.base||0)+3,CZ+Math.sin(a0)*(ext+6)]; yaw=Math.atan2(-(CX-pl.p[0]),-(CZ-pl.p[2])); demo.puppet=true; }
 // moving decorations at a wonder (not blocks, so the blast leaves them be): ships sailing under the Sunshine Skyway
 let wDeco=null;
 function wonderDecoClear(){ if(!wDeco)return; for(const d of wDeco){ if(d.fwK){ for(const f of d.fwK.fw)if(f.sp)f.sp.material.dispose(); } if((d.sign||d.logo||d.moon)&&d.g.material.map)d.g.material.map.dispose(); scene.remove(d.g); d.g.traverse(o=>{ if(o.geometry)o.geometry.dispose(); if(o.material)o.material.dispose(); }); } wDeco=null; }
@@ -4979,13 +4988,14 @@ const brickPool=[];
 function flyBrick(from,to,col){ let b=brickPool.find(q=>!q.on); if(!b){ if(brickPool.length>=14)return; const m=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.45,0.45),new THREE.MeshLambertMaterial({color:0xffffff})); scene.add(m); b={m,on:false}; brickPool.push(b); }
   b.on=true; b.t=0; b.a=from; b.b=to; b.m.material.color.copy(col); b.m.visible=true; }
 function brickTick(dt){ for(const b of brickPool){ if(!b.on)continue; b.t+=dt/0.3; if(b.t>=1){ b.on=false; b.m.visible=false; continue; } b.m.position.lerpVectors(b.a,b.b,b.t); b.m.position.y+=Math.sin(b.t*Math.PI)*1.2; b.m.rotation.x+=dt*9; b.m.rotation.y+=dt*7; } }
+const wParty=P=>!!(P&&P.key&&(P.party||(WON[P.key]&&WON[P.key].party))); // a celebration: fireworks and a victory lap, nothing shot or blown up
 function wonderLeft(P,n){ for(let k=0;k<n;k++){ const b=P.q[Math.floor(Math.random()*P.q.length)]; if(get(b[0],b[1],b[2]))return b; } return null; }
 function wonderFinale(dt,P){ P.boomT-=dt; if(P.boomT<=0){ P.boomT=0.1; const b=wonderLeft(P,30); if(b)explodeAt(b[0]+0.5,b[1]+0.5,b[2]+0.5,4.6); } } // the grand finale: a chain reaction
 function heroTo(t,dt,maxS){ const d=[t[0]-pl.p[0],t[1]-pl.p[1],t[2]-pl.p[2]], l=Math.hypot(...d)||1, step=Math.min(l*Math.min(1,dt*3),maxS*dt); for(let i=0;i<3;i++)pl.p[i]+=d[i]/l*step; return step/Math.max(dt,1e-3); }
 function wonderPilot(dt,P){ const sc=demo.sc, T=demo.st, hand=()=>new THREE.Vector3(pl.p[0],pl.p[1]+1.3,pl.p[2]); wonderDecoTick(dt,T);
   const aim=b=>{ turnTo(b[0]+0.5,b[2]+0.5,dt,8); pitch=Math.max(-1.2,Math.min(1.2,Math.atan2(b[1]+0.5-(pl.p[1]+EYE),Math.max(0.5,Math.hypot(b[0]+0.5-pl.p[0],b[2]+0.5-pl.p[2]))))); };
-  if(WON[P.key].art)artUiTick(P,T); if(P.phase==='guess'||P.phase==='reveal'){ artGuessTick(dt,P,T); return; }
-  if(P.phase==='build'){ if(P.k>=P.q.length){ if(WON[P.key].art){ P.phase='guess'; P.gT=T; P.gN=0; return; } P.phase='admire'; P.t2=0; P.admT=T; if(P.key==='boktower')bokChime(); if(P.key==='school')schoolCharge(); return; }
+  if(WON[P.key].art||P.gl)artUiTick(P,T); if(P.phase==='guess'||P.phase==='reveal'){ artGuessTick(dt,P,T); return; }
+  if(P.phase==='build'){ if(P.k>=P.q.length){ if(WON[P.key].art||P.gl){ P.phase='guess'; P.gT=T; P.gN=0; return; } P.phase='admire'; P.t2=0; P.admT=T; if(P.key==='boktower')bokChime(); if(P.key==='school')schoolCharge(); return; }
     const b=P.q[P.k]; let dx=b[0]-CX, dz=b[2]-CZ, l=Math.hypot(dx,dz); if(l<1){ dx=pl.p[0]-CX; dz=pl.p[2]-CZ; l=Math.hypot(dx,dz)||1; }
     P.hs=heroTo(artFront(P)?[b[0]+0.5,b[1]+1.5,CZ+P.zmin-3.5]:[b[0]+0.5+dx/l*3.5,b[1]+1,b[2]+0.5+dz/l*3.5],dt,45); aim(b);
     if(T<0.6)return; P.bt+=dt*P.rate; let n=Math.floor(P.bt); P.bt-=n;
@@ -4994,7 +5004,7 @@ function wonderPilot(dt,P){ const sc=demo.sc, T=demo.st, hand=()=>new THREE.Vect
     P.swT-=dt; if(P.swT<=0){ P.swT=0.22; swingT=0.25; sfx('place'); } return; }
   if(P.phase==='fight'){ if(T>sc.secs-2.6)wonderFinale(dt,P); return fightPilot(dt,P,2.4); }
   const out=[pl.p[0]-CX,pl.p[2]-CZ], ol=Math.hypot(out[0],out[1])||1, R=P.ext+10, vy=WGY+Math.min(P.top*0.6,22)+2, spot=[CX+out[0]/ol*R,vy,CZ+out[1]/ol*R];
-  if(WON[P.key].party){ P.t2+=dt; if(P.orb===undefined)P.orb=Math.atan2(pl.p[2]-CZ,pl.p[0]-CX); // a celebration: a slow victory lap round the campus under the fireworks, nothing gets blown up
+  if(wParty(P)){ P.t2+=dt; if(P.orb===undefined)P.orb=Math.atan2(pl.p[2]-CZ,pl.p[0]-CX); // a celebration: a slow victory lap round the campus under the fireworks, nothing gets blown up
     P.orb+=dt*0.2; P.hs=heroTo([CX+Math.cos(P.orb)*(R*0.75),vy+6+Math.sin(P.t2*0.5)*3,CZ+Math.sin(P.orb)*(R*0.55)],dt,16); turnTo(CX,CZ,dt,3); pitch*=0.95; return; }
   const calm=sc.wmon==='off'; // no monsters: a long admiring tour round the wonder, then a short blast at the very end
   if(P.phase==='admire'){ P.t2+=dt;
@@ -5025,7 +5035,7 @@ function wonderDirCam(dt){ const sc=demo.sc, P=demo.pil, T=demo.st, C=demo.cam||
     const r=Math.hypot(pl.p[0]-CX,pl.p[2]-CZ)+7; return new THREE.Vector3(CX+Math.sin(C.ha)*r,pl.p[1]+3,CZ+Math.cos(C.ha)*r); };
   const finale=T>sc.secs-2.6&&P.phase!=='build';
   if(P.phase==='build'){ const z=sm((T/Math.max(1,P.buildEnd)-0.12)/0.3); want=wideP.clone().lerp(close(),z); look=ctr.clone().lerp(hero,z); rate=z>0&&z<1?2:4; live=z>0.5; } // wide, then slowly in to the hero
-  else if(finale||P.phase==='admire'||(P.phase==='blast'&&since>3.2)){ const z=P.phase==='admire'?1-sm(since/(WON[P.key].party?4:1.4)):0; want=wideP.clone().lerp(close(),z); look=ctr.clone().lerp(hero,z*0.6); rate=1.4; } // back out to see it all
+  else if(finale||P.phase==='admire'||(P.phase==='blast'&&since>3.2)){ const z=P.phase==='admire'?1-sm(since/(wParty(P)?4:1.4)):0; want=wideP.clone().lerp(close(),z); look=ctr.clone().lerp(hero,z*0.6); rate=1.4; } // back out to see it all
   else if(P.phase==='blast'){ const tg=P.tg?new THREE.Vector3(P.tg[0]+0.5,P.tg[1]+0.5,P.tg[2]+0.5):ctr, dir=tg.clone().sub(hero); dir.y=0; dir.normalize(); const right=new THREE.Vector3(-dir.z,0,dir.x); // over his right shoulder as he opens fire
     want=hero.clone().addScaledVector(dir,-3.4).addScaledVector(right,1.3); want.y=pl.p[1]+2.3; look=tg; rate=since<0.4?20:5; live=true; }
   else { const fx=-Math.sin(yaw), fz=-Math.cos(yaw); want=new THREE.Vector3(pl.p[0]-fx*5.5,pl.p[1]+3.2,pl.p[2]-fz*5.5); look=new THREE.Vector3(pl.p[0]+fx*4,pl.p[1]+1.2,pl.p[2]+fz*4); rate=3; live=true; } // the fight: behind the hero
@@ -5035,18 +5045,19 @@ function wonderDirCam(dt){ const sc=demo.sc, P=demo.pil, T=demo.st, C=demo.cam||
 function artGuessTick(dt,P,T){ const L=WON[P.key], spot=[CX+0.5-Math.min(P.xw*0.5,13),WGY+5,CZ+P.zmin-4];
   P.hs=heroTo(spot,dt,22); turnTo(CX+0.5,CZ-200,dt,6); pitch*=0.9; // in front of it, facing you
   if(P.phase==='guess'){ const n=5-Math.floor(T-P.gT);
-    if(!P.gN){ heroSay('Can you guess it? 🤔'); edVoice('Can you guess it','hero',1.3); }
+    if(!P.gN){ if(P.gl){ heroSay('Where in the world is it? 🌍'); edVoice('Where in the world is it','hero',1.5); } else { heroSay('Can you guess it? 🤔'); edVoice('Can you guess it','hero',1.3); } }
     if(n!==P.gN&&n>=1){ P.gN=n; const el=$('gbNum'); el.textContent=n; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); odS(v=>tone('square',n===1?1175:880,n===1?1175:880,0.12,0.05*v)); }
     if(T-P.gT>=5){ P.phase='reveal'; P.revT=T; $('gbNum').classList.remove('on');
-      const c=$('gbCard'); c.innerHTML='<b>'+L.icon+' '+esc(L.name)+'</b><i>'+(L.tale?'by '+esc(L.artist)+' · '+esc(L.year)+' · '+esc(L.kind):L.movie?esc(L.year)+' · '+esc(L.kind):'by '+esc(L.artist)+(L.year?' · '+esc(L.year):''))+'</i>'+(L.tale?'<small>📖 '+esc(L.fact)+'</small>':L.movie?'<small>🎬 '+esc(L.fact)+'</small><small class="fan">Fan art · not affiliated with the movie\'s makers</small>':L.toon?'<small>📺 First seen in '+esc(L.first)+'</small><small class="fan">Fan art · not affiliated with the owners</small>':'<small>📍 '+esc(L.where)+'</small>'); c.classList.add('on');
+      const c=$('gbCard'); c.innerHTML=!L.art?'<b>'+L.icon+' '+esc(L.name)+'</b><i>📍 '+esc(L.place)+(L.year?' · '+esc(L.year):'')+'</i>'+(wonFact(L)?'<small>💡 '+esc(wonFact(L))+'</small>':''):'<b>'+L.icon+' '+esc(L.name)+'</b><i>'+(L.tale?'by '+esc(L.artist)+' · '+esc(L.year)+' · '+esc(L.kind):L.movie?esc(L.year)+' · '+esc(L.kind):'by '+esc(L.artist)+(L.year?' · '+esc(L.year):''))+'</i>'+(L.tale?'<small>📖 '+esc(L.fact)+'</small>':L.movie?'<small>🎬 '+esc(L.fact)+'</small><small class="fan">Fan art · not affiliated with the movie\'s makers</small>':L.toon?'<small>📺 First seen in '+esc(L.first)+'</small><small class="fan">Fan art · not affiliated with the owners</small>':'<small>📍 '+esc(L.where)+'</small>'); c.classList.add('on');
       heroSay('Ta-da! 🎉'); odS(v=>[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone('triangle',f,f,i===3?0.7:0.3,0.08*v,i*0.13))); }
     return; }
   if(T-P.revT>=2.5){ P.phase='admire'; P.t2=0; P.admT=T; } } // then he blows it up, like the landmarks (a cartoon gets fireworks and a victory lap instead)
+function wonFact(L){ if(L.fact)return L.fact; const h=L.history||''; const m=h.match(/^.*?[.!?](?=\s+[A-Z]|$)/); return m?m[0]:h; } // a landmark's answer card: the first sentence of its history
 function artFront(P){ const L=WON[P.key]; return !!(L&&L.art&&!L.shade&&(!L.toon||L.front)); } // a painting (with a backdrop) is only watched from the front: its back is a plain wall
 const artA=(P,a)=>artFront(P)||(WON[P.key]&&WON[P.key].toon)?Math.PI+0.85*Math.sin(a):a; // keeps a camera's angle round the site on the front side
 function artUiTick(P,T){ if(P.revT!==undefined&&T>P.revT+9)$('gbCard').classList.remove('on'); }
 function artUiHide(){ for(const id of['gbNum','gbCard']){ const el=$(id); if(el)el.classList.remove('on'); } }
-function artCap(P){ const L=WON[P.key]; if(L.toon)return P.phase==='build'?(L.tale?'📖 Guess the fairy tale!':L.movie?'🎬 Guess the movie!':'📺 Guess the cartoon!'):P.phase==='guess'?(L.tale?'🤔 Which fairy tale is it?':L.movie?'🤔 Which movie is it?':'🤔 Who is it?'):P.phase==='admire'&&demo.st<P.admT+7?'🎆 '+L.name+'! 🎆':''; return P.phase==='build'?'🎨 Guess the build!':P.phase==='guess'?'🤔 Can you guess it?':P.phase==='fight'&&demo.st<P.fightAt+3.5?'⚔️ Here come the monsters!':''; }
+function artCap(P){ const L=WON[P.key]; if(L.toon)return P.phase==='build'?(L.tale?'📖 Guess the fairy tale!':L.movie?'🎬 Guess the movie!':'📺 Guess the cartoon!'):P.phase==='guess'?(L.tale?'🤔 Which fairy tale is it?':L.movie?'🤔 Which movie is it?':'🤔 Who is it?'):P.phase==='admire'&&demo.st<P.admT+7?'🎆 '+L.name+'! 🎆':''; if(wParty(P)&&P.phase==='admire')return ''; /* the answer card is already up */ return P.phase==='build'?'🎨 Guess the build!':P.phase==='guess'?'🤔 Can you guess it?':P.phase==='fight'&&demo.st<P.fightAt+3.5?'⚔️ Here come the monsters!':''; }
 // the camera looks straight at the art from the front for the guessing game
 function artFrontCam(dt){ const P=demo.pil, C=demo.cam||(demo.cam={a:0,p:null,l:null}), vf=camera.fov*Math.PI/360, asp=camera.aspect||1.6, top=P.top+1;
   const tn=WON[P.key].toon?1:0, dist=Math.min(CZ-1,-P.zmin*(tn?0.7:0.4)+Math.max((top/2+2.5)/Math.tan(vf),(P.xw+3)/(Math.tan(vf)*asp),12)*(tn?1.16:1.05)), ly=WGY+top*(tn?0.56:0.5), look=new THREE.Vector3(CX+0.5,ly,CZ+0.5), ang=WON[P.key].view||0, want=new THREE.Vector3(CX+0.5-Math.sin(ang)*dist,ly+1.5,CZ+0.5-Math.cos(ang)*dist); // cartoons: a bit farther, aimed higher (the countdown is at the top) // statues are seen from three-quarters
@@ -5089,9 +5100,9 @@ function demoRelease(){ if(demo.sc&&demo.sc.act==='ride')rideResume(demo.pil); d
   if(document.pointerLockElement)document.exitPointerLock(); camMode=demo.sc.cam==='first'?1:3; demo.cam=null;
   const P=demo.pil; if(demo.sc.act==='concert'){ P.x=pl.p[0]-CLUB.x; P.z=pl.p[2]-CLUB.z; } if(demo.sc.act==='fire')P.a=Math.atan2(pl.p[2]-camp.position.z,pl.p[0]-camp.position.x); P.d=1e9; P.t=0; P.tree=null; }
 function doHit(){ if(demo)demoHit(); else hitAction(); }
-function demoHit(){ if(!demo||!demo.sc||isConc(demo.sc))return; demoTake(); if(isWon(demo.sc)&&demo.pil&&WON[demo.pil.key]&&WON[demo.pil.key].party)return; /* nothing to shoot at a celebration */ if(weapon==='bow'){ arrows.explode=999; arrowSel='explode'; }
+function demoHit(){ if(!demo||!demo.sc||isConc(demo.sc))return; demoTake(); if(isWon(demo.sc)&&wParty(demo.pil))return; /* nothing to shoot at a celebration */ if(weapon==='bow'){ arrows.explode=999; arrowSel='explode'; }
   const n=shots.length; hitAction(); if(isWon(demo.sc)&&weapon==='bow'&&shots.length>n)shots[shots.length-1].big=demo.pil.phase==='blast'?3.4:2.4; }
-function demoSwap(){ if(!demo||!demo.sc||isConc(demo.sc))return; if(isWon(demo.sc)&&demo.pil&&WON[demo.pil.key]&&WON[demo.pil.key].party){ demoTake(); return; } if(onRanch()){ demoTake(); cycleTool(); return; } demoTake(); weapon=weapon==='bow'?'diamond':'bow'; if(weapon==='bow'){ arrows.explode=999; arrowSel='explode'; } refreshWeapon(); refreshArrowBtn(); }
+function demoSwap(){ if(!demo||!demo.sc||isConc(demo.sc))return; if(isWon(demo.sc)&&wParty(demo.pil)){ demoTake(); return; } if(onRanch()){ demoTake(); cycleTool(); return; } demoTake(); weapon=weapon==='bow'?'diamond':'bow'; if(weapon==='bow'){ arrows.explode=999; arrowSel='explode'; } refreshWeapon(); refreshArrowBtn(); }
 function demoInput(dt){ pad=padRead(); const conc=isConc(demo.sc);
   const mv=Math.abs(pad.lx)+Math.abs(pad.ly)>0, lk=Math.abs(pad.rx)+Math.abs(pad.ry)>0;
   if(mv||lk||(!conc&&pad.any))demoTake(lk);
@@ -5693,7 +5704,7 @@ function demoRoute(tx,tz){ const xs=roadLines(CX,W), zs=roadLines(CZ,D), ax=near
 function ringProject(r,x,z){ const w=r[2]-r[0], h=r[3]-r[1], c=[[Math.max(0,Math.min(w,x-r[0])),Math.abs(z-r[1])],[w+Math.max(0,Math.min(h,z-r[1])),Math.abs(x-r[2])],[w+h+Math.max(0,Math.min(w,r[2]-x)),Math.abs(z-r[3])],[2*w+h+Math.max(0,Math.min(h,r[3]-z)),Math.abs(x-r[0])]];
   return c.sort((a,b)=>a[1]-b[1])[0][0]; }
 // --- the scene: a fresh city, or your own saved one (never saved back)
-function demoCitySetup(sc,P){ if(demo.ranchWorld){ clearRanchLife(); clearApples(); demo.ranchWorld=false; } if(demo.dragWorld){ clearDragLife(); demo.dragWorld=false; } if(demo.mansionWorld){ clearMansionLife(); demo.mansionWorld=false; } if(demo.odyWorld){ odStageClear(); clearOdyLife(); demo.odyWorld=false; } const keys=CITY_PLACES, k=sc.dcity==='random'||!PLACES[sc.dcity]?keys[Math.floor(Math.random()*keys.length)]:sc.dcity;
+function demoCitySetup(sc,P){ if(demo.ranchWorld){ clearRanchLife(); clearApples(); demo.ranchWorld=false; } if(demo.dragWorld){ clearDragLife(); demo.dragWorld=false; } if(demo.mansionWorld){ clearMansionLife(); demo.mansionWorld=false; } if(demo.odyWorld){ odStageClear(); clearOdyLife(); demo.odyWorld=false; } const keys=CITY_PLACES, k=sc.dcity==='random'||!PLACES[sc.dcity]?dmPick('city',keys):sc.dcity;
   demo.cityPlace=k; demo.vplace=k; demo.cityKey=PLACES[k].city; demo.inKind=null; demo.stack=[]; demo.cityWorld=true;
   clearCityLife(); clearInteriorLife(); setWorldSize(...PLACES[k].dims); let mine=false;
   if(sc.dsrc==='mine')try{ const s=JSON.parse(localStorage.getItem(PLACES[k].key)||'null'); if(s&&rleOK(s.w)&&s.cityVer===CITY_VER){ world=rleDecode(s.w); meta=rleDecode(s.m); mine=true; } }catch(e){}
@@ -6528,7 +6539,7 @@ function ranchAction(){ const K=ranchK; if(!onRanch())return null; if(K.ride)ret
 function demoRanchSetup(sc,P){ if(demo.odyWorld){ odStageClear(); clearOdyLife(); demo.odyWorld=false; } if(demo.dragWorld){ clearDragLife(); demo.dragWorld=false; } if(demo.mansionWorld){ clearMansionLife(); demo.mansionWorld=false; } demo.vplace='ranch'; demo.ranchWorld=true; demo.cityKey=null; clearCityLife(); clearInteriorLife(); clearApples(); setWorldSize(...PLACES.ranch.dims);
   generateRanch(dmCfg.seed+11); rebuildAll(); refreshPortals(); buildRanchLife(null); applyPlaceSky(); setTime(sc.time); setWeather(sc.wx);
   const K=ranchK; if(sc.horse!=='random'&&HORSES[sc.horse]&&!K.own.some(o=>o.breed===sc.horse)){ const o=K.own[0]; removeAnimal(o.a); o.breed=sc.horse; placeOwned(o,0); }
-  const o=sc.horse==='random'?K.own[Math.floor(Math.random()*K.own.length)]:K.own.find(q=>q.breed===sc.horse)||K.own[0], a=o.a, path=ranchPath();
+  const o=sc.horse==='random'?(b=>K.own.find(q=>q.breed===b))(dmPick('horse',K.own.map(q=>q.breed))):K.own.find(q=>q.breed===sc.horse)||K.own[0], a=o.a, path=ranchPath();
   K.tools=RTOOL_ORDER.slice(); rideIn={thr:0,turn:0,jump:false}; Object.assign(P,{i:0,dir:1,stop:0,mode:'trail',drank:false,lassoT:-1,jT:5,view:0,story:false});
   if(sc.rstory!=='ride'){ storyStart(sc,P,o); dressHero(); return; } // a whole day on the ranch
   a.p=[path[0][0],FY+0.01,path[0][1]]; a.v=[0,0,0]; a.zone=null; a.hd=Math.atan2(-(path[6][0]-path[0][0]),-(path[6][1]-path[0][1])); mount(a,true); dressHero();
@@ -7667,7 +7678,7 @@ const dragAuto={gas:0,brk:0,str:0,pin:0};
 for(const k of DR.LEFT.concat(DR.RIGHT))DM_DCAR[k]=VEH[k].icon+' '+VEH[k].name+(k.startsWith('lift')?' ('+['white','black','red'][+k[4]-1]+')':'');
 function demoDragSetup(sc,P){ if(demo.odyWorld){ odStageClear(); clearOdyLife(); demo.odyWorld=false; } if(demo.ranchWorld){ clearRanchLife(); clearApples(); demo.ranchWorld=false; } if(demo.mansionWorld){ clearMansionLife(); demo.mansionWorld=false; } demo.vplace='drag'; demo.dragWorld=true; demo.cityKey=null; clearCityLife(); clearInteriorLife(); clearApples();
   setWorldSize(...PLACES.drag.dims); generateDrag(dmCfg.seed+23); rebuildAll(); refreshPortals(); buildDragLife(null); applyPlaceSky();
-  const K=dragK, t=VEH[sc.dcar]&&K.cars.some(c=>c.type===sc.dcar)?sc.dcar:K.cars[Math.floor(Math.random()*K.cars.length)].type, v=K.cars.find(c=>c.type===t), L=v.home.side<0?0:1;
+  const K=dragK, t=VEH[sc.dcar]&&K.cars.some(c=>c.type===sc.dcar)?sc.dcar:dmPick('car',[...new Set(K.cars.map(c=>c.type))]), v=K.cars.find(c=>c.type===t), L=v.home.side<0?0:1;
   v.p=[DR.LANE[L],DR.GY,DR.Z0+30]; v.h=0; vehPlace(v); pl.p=v.p.slice(); enterVehicle(v,true); camMode=3; chase.p=null;
   Object.assign(dragAuto,{gas:0,brk:0,str:0,pin:0}); Object.assign(P,{ph:'roll',t:0,L,v,end:sc.dend==='jet'?'jet':'stop',rt:0.08+Math.random()*0.18,burn:0,ft:0,wp:0}); dragCall(L,true); }
 // the jet's tour: out over the city on one side, back down the strip, out over the other side, back down the strip...
