@@ -3373,7 +3373,7 @@ for(const k of TOON_KEYS)WON[k]=Object.assign({art:1,toon:1,party:1,artist:TOON[
 // Fan art of famous movie scenes for Demo Mode's "Guess the movie": one picture-shot scene per movie, built and guessed like the cartoons
 // (TOON code: artKit, the scenes in toonTerrain / toonProps / toonDecoMake, fireworks and a victory lap). People are plain Blockstar-style
 // figures (mvMan), never look-alikes of the actors; the answer card names only the movie, its year and a fun fact.
-function mvMan(K,x,y,z,k,o){ const sk=o.skin||ID.art_skin, sh=o.shirt||ID.paint_red, sl=o.sleeve||sh, U=(x0,x1,y0,y1,z0,z1,id)=>{ if(id)K.box(x+x0*k,x+x1*k+k-1,y+y0*k,y+y1*k+k-1,z+z0*k,z+z1*k+k-1,id); };
+function mvMan(K,x,y,z,k,o){ const sk=o.skin||ID.art_skin, sh=o.shirt||ID.paint_red, sl=o.sleeve||sh, U=(x0,x1,y0,y1,z0,z1,id)=>{ if(!id)return; if(o.away){ const t=z0; z0=-z1-1; z1=-t-1; } K.box(x+x0*k,x+x1*k+k-1,y+y0*k,y+y1*k+k-1,z+z0*k,z+z1*k+k-1,id); }; /* o.away: the figure faces away from the camera (its arms reach that way too) */
   U(-2,1,0,0,-1,0,o.shoes||ID.toon_black); U(-2,1,1,5,-1,0,o.pants||ID.paint_blue); if(o.dress)U(-3,2,3,6,-2,1,o.dress);
   U(-2,1,6,10,-1,0,sh); const a=o.arms||'down';
   for(const s of[-1,1]){ const ax=s<0?-3:2;
@@ -3503,8 +3503,8 @@ const MVG={
       K.ell(0,17,-6,8,9,6,Wt); K.ell(0,26,-5,6.6,1.6,5,Bl); K.ell(0,25.6,-0.6,1.8,1.4,0.8,Rd); // the round body, the blue sailor collar, the red bow
       K.ball(0,31,-5,5.6,Wt); K.ell(0,36,-5,5.4,1.2,5.4,Wt); K.ell(0,36.4,-5,5.6,0.6,5.6,Bl); // the head and the sailor hat
       for(const s of[-1,1])K.box(s*2,s*2,32,32,0,0,ID.toon_black); K.fill(-3,3,28,30,0,1,(u,v,w)=>Math.abs(v-(28.6+0.12*u*u))<0.6&&w>=0?ID.toon_black:0);
-      part('The four heroes and their streams',0.85); for(const [u,c] of[[-12,0],[-6,1],[6,2],[12,3]]){ mvMan(K,u,0,8,1,{shirt:ID.toon_cream,pants:ID.toon_cream,shoes:ID.toon_black,hair:[ID.art_umber,ID.toon_black,ID.toon_honey,ID.art_umber][c],arms:'fwd'}); K.box(u-2,u+1,6,10,6,6,ID.iron); // proton packs
-        K.line([u,9.5,12],[u*0.3,18,-1],[ID.neon_orange,ID.neon_pink,ID.neon_yellow,ID.neon_orange][c]); } }},
+      part('The four heroes and their streams',0.85); for(const [u,c] of[[-12,0],[-6,1],[6,2],[12,3]]){ mvMan(K,u,0,8,1,{shirt:ID.toon_cream,pants:ID.toon_cream,shoes:ID.toon_black,hair:[ID.art_umber,ID.toon_black,ID.toon_honey,ID.art_umber][c],arms:'fwd',away:1,back:1}); K.box(u-2,u+1,6,10,9,9,ID.iron); /* facing the marshmallow man, packs on their backs */
+        K.line([u,9.5,4],[u*0.3,18,-1],[ID.neon_orange,ID.neon_pink,ID.neon_yellow,ID.neon_orange][c]); } }},
   m_lion:{name:'The Lion King',icon:'🦁',year:'1994',kind:'animated musical',fact:'To draw the animals right, the animators studied real lions that were brought into their studio.',ground:'savanna',time:'sunrise',land:'desert',fx:['birds'],view:0.15,cols:[0xffd84a,0xff8a2a,0xff3a3a,0xffffff],
     build(K,part){ part('The rising sun',0.25); K.fill(-22,6,10,38,-30,-30,(u,v)=>{ const d=Math.hypot(u+8,v-24); return d<=13.5?(d<9?ID.art_glow:ID.art_orange):0; });
       part('Pride Rock',0.5); K.field(-4,26,-14,6,(u,w)=>{ const base=Math.max(0,15-Math.abs(w+4)*0.6)*Math.min(1,(26-u)/8); return u<4?0:base+(u<12?1.5:0); },(u,v,w,d)=>d===0?ID.sandstone:ID.granite);
