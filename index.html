@@ -3535,12 +3535,12 @@ const MVG={
       part('Kong, roaring at the top',0.8); K.ell(-9,26,1,4.4,5.2,3.6,Fr); K.ball(-9,33,2,3.2,Fr); K.ell(-9,32.4,4.4,2.2,1.8,0.8,Fc); K.box(-10,-8,31,31,5,5,ID.toon_white); // body, head, face, teeth
       K.cap([-6,29,1],[-2,36,2],1.6,1.2,Fr); K.ball(-1.6,37,2,1.6,Fr); K.cap([-12,29,1],[-6,24,6],1.6,1.4,Fr); K.ball(-5.6,23.6,6,1.6,Fr); // one fist raised, one hand gripping the building
       for(const s of[-1,1])K.cap([-9+s*2,22,1],[-8+s*3,16,5],1.8,1.6,Fr); K.ball(-7,20,7,1.3,ID.paint_white); }}, // legs, and a tiny person in his hand
-  m_raiders:{name:'Raiders of the Lost Ark',icon:'🗿',year:'1981',kind:'adventure',fact:'The giant boulder that rolls after the hero was made of fiberglass and plaster, and it was about 22 feet across.',ground:'temple',cols:[0xffd84a,0xff8a2a,0xffffff,0xff3a3a],
+  m_raiders:{name:'Raiders of the Lost Ark',icon:'🗿',year:'1981',kind:'adventure',fact:'The giant boulder that rolls after the hero was made of fiberglass and plaster, and it was about 22 feet across.',ground:'temple',view:0.35,cols:[0xffd84a,0xff8a2a,0xffffff,0xff3a3a],
     build(K,part){ const Ss=ID.sandstone;
-      part('The temple tunnel',0.3); for(const s of[-1,1])K.box(s*12,s*14,0,20,-30,4,(u,v,w)=>s*u===12&&v%4===2&&w%3===0?ID.vnglyph:Ss); K.box(-14,14,21,22,-30,0,Ss);
+      part('The temple tunnel',0.3); for(const s of[-1,1])K.box(s*12,s*14,0,20,-30,4,(u,v,w)=>s*u===12&&v%4===2&&w%3===0?ID.vnglyph:Ss); /* no roof: the boulder and the tunnel stay open to the sky */
       for(const s of[-1,1])K.box(s*11,s*11,10,10,0,0,ID.art_glow); // torches
       part('The giant rolling boulder',0.6); K.ball(0,9.5,-12,9.5,(u,v,w)=>artHash(u,v,w)<0.25?ID.granite:ID.sandstone);
-      part('The explorer, running for his life',0.85); mvMan(K,0,0,6,1,{shirt:ID.toon_brown,sleeve:ID.toon_brown,pants:ID.art_olive,shoes:ID.art_umber,hat:ID.art_umber,arms:'fwd'}); K.ball(-3,9.5,10,0.9,ID.gold); K.box(1,2,5,5,7,8,ID.art_umber); }},
+      part('The explorer, running for his life',0.85); mvMan(K,0,0,6,1,{shirt:ID.toon_brown,sleeve:ID.toon_brown,pants:ID.art_olive,shoes:ID.art_umber,hat:ID.art_umber,arms:'fwd'}); K.box(2,2,13,13,4,5,ID.toon_black); K.box(2,2,11,11,4,4,ID.art_umber); K.box(2,2,12,12,6,6,ID.art_skin); /* he glances back over his shoulder: his face turned toward the boulder, eyes and mouth on the side of his head */ K.box(-3,-3,10,12,9,9,ID.planks); K.box(-3,-3,13,13,9,9,ID.neon_orange); K.box(-3,-3,14,14,9,9,ID.art_glow); /* a lit torch in one hand */ K.ball(2.5,9.5,10,0.9,ID.gold); /* the golden idol in the other */ K.box(1,2,5,5,7,8,ID.art_umber); }},
   m_grinch:{name:'How the Grinch Stole Christmas',icon:'🎅',year:'2000',kind:'Christmas movie',fact:'At the end of the story, the Grinch\'s small heart grows three sizes in one day.',ground:'xmas',time:'day',wx:'snow',land:'snowy',fx:['who'],cols:[0x6aff6a,0xff3a3a,0xffffff,0xffd84a],
     build(K,part){ part('The top of the mountain',0.35); K.field(-18,18,-14,8,(u,w)=>Math.max(0,22-Math.hypot(u,w+3)*1.35),(u,v,w,d)=>d===0?ID.snow:ID.granite);
       part('A sleigh piled high',0.6); const top=v=>22; K.box(4,12,22,23,-4,1,ID.paint_red); K.box(4,4,24,25,-4,1,ID.paint_red); for(let i=0;i<9;i++)K.box(5+i%4*2,6+i%4*2,24+Math.floor(i/4)*2,25+Math.floor(i/4)*2,-3+(i%2)*2,-2+(i%2)*2,[ID.paint_green,ID.paint_blue,ID.paint_yellow,ID.art_rose][i%4]);
@@ -3651,6 +3651,11 @@ function toonProps(gr){ const P=(x,y,z,id)=>{ const X=CX+x, Y=WGY+y, Z=CZ+z; if(
   const L=toonCur||{};
   if(gr==='xmas'){ house(-42,-27,-2,10,7,ID.planks,ID.slate,ID.lit_window); house(26,41,0,12,7,ID.stucco,ID.roof,ID.lit_window); for(const [x,z] of[[-24,18],[24,20],[-34,16],[34,-10],[-34,-12]])tree(x,z,2,0,0,0,1);
     if(L.fx&&L.fx.includes('who'))for(const [x,z,c] of[[-30,-14,ID.paint_blue],[-22,-18,ID.art_rose],[22,-18,ID.paint_yellow],[30,-14,ID.paint_green]]){ for(let y=0;y<9;y++)for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){ const lean=Math.round(Math.sin(y*0.4)*1.5); if(Math.hypot(dx,dz)<=2.4-y*0.12)P(x+dx+lean,y,z+dz,y===8?ID.snow:c); } } } // Whoville's curly little houses
+    if(L.fx&&L.fx.includes('who')){ const coat=[ID.paint_red,ID.paint_blue,ID.paint_green,ID.paint_yellow,ID.art_rose,ID.art_teal]; let n=0; /* townsfolk of our own singing carols in two rings in the town below, songbooks open, music notes floating up */
+      for(const [cx,cz] of[[-26,-6],[26,-6]]){ for(let i=0;i<6;i++){ const a=i/6*6.283, x=cx+Math.round(Math.cos(a)*3), z=cz+Math.round(Math.sin(a)*3), c=coat[(n++)%6];
+          P(x,0,z,ID.toon_black); P(x,1,z,ID.art_navy); P(x,2,z,c); P(x,3,z,c); P(x,4,z,ID.art_skin); P(x,5,z,i%2?ID.paint_red:ID.paint_green); if(i%3===0)P(x,6,z,ID.snow);
+          const fx=x+Math.sign(cx-x||0), fz=z+Math.sign(cz-z||0); if(fx!==cx||fz!==cz)P(fx,3,fz,ID.paint_white); }
+        for(const [dx,dy,dz] of[[-1,8,0],[1,10,1],[0,12,-1]]){ P(cx+dx,dy,cz+dz,ID.toon_black); P(cx+dx+1,dy+1,cz+dz,ID.toon_black); P(cx+dx+1,dy+2,cz+dz,ID.toon_black); } } }
   if(gr==='golf'){ for(const [x,z] of[[-30,14],[30,14],[-38,0],[38,-4],[0,24],[-18,22],[18,24]])tree(x,z,4,3); }
   if(gr==='pines')for(let i=0;i<40;i++){ const x=Math.round(artHash(i,1,1)*84-42), z=Math.round(artHash(i,2,2)*50-20); if(Math.abs(x)<18&&z<14)continue; tree(x,z,0,0,0,0,1); }
   if(gr==='oz')for(let z=-26;z<=26;z++)for(let x=-44;x<=44;x++)if(Math.abs(x)>9&&artHash(x,z,7)<0.22)P(x,0,z,artHash(x,z,8)<0.7?ID.paint_red:ID.leaves); // a field of poppies
