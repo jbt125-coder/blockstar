@@ -3743,7 +3743,7 @@ const DM_ACT={sr1:'🚐 Star Roamer 1: A Very Long Ship',sr2:'👑 Star Roamer 2
 const DM_TIME={day:'☀️ Day',sunrise:'🌄 Sunrise',sunset:'🌅 Sunset',rainy:'🌧️ Rainy day',night:'🌙 Night',dusk:'🌆 Spooky dusk',undersea:'🌊 Under the sea',day1:'🔁 One full day',fastday:'⏩ Fast days'};
 const DM_WX={clear:'Clear',rain:'🌧️ Rain',snow:'❄️ Snow',storm:'⛈️ Thunderstorm'};
 const DM_LAND={normal:'🌳 Green',snowy:'⛄ Snowy',desert:'🏜️ Desert'};
-const DM_CAM={cine:'🎥 Cinematic',director:'🎬 Director (zooms in and out)',follow:'🏃 Follow',orbit:'🔄 Circle around',wide:'🏞️ Wide shot',first:'👁 First person'};
+const DM_CAM={cine:'🎥 Cinematic',director:'🎬 Director (zooms in and out)',game:'🎮 Game camera (build scenes)',follow:'🏃 Follow',orbit:'🔄 Circle around',wide:'🏞️ Wide shot',first:'👁 First person'};
 const DM_SING={0:'No backup singers',1:'1 singer',2:'2 singers',3:'3 singers'};
 const DM_CROWD={mixed:'🧟🧑 People and monsters',people:'🧑 People',monsters:'🧟 Monsters'};
 const DM_PYRO={on:'🔥 Pyro on',off:'No pyro'};
@@ -4135,7 +4135,7 @@ function demoPilot(dt){ const sc=demo.sc, P=demo.pil; demoUp=demoDown=false; if(
     turnTo(pl.p[0]-5,pl.p[2],dt,2); P.wave=true; return {ix:0,iz:0}; } // done: turn round and wave, with the house behind
   return {ix:0,iz:0}; }
 // the camera: smooth moves around the hero. Cinematic sways from side to side behind them (in front for show-off scenes)
-function demoCamera(dt){ if(isFilm(demo.sc)){ odyCam(dt); return; } if(demo.sc.act==='petshop'||demo.sc.act==='petranch'){ petDemoCam(dt); return; } if(demo.sc.act==='drag'){ dragDemoCam(dt); return; } if(demo.sc.act==='thanks'){ mansionDemoCam(dt); return; } if(demo.sc.act==='shortmow'){ shortCam(dt); return; } if(demo.sc.act==='cubemovies'){ cbCam(dt); return; } if(demo.sc.act==='liberty'){ libCam(dt); return; } if(demo.sc.act==='tajmahal'){ tjCam(dt); return; } if(demo.sc.act==='earthdec'){ edCam(dt); return; } if(demo.sc.act==='kaiju1'){ kpCam(dt); return; } if(demo.sc.act==='sr1'){ srDemoCam(dt); return; } if(demo.sc.act==='sr2'){ vpDemoCam(dt); return; } if(demo.sc.act==='concert'){ concertCam(dt); return; } if(demo.sc.act==='stadium'){ stadiumCam(dt); return; } if(demo.sc.act==='fire'){ fireCam(dt); return; } if(demo.sc.act==='ride'){ const P=demo.pil; if(P.story&&!riding())storyCam(dt,P); else if(P.view>0)vistaCam(dt,P); else rideDemoCam(dt); return; } if(isWon(demo.sc)&&(demo.pil.phase==='guess'||demo.pil.phase==='reveal')){ artFrontCam(dt); return; } if(isWon(demo.sc)&&demo.sc.cam==='director'){ wonderDirCam(dt); return; } if(isWon(demo.sc)&&demo.sc.cam!=='follow'&&demo.pil.phase!=='fight'){ wonderCam(dt); return; } // in the fight, the camera follows the hero
+function demoCamera(dt){ if(isFilm(demo.sc)){ odyCam(dt); return; } if(demo.sc.act==='petshop'||demo.sc.act==='petranch'){ petDemoCam(dt); return; } if(demo.sc.act==='drag'){ dragDemoCam(dt); return; } if(demo.sc.act==='thanks'){ mansionDemoCam(dt); return; } if(demo.sc.act==='shortmow'){ shortCam(dt); return; } if(demo.sc.act==='cubemovies'){ cbCam(dt); return; } if(demo.sc.act==='liberty'){ libCam(dt); return; } if(demo.sc.act==='tajmahal'){ tjCam(dt); return; } if(demo.sc.act==='earthdec'){ edCam(dt); return; } if(demo.sc.act==='kaiju1'){ kpCam(dt); return; } if(demo.sc.act==='sr1'){ srDemoCam(dt); return; } if(demo.sc.act==='sr2'){ vpDemoCam(dt); return; } if(demo.sc.act==='concert'){ concertCam(dt); return; } if(demo.sc.act==='stadium'){ stadiumCam(dt); return; } if(demo.sc.act==='fire'){ fireCam(dt); return; } if(demo.sc.act==='ride'){ const P=demo.pil; if(P.story&&!riding())storyCam(dt,P); else if(P.view>0)vistaCam(dt,P); else rideDemoCam(dt); return; } if(isWon(demo.sc)&&(demo.pil.phase==='guess'||demo.pil.phase==='reveal')){ artFrontCam(dt); return; } if(isWon(demo.sc)&&demo.sc.cam==='director'){ wonderDirCam(dt); return; } if(isWon(demo.sc)&&demo.sc.cam==='game'){ wonderGameCam(dt); return; } if(isWon(demo.sc)&&demo.sc.cam!=='follow'&&demo.pil.phase!=='fight'){ wonderCam(dt); return; } // in the fight, the camera follows the hero
   const sc=demo.sc, T=demo.t, k=sc.cam, front=sc.act==='showcase'||(sc.act==='flint'&&demo.pil.wave)||(sc.act==='build'&&demo.pil.k>=demo.pil.plan.length);
   const tgt=new THREE.Vector3(pl.p[0],pl.p[1]+1.15,pl.p[2]); const base=yaw+(front?Math.PI:0);
   if(!demo.cam)demo.cam={a:base,p:null,l:tgt.clone(),orb:base};
@@ -5041,6 +5041,26 @@ function wonderDirCam(dt){ const sc=demo.sc, P=demo.pil, T=demo.st, C=demo.cam||
   else { const fx=-Math.sin(yaw), fz=-Math.cos(yaw); want=new THREE.Vector3(pl.p[0]-fx*5.5,pl.p[1]+3.2,pl.p[2]-fz*5.5); look=new THREE.Vector3(pl.p[0]+fx*4,pl.p[1]+1.2,pl.p[2]+fz*4); rate=3; live=true; } // the fight: behind the hero
   if(!C.p){ C.p=want.clone(); C.l=look.clone(); } else { C.p.lerp(want,Math.min(1,dt*rate)); C.l.lerp(look,Math.min(1,dt*Math.max(3,rate*1.5))); }
   camera.position.copy(C.p); camera.lookAt(C.l); wonderLift(dt,C,live); scene.fog.near=R0+10; scene.fog.far=R0+120; if(camera.far<R0+160){ camera.far=R0+160; camera.updateProjectionMatrix(); } }
+// the Game camera: wide, a slow zoom in over the hero's shoulder, a quick 360 round him halfway through the build, a slow pull back out to wide, then in the last 5 seconds a 180 fly-by across the front of the whole build
+function wonderGameCam(dt){ const sc=demo.sc, P=demo.pil, T=demo.st, C=demo.cam||(demo.cam={a:Math.PI+0.6,p:null,l:null}), sm=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
+  const R0=Math.max(P.ext,P.top*0.8)+26, R=Math.min(R0,44); C.a+=dt*0.06; const ctr=new THREE.Vector3(CX+0.5,WGY+P.top*0.4,CZ+0.5), hero=new THREE.Vector3(pl.p[0],pl.p[1]+1,pl.p[2]);
+  const wa=artA(P,C.a), wideP=new THREE.Vector3(CX+Math.sin(wa)*R,WGY+P.top*0.6+8+(R0-R)*0.6,CZ+Math.cos(wa)*R);
+  { let d=yaw-(C.ha===undefined?yaw:C.ha); while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; C.ha=(C.ha===undefined?yaw:C.ha)+d*Math.min(1,dt*2); } /* behind the hero, smoothed as he turns from block to block */
+  let want, look, rate=1.5, live=false, fogR=R0; const left=sc.secs-T;
+  if(P.phase==='build'){ const be=Math.max(1,P.buildEnd), u=T/be, spinL=Math.max(3,Math.min(5,be*0.15)), s0=be*0.5-spinL/2, sp=sm((T-s0)/spinL), w=Math.sin(sp*Math.PI);
+    const z=sm((u-0.08)/0.3)*(1-sm((u-0.62)/0.3)); /* wide, in over his shoulder, then back out to wide as he finishes */
+    const a=C.ha+sp*Math.PI*2, dist=3.6+w*1.6, rt=new THREE.Vector3(Math.cos(a),0,-Math.sin(a)); /* the 360: round the hero, his shoulder offset fading out mid-spin */
+    const pos=new THREE.Vector3(hero.x+Math.sin(a)*dist,hero.y+1.6+w*0.8,hero.z+Math.cos(a)*dist).addScaledVector(rt,1.2*(1-w));
+    const b=P.q[Math.min(P.k,P.q.length-1)], blk=b?new THREE.Vector3(b[0]+0.5,b[1]+0.5,b[2]+0.5):ctr.clone(), lookS=blk.lerp(hero,0.35+w*0.65);
+    want=wideP.clone().lerp(pos,z); look=ctr.clone().lerp(lookS,z); rate=T>s0&&T<s0+spinL&&z>0.5?12:z>0.02&&z<0.98?2:4; live=z>0.5; }
+  else if(left<=5){ const k=sm(1-left/5), vf=camera.fov*Math.PI/360, asp=camera.aspect||1.6, F=Math.max((P.top/2+3)/Math.tan(vf),(P.ext+3)/(Math.tan(vf)*asp),16)*1.08; /* far enough to fit the whole build */
+    const a=Math.PI*0.5+k*Math.PI, dx=Math.sin(a), dz=Math.cos(a), r=F+(P.ext+4)*Math.abs(dx); /* from one side, across the front (the south), to the other; farther out at the sides, past the build's own width */
+    const lim=Math.min(dx>1e-3?(W-2-CX)/dx:dx<-1e-3?(CX-1)/-dx:1e9,dz>1e-3?(D-2-CZ)/dz:dz<-1e-3?(CZ-1)/-dz:1e9), Rf=Math.max(6,Math.min(r,lim)); /* inside the world: higher up instead */
+    want=new THREE.Vector3(CX+0.5+dx*Rf,WGY+P.top*0.5+4+(r-Rf)*0.8,CZ+0.5+dz*Rf); look=new THREE.Vector3(CX+0.5,WGY+P.top*0.45,CZ+0.5); rate=2+k*5; fogR=Math.max(R0,F); live=true; }
+  else { want=wideP; look=ctr.clone().lerp(hero,0.3); rate=1.2; } /* pulled back to wide */
+  if(!C.p){ C.p=want.clone(); C.l=look.clone(); } else { C.p.lerp(want,Math.min(1,dt*rate)); C.l.lerp(look,Math.min(1,dt*Math.max(3,rate*1.5))); }
+  C.p.x=Math.max(1,Math.min(W-1,C.p.x)); C.p.z=Math.max(1,Math.min(D-1,C.p.z)); C.p.y=Math.min(C.p.y,37.5); /* under the clouds (y 40-44) */
+  camera.position.copy(C.p); camera.lookAt(C.l); wonderLift(dt,C,live); scene.fog.near=fogR+10; scene.fog.far=fogR+120; if(camera.far<fogR+160){ camera.far=fogR+160; camera.updateProjectionMatrix(); } }
 // Guess the build: once the art is finished the hero turns to the camera and asks "Can you guess it?", counts down from 5, then the answer comes up
 function artGuessTick(dt,P,T){ const L=WON[P.key], spot=[CX+0.5-Math.min(P.xw*0.5,13),WGY+5,CZ+P.zmin-4];
   P.hs=heroTo(spot,dt,22); turnTo(CX+0.5,CZ-200,dt,6); pitch*=0.9; // in front of it, facing you
