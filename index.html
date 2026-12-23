@@ -3783,7 +3783,7 @@ const DEMO0={scenes:[
   {act:'chop',time:'day',wx:'clear',land:'normal',cam:'cine',secs:20,cap:''},
   {act:'city',time:'day',wx:'clear',land:'normal',cam:'follow',secs:120,cap:'',dcity:'random',dsrc:'fresh'},
   {act:'build',time:'sunset',wx:'clear',land:'normal',cam:'cine',secs:22,cap:'Building a house'},
-  {act:'wonder',time:'day',wx:'clear',land:'normal',cam:'cine',secs:40,cap:'',wonder:'random'},
+  {act:'wonder',time:'day',wx:'clear',land:'normal',cam:'game',secs:40,cap:'',wonder:'random'},
   {act:'fight',time:'night',wx:'clear',land:'normal',cam:'follow',secs:18,cap:'Monsters come out at night!'},
   {act:'concert',time:'night',wx:'clear',land:'normal',cam:'cine',secs:40,cap:'Live tonight!',singers:2,crowd:'mixed',pyro:'on',mouth:'auto'},
   {act:'stadium',time:'night',wx:'clear',land:'normal',cam:'cine',secs:40,cap:'',singers:2,crowd:'mixed',pyro:'on',mouth:'auto',giant:'cycle'},
@@ -3793,6 +3793,7 @@ const DEMO0={scenes:[
   {act:'side',time:'day',wx:'clear',land:'desert',cam:'cine',secs:12,cap:'A Game from Earth'}],loop:true,fades:true,world:'demo',seed:2026};
 function cleanScene(o){ const s=Object.assign({},DM_SCENE0); if(!o||typeof o!=='object')return s;
   for(const [k,T] of [['act',DM_ACT],['time',DM_TIME],['wx',DM_WX],['land',DM_LAND],['cam',DM_CAM],['crowd',DM_CROWD],['pyro',DM_PYRO],['mouth',DM_MOUTH],['wonder',DM_WON],['art',DM_ART],['toon',DM_TOON],['movie',DM_MOVIE],['dcity',DM_CITY],['dsrc',DM_DSRC],['giant',DM_GIANT],['wmon',DM_WMON],['wend',DM_WEND],['wguess',DM_WGUESS],['whill',DM_WHILL],['fx',DM_FXS],['fstat',DM_FSTAT],['fband',DM_FBAND],['fcrowd',DM_FCROWD],['horse',DM_HORSE],['rstory',DM_RSTORY],['dcar',DM_DCAR],['dend',DM_DEND],['mstory',DM_MSTORY],['mxlook',DM_MXLOOK],['mxshot',DM_MXSHOT]])if(T[o[k]]||(k==='dcity'&&typeof o[k]==='string'&&/^(city|newyork|sanfran|orlando|philly)$/.test(o[k])))s[k]=o[k];
+  if(!DM_CAM[o.cam]&&isWon(s))s.cam='game'; /* build scenes start with the Game camera */
   if(o.singers!==undefined&&isFinite(+o.singers))s.singers=Math.max(0,Math.min(3,Math.round(+o.singers)));
   s.secs=Math.max(3,Math.min(300,Math.round(+o.secs||s.secs))); s.auto=o.auto!==false; /* the length is the scene's default until you type your own */ s.cap=typeof o.cap==='string'?o.cap.slice(0,80):''; return s; }
 // --- the Director's Wardrobe: each movie in the playlist gets a costume card (chosen once, saved with the playlist)
@@ -3901,7 +3902,8 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
   box2.querySelectorAll('[data-spick]').forEach(el=>onClick(el,()=>{ shortPick=el.dataset.spick; try{ localStorage.setItem('blockstar_short_pick',shortPick); }catch(e){} redraw(); }));
   box2.querySelectorAll('[data-sout]').forEach(el=>onClick(el,()=>{ shortOutfit=el.dataset.sout; try{ localStorage.setItem('blockstar_short_outfit',shortOutfit); }catch(e){} redraw(); }));
   onClick($('shWatch'),()=>shortRun(false)); onClick($('shRec'),()=>shortRun(true));
-  box2.querySelectorAll('[data-i]').forEach(el=>{ const ev=el.tagName==='SELECT'?'change':'input'; el.addEventListener(ev,()=>{ const s=dmCfg.scenes[+el.dataset.i]; s[el.dataset.k]=el.dataset.k==='secs'?el.value:el.value;
+  box2.querySelectorAll('[data-i]').forEach(el=>{ const ev=el.tagName==='SELECT'?'change':'input'; el.addEventListener(ev,()=>{ const s=dmCfg.scenes[+el.dataset.i], wasWon=isWon(s); s[el.dataset.k]=el.dataset.k==='secs'?el.value:el.value;
+    if(el.dataset.k==='act'){ if(isWon(s)&&!wasWon)s.cam='game'; else if(!isWon(s)&&s.cam==='game')s.cam='cine'; } /* picking a build scene switches to the Game camera */
     dmCfg.scenes[+el.dataset.i]=cleanScene(s); if(el.dataset.k==='secs'){ dmCfg.scenes[+el.dataset.i].secs=Math.max(3,+el.value||0)||3; dmCfg.scenes[+el.dataset.i].auto=false; } if(el.dataset.k==='act'||el.dataset.k==='mstory'){ const sc2=dmCfg.scenes[+el.dataset.i], want=sc2.act==='thanks'?(sc2.mstory==='tour'?80:sc2.mstory==='bowl'?60:sc2.mstory==='hunt'?82:sc2.mstory==='mow'?46:95):sc2.act==='shortmow'||sc2.act==='cubemovies'?60:sc2.act==='guess'?80:sc2.act==='toon'||sc2.act==='movie'?75:sc2.act==='liberty'?40:sc2.act==='kaiju1'?60:sc2.act==='tajmahal'||sc2.act==='earthdec'?30:sc2.act==='drag'?75:isFilm(sc2)?OD_CH[sc2.act].secs:sc2.act==='petshop'?25:sc2.act==='petranch'?32:0; if(want&&(sc2.secs<want||(isFilm(sc2)&&el.dataset.k==='act'))){ sc2.secs=want; sc2.auto=true; } } // long enough for the whole story
     if(el.dataset.k==='art'){ const sc2=dmCfg.scenes[+el.dataset.i], w=ART[sc2.art]; if(w)sc2.time=w.time||'day'; }
     if(el.dataset.k==='toon'){ const sc2=dmCfg.scenes[+el.dataset.i], w=TOON[sc2.toon]; if(w)sc2.time=w.time||'day'; }
@@ -3918,13 +3920,13 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
   onClick($('dmBeowulf'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Beowulf (about 8 minutes)?'))return; loadBeowulf(); redraw(); });
   onClick($('dmRomeo'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Romeo and Juliet (about 10 minutes)?'))return; loadRomeo(); redraw(); });
   onClick($('dmTour'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the World Tour: 11 wonders, each in its own place and weather (about 8 minutes)?'))return;
-    dmCfg.scenes=WON_TOUR.map(k=>{ const w=WON[k]; return cleanScene({act:'wonder',wonder:k,time:w.time||'day',wx:w.wx||'clear',land:w.land||'normal',cam:'cine',secs:w.secs||45,cap:'',wmon:'on'}); }); saveDemo(); redraw(); });
+    dmCfg.scenes=WON_TOUR.map(k=>{ const w=WON[k]; return cleanScene({act:'wonder',wonder:k,time:w.time||'day',wx:w.wx||'clear',land:w.land||'normal',cam:'game',secs:w.secs||45,cap:'',wmon:'on'}); }); saveDemo(); redraw(); });
   onClick($('dmArt'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the Art Gallery: 17 famous works of art to guess (about 23 minutes)?'))return;
-    dmCfg.scenes=ART_KEYS.map(k=>cleanScene({act:'guess',art:k,time:ART[k].time||'day',wx:'clear',land:'normal',cam:'cine',secs:80,cap:'',wmon:'on'})); saveDemo(); redraw(); });
+    dmCfg.scenes=ART_KEYS.map(k=>cleanScene({act:'guess',art:k,time:ART[k].time||'day',wx:'clear',land:'normal',cam:'game',secs:80,cap:'',wmon:'on'})); saveDemo(); redraw(); });
   onClick($('dmToon'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the Cartoon Gallery: 10 cartoon characters to guess (about 13 minutes)?'))return;
-    dmCfg.scenes=TOON_KEYS.map(k=>cleanScene({act:'toon',toon:k,time:TOON[k].time||'day',wx:'clear',land:'normal',cam:'cine',secs:75,cap:''})); saveDemo(); redraw(); });
+    dmCfg.scenes=TOON_KEYS.map(k=>cleanScene({act:'toon',toon:k,time:TOON[k].time||'day',wx:'clear',land:'normal',cam:'game',secs:75,cap:''})); saveDemo(); redraw(); });
   onClick($('dmMovie'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the Movie Gallery: 19 famous movie scenes and a fairy tale to guess (about 25 minutes)?'))return;
-    dmCfg.scenes=MVG_KEYS.map(k=>cleanScene({act:'movie',movie:k,time:MVG[k].time||'day',wx:MVG[k].wx||'clear',land:MVG[k].land||'normal',cam:'cine',secs:75,cap:''})); saveDemo(); redraw(); });
+    dmCfg.scenes=MVG_KEYS.map(k=>cleanScene({act:'movie',movie:k,time:MVG[k].time||'day',wx:MVG[k].wx||'clear',land:MVG[k].land||'normal',cam:'game',secs:75,cap:''})); saveDemo(); redraw(); });
   onClick($('dmRoamer'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with Star Roamer, Chapters 1 and 2 (2 minutes)?'))return; dmCfg.scenes=[cleanScene({act:'sr1',time:'night',wx:'clear',land:'normal',cam:'cine',secs:60,cap:''}),cleanScene({act:'sr2',time:'day',wx:'clear',land:'normal',cam:'cine',secs:60,cap:''})]; saveDemo(); redraw(); });
   onClick($('dmMagnus'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Magnus PI (about 11 minutes)?'))return; loadMagnus(); redraw(); });
   onClick($('dmBlade'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Blade Runner (about 7 minutes)?'))return; loadBlade(); redraw(); });
