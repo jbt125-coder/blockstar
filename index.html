@@ -3783,7 +3783,7 @@ const DEMO0={scenes:[
   {act:'chop',time:'day',wx:'clear',land:'normal',cam:'cine',secs:20,cap:''},
   {act:'city',time:'day',wx:'clear',land:'normal',cam:'follow',secs:120,cap:'',dcity:'random',dsrc:'fresh'},
   {act:'build',time:'sunset',wx:'clear',land:'normal',cam:'cine',secs:22,cap:'Building a house'},
-  {act:'wonder',time:'day',wx:'clear',land:'normal',cam:'cine',secs:40,cap:'',wonder:'random'},
+  {act:'wonder',time:'day',wx:'clear',land:'normal',cam:'game',secs:40,cap:'',wonder:'random'},
   {act:'fight',time:'night',wx:'clear',land:'normal',cam:'follow',secs:18,cap:'Monsters come out at night!'},
   {act:'concert',time:'night',wx:'clear',land:'normal',cam:'cine',secs:40,cap:'Live tonight!',singers:2,crowd:'mixed',pyro:'on',mouth:'auto'},
   {act:'stadium',time:'night',wx:'clear',land:'normal',cam:'cine',secs:40,cap:'',singers:2,crowd:'mixed',pyro:'on',mouth:'auto',giant:'cycle'},
@@ -3793,6 +3793,7 @@ const DEMO0={scenes:[
   {act:'side',time:'day',wx:'clear',land:'desert',cam:'cine',secs:12,cap:'A Game from Earth'}],loop:true,fades:true,world:'demo',seed:2026};
 function cleanScene(o){ const s=Object.assign({},DM_SCENE0); if(!o||typeof o!=='object')return s;
   for(const [k,T] of [['act',DM_ACT],['time',DM_TIME],['wx',DM_WX],['land',DM_LAND],['cam',DM_CAM],['crowd',DM_CROWD],['pyro',DM_PYRO],['mouth',DM_MOUTH],['wonder',DM_WON],['art',DM_ART],['toon',DM_TOON],['movie',DM_MOVIE],['dcity',DM_CITY],['dsrc',DM_DSRC],['giant',DM_GIANT],['wmon',DM_WMON],['wend',DM_WEND],['wguess',DM_WGUESS],['whill',DM_WHILL],['fx',DM_FXS],['fstat',DM_FSTAT],['fband',DM_FBAND],['fcrowd',DM_FCROWD],['horse',DM_HORSE],['rstory',DM_RSTORY],['dcar',DM_DCAR],['dend',DM_DEND],['mstory',DM_MSTORY],['mxlook',DM_MXLOOK],['mxshot',DM_MXSHOT]])if(T[o[k]]||(k==='dcity'&&typeof o[k]==='string'&&/^(city|newyork|sanfran|orlando|philly)$/.test(o[k])))s[k]=o[k];
+  if(!DM_CAM[o.cam]&&isWon(s))s.cam='game'; /* build scenes start with the Game camera */
   if(o.singers!==undefined&&isFinite(+o.singers))s.singers=Math.max(0,Math.min(3,Math.round(+o.singers)));
   s.secs=Math.max(3,Math.min(300,Math.round(+o.secs||s.secs))); s.auto=o.auto!==false; /* the length is the scene's default until you type your own */ s.cap=typeof o.cap==='string'?o.cap.slice(0,80):''; return s; }
 // --- the Director's Wardrobe: each movie in the playlist gets a costume card (chosen once, saved with the playlist)
@@ -3901,7 +3902,8 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
   box2.querySelectorAll('[data-spick]').forEach(el=>onClick(el,()=>{ shortPick=el.dataset.spick; try{ localStorage.setItem('blockstar_short_pick',shortPick); }catch(e){} redraw(); }));
   box2.querySelectorAll('[data-sout]').forEach(el=>onClick(el,()=>{ shortOutfit=el.dataset.sout; try{ localStorage.setItem('blockstar_short_outfit',shortOutfit); }catch(e){} redraw(); }));
   onClick($('shWatch'),()=>shortRun(false)); onClick($('shRec'),()=>shortRun(true));
-  box2.querySelectorAll('[data-i]').forEach(el=>{ const ev=el.tagName==='SELECT'?'change':'input'; el.addEventListener(ev,()=>{ const s=dmCfg.scenes[+el.dataset.i]; s[el.dataset.k]=el.dataset.k==='secs'?el.value:el.value;
+  box2.querySelectorAll('[data-i]').forEach(el=>{ const ev=el.tagName==='SELECT'?'change':'input'; el.addEventListener(ev,()=>{ const s=dmCfg.scenes[+el.dataset.i], wasWon=isWon(s); s[el.dataset.k]=el.dataset.k==='secs'?el.value:el.value;
+    if(el.dataset.k==='act'){ if(isWon(s)&&!wasWon)s.cam='game'; else if(!isWon(s)&&s.cam==='game')s.cam='cine'; } /* picking a build scene switches to the Game camera */
     dmCfg.scenes[+el.dataset.i]=cleanScene(s); if(el.dataset.k==='secs'){ dmCfg.scenes[+el.dataset.i].secs=Math.max(3,+el.value||0)||3; dmCfg.scenes[+el.dataset.i].auto=false; } if(el.dataset.k==='act'||el.dataset.k==='mstory'){ const sc2=dmCfg.scenes[+el.dataset.i], want=sc2.act==='thanks'?(sc2.mstory==='tour'?80:sc2.mstory==='bowl'?60:sc2.mstory==='hunt'?82:sc2.mstory==='mow'?46:95):sc2.act==='shortmow'||sc2.act==='cubemovies'?60:sc2.act==='guess'?80:sc2.act==='toon'||sc2.act==='movie'?75:sc2.act==='liberty'?40:sc2.act==='kaiju1'?60:sc2.act==='tajmahal'||sc2.act==='earthdec'?30:sc2.act==='drag'?75:isFilm(sc2)?OD_CH[sc2.act].secs:sc2.act==='petshop'?25:sc2.act==='petranch'?32:0; if(want&&(sc2.secs<want||(isFilm(sc2)&&el.dataset.k==='act'))){ sc2.secs=want; sc2.auto=true; } } // long enough for the whole story
     if(el.dataset.k==='art'){ const sc2=dmCfg.scenes[+el.dataset.i], w=ART[sc2.art]; if(w)sc2.time=w.time||'day'; }
     if(el.dataset.k==='toon'){ const sc2=dmCfg.scenes[+el.dataset.i], w=TOON[sc2.toon]; if(w)sc2.time=w.time||'day'; }
@@ -3918,13 +3920,13 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
   onClick($('dmBeowulf'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Beowulf (about 8 minutes)?'))return; loadBeowulf(); redraw(); });
   onClick($('dmRomeo'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Romeo and Juliet (about 10 minutes)?'))return; loadRomeo(); redraw(); });
   onClick($('dmTour'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the World Tour: 11 wonders, each in its own place and weather (about 8 minutes)?'))return;
-    dmCfg.scenes=WON_TOUR.map(k=>{ const w=WON[k]; return cleanScene({act:'wonder',wonder:k,time:w.time||'day',wx:w.wx||'clear',land:w.land||'normal',cam:'cine',secs:w.secs||45,cap:'',wmon:'on'}); }); saveDemo(); redraw(); });
+    dmCfg.scenes=WON_TOUR.map(k=>{ const w=WON[k]; return cleanScene({act:'wonder',wonder:k,time:w.time||'day',wx:w.wx||'clear',land:w.land||'normal',cam:'game',secs:w.secs||45,cap:'',wmon:'on'}); }); saveDemo(); redraw(); });
   onClick($('dmArt'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the Art Gallery: 17 famous works of art to guess (about 23 minutes)?'))return;
-    dmCfg.scenes=ART_KEYS.map(k=>cleanScene({act:'guess',art:k,time:ART[k].time||'day',wx:'clear',land:'normal',cam:'cine',secs:80,cap:'',wmon:'on'})); saveDemo(); redraw(); });
+    dmCfg.scenes=ART_KEYS.map(k=>cleanScene({act:'guess',art:k,time:ART[k].time||'day',wx:'clear',land:'normal',cam:'game',secs:80,cap:'',wmon:'on'})); saveDemo(); redraw(); });
   onClick($('dmToon'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the Cartoon Gallery: 10 cartoon characters to guess (about 13 minutes)?'))return;
-    dmCfg.scenes=TOON_KEYS.map(k=>cleanScene({act:'toon',toon:k,time:TOON[k].time||'day',wx:'clear',land:'normal',cam:'cine',secs:75,cap:''})); saveDemo(); redraw(); });
+    dmCfg.scenes=TOON_KEYS.map(k=>cleanScene({act:'toon',toon:k,time:TOON[k].time||'day',wx:'clear',land:'normal',cam:'game',secs:75,cap:''})); saveDemo(); redraw(); });
   onClick($('dmMovie'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the Movie Gallery: 19 famous movie scenes and a fairy tale to guess (about 25 minutes)?'))return;
-    dmCfg.scenes=MVG_KEYS.map(k=>cleanScene({act:'movie',movie:k,time:MVG[k].time||'day',wx:MVG[k].wx||'clear',land:MVG[k].land||'normal',cam:'cine',secs:75,cap:''})); saveDemo(); redraw(); });
+    dmCfg.scenes=MVG_KEYS.map(k=>cleanScene({act:'movie',movie:k,time:MVG[k].time||'day',wx:MVG[k].wx||'clear',land:MVG[k].land||'normal',cam:'game',secs:75,cap:''})); saveDemo(); redraw(); });
   onClick($('dmRoamer'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with Star Roamer, Chapters 1 and 2 (2 minutes)?'))return; dmCfg.scenes=[cleanScene({act:'sr1',time:'night',wx:'clear',land:'normal',cam:'cine',secs:60,cap:''}),cleanScene({act:'sr2',time:'day',wx:'clear',land:'normal',cam:'cine',secs:60,cap:''})]; saveDemo(); redraw(); });
   onClick($('dmMagnus'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Magnus PI (about 11 minutes)?'))return; loadMagnus(); redraw(); });
   onClick($('dmBlade'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Blade Runner (about 7 minutes)?'))return; loadBlade(); redraw(); });
@@ -4033,11 +4035,11 @@ function demoStart(){ dmSyncFilmLen(); if(document.pointerLockElement)document.e
   if(dmCfg.world==='demo'){ placed.clear(); setWorldSize(96,48,96); generate(dmCfg.seed); rebuildAll(); refreshPortals(); }
   applyMode(); paused=false; document.body.classList.add('demo'); document.body.classList.toggle('vert',!!dmCfg.vert); resize(); $('dmCap').classList.remove('on');
   if(mus.src!=='none')musicPlay(); demoNext(true); }
-function demoStop(){ if(!demo)return; dirBackClear(); stormClear(); artUiHide(); shortEnd(); if(drive)exitVehicle(true,true); mobsOn=demo.was.mobsOn; demo=null; document.body.classList.remove('duser','dconc'); clearFallen(); if(clubK)clubK.micHand.visible=false; if(document.pointerLockElement)document.exitPointerLock(); demoUp=demoDown=false; club.visible=false; arena.visible=false; camp.visible=false; if(campK){ campK.mic.visible=false; campK.gl=null; } canvas.style.transform=''; fxSet('normal'); singKeys.clear(); setMouth(rig,0); model.rotation.z=0; for(const b of brickPool){ b.on=false; b.m.visible=false; } wonderDecoClear(); if(skyDome)skyDome.visible=false; viewF=-1; musicStop(); mxRainOff(); setTime('day'); setLand('normal'); setWeather('clear');
+function demoStop(){ if(!demo)return; gameFovReset(); dirBackClear(); stormClear(); artUiHide(); shortEnd(); if(drive)exitVehicle(true,true); mobsOn=demo.was.mobsOn; demo=null; document.body.classList.remove('duser','dconc'); clearFallen(); if(clubK)clubK.micHand.visible=false; if(document.pointerLockElement)document.exitPointerLock(); demoUp=demoDown=false; club.visible=false; arena.visible=false; camp.visible=false; if(campK){ campK.mic.visible=false; campK.gl=null; } canvas.style.transform=''; fxSet('normal'); singKeys.clear(); setMouth(rig,0); model.rotation.z=0; for(const b of brickPool){ b.on=false; b.m.visible=false; } wonderDecoClear(); if(skyDome)skyDome.visible=false; viewF=-1; musicStop(); mxRainOff(); setTime('day'); setLand('normal'); setWeather('clear');
   document.body.classList.remove('demo','vert'); resize(); $('dmFade').style.opacity=0; $('dmCap').classList.remove('on'); $('dmStop').classList.remove('on');
   for(const m of mobs.slice())removeMob(m); hadSave=loadCurrent(); if(!hadSave)startSurvival(); showTitle(); }
 function demoNext(first){ let i=demo.i+1; if(i>=dmCfg.scenes.length){ if(!dmCfg.loop){ demoStop(); return; } i=0; if(dmCfg.world==='demo'){ placed.clear(); clearEntities(); generate(dmCfg.seed); rebuildAll(); demo.odyWorld=demo.mxWorld=demo.brWorld=demo.elWorld=demo.wfWorld=demo.rjWorld=demo.rkWorld=demo.ranchWorld=demo.dragWorld=demo.mansionWorld=demo.petWorld=false; } }
-  wonderDecoClear();
+  wonderDecoClear(); gameFovReset();
   if(demo.bak){ world.set(demo.bak.w); meta.set(demo.bak.m); lavaSet.clear(); for(const q of demo.bak.lava)lavaSet.add(q); lavaArr=null; demo.bak=null; // put the land back after a wonder
     activeW.clear(); activeL.clear(); fires.clear(); for(const sh of shots.slice())freeShot(sh); rebuildAll(); }
   demo.i=i; demo.t=0; demo.st=0; demo.sc=dmCfg.scenes[i]; demo.cam=null; demoSetup(demo.sc);
@@ -5043,24 +5045,33 @@ function wonderDirCam(dt){ const sc=demo.sc, P=demo.pil, T=demo.st, C=demo.cam||
   camera.position.copy(C.p); camera.lookAt(C.l); wonderLift(dt,C,live); scene.fog.near=R0+10; scene.fog.far=R0+120; if(camera.far<R0+160){ camera.far=R0+160; camera.updateProjectionMatrix(); } }
 // the Game camera: wide, a slow zoom in over the hero's shoulder, a quick 360 round him halfway through the build, a slow pull back out to wide, then in the last 5 seconds a 180 fly-by across the front of the whole build
 function wonderGameCam(dt){ const sc=demo.sc, P=demo.pil, T=demo.st, C=demo.cam||(demo.cam={a:Math.PI+0.6,p:null,l:null}), sm=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
-  const R0=Math.max(P.ext,P.top*0.8)+26, R=Math.min(R0,44); C.a+=dt*0.06; const ctr=new THREE.Vector3(CX+0.5,WGY+P.top*0.4,CZ+0.5), hero=new THREE.Vector3(pl.p[0],pl.p[1]+1,pl.p[2]);
+  const R0=Math.max(P.ext,P.top*0.8)+26, R=Math.min(R0,44); C.a+=dt*0.05; const ctr=new THREE.Vector3(CX+0.5,WGY+P.top*0.4,CZ+0.5), hero=new THREE.Vector3(pl.p[0],pl.p[1]+1,pl.p[2]);
+  if(!C.hp)C.hp=hero.clone(); C.hp.lerp(hero,Math.min(1,dt*2.5)); /* everything follows a smoothed hero and heading, so his darting about doesn't shake the shot */
+  { let d=yaw-(C.ha===undefined?yaw:C.ha); while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; C.ha=(C.ha===undefined?yaw:C.ha)+d*Math.min(1,dt*0.8); }
   const wa=artA(P,C.a), wideP=new THREE.Vector3(CX+Math.sin(wa)*R,WGY+P.top*0.6+8+(R0-R)*0.6,CZ+Math.cos(wa)*R);
-  { let d=yaw-(C.ha===undefined?yaw:C.ha); while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; C.ha=(C.ha===undefined?yaw:C.ha)+d*Math.min(1,dt*2); } /* behind the hero, smoothed as he turns from block to block */
-  let want, look, rate=1.5, live=false, fogR=R0; const left=sc.secs-T;
-  if(P.phase==='build'){ const be=Math.max(1,P.buildEnd), u=T/be, spinL=Math.max(3,Math.min(5,be*0.15)), s0=be*0.5-spinL/2, sp=sm((T-s0)/spinL), w=Math.sin(sp*Math.PI);
+  let want, look, rate=1.5, fogR=R0, fov=75; const left=sc.secs-T, H0=C.hp;
+  if(P.phase==='build'){ const be=Math.max(1,P.buildEnd), u=T/be, spinL=Math.max(3,Math.min(5,be*0.15)), s0=be*0.5-spinL/2, inSpin=T>s0&&T<s0+spinL, sp=sm((T-s0)/spinL), w=Math.sin(sp*Math.PI);
+    if(inSpin&&C.sa===undefined)C.sa=C.ha; if(!inSpin&&T>=s0+spinL)C.sa=undefined; const base=C.sa!==undefined?C.sa:C.ha; /* the spin turns round a fixed heading */
     const z=sm((u-0.08)/0.3)*(1-sm((u-0.62)/0.3)); /* wide, in over his shoulder, then back out to wide as he finishes */
-    const a=C.ha+sp*Math.PI*2, dist=3.6+w*1.6, rt=new THREE.Vector3(Math.cos(a),0,-Math.sin(a)); /* the 360: round the hero, his shoulder offset fading out mid-spin */
-    const pos=new THREE.Vector3(hero.x+Math.sin(a)*dist,hero.y+1.6+w*0.8,hero.z+Math.cos(a)*dist).addScaledVector(rt,1.2*(1-w));
-    const b=P.q[Math.min(P.k,P.q.length-1)], blk=b?new THREE.Vector3(b[0]+0.5,b[1]+0.5,b[2]+0.5):ctr.clone(), lookS=blk.lerp(hero,0.35+w*0.65);
-    want=wideP.clone().lerp(pos,z); look=ctr.clone().lerp(lookS,z); rate=T>s0&&T<s0+spinL&&z>0.5?12:z>0.02&&z<0.98?2:4; live=z>0.5; }
-  else if(left<=5){ const k=sm(1-left/5), vf=camera.fov*Math.PI/360, asp=camera.aspect||1.6, F=Math.max((P.top/2+3)/Math.tan(vf),(P.ext+3)/(Math.tan(vf)*asp),16)*1.08; /* far enough to fit the whole build */
-    const a=Math.PI*0.5+k*Math.PI, dx=Math.sin(a), dz=Math.cos(a), r=F+(P.ext+4)*Math.abs(dx); /* from one side, across the front (the south), to the other; farther out at the sides, past the build's own width */
-    const lim=Math.min(dx>1e-3?(W-2-CX)/dx:dx<-1e-3?(CX-1)/-dx:1e9,dz>1e-3?(D-2-CZ)/dz:dz<-1e-3?(CZ-1)/-dz:1e9), Rf=Math.max(6,Math.min(r,lim)); /* inside the world: higher up instead */
-    want=new THREE.Vector3(CX+0.5+dx*Rf,WGY+P.top*0.5+4+(r-Rf)*0.8,CZ+0.5+dz*Rf); look=new THREE.Vector3(CX+0.5,WGY+P.top*0.45,CZ+0.5); rate=2+k*5; fogR=Math.max(R0,F); live=true; }
-  else { want=wideP; look=ctr.clone().lerp(hero,0.3); rate=1.2; } /* pulled back to wide */
-  if(!C.p){ C.p=want.clone(); C.l=look.clone(); } else { C.p.lerp(want,Math.min(1,dt*rate)); C.l.lerp(look,Math.min(1,dt*Math.max(3,rate*1.5))); }
+    const a=base+sp*Math.PI*2, dist=3.4+Math.cos(sp*Math.PI*2)*1.1+w*0.4, rt=new THREE.Vector3(Math.cos(a),0,-Math.sin(a)); /* the 360: wider behind him, tighter on the build's side so it never goes inside */
+    const pos=new THREE.Vector3(H0.x+Math.sin(a)*dist,H0.y+1.5+w*0.6,H0.z+Math.cos(a)*dist).addScaledVector(rt,1.1*(1-w));
+    const b=P.q[Math.min(P.k,P.q.length-1)]; if(b){ const v=new THREE.Vector3(b[0]+0.5,b[1]+0.5,b[2]+0.5); if(!C.bt)C.bt=v; else C.bt.lerp(v,Math.min(1,dt*1.2)); }
+    const ahead=new THREE.Vector3(H0.x-Math.sin(base)*5,H0.y-0.4,H0.z-Math.cos(base)*5), lookS=(C.bt?ahead.clone().lerp(C.bt,0.35):ahead).lerp(H0,w);
+    want=wideP.clone().lerp(pos,z); look=ctr.clone().lerp(lookS,z); rate=inSpin&&z>0.5?6:3; }
+  else if(left<=5){ const cut=!C.fb; if(!C.fb)C.fb={side:Math.random()<0.5?-1:1}; /* the fly-by starts at 30 or 150 degrees (either side, at random), passes 90 (straight in front) with 3 seconds left and ends on the other side */
+    const e=left>=3?-1+(5-left)/2:(3-left)/3, a=Math.PI+C.fb.side*e*Math.PI/3, asp=camera.aspect||1.6;
+    const cy=WGY+P.top*0.5, rr=Math.hypot(P.ext+2,P.top/2+2)*1.08, half=Math.min(37.5,asp<1?Math.atan(Math.tan(37.5*Math.PI/180)*asp)*180/Math.PI:37.5)*Math.PI/180, d=rr/Math.sin(half), el=0.32; /* far enough to see all of it */
+    const dx=Math.sin(a), dz=Math.cos(a), lim=Math.min(dx>1e-3?(W-2-CX)/dx:dx<-1e-3?(CX-1)/-dx:1e9,dz>1e-3?(D-2-CZ)/dz:dz<-1e-3?(CZ-1)/-dz:1e9);
+    const hd=Math.max(6,Math.min(d*Math.cos(el),lim)), y=Math.min(37.5,cy+d*Math.sin(el)), Dd=Math.hypot(hd,y-cy); /* inside the world and under the clouds: if that's not far enough, the lens widens instead */
+    let v=2*Math.asin(Math.min(0.97,rr/Dd))*180/Math.PI; if(asp<1)v=2*Math.atan(Math.tan(v*Math.PI/360)/asp)*180/Math.PI; fov=Math.max(75,Math.min(105,v));
+    want=new THREE.Vector3(CX+0.5+dx*hd,y,CZ+0.5+dz*hd); look=new THREE.Vector3(CX+0.5,cy-P.top*0.05,CZ+0.5); rate=5; fogR=Math.max(R0,Dd); if(cut){ C.p=want.clone(); C.l=look.clone(); camera.fov=fov; camera.updateProjectionMatrix(); demo.gfov=true; } } /* a clean cut to the start of the fly-by */
+  else { want=wideP; look=ctr.clone().lerp(H0,0.2); rate=1.2; } /* pulled back to wide */
+  if(!C.p){ C.p=want.clone(); C.l=look.clone(); } else { C.p.lerp(want,Math.min(1,dt*rate)); C.l.lerp(look,Math.min(1,dt*Math.max(2.5,rate))); }
   C.p.x=Math.max(1,Math.min(W-1,C.p.x)); C.p.z=Math.max(1,Math.min(D-1,C.p.z)); C.p.y=Math.min(C.p.y,37.5); /* under the clouds (y 40-44) */
-  camera.position.copy(C.p); camera.lookAt(C.l); wonderLift(dt,C,live); scene.fog.near=fogR+10; scene.fog.far=fogR+120; if(camera.far<fogR+160){ camera.far=fogR+160; camera.updateProjectionMatrix(); } }
+  camera.position.copy(C.p); camera.lookAt(C.l); wonderLift(dt,C,false);
+  const f2=camera.fov+(fov-camera.fov)*Math.min(1,dt*3); if(Math.abs(f2-camera.fov)>0.01){ camera.fov=f2; camera.updateProjectionMatrix(); demo.gfov=true; }
+  scene.fog.near=fogR+10; scene.fog.far=fogR+120; if(camera.far<fogR+160){ camera.far=fogR+160; camera.updateProjectionMatrix(); } }
+function gameFovReset(){ if(demo&&demo.gfov){ demo.gfov=false; camera.fov=75; camera.updateProjectionMatrix(); } } // the Game camera's wide lens is put back when the scene ends
 // Guess the build: once the art is finished the hero turns to the camera and asks "Can you guess it?", counts down from 5, then the answer comes up
 function artGuessTick(dt,P,T){ const L=WON[P.key], spot=[CX+0.5-Math.min(P.xw*0.5,13),WGY+5,CZ+P.zmin-4];
   P.hs=heroTo(spot,dt,22); turnTo(CX+0.5,CZ-200,dt,6); pitch*=0.9; // in front of it, facing you
