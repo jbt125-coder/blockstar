@@ -13,6 +13,10 @@ Every world must get a portal block, so players can reach it from any other worl
 
 Also add the world to the New Game menu (the `data-newcity` buttons).
 
+## Full screen
+
+Search for `// ================= FULL SCREEN`. When a touch screen is held sideways (wider than tall), a ⛶ button shows in the game's top bar (`#bFs`) and beside "Stop demo" (`#dmFs`, shown with it when the screen is tapped); `fsLook` decides, and it hides when the page is already full screen, opened from the Home Screen (`fsStandalone`) or recording a Short. Most phones fill the screen with the whole page (`fsApi`, `requestFullscreen`). An iPhone only lets a `<video>` go full screen, so in Demo Mode `fsPrime` (at `demoStart`) feeds a canvas into one: `fsDraw` copies the game canvas plus the demo's text (`FS_EL`: `#dmCap`, `#gbNum`, `#gbCard`, the Shorts captions) every frame once it's full screen, painted by `fsPaint` from their styles. Add a new demo text overlay to `FS_EL`. In the game (a video can't be touched) the iPhone button shows `fsHelp`, the Home Screen way (`apple-touch-icon` is a grass block drawn at load). Full screen needs a press: buttons use `fsTap` (touchend), not `tap` (touchstart). The iPhone parts can only be checked on a real iPhone.
+
 ## Demo Mode
 
 Music: when the player picked their own song (a file or a YouTube link), it keeps playing through every scene, Shorts included. A new Short or movie calls `shortMusic()` in its setup (never `musicStop()`), and its own music checks `odUserSong()` and stays quiet then.
