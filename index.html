@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Blockstar">
 <title>Blockstar</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -223,6 +224,8 @@
   #dmStop{top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:11;font:800 15px sans-serif;padding:10px 16px;border-radius:12px;border:2px solid #fff;background:rgba(200,40,46,.85);color:#fff;
     opacity:0;pointer-events:none;transition:opacity .3s;display:none;cursor:pointer}
   body.demo #dmStop{display:block} #dmStop.on{opacity:1;pointer-events:auto}
+  #dmFs{top:calc(10px + env(safe-area-inset-top));right:calc(140px + env(safe-area-inset-right));z-index:11;font:800 15px sans-serif;padding:10px 16px;border-radius:12px;border:2px solid #fff;background:rgba(30,90,200,.85);color:#fff;opacity:0;pointer-events:none;transition:opacity .3s;display:none;cursor:pointer}
+  body.demo.fsok #dmFs{display:block} #dmFs.on{opacity:1;pointer-events:auto} #fsVideo{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none}
   #ytBox{left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;display:none;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.5)}
   #ytBox.on{display:block} body:not(.demo) #ytBox{bottom:auto;top:calc(110px + env(safe-area-inset-top))}
   /* demo color looks: grain, vignette and a camcorder stamp for the old home video look, and replayed frames for the glitchy look */
@@ -252,6 +255,7 @@
 <div id="hud" class="ui"><div id="hearts"></div><div id="air"></div><div id="coins">🪙 0</div><div id="webCount"></div></div>
 <div id="looking" class="ui"></div>
 <div id="top" class="ui">
+  <div class="tbtn" id="bFs" style="display:none">⛶</div>
   <div class="tbtn" id="bArrow" style="display:none">🏹</div>
   <div class="tbtn" id="bWeapon">✊ Fists</div>
   <div class="tbtn" id="bCam">👁 1st</div>
@@ -3805,7 +3809,7 @@ function readDemo(){ let c=null; try{ c=JSON.parse(localStorage.getItem(DEMO_KEY
   return {scenes:c.scenes.slice(0,30).map(cleanScene),loop:c.loop!==false,fades:c.fades!==false,world:c.world==='mine'?'mine':'demo',seed:Math.abs(+c.seed|0)||2026,fx:DM_FX[c.fx]?c.fx:'normal',costumes:cleanCostumes(c.costumes),vert:!!c.vert,dirWeapon:DIR_WEAPONS[c.dirWeapon]?c.dirWeapon:'fists'}; }
 let dmCfg=readDemo();
 function saveDemo(){ dirPrune(); try{ localStorage.setItem(DEMO_KEY,JSON.stringify(dmCfg)); }catch(e){} }
-const dmEl=document.createElement('div'); dmEl.innerHTML='<div id="dmFade" class="ui dm"></div><div id="dmCap" class="ui dm"></div><div id="gbNum" class="ui dm"></div><div id="gbCard" class="ui dm"></div><button id="dmStop" class="ui dm">■ Stop demo</button>';
+const dmEl=document.createElement('div'); dmEl.innerHTML='<div id="dmFade" class="ui dm"></div><div id="dmCap" class="ui dm"></div><div id="gbNum" class="ui dm"></div><div id="gbCard" class="ui dm"></div><button id="dmStop" class="ui dm">■ Stop demo</button><button id="dmFs" class="ui dm">⛶ Full screen</button>';
 while(dmEl.firstChild)document.body.appendChild(dmEl.firstChild);
 let demo=null, demoUp=false, demoDown=false, dmPokeT=null;
 function dmTime(n){ return Math.floor(n/60)+':'+String(n%60).padStart(2,'0'); }
@@ -4033,10 +4037,10 @@ function demoStart(){ dmSyncFilmLen(); if(document.pointerLockElement)document.e
   demo={i:-1,t:0,st:0,user:false,idle:0,lookT:0,sc:null,phase:'',fade:0,was:{mobsOn,weapon},cam:null,pil:{}}; // demo is set first so nothing it does gets saved
   if(drive)exitVehicle(true,true); if(titleOn)hideTitle(); mobsOn=false; clearEntities(); clearCityLife(); clearInteriorLife();
   if(dmCfg.world==='demo'){ placed.clear(); setWorldSize(96,48,96); generate(dmCfg.seed); rebuildAll(); refreshPortals(); }
-  applyMode(); paused=false; document.body.classList.add('demo'); document.body.classList.toggle('vert',!!dmCfg.vert); resize(); $('dmCap').classList.remove('on');
+  applyMode(); paused=false; document.body.classList.add('demo'); document.body.classList.toggle('vert',!!dmCfg.vert); resize(); $('dmCap').classList.remove('on'); fsPrime(); fsLook();
   if(mus.src!=='none')musicPlay(); demoNext(true); }
 function demoStop(){ if(!demo)return; gameFovReset(); dirBackClear(); stormClear(); artUiHide(); shortEnd(); if(drive)exitVehicle(true,true); mobsOn=demo.was.mobsOn; demo=null; document.body.classList.remove('duser','dconc'); clearFallen(); if(clubK)clubK.micHand.visible=false; if(document.pointerLockElement)document.exitPointerLock(); demoUp=demoDown=false; club.visible=false; arena.visible=false; camp.visible=false; if(campK){ campK.mic.visible=false; campK.gl=null; } canvas.style.transform=''; fxSet('normal'); singKeys.clear(); setMouth(rig,0); model.rotation.z=0; for(const b of brickPool){ b.on=false; b.m.visible=false; } wonderDecoClear(); if(skyDome)skyDome.visible=false; viewF=-1; musicStop(); mxRainOff(); setTime('day'); setLand('normal'); setWeather('clear');
-  document.body.classList.remove('demo','vert'); resize(); $('dmFade').style.opacity=0; $('dmCap').classList.remove('on'); $('dmStop').classList.remove('on');
+  document.body.classList.remove('demo','vert'); resize(); fsDrop(); $('dmFade').style.opacity=0; $('dmCap').classList.remove('on'); $('dmStop').classList.remove('on'); $('dmFs').classList.remove('on');
   for(const m of mobs.slice())removeMob(m); hadSave=loadCurrent(); if(!hadSave)startSurvival(); showTitle(); }
 function demoNext(first){ let i=demo.i+1; if(i>=dmCfg.scenes.length){ if(!dmCfg.loop){ demoStop(); return; } i=0; if(dmCfg.world==='demo'){ placed.clear(); clearEntities(); generate(dmCfg.seed); rebuildAll(); demo.odyWorld=demo.mxWorld=demo.brWorld=demo.elWorld=demo.wfWorld=demo.rjWorld=demo.rkWorld=demo.ranchWorld=demo.dragWorld=demo.mansionWorld=demo.petWorld=false; } }
   wonderDecoClear(); gameFovReset();
@@ -4175,8 +4179,61 @@ function demoTick(dt){ if(!demo||!demo.sc)return; fxTick(dt); demo.t+=dt; if(!de
   if(dmCfg.fades&&demo.st>sc.secs-0.7&&!demo.out){ demo.out=true; $('dmFade').style.transition='opacity .7s'; $('dmFade').style.opacity=1; }
   if(!dmCfg.loop&&demo.i===dmCfg.scenes.length-1&&demo.st>sc.secs-2.2)musicFade();
   if(demo.st>=sc.secs){ demo.out=false; demoNext(); } }
-function demoPoke(){ const b=$('dmStop'); b.classList.add('on'); clearTimeout(dmPokeT); dmPokeT=setTimeout(()=>b.classList.remove('on'),2500); }
+function demoPoke(){ const b=$('dmStop'), f=$('dmFs'); b.classList.add('on'); f.classList.add('on'); clearTimeout(dmPokeT); dmPokeT=setTimeout(()=>{ b.classList.remove('on'); f.classList.remove('on'); },2500); }
 tap($('dmStop'),demoStop);
+
+// ================= FULL SCREEN
+// The ⛶ button (in the game's top bar, and beside "Stop demo" in Demo Mode) shows when a touch screen is held sideways, and hides the browser's address bar.
+// Most phones can fill the screen with the whole page. An iPhone only does it for a video, so in Demo Mode the finished picture (with its titles
+// and cards) is fed into a <video> and that goes full screen (a video can't be touched, so this is for watching). Playing the game full screen on
+// an iPhone needs Blockstar opened from the Home Screen, which has no address bar: there the button shows how.
+const IPHONE=/iPhone|iPod/.test(navigator.userAgent), FS={on:false,v:null,st:null,cv:null,x:null,n:0,tried:false};
+const fsStandalone=()=>!!navigator.standalone||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+const fsApi=()=>{ const e=document.documentElement; return !IPHONE&&(e.requestFullscreen||e.webkitRequestFullscreen)||null; };
+const fsLand=()=>innerWidth>innerHeight; /* sideways: wider than tall */
+const fsIsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement||FS.on);
+function fsLook(){ const ok=IS_TOUCH&&fsLand()&&!fsStandalone()&&!fsIsOn()&&!(rec&&!rec.done); document.body.classList.toggle('fsok',ok); $('bFs').style.display=ok?'':'none'; }
+/* the picture the iPhone video shows: the game's canvas plus the demo's titles, countdown and answer card */
+const FS_EL=['dmCap','gbNum','gbCard','shortCap','shortSub','shortTag'];
+function fsPaint(x,el,ox,oy,k){ const cs=getComputedStyle(el); if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<0.02)return; const r=el.getBoundingClientRect(); if(r.width<2||r.height<2)return;
+  const X=(r.left-ox)*k, Y=(r.top-oy)*k, W=r.width*k, H=r.height*k, op=+cs.opacity; x.save(); x.globalAlpha=Math.min(1,op);
+  const bg=cs.backgroundColor; if(bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent'){ const rad=(parseFloat(cs.borderTopLeftRadius)||0)*k; x.fillStyle=bg; x.beginPath(); if(x.roundRect)x.roundRect(X,Y,W,H,rad); else x.rect(X,Y,W,H); x.fill(); const bw=(parseFloat(cs.borderTopWidth)||0)*k; if(bw>0&&cs.borderTopStyle!=='none'){ x.lineWidth=bw; x.strokeStyle=cs.borderTopColor; x.stroke(); } }
+  const kids=[...el.children].filter(c=>c.tagName!=='BR'&&getComputedStyle(c).display==='block');
+  if(kids.length){ for(const c of kids)fsPaint(x,c,ox,oy,k); x.restore(); return; }
+  const lines=(el.innerText||'').split('\n').map(l=>l.trim()).filter(Boolean); if(!lines.length){ x.restore(); return; }
+  const fs=parseFloat(cs.fontSize)*k, lh=(parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.2)*k; x.font=cs.fontStyle+' '+cs.fontWeight+' '+fs.toFixed(1)+'px '+cs.fontFamily; x.textBaseline='middle';
+  const al=cs.textAlign==='left'||cs.textAlign==='start'?'left':cs.textAlign==='right'||cs.textAlign==='end'?'right':'center'; x.textAlign=al;
+  const pl=(parseFloat(cs.paddingLeft)||0)*k, pr=(parseFloat(cs.paddingRight)||0)*k, tx=al==='left'?X+pl:al==='right'?X+W-pr:X+W/2, y0=Y+H/2-(lines.length-1)*lh/2;
+  x.shadowColor='rgba(0,0,0,.85)'; x.shadowBlur=6*k; x.shadowOffsetY=2*k; x.fillStyle=cs.color; lines.forEach((l,i)=>x.fillText(l,tx,y0+i*lh)); x.restore(); }
+function fsDraw(){ if(!FS.v)return; if(!FS.on&&(FS.n++%10))return; /* a frame now and then keeps the video ready; every frame once it's full screen */
+  const cv=FS.cv, x=FS.x, wd=innerWidth, ht=innerHeight, k=cv.width/wd; if(Math.abs(cv.height-Math.round(ht*k))>2){ cv.height=Math.round(ht*k); }
+  x.setTransform(1,0,0,1,0,0); x.fillStyle='#000'; x.fillRect(0,0,cv.width,cv.height); const r=canvas.getBoundingClientRect(); try{ x.drawImage(canvas,r.left*k,r.top*k,r.width*k,r.height*k); }catch(e){}
+  const f=$('dmFade'), fo=f?+getComputedStyle(f).opacity:0; if(fo>0.01){ x.globalAlpha=Math.min(1,fo); x.fillStyle='#000'; x.fillRect(0,0,cv.width,cv.height); x.globalAlpha=1; }
+  for(const id of FS_EL){ const el=$(id); if(el)fsPaint(x,el,0,0,k); } }
+/* an iPhone wants the video playing before the tap that makes it big, so it starts with the demo */
+function fsPrime(){ if(!IPHONE||fsStandalone()||fsApi()||FS.v||!HTMLCanvasElement.prototype.captureStream)return; try{
+    const cv=FS.cv=document.createElement('canvas'), k=Math.min(2,window.devicePixelRatio||1,1920/Math.max(innerWidth,innerHeight)); cv.width=Math.round(innerWidth*k); cv.height=Math.round(innerHeight*k); FS.x=cv.getContext('2d'); FS.n=0; fsDraw();
+    const v=FS.v=document.createElement('video'); v.muted=true; v.defaultMuted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted',''); v.id='fsVideo'; FS.st=cv.captureStream(30); v.srcObject=FS.st; document.body.appendChild(v); v.play().catch(()=>{});
+    v.addEventListener('webkitbeginfullscreen',()=>{ FS.on=true; fsLook(); }); v.addEventListener('webkitendfullscreen',()=>{ FS.on=false; fsLook(); setTimeout(()=>{ if(FS.v===v)v.play().catch(()=>{}); },80); });
+  }catch(e){ fsDrop(); } }
+function fsDrop(){ const v=FS.v; if(v){ try{ if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen(); }catch(e){} v.srcObject=null; v.remove(); } if(FS.st)FS.st.getTracks().forEach(t=>t.stop()); FS.v=FS.st=FS.cv=FS.x=null; FS.on=false; fsLook(); }
+function fsHelp(){ const el=hwOverlay('<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">⛶ Fill the whole screen</b><button id="fsX" style="font:800 16px sans-serif;border:none;background:#2a1a10;color:#fff;border-radius:10px;padding:6px 12px">✕</button></div>'+
+    '<p>This iPhone only lets Safari fill the screen for a video'+(demo?'':', so the game itself can\'t do it')+'. Opening Blockstar from your Home Screen fills it, with no address bar:</p>'+
+    '<p>1. Tap Safari\'s Share button (the square with an arrow).<br>2. Choose <b>Add to Home Screen</b>, then <b>Add</b>.<br>3. Open Blockstar from the new icon and turn your phone sideways.</p>'+
+    '<p style="color:#8a3a00">The Home Screen Blockstar keeps its own saved worlds, separate from the ones in Safari.</p>'+(demo?'<p>In Demo Mode you can also watch full screen: tap the screen and press ⛶ Full screen.</p>':'')+
+    '<div style="text-align:center"><button id="fsOk" style="font:800 16px sans-serif;border:none;background:#e5bb42;color:#2a1a10;border-radius:12px;padding:10px 28px">OK</button></div>','#3a7bd5');
+  const close=()=>el.remove(); hwBtn(el,'fsX',close); hwBtn(el,'fsOk',close); }
+function fsGo(){ const go=fsApi(); if(go){ const p=go.call(document.documentElement,{navigationUI:'hide'}); if(p&&p.catch)p.catch(()=>toast('This browser didn\'t allow full screen.')); return; }
+  if(!demo){ fsHelp(); return; } fsPrime(); const v=FS.v; if(!v||!v.webkitEnterFullscreen){ fsHelp(); return; } const p=v.play(); if(p&&p.catch)p.catch(()=>{});
+  try{ v.webkitEnterFullscreen(); }catch(e){ if(!FS.tried&&v.readyState<1){ FS.tried=true; toast('One moment… tap ⛶ again.'); } else fsHelp(); return; } setTimeout(()=>{ if(FS.v===v&&!FS.on&&!v.webkitDisplayingFullscreen)fsHelp(); },1500); }
+function fsTap(el){ el.addEventListener('touchstart',e=>{ e.preventDefault(); e.stopPropagation(); },{passive:false}); el.addEventListener('touchend',e=>{ e.preventDefault(); e.stopPropagation(); audioInit(); fsGo(); },{passive:false}); el.addEventListener('click',e=>{ e.stopPropagation(); fsGo(); }); } /* a tap's end counts as the press a browser needs before it allows full screen */
+fsTap($('bFs')); fsTap($('dmFs'));
+for(const n of ['fullscreenchange','webkitfullscreenchange','resize','orientationchange'])(n.endsWith('change')&&n!=='orientationchange'?document:window).addEventListener(n,()=>{ fsLook(); setTimeout(fsLook,400); });
+if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(fsLook,200));
+fsLook();
+(function(){ try{ const c=document.createElement('canvas'); c.width=c.height=180; const x=c.getContext('2d'); x.fillStyle='#6fb8ff'; x.fillRect(0,0,180,180); /* a grass block for the Home Screen icon */
+  x.fillStyle='#8a5a32'; x.fillRect(30,62,120,92); x.fillStyle='#5cb83a'; x.fillRect(30,40,120,34); x.fillStyle='#4a9a2c'; for(let i=0;i<6;i++)x.fillRect(30+i*20,74,10,8+((i*7)%3)*6); x.fillStyle='#6e4526'; x.fillRect(52,100,14,14); x.fillRect(104,120,14,14); x.fillRect(80,90,10,10);
+  const l=document.createElement('link'); l.rel='apple-touch-icon'; l.href=c.toDataURL('image/png'); document.head.appendChild(l); }catch(e){} })();
 document.addEventListener('mousemove',e=>{ if(demo&&(Math.abs(e.movementX)+Math.abs(e.movementY)>2))demoPoke(); });
 
 // ================= COLOR LOOKS =================
@@ -7143,7 +7200,7 @@ function frame(now){
   requestAnimationFrame(frame); // asked for first, so an error below can't stop the game from drawing
   try{ update(dt); if(ccOn)updateCC(dt); else if(titleOn)updateTitle(dt); animate(dt); musicTick(dirRealDt);
     let n=0; for(const k of dirty){ buildChunk(k%NCX,Math.floor(k/NCX)); dirty.delete(k); if(++n>=4)break; }
-    bubbleLayout(); renderer.render(scene,camera); if(fxK.cur==='glitch')fxCapture(); if(rec&&!rec.done)recDraw(); frameErrs=0; }
+    bubbleLayout(); renderer.render(scene,camera); if(fxK.cur==='glitch')fxCapture(); if(rec&&!rec.done)recDraw(); if(FS.v)fsDraw(); frameErrs=0; }
   catch(e){ console.error(e); $('dmFade').style.opacity=0; if(demo&&++frameErrs<4){ try{ demoNext(); }catch(e2){ console.error(e2); } } else if(demo){ frameErrs=0; try{ demoStop(); }catch(e3){ console.error(e3); } } }
 }
 let frameErrs=0;
@@ -8710,7 +8767,7 @@ function shortRun(record){ audioInit(); if(record&&!(window.MediaRecorder&&HTMLC
   shortSaved={scenes:dmCfg.scenes,loop:dmCfg.loop,fades:dmCfg.fades}; dmCfg.scenes=[Object.assign({},DM_SCENE0,{act:SHORTS[shortPick].act,secs:shortLen,time:'day',cam:'cine'})]; dmCfg.loop=false; dmCfg.fades=false;
   demoStart(); if(record)recStart(shortLen); }
 function recStart(len){ const Q=SHORT_Q[shortQ]||SHORT_Q.smooth, cv=document.createElement('canvas'); cv.width=Q.w; cv.height=Q.h; rec={len,w:Q.w,h:Q.h,file:SHORTS[shortPick].file,cv,x:cv.getContext('2d'),chunks:[],t0:performance.now(),done:false,pr:renderer.getPixelRatio()};
-  renderer.setPixelRatio(1); document.body.classList.add('rec'); resize(); let st=cv.captureStream(0), vt=st.getVideoTracks()[0]; if(!vt||typeof vt.requestFrame!=='function'){ st=cv.captureStream(30); vt=st.getVideoTracks()[0]; } else rec.vt=vt; const tracks=[vt]; // a frame each time the game draws one (so the video keeps the game's rhythm)
+  renderer.setPixelRatio(1); document.body.classList.add('rec'); resize(); fsDrop(); let st=cv.captureStream(0), vt=st.getVideoTracks()[0]; if(!vt||typeof vt.requestFrame!=='function'){ st=cv.captureStream(30); vt=st.getVideoTracks()[0]; } else rec.vt=vt; const tracks=[vt]; // a frame each time the game draws one (so the video keeps the game's rhythm)
   if(AC&&recBus){ try{ rec.dest=AC.createMediaStreamDestination(); recBus.connect(rec.dest); tracks.push(...rec.dest.stream.getAudioTracks()); }catch(e){} }
   const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']; rec.type=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
   try{ rec.mr=new MediaRecorder(new MediaStream(tracks),rec.type?{mimeType:rec.type,videoBitsPerSecond:Q.bits,audioBitsPerSecond:192000}:undefined); }catch(e){ rec.mr=new MediaRecorder(new MediaStream(tracks)); rec.type=rec.mr.mimeType||'video/webm'; }
@@ -8725,7 +8782,7 @@ function recDraw(){ const R=rec, x=R.x, k=R.w/1080; x.setTransform(1,0,0,1,0,0);
   if(shortK&&shortK.tag){ x.save(); x.font='900 54px Impact, "Arial Black", sans-serif'; x.lineWidth=10; x.strokeStyle='#000'; x.lineJoin='round'; x.strokeText(shortK.tag,64,130); x.fillStyle='#ffe02a'; x.fillText(shortK.tag,64,130); x.restore(); }
   x.setTransform(1,0,0,1,0,0); if(R.vt)R.vt.requestFrame();
   const s=Math.max(0,(performance.now()-R.t0)/1000); $('recBadge').textContent='⏺ REC '+Math.floor(s)+' s / '+R.len+' s'; }
-function recDone(){ const R=rec; if(!R)return; R.done=true; renderer.setPixelRatio(R.pr); document.body.classList.remove('rec'); $('recBadge').style.display='none'; resize(); try{ if(R.dest)recBus.disconnect(R.dest); }catch(e){}
+function recDone(){ const R=rec; if(!R)return; R.done=true; renderer.setPixelRatio(R.pr); document.body.classList.remove('rec'); $('recBadge').style.display='none'; resize(); fsLook(); try{ if(R.dest)recBus.disconnect(R.dest); }catch(e){}
   const type=(R.type||'video/webm').split(';')[0], ext=type.includes('mp4')?'mp4':'webm', blob=new Blob(R.chunks,{type}), url=URL.createObjectURL(blob), name='blockstar-'+(R.file||'short')+'-'+R.len+'s.'+ext; rec=null;
   if(document.pointerLockElement)document.exitPointerLock(); paused=true;
   $('mbox').innerHTML='<h2>🎬 Your Short is ready!</h2><div class="say">'+R.len+' seconds, '+R.w+'×'+R.h+', '+ext.toUpperCase()+' ('+(blob.size/1048576).toFixed(1)+' MB). Save it, then upload it to YouTube as a Short. Pin a comment: “Did you spot Lucy?” 🐶</div>'+
