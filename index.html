@@ -5050,16 +5050,14 @@ function wonderGameCam(dt){ const sc=demo.sc, P=demo.pil, T=demo.st, C=demo.cam|
   { let d=yaw-(C.ha===undefined?yaw:C.ha); while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; C.ha=(C.ha===undefined?yaw:C.ha)+d*Math.min(1,dt*0.8); }
   const wa=artA(P,C.a), wideP=new THREE.Vector3(CX+Math.sin(wa)*R,WGY+P.top*0.6+8+(R0-R)*0.6,CZ+Math.cos(wa)*R);
   let want, look, rate=1.5, fogR=R0, fov=75; const left=sc.secs-T, H0=C.hp;
-  if(P.phase==='build'){ const be=Math.max(1,P.buildEnd), u=T/be, spinL=Math.max(3,Math.min(5,be*0.15)), s0=be*0.5-spinL/2, inSpin=T>s0&&T<s0+spinL, sp=sm((T-s0)/spinL), w=Math.sin(sp*Math.PI);
-    if(inSpin&&C.sa===undefined)C.sa=C.ha; if(!inSpin&&T>=s0+spinL)C.sa=undefined; const base=C.sa!==undefined?C.sa:C.ha; /* the spin turns round a fixed heading */
+  if(P.phase==='build'){ const be=Math.max(1,P.buildEnd), u=T/be, base=C.ha;
     const z=sm((u-0.08)/0.3)*(1-sm((u-0.62)/0.3)); /* wide, in over his shoulder, then back out to wide as he finishes */
-    const a=base+sp*Math.PI*2, dist=3.4+Math.cos(sp*Math.PI*2)*1.1+w*0.4, rt=new THREE.Vector3(Math.cos(a),0,-Math.sin(a)); /* the 360: wider behind him, tighter on the build's side so it never goes inside */
-    const pos=new THREE.Vector3(H0.x+Math.sin(a)*dist,H0.y+1.5+w*0.6,H0.z+Math.cos(a)*dist).addScaledVector(rt,1.1*(1-w));
+    const rt=new THREE.Vector3(Math.cos(base),0,-Math.sin(base)), pos=new THREE.Vector3(H0.x+Math.sin(base)*3.6,H0.y+1.5,H0.z+Math.cos(base)*3.6).addScaledVector(rt,1.1);
     const b=P.q[Math.min(P.k,P.q.length-1)]; if(b){ const v=new THREE.Vector3(b[0]+0.5,b[1]+0.5,b[2]+0.5); if(!C.bt)C.bt=v; else C.bt.lerp(v,Math.min(1,dt*1.2)); }
-    const ahead=new THREE.Vector3(H0.x-Math.sin(base)*5,H0.y-0.4,H0.z-Math.cos(base)*5), lookS=(C.bt?ahead.clone().lerp(C.bt,0.35):ahead).lerp(H0,w);
-    want=wideP.clone().lerp(pos,z); look=ctr.clone().lerp(lookS,z); rate=inSpin&&z>0.5?6:3; }
-  else if(P.phase==='guess'||P.phase==='reveal'||left<=5){ const fk=P.phase==='guess'||P.phase==='reveal'?'g':'e', cut=!C.fb||C.fb.k!==fk; if(cut)C.fb={k:fk,side:Math.random()<0.5?-1:1}; /* a fly-by starts at 30 or 150 degrees (either side, at random) and sweeps across the front to the other side: during the guessing countdown it passes 90 (straight in front) on the 3 and holds at the far side for the answer card; the last 5 seconds of the scene get another one, passing 90 with 3 seconds left */
-    const e=fk==='g'?(P.phase==='reveal'?1:Math.min(1,-1+(T-P.gT)*0.4)):left>=3?-1+(5-left)/2:(3-left)/3, a=Math.PI+C.fb.side*e*Math.PI/3, asp=camera.aspect||1.6;
+    const ahead=new THREE.Vector3(H0.x-Math.sin(base)*5,H0.y-0.4,H0.z-Math.cos(base)*5), lookS=C.bt?ahead.clone().lerp(C.bt,0.35):ahead;
+    want=wideP.clone().lerp(pos,z); look=ctr.clone().lerp(lookS,z); rate=3; }
+  else if(P.phase==='guess'||P.phase==='reveal'||(P.revT!==undefined&&T<P.revT+9&&left>5)||left<=5){ const fk=left>5||P.phase==='guess'||P.phase==='reveal'?'g':'e', cut=!C.fb||C.fb.k!==fk; if(cut)C.fb={k:fk,side:Math.random()<0.5?-1:1}; /* a fly-by starts at 30 or 150 degrees (either side, at random) and sweeps across the front to the other side: during the guessing countdown it passes 90 (straight in front) on the 3 and then flies back to the middle (90) while the answer card is up; the last 5 seconds of the scene get another one, passing 90 with 3 seconds left */
+    const e=fk==='g'?(P.phase==='guess'?Math.min(1,-1+(T-P.gT)*0.4):1-sm((T-P.revT)/2.5)):left>=3?-1+(5-left)/2:(3-left)/3, a=Math.PI+C.fb.side*e*Math.PI/3, asp=camera.aspect||1.6;
     const cy=WGY+P.top*0.5, rr=Math.hypot(P.ext+2,P.top/2+2)*1.08, half=Math.min(37.5,asp<1?Math.atan(Math.tan(37.5*Math.PI/180)*asp)*180/Math.PI:37.5)*Math.PI/180, d=rr/Math.sin(half), el=0.32; /* far enough to see all of it */
     const dx=Math.sin(a), dz=Math.cos(a), lim=Math.min(dx>1e-3?(W-2-CX)/dx:dx<-1e-3?(CX-1)/-dx:1e9,dz>1e-3?(D-2-CZ)/dz:dz<-1e-3?(CZ-1)/-dz:1e9);
     const hd=Math.max(6,Math.min(d*Math.cos(el),lim)), y=Math.min(37.5,cy+d*Math.sin(el)), Dd=Math.hypot(hd,y-cy); /* inside the world and under the clouds: if that's not far enough, the lens widens instead */
