@@ -225,7 +225,8 @@
     opacity:0;pointer-events:none;transition:opacity .3s;display:none;cursor:pointer}
   body.demo #dmStop{display:block} #dmStop.on{opacity:1;pointer-events:auto}
   #dmFs{top:calc(10px + env(safe-area-inset-top));right:calc(140px + env(safe-area-inset-right));z-index:11;font:800 15px sans-serif;padding:10px 16px;border-radius:12px;border:2px solid #fff;background:rgba(30,90,200,.85);color:#fff;opacity:0;pointer-events:none;transition:opacity .3s;display:none;cursor:pointer}
-  body.demo.fsok #dmFs{display:block} #dmFs.on{opacity:1;pointer-events:auto} #fsVideo{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none}
+  body.demo.fsok #dmFs{display:block} #dmFs.on{opacity:1;pointer-events:auto} #fsVideo{position:fixed;inset:0;width:100%;height:100%;opacity:.01;pointer-events:none;z-index:0} /* full size like NewsStar's: an iPhone won't play or enlarge a video too small to see */
+  #fsBig{left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;font:900 22px sans-serif;padding:18px 28px;border-radius:18px;border:3px solid #fff;background:rgba(30,90,200,.92);color:#fff;display:none;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.5)} body.demo #fsBig.on{display:block}
   #ytBox{left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;display:none;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.5)}
   #ytBox.on{display:block} body:not(.demo) #ytBox{bottom:auto;top:calc(110px + env(safe-area-inset-top))}
   /* demo color looks: grain, vignette and a camcorder stamp for the old home video look, and replayed frames for the glitchy look */
@@ -1997,15 +1998,16 @@ function showCard(id,stay){ const b=B[id], c=$('card');
 let toastTimer=null;
 const SFX_KEY='blockstar_sfx'; let sfxOn=true; try{ sfxOn=localStorage.getItem(SFX_KEY)!=='0'; }catch(e){} // game sound effects
 function tapUp(el,fn){ el.addEventListener('touchend',e=>{ e.preventDefault(); e.stopPropagation(); audioInit(); fn(); },{passive:false}); el.addEventListener('click',fn); } // runs when the finger lifts
-function openSettings(){ if(document.pointerLockElement)document.exitPointerLock(); paused=true;
+function openSettings(){ if(document.pointerLockElement)document.exitPointerLock(); paused=true; if(!demo)fsPrime(); /* an iPhone's full screen video has to be playing before the tap on ▶ Play */
   $('mbox').innerHTML='<h2>⚙️ Settings</h2>'+
     '<div class="item"><div class="ic">🖱️</div><div class="tx"><b>Mouse aim speed</b><div class="fx">How fast the view turns when you aim with the mouse.</div><input type="range" id="gAim" min="1" max="10" step="1" value="'+aimSpeed+'" style="width:100%;margin-top:6px"></div><div id="gAimV" style="font-weight:900;font-size:18px;min-width:28px;text-align:center">'+aimSpeed+'</div></div>'+
     '<div class="item"><div class="ic">'+(sfxOn?'🔔':'🔕')+'</div><div class="tx"><b>Sound effects</b><div class="fx">Game sounds like digging, splashes, arrows and pops.</div></div><button class="ibtn'+(sfxOn?'':' gray')+'" id="gSfx">'+(sfxOn?'ON':'OFF')+'</button></div>'+
     '<div class="item"><div class="ic">🎵</div><div class="tx"><b>Music while you play</b><div class="fx">Plays the song picked in 🎬 Demo Mode'+(mus.src==='none'?' (none is picked yet)':'')+'.</div></div><button class="ibtn'+(mus.game?'':' gray')+'" id="gMus">'+(mus.game?'ON':'OFF')+'</button></div>'+
+    '<div class="item"><div class="ic">⛶</div><div class="tx"><b>Demo Mode full screen</b><div class="fx">Plays your 🎬 Demo Mode scenes filling the whole screen, with no address bar. Turn your phone sideways first.'+(IOS?' On an iPhone it plays as a video: tap its ✕ or Done to come back, then ■ Stop demo.':'')+'</div></div><button class="ibtn" id="gFs">▶ Play</button></div>'+
     (titleOn?'':'<div class="item"><div class="ic">🛍️</div><div class="tx"><b>Flint\'s Shop</b><div class="fx">Buy and equip weapons, special arrows and healing, from any world. Tip: tap the weapon button to switch weapons you own.</div></div><button class="ibtn" id="gShop">Open</button></div>')+
     '<div class="row"><button class="mbtn" id="gBack">'+(titleOn?'Back':'Back to the game')+'</button></div>';
-  $('modal').style.display='flex'; if($('gShop'))tap($('gShop'),openShop); if($('gAim'))$('gAim').addEventListener('input',e=>{ aimSpeed=+e.target.value; $('gAimV').textContent=aimSpeed; try{ localStorage.setItem(AIM_KEY,aimSpeed); }catch(_){} }); 
-  tap($('gBack'),()=>{ if(titleOn)$('modal').style.display='none'; else closeMenu(); });
+  $('modal').style.display='flex'; if($('gShop'))tap($('gShop'),()=>{ fsDrop(); openShop(); }); if($('gFs'))fsTap($('gFs'),fsDemo); if($('gAim'))$('gAim').addEventListener('input',e=>{ aimSpeed=+e.target.value; $('gAimV').textContent=aimSpeed; try{ localStorage.setItem(AIM_KEY,aimSpeed); }catch(_){} }); 
+  tap($('gBack'),()=>{ if(!demo)fsDrop(); if(titleOn)$('modal').style.display='none'; else closeMenu(); });
   tapUp($('gMus'),()=>{ mus.game=!mus.game; saveMus(); if(!titleOn){ if(mus.game&&mus.src!=='none')musicPlay(); else musicStop(); } openSettings(); });
   tapUp($('gSfx'),()=>{ sfxOn=!sfxOn; try{ localStorage.setItem(SFX_KEY,sfxOn?'1':'0'); }catch(e){} openSettings(); if(sfxOn){ audioInit(); sfx('coin'); } }); }
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.style.display='none',2200); }
@@ -3809,7 +3811,7 @@ function readDemo(){ let c=null; try{ c=JSON.parse(localStorage.getItem(DEMO_KEY
   return {scenes:c.scenes.slice(0,30).map(cleanScene),loop:c.loop!==false,fades:c.fades!==false,world:c.world==='mine'?'mine':'demo',seed:Math.abs(+c.seed|0)||2026,fx:DM_FX[c.fx]?c.fx:'normal',costumes:cleanCostumes(c.costumes),vert:!!c.vert,dirWeapon:DIR_WEAPONS[c.dirWeapon]?c.dirWeapon:'fists'}; }
 let dmCfg=readDemo();
 function saveDemo(){ dirPrune(); try{ localStorage.setItem(DEMO_KEY,JSON.stringify(dmCfg)); }catch(e){} }
-const dmEl=document.createElement('div'); dmEl.innerHTML='<div id="dmFade" class="ui dm"></div><div id="dmCap" class="ui dm"></div><div id="gbNum" class="ui dm"></div><div id="gbCard" class="ui dm"></div><button id="dmStop" class="ui dm">■ Stop demo</button><button id="dmFs" class="ui dm">⛶ Full screen</button>';
+const dmEl=document.createElement('div'); dmEl.innerHTML='<div id="dmFade" class="ui dm"></div><div id="dmCap" class="ui dm"></div><div id="gbNum" class="ui dm"></div><div id="gbCard" class="ui dm"></div><button id="dmStop" class="ui dm">■ Stop demo</button><button id="dmFs" class="ui dm">⛶ Full screen</button><button id="fsBig" class="ui dm">⛶ Tap for full screen</button>';
 while(dmEl.firstChild)document.body.appendChild(dmEl.firstChild);
 let demo=null, demoUp=false, demoDown=false, dmPokeT=null;
 function dmTime(n){ return Math.floor(n/60)+':'+String(n%60).padStart(2,'0'); }
@@ -4205,7 +4207,7 @@ function fsPaint(x,el,ox,oy,k){ const cs=getComputedStyle(el); if(cs.display==='
   const al=cs.textAlign==='left'||cs.textAlign==='start'?'left':cs.textAlign==='right'||cs.textAlign==='end'?'right':'center'; x.textAlign=al;
   const pl=(parseFloat(cs.paddingLeft)||0)*k, pr=(parseFloat(cs.paddingRight)||0)*k, tx=al==='left'?X+pl:al==='right'?X+W-pr:X+W/2, y0=Y+H/2-(lines.length-1)*lh/2;
   x.shadowColor='rgba(0,0,0,.85)'; x.shadowBlur=6*k; x.shadowOffsetY=2*k; x.fillStyle=cs.color; lines.forEach((l,i)=>x.fillText(l,tx,y0+i*lh)); x.restore(); }
-function fsDraw(){ if(!FS.v)return; if(!FS.on&&(FS.n++%10))return; /* a frame now and then keeps the video ready; every frame once it's full screen */
+function fsDraw(){ if(!FS.v)return; if(!FS.on&&FS.v.paused&&FS.n%60===0)FS.v.play().catch(()=>{}); if(!FS.on&&(FS.n++%10))return; /* a frame now and then keeps the video ready; every frame once it's full screen */
   const cv=FS.cv, x=FS.x, wd=innerWidth, ht=innerHeight, k=cv.width/wd; if(Math.abs(cv.height-Math.round(ht*k))>2){ cv.height=Math.round(ht*k); }
   x.setTransform(1,0,0,1,0,0); x.fillStyle='#000'; x.fillRect(0,0,cv.width,cv.height); const r=canvas.getBoundingClientRect(); try{ x.drawImage(canvas,r.left*k,r.top*k,r.width*k,r.height*k); }catch(e){}
   const f=$('dmFade'), fo=f?+getComputedStyle(f).opacity:0; if(fo>0.01){ x.globalAlpha=Math.min(1,fo); x.fillStyle='#000'; x.fillRect(0,0,cv.width,cv.height); x.globalAlpha=1; }
@@ -4213,10 +4215,10 @@ function fsDraw(){ if(!FS.v)return; if(!FS.on&&(FS.n++%10))return; /* a frame no
 /* an iPhone wants the video playing before the tap that makes it big, so it starts with the demo */
 function fsPrime(){ if(!IPHONE||fsStandalone()||fsApi()||FS.v||!HTMLCanvasElement.prototype.captureStream)return; try{
     const cv=FS.cv=document.createElement('canvas'), k=Math.min(2,window.devicePixelRatio||1,1920/Math.max(innerWidth,innerHeight)); cv.width=Math.round(innerWidth*k); cv.height=Math.round(innerHeight*k); FS.x=cv.getContext('2d'); FS.n=0; fsDraw();
-    const v=FS.v=document.createElement('video'); v.muted=true; v.defaultMuted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted',''); v.id='fsVideo'; FS.st=cv.captureStream(30); v.srcObject=FS.st; document.body.appendChild(v); v.play().catch(()=>{});
-    v.addEventListener('webkitbeginfullscreen',()=>{ FS.on=true; fsLook(); }); v.addEventListener('webkitendfullscreen',()=>{ FS.on=false; fsLook(); setTimeout(()=>{ if(FS.v===v)v.play().catch(()=>{}); },80); });
+    const v=FS.v=document.createElement('video'); v.muted=true; v.defaultMuted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted',''); v.id='fsVideo'; FS.st=cv.captureStream(30); v.srcObject=FS.st; document.body.insertBefore(v,document.body.firstChild); v.play().catch(()=>{});
+    v.addEventListener('webkitbeginfullscreen',()=>{ FS.on=true; fsBig(false); fsLook(); }); v.addEventListener('webkitendfullscreen',()=>{ FS.on=false; fsLook(); setTimeout(()=>{ if(FS.v===v)v.play().catch(()=>{}); },80); });
   }catch(e){ fsDrop(); } }
-function fsDrop(){ const v=FS.v; if(v){ try{ if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen(); }catch(e){} v.srcObject=null; v.remove(); } if(FS.st)FS.st.getTracks().forEach(t=>t.stop()); FS.v=FS.st=FS.cv=FS.x=null; FS.on=false; fsLook(); }
+function fsDrop(){ fsBig(false); const v=FS.v; if(v){ try{ if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen(); }catch(e){} v.srcObject=null; v.remove(); } if(FS.st)FS.st.getTracks().forEach(t=>t.stop()); FS.v=FS.st=FS.cv=FS.x=null; FS.on=false; fsLook(); }
 function fsHelp(){ const el=hwOverlay('<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">⛶ Fill the whole screen</b><button id="fsX" style="font:800 16px sans-serif;border:none;background:#2a1a10;color:#fff;border-radius:10px;padding:6px 12px">✕</button></div>'+
     '<p>This iPhone only lets Safari fill the screen for a video'+(demo?'':', so the game itself can\'t do it')+'. Opening Blockstar from your Home Screen fills it, with no address bar:</p>'+
     '<p>1. Tap Safari\'s Share button (the square with an arrow).<br>2. Choose <b>Add to Home Screen</b>, then <b>Add</b>.<br>3. Open Blockstar from the new icon and turn your phone sideways.</p>'+
@@ -4225,9 +4227,17 @@ function fsHelp(){ const el=hwOverlay('<div style="display:flex;justify-content:
   const close=()=>el.remove(); hwBtn(el,'fsX',close); hwBtn(el,'fsOk',close); }
 function fsGo(){ const go=fsApi(); if(go){ const p=go.call(document.documentElement,{navigationUI:'hide'}); if(p&&p.catch)p.catch(()=>toast('This browser didn\'t allow full screen.')); return; }
   if(!demo){ fsHelp(); return; } fsPrime(); const v=FS.v; if(!v||!v.webkitEnterFullscreen){ fsHelp(); return; } const p=v.play(); if(p&&p.catch)p.catch(()=>{});
-  try{ v.webkitEnterFullscreen(); }catch(e){ if(!FS.tried&&v.readyState<1){ FS.tried=true; toast('One moment… tap ⛶ again.'); } else fsHelp(); return; } setTimeout(()=>{ if(FS.v===v&&!FS.on&&!v.webkitDisplayingFullscreen)fsHelp(); },1500); }
-function fsTap(el){ el.addEventListener('touchstart',e=>{ e.preventDefault(); e.stopPropagation(); },{passive:false}); el.addEventListener('touchend',e=>{ e.preventDefault(); e.stopPropagation(); audioInit(); fsGo(); },{passive:false}); el.addEventListener('click',e=>{ e.stopPropagation(); fsGo(); }); } /* a tap's end counts as the press a browser needs before it allows full screen */
-fsTap($('bFs')); fsTap($('dmFs'));
+  const t0=performance.now(), tryIt=()=>{ if(FS.v!==v||FS.on)return; if(v.readyState<1&&performance.now()-t0<900){ setTimeout(tryIt,60); return; } /* a just-made video needs a moment; the tap still counts for about a second */
+    try{ v.webkitEnterFullscreen(); }catch(e){ fsBig(true); return; } setTimeout(()=>{ if(FS.v===v&&!FS.on&&!v.webkitDisplayingFullscreen)fsBig(true); },1200); }; tryIt(); }
+/* when the first try is too soon, a big button asks for one more tap */
+let fsBigT=0; function fsBig(on){ const b=$('fsBig'); if(!b)return; b.classList.toggle('on',!!on); clearTimeout(fsBigT); if(on)fsBigT=setTimeout(()=>b.classList.remove('on'),9000); }
+/* ⚙️ Settings: start the demo and go full screen with the same tap */
+function fsDemo(){ if(!dmCfg.scenes.length){ toast('Add a scene in 🎬 Demo Mode first.'); return; } $('modal').style.display='none';
+  if(fsApi()){ fsGo(); demoStart(); return; } /* full screen first, while the tap is fresh: building the demo's world takes a moment */
+  const v=FS.v; if(v&&v.webkitEnterFullscreen&&v.readyState>=1){ try{ v.play().catch(()=>{}); v.webkitEnterFullscreen(); }catch(e){} demoStart(); setTimeout(()=>{ if(FS.v===v&&!FS.on)fsBig(true); },1500); return; } /* the iPhone video was got ready when Settings opened */
+  demoStart(); fsGo(); }
+function fsTap(el,fn){ fn=fn||fsGo; el.addEventListener('touchstart',e=>{ e.preventDefault(); e.stopPropagation(); },{passive:false}); el.addEventListener('touchend',e=>{ e.preventDefault(); e.stopPropagation(); audioInit(); fn(); },{passive:false}); el.addEventListener('click',e=>{ e.stopPropagation(); fn(); }); } /* a tap's end counts as the press a browser needs before it allows full screen */
+fsTap($('bFs')); fsTap($('dmFs')); fsTap($('fsBig'));
 for(const n of ['fullscreenchange','webkitfullscreenchange','resize','orientationchange'])(n.endsWith('change')&&n!=='orientationchange'?document:window).addEventListener(n,()=>{ fsLook(); setTimeout(fsLook,400); });
 if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(fsLook,200));
 fsLook();
