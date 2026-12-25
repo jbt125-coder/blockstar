@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Blockstar">
 <title>Blockstar</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -223,6 +224,9 @@
   #dmStop{top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:11;font:800 15px sans-serif;padding:10px 16px;border-radius:12px;border:2px solid #fff;background:rgba(200,40,46,.85);color:#fff;
     opacity:0;pointer-events:none;transition:opacity .3s;display:none;cursor:pointer}
   body.demo #dmStop{display:block} #dmStop.on{opacity:1;pointer-events:auto}
+  #dmFs{top:calc(10px + env(safe-area-inset-top));right:calc(140px + env(safe-area-inset-right));z-index:11;font:800 15px sans-serif;padding:10px 16px;border-radius:12px;border:2px solid #fff;background:rgba(30,90,200,.85);color:#fff;opacity:0;pointer-events:none;transition:opacity .3s;display:none;cursor:pointer}
+  body.demo.fsok #dmFs{display:block} #dmFs.on{opacity:1;pointer-events:auto} #fsVideo,#fsCv{position:fixed;inset:0;width:100%;height:100%;opacity:.01;pointer-events:none;z-index:0} /* full size like NewsStar's: an iPhone won't play or enlarge a video too small to see */
+  #fsBig{left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;font:900 22px sans-serif;padding:18px 28px;border-radius:18px;border:3px solid #fff;background:rgba(30,90,200,.92);color:#fff;display:none;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.5)} body.demo #fsBig.on{display:block}
   #ytBox{left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;display:none;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.5)}
   #ytBox.on{display:block} body:not(.demo) #ytBox{bottom:auto;top:calc(110px + env(safe-area-inset-top))}
   /* demo color looks: grain, vignette and a camcorder stamp for the old home video look, and replayed frames for the glitchy look */
@@ -252,6 +256,7 @@
 <div id="hud" class="ui"><div id="hearts"></div><div id="air"></div><div id="coins">🪙 0</div><div id="webCount"></div></div>
 <div id="looking" class="ui"></div>
 <div id="top" class="ui">
+  <div class="tbtn" id="bFs" style="display:none">⛶</div>
   <div class="tbtn" id="bArrow" style="display:none">🏹</div>
   <div class="tbtn" id="bWeapon">✊ Fists</div>
   <div class="tbtn" id="bCam">👁 1st</div>
@@ -1993,15 +1998,16 @@ function showCard(id,stay){ const b=B[id], c=$('card');
 let toastTimer=null;
 const SFX_KEY='blockstar_sfx'; let sfxOn=true; try{ sfxOn=localStorage.getItem(SFX_KEY)!=='0'; }catch(e){} // game sound effects
 function tapUp(el,fn){ el.addEventListener('touchend',e=>{ e.preventDefault(); e.stopPropagation(); audioInit(); fn(); },{passive:false}); el.addEventListener('click',fn); } // runs when the finger lifts
-function openSettings(){ if(document.pointerLockElement)document.exitPointerLock(); paused=true;
+function openSettings(){ if(document.pointerLockElement)document.exitPointerLock(); paused=true; if(!demo)fsPrime(); /* an iPhone's full screen video has to be playing before the tap on ▶ Play */
   $('mbox').innerHTML='<h2>⚙️ Settings</h2>'+
     '<div class="item"><div class="ic">🖱️</div><div class="tx"><b>Mouse aim speed</b><div class="fx">How fast the view turns when you aim with the mouse.</div><input type="range" id="gAim" min="1" max="10" step="1" value="'+aimSpeed+'" style="width:100%;margin-top:6px"></div><div id="gAimV" style="font-weight:900;font-size:18px;min-width:28px;text-align:center">'+aimSpeed+'</div></div>'+
     '<div class="item"><div class="ic">'+(sfxOn?'🔔':'🔕')+'</div><div class="tx"><b>Sound effects</b><div class="fx">Game sounds like digging, splashes, arrows and pops.</div></div><button class="ibtn'+(sfxOn?'':' gray')+'" id="gSfx">'+(sfxOn?'ON':'OFF')+'</button></div>'+
     '<div class="item"><div class="ic">🎵</div><div class="tx"><b>Music while you play</b><div class="fx">Plays the song picked in 🎬 Demo Mode'+(mus.src==='none'?' (none is picked yet)':'')+'.</div></div><button class="ibtn'+(mus.game?'':' gray')+'" id="gMus">'+(mus.game?'ON':'OFF')+'</button></div>'+
+    '<div class="item"><div class="ic">⛶</div><div class="tx"><b>Demo Mode full screen</b><div class="fx">Plays your 🎬 Demo Mode scenes filling the whole screen, with no address bar. Turn your phone sideways first.'+(IOS?' On an iPhone it plays as a video: tap its ✕ or Done to come back, then ■ Stop demo.':'')+'</div></div><button class="ibtn" id="gFs">▶ Play</button></div>'+
     (titleOn?'':'<div class="item"><div class="ic">🛍️</div><div class="tx"><b>Flint\'s Shop</b><div class="fx">Buy and equip weapons, special arrows and healing, from any world. Tip: tap the weapon button to switch weapons you own.</div></div><button class="ibtn" id="gShop">Open</button></div>')+
     '<div class="row"><button class="mbtn" id="gBack">'+(titleOn?'Back':'Back to the game')+'</button></div>';
-  $('modal').style.display='flex'; if($('gShop'))tap($('gShop'),openShop); if($('gAim'))$('gAim').addEventListener('input',e=>{ aimSpeed=+e.target.value; $('gAimV').textContent=aimSpeed; try{ localStorage.setItem(AIM_KEY,aimSpeed); }catch(_){} }); 
-  tap($('gBack'),()=>{ if(titleOn)$('modal').style.display='none'; else closeMenu(); });
+  $('modal').style.display='flex'; if($('gShop'))tap($('gShop'),()=>{ fsDrop(); openShop(); }); if($('gFs'))fsTap($('gFs'),fsDemo); if($('gAim'))$('gAim').addEventListener('input',e=>{ aimSpeed=+e.target.value; $('gAimV').textContent=aimSpeed; try{ localStorage.setItem(AIM_KEY,aimSpeed); }catch(_){} }); 
+  tap($('gBack'),()=>{ if(!demo)fsDrop(); if(titleOn)$('modal').style.display='none'; else closeMenu(); });
   tapUp($('gMus'),()=>{ mus.game=!mus.game; saveMus(); if(!titleOn){ if(mus.game&&mus.src!=='none')musicPlay(); else musicStop(); } openSettings(); });
   tapUp($('gSfx'),()=>{ sfxOn=!sfxOn; try{ localStorage.setItem(SFX_KEY,sfxOn?'1':'0'); }catch(e){} openSettings(); if(sfxOn){ audioInit(); sfx('coin'); } }); }
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.style.display='none',2200); }
@@ -3743,7 +3749,7 @@ const DM_ACT={sr1:'🚐 Star Roamer 1: A Very Long Ship',sr2:'👑 Star Roamer 2
 const DM_TIME={day:'☀️ Day',sunrise:'🌄 Sunrise',sunset:'🌅 Sunset',rainy:'🌧️ Rainy day',night:'🌙 Night',dusk:'🌆 Spooky dusk',undersea:'🌊 Under the sea',day1:'🔁 One full day',fastday:'⏩ Fast days'};
 const DM_WX={clear:'Clear',rain:'🌧️ Rain',snow:'❄️ Snow',storm:'⛈️ Thunderstorm'};
 const DM_LAND={normal:'🌳 Green',snowy:'⛄ Snowy',desert:'🏜️ Desert'};
-const DM_CAM={cine:'🎥 Cinematic',director:'🎬 Director (zooms in and out)',follow:'🏃 Follow',orbit:'🔄 Circle around',wide:'🏞️ Wide shot',first:'👁 First person'};
+const DM_CAM={cine:'🎥 Cinematic',director:'🎬 Director (zooms in and out)',game:'🎮 Game camera (build scenes)',follow:'🏃 Follow',orbit:'🔄 Circle around',wide:'🏞️ Wide shot',first:'👁 First person'};
 const DM_SING={0:'No backup singers',1:'1 singer',2:'2 singers',3:'3 singers'};
 const DM_CROWD={mixed:'🧟🧑 People and monsters',people:'🧑 People',monsters:'🧟 Monsters'};
 const DM_PYRO={on:'🔥 Pyro on',off:'No pyro'};
@@ -3848,7 +3854,7 @@ const DEMO0={scenes:[
   {act:'chop',time:'day',wx:'clear',land:'normal',cam:'cine',secs:20,cap:''},
   {act:'city',time:'day',wx:'clear',land:'normal',cam:'follow',secs:120,cap:'',dcity:'random',dsrc:'fresh'},
   {act:'build',time:'sunset',wx:'clear',land:'normal',cam:'cine',secs:22,cap:'Building a house'},
-  {act:'wonder',time:'day',wx:'clear',land:'normal',cam:'cine',secs:40,cap:'',wonder:'random'},
+  {act:'wonder',time:'day',wx:'clear',land:'normal',cam:'game',secs:40,cap:'',wonder:'random'},
   {act:'fight',time:'night',wx:'clear',land:'normal',cam:'follow',secs:18,cap:'Monsters come out at night!'},
   {act:'concert',time:'night',wx:'clear',land:'normal',cam:'cine',secs:40,cap:'Live tonight!',singers:2,crowd:'mixed',pyro:'on',mouth:'auto'},
   {act:'stadium',time:'night',wx:'clear',land:'normal',cam:'cine',secs:40,cap:'',singers:2,crowd:'mixed',pyro:'on',mouth:'auto',giant:'cycle'},
@@ -3859,6 +3865,7 @@ const DEMO0={scenes:[
 function cleanScene(o){ const s=Object.assign({},DM_SCENE0); if(!o||typeof o!=='object')return s;
   for(const [k,T] of [['act',DM_ACT],['time',DM_TIME],['wx',DM_WX],['land',DM_LAND],['cam',DM_CAM],['crowd',DM_CROWD],['pyro',DM_PYRO],['mouth',DM_MOUTH],['wonder',DM_WON],['art',DM_ART],['toon',DM_TOON],['movie',DM_MOVIE],['dcity',DM_CITY],['dsrc',DM_DSRC],['giant',DM_GIANT],['wmon',DM_WMON],['wend',DM_WEND],['wguess',DM_WGUESS],['whill',DM_WHILL],['fx',DM_FXS],['fstat',DM_FSTAT],['fband',DM_FBAND],['fcrowd',DM_FCROWD],['horse',DM_HORSE],['rstory',DM_RSTORY],['dcar',DM_DCAR],['dend',DM_DEND],['mu',DM_MU],['mua',DM_MUCAR],['mub',DM_MUCAR],['mstory',DM_MSTORY],['mxlook',DM_MXLOOK],['mxshot',DM_MXSHOT]])if(T[o[k]]||(k==='dcity'&&typeof o[k]==='string'&&/^(city|newyork|sanfran|orlando|philly)$/.test(o[k])))s[k]=o[k];
   if(muBkOK(o.mubk)){ s.mubk=o.mubk; s.mubi=Math.max(0,Math.min(6,+o.mubi|0)); } // one race of a car tournament
+  if(!DM_CAM[o.cam]&&isWon(s))s.cam='game'; /* build scenes start with the Game camera */
   if(o.singers!==undefined&&isFinite(+o.singers))s.singers=Math.max(0,Math.min(3,Math.round(+o.singers)));
   s.secs=Math.max(3,Math.min(300,Math.round(+o.secs||s.secs))); s.auto=o.auto!==false; /* the length is the scene's default until you type your own */ s.cap=typeof o.cap==='string'?o.cap.slice(0,80):''; return s; }
 // --- the Director's Wardrobe: each movie in the playlist gets a costume card (chosen once, saved with the playlist)
@@ -3870,7 +3877,7 @@ function readDemo(){ let c=null; try{ c=JSON.parse(localStorage.getItem(DEMO_KEY
   return {scenes:c.scenes.slice(0,30).map(cleanScene),loop:c.loop!==false,fades:c.fades!==false,world:c.world==='mine'?'mine':'demo',seed:Math.abs(+c.seed|0)||2026,fx:DM_FX[c.fx]?c.fx:'normal',costumes:cleanCostumes(c.costumes),vert:!!c.vert,dirWeapon:DIR_WEAPONS[c.dirWeapon]?c.dirWeapon:'fists'}; }
 let dmCfg=readDemo();
 function saveDemo(){ dirPrune(); try{ localStorage.setItem(DEMO_KEY,JSON.stringify(dmCfg)); }catch(e){} }
-const dmEl=document.createElement('div'); dmEl.innerHTML='<div id="dmFade" class="ui dm"></div><div id="dmCap" class="ui dm"></div><div id="gbNum" class="ui dm"></div><div id="gbCard" class="ui dm"></div><button id="dmStop" class="ui dm">■ Stop demo</button>';
+const dmEl=document.createElement('div'); dmEl.innerHTML='<div id="dmFade" class="ui dm"></div><div id="dmCap" class="ui dm"></div><div id="gbNum" class="ui dm"></div><div id="gbCard" class="ui dm"></div><button id="dmStop" class="ui dm">■ Stop demo</button><button id="dmFs" class="ui dm">⛶ Full screen</button><button id="fsBig" class="ui dm">⛶ Tap for full screen</button>';
 while(dmEl.firstChild)document.body.appendChild(dmEl.firstChild);
 let demo=null, demoUp=false, demoDown=false, dmPokeT=null;
 function dmTime(n){ return Math.floor(n/60)+':'+String(n%60).padStart(2,'0'); }
@@ -3968,7 +3975,8 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
   box2.querySelectorAll('[data-spick]').forEach(el=>onClick(el,()=>{ shortPick=el.dataset.spick; try{ localStorage.setItem('blockstar_short_pick',shortPick); }catch(e){} redraw(); }));
   box2.querySelectorAll('[data-sout]').forEach(el=>onClick(el,()=>{ shortOutfit=el.dataset.sout; try{ localStorage.setItem('blockstar_short_outfit',shortOutfit); }catch(e){} redraw(); }));
   onClick($('shWatch'),()=>shortRun(false)); onClick($('shRec'),()=>shortRun(true));
-  box2.querySelectorAll('[data-i]').forEach(el=>{ const ev=el.tagName==='SELECT'?'change':'input'; el.addEventListener(ev,()=>{ const s=dmCfg.scenes[+el.dataset.i]; s[el.dataset.k]=el.dataset.k==='secs'?el.value:el.value;
+  box2.querySelectorAll('[data-i]').forEach(el=>{ const ev=el.tagName==='SELECT'?'change':'input'; el.addEventListener(ev,()=>{ const s=dmCfg.scenes[+el.dataset.i], wasWon=isWon(s); s[el.dataset.k]=el.dataset.k==='secs'?el.value:el.value;
+    if(el.dataset.k==='act'){ if(isWon(s)&&!wasWon)s.cam='game'; else if(!isWon(s)&&s.cam==='game')s.cam='cine'; } /* picking a build scene switches to the Game camera */
     dmCfg.scenes[+el.dataset.i]=cleanScene(s); if(el.dataset.k==='secs'){ dmCfg.scenes[+el.dataset.i].secs=Math.max(3,+el.value||0)||3; dmCfg.scenes[+el.dataset.i].auto=false; } if(el.dataset.k==='act'||el.dataset.k==='mstory'){ const sc2=dmCfg.scenes[+el.dataset.i], want=sc2.act==='thanks'?(sc2.mstory==='tour'?80:sc2.mstory==='bowl'?60:sc2.mstory==='hunt'?82:sc2.mstory==='mow'?46:95):sc2.act==='shortmow'||sc2.act==='cubemovies'?60:sc2.act==='guess'?80:sc2.act==='toon'||sc2.act==='movie'?75:sc2.act==='liberty'?40:sc2.act==='kaiju1'?60:sc2.act==='tajmahal'||sc2.act==='earthdec'?30:sc2.act==='drag'?75:sc2.act==='matchup'?40:isFilm(sc2)?OD_CH[sc2.act].secs:sc2.act==='petshop'?25:sc2.act==='petranch'?32:0; if(want&&(sc2.secs<want||(isFilm(sc2)&&el.dataset.k==='act'))){ sc2.secs=want; sc2.auto=true; } } // long enough for the whole story
     { const sc2=dmCfg.scenes[+el.dataset.i], k=el.dataset.k; if(sc2.act==='matchup'&&(k==='mu'||k==='mua'||k==='mub')){ if(sc2.auto!==false)sc2.secs=/^m\d/.test(sc2.mu)?muSecs(...MU_LIST[+sc2.mu.slice(1)]):sc2.mu==='custom'?muSecs(sc2.mua,sc2.mub):40; saveDemo(); redraw(); return; } }
     if(el.dataset.k==='art'){ const sc2=dmCfg.scenes[+el.dataset.i], w=ART[sc2.art]; if(w)sc2.time=w.time||'day'; }
@@ -3986,13 +3994,13 @@ function openDemo(){ dmSyncFilmLen(); if(document.pointerLockElement)document.ex
   onClick($('dmBeowulf'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Beowulf (about 8 minutes)?'))return; loadBeowulf(); redraw(); });
   onClick($('dmRomeo'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the 10 chapters of Romeo and Juliet (about 10 minutes)?'))return; loadRomeo(); redraw(); });
   onClick($('dmTour'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the World Tour: 11 wonders, each in its own place and weather (about 8 minutes)?'))return;
-    dmCfg.scenes=WON_TOUR.map(k=>{ const w=WON[k]; return cleanScene({act:'wonder',wonder:k,time:w.time||'day',wx:w.wx||'clear',land:w.land||'normal',cam:'cine',secs:w.secs||45,cap:'',wmon:'on'}); }); saveDemo(); redraw(); });
+    dmCfg.scenes=WON_TOUR.map(k=>{ const w=WON[k]; return cleanScene({act:'wonder',wonder:k,time:w.time||'day',wx:w.wx||'clear',land:w.land||'normal',cam:'game',secs:w.secs||45,cap:'',wmon:'on'}); }); saveDemo(); redraw(); });
   onClick($('dmArt'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the Art Gallery: 17 famous works of art to guess (about 23 minutes)?'))return;
-    dmCfg.scenes=ART_KEYS.map(k=>cleanScene({act:'guess',art:k,time:ART[k].time||'day',wx:'clear',land:'normal',cam:'cine',secs:80,cap:'',wmon:'on'})); saveDemo(); redraw(); });
+    dmCfg.scenes=ART_KEYS.map(k=>cleanScene({act:'guess',art:k,time:ART[k].time||'day',wx:'clear',land:'normal',cam:'game',secs:80,cap:'',wmon:'on'})); saveDemo(); redraw(); });
   onClick($('dmToon'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the Cartoon Gallery: 10 cartoon characters to guess (about 13 minutes)?'))return;
-    dmCfg.scenes=TOON_KEYS.map(k=>cleanScene({act:'toon',toon:k,time:TOON[k].time||'day',wx:'clear',land:'normal',cam:'cine',secs:75,cap:''})); saveDemo(); redraw(); });
+    dmCfg.scenes=TOON_KEYS.map(k=>cleanScene({act:'toon',toon:k,time:TOON[k].time||'day',wx:'clear',land:'normal',cam:'game',secs:75,cap:''})); saveDemo(); redraw(); });
   onClick($('dmMovie'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with the Movie Gallery: 19 famous movie scenes and a fairy tale to guess (about 25 minutes)?'))return;
-    dmCfg.scenes=MVG_KEYS.map(k=>cleanScene({act:'movie',movie:k,time:MVG[k].time||'day',wx:MVG[k].wx||'clear',land:MVG[k].land||'normal',cam:'cine',secs:75,cap:''})); saveDemo(); redraw(); });
+    dmCfg.scenes=MVG_KEYS.map(k=>cleanScene({act:'movie',movie:k,time:MVG[k].time||'day',wx:MVG[k].wx||'clear',land:MVG[k].land||'normal',cam:'game',secs:75,cap:''})); saveDemo(); redraw(); });
   onClick($('dmMu'),()=>{ if(dmCfg.scenes.length&&!confirm('Replace your scenes with all 20 car matchups (about 14 minutes)?'))return;
     dmCfg.scenes=MU_LIST.map((p,i)=>cleanScene({act:'matchup',mu:'m'+i,secs:muSecs(...p),cap:''})); saveDemo(); redraw(); });
   onClick($('dmMuT'),()=>{ const g=$('dmMuG').value; if(dmCfg.scenes.length&&!confirm('Replace your scenes with a car tournament: 8 cars, 7 races (about 5 minutes)?'))return; const bk=muDraw(g);
@@ -4103,13 +4111,13 @@ function demoStart(){ dmSyncFilmLen(); if(document.pointerLockElement)document.e
   demo={i:-1,t:0,st:0,user:false,idle:0,lookT:0,sc:null,phase:'',fade:0,was:{mobsOn,weapon},cam:null,pil:{}}; // demo is set first so nothing it does gets saved
   if(drive)exitVehicle(true,true); if(titleOn)hideTitle(); mobsOn=false; clearEntities(); clearCityLife(); clearInteriorLife();
   if(dmCfg.world==='demo'){ placed.clear(); setWorldSize(96,48,96); generate(dmCfg.seed); rebuildAll(); refreshPortals(); }
-  applyMode(); paused=false; document.body.classList.add('demo'); document.body.classList.toggle('vert',!!dmCfg.vert); resize(); $('dmCap').classList.remove('on');
+  applyMode(); paused=false; document.body.classList.add('demo'); document.body.classList.toggle('vert',!!dmCfg.vert); resize(); $('dmCap').classList.remove('on'); fsPrime(); fsLook();
   if(mus.src!=='none')musicPlay(); demoNext(true); }
-function demoStop(){ if(!demo)return; dirBackClear(); stormClear(); artUiHide(); shortEnd(); if(drive)exitVehicle(true,true); mobsOn=demo.was.mobsOn; demo=null; document.body.classList.remove('duser','dconc'); clearFallen(); if(clubK)clubK.micHand.visible=false; if(document.pointerLockElement)document.exitPointerLock(); demoUp=demoDown=false; club.visible=false; arena.visible=false; camp.visible=false; if(campK){ campK.mic.visible=false; campK.gl=null; } canvas.style.transform=''; fxSet('normal'); singKeys.clear(); setMouth(rig,0); model.rotation.z=0; for(const b of brickPool){ b.on=false; b.m.visible=false; } wonderDecoClear(); if(skyDome)skyDome.visible=false; viewF=-1; musicStop(); mxRainOff(); setTime('day'); setLand('normal'); setWeather('clear');
-  document.body.classList.remove('demo','vert'); resize(); $('dmFade').style.opacity=0; $('dmCap').classList.remove('on'); $('dmStop').classList.remove('on');
+function demoStop(){ if(!demo)return; gameFovReset(); dirBackClear(); stormClear(); artUiHide(); shortEnd(); if(drive)exitVehicle(true,true); mobsOn=demo.was.mobsOn; demo=null; document.body.classList.remove('duser','dconc'); clearFallen(); if(clubK)clubK.micHand.visible=false; if(document.pointerLockElement)document.exitPointerLock(); demoUp=demoDown=false; club.visible=false; arena.visible=false; camp.visible=false; if(campK){ campK.mic.visible=false; campK.gl=null; } canvas.style.transform=''; fxSet('normal'); singKeys.clear(); setMouth(rig,0); model.rotation.z=0; for(const b of brickPool){ b.on=false; b.m.visible=false; } wonderDecoClear(); if(skyDome)skyDome.visible=false; viewF=-1; musicStop(); mxRainOff(); setTime('day'); setLand('normal'); setWeather('clear');
+  document.body.classList.remove('demo','vert'); resize(); fsDrop(); $('dmFade').style.opacity=0; $('dmCap').classList.remove('on'); $('dmStop').classList.remove('on'); $('dmFs').classList.remove('on');
   for(const m of mobs.slice())removeMob(m); hadSave=loadCurrent(); if(!hadSave)startSurvival(); showTitle(); }
 function demoNext(first){ let i=demo.i+1; if(i>=dmCfg.scenes.length){ if(!dmCfg.loop){ demoStop(); return; } i=0; if(dmCfg.world==='demo'){ placed.clear(); clearEntities(); generate(dmCfg.seed); rebuildAll(); demo.odyWorld=demo.mxWorld=demo.brWorld=demo.elWorld=demo.wfWorld=demo.rjWorld=demo.rkWorld=demo.ranchWorld=demo.dragWorld=demo.mansionWorld=demo.petWorld=false; } }
-  wonderDecoClear();
+  wonderDecoClear(); gameFovReset();
   if(demo.bak){ world.set(demo.bak.w); meta.set(demo.bak.m); lavaSet.clear(); for(const q of demo.bak.lava)lavaSet.add(q); lavaArr=null; demo.bak=null; // put the land back after a wonder
     activeW.clear(); activeL.clear(); fires.clear(); for(const sh of shots.slice())freeShot(sh); rebuildAll(); }
   demo.i=i; demo.t=0; demo.st=0; demo.sc=dmCfg.scenes[i]; demo.cam=null; demoSetup(demo.sc);
@@ -4209,7 +4217,7 @@ function demoPilot(dt){ const sc=demo.sc, P=demo.pil; demoUp=demoDown=false; if(
     turnTo(pl.p[0]-5,pl.p[2],dt,2); P.wave=true; return {ix:0,iz:0}; } // done: turn round and wave, with the house behind
   return {ix:0,iz:0}; }
 // the camera: smooth moves around the hero. Cinematic sways from side to side behind them (in front for show-off scenes)
-function demoCamera(dt){ if(isFilm(demo.sc)){ odyCam(dt); return; } if(demo.sc.act==='petshop'||demo.sc.act==='petranch'){ petDemoCam(dt); return; } if(demo.sc.act==='drag'){ dragDemoCam(dt); return; } if(demo.sc.act==='matchup')return; /* muCam runs in the main loop */ if(demo.sc.act==='thanks'){ mansionDemoCam(dt); return; } if(demo.sc.act==='shortmow'){ shortCam(dt); return; } if(demo.sc.act==='cubemovies'){ cbCam(dt); return; } if(demo.sc.act==='liberty'){ libCam(dt); return; } if(demo.sc.act==='tajmahal'){ tjCam(dt); return; } if(demo.sc.act==='earthdec'){ edCam(dt); return; } if(demo.sc.act==='kaiju1'){ kpCam(dt); return; } if(demo.sc.act==='sr1'){ srDemoCam(dt); return; } if(demo.sc.act==='sr2'){ vpDemoCam(dt); return; } if(demo.sc.act==='concert'){ concertCam(dt); return; } if(demo.sc.act==='stadium'){ stadiumCam(dt); return; } if(demo.sc.act==='fire'){ fireCam(dt); return; } if(demo.sc.act==='ride'){ const P=demo.pil; if(P.story&&!riding())storyCam(dt,P); else if(P.view>0)vistaCam(dt,P); else rideDemoCam(dt); return; } if(isWon(demo.sc)&&(demo.pil.phase==='guess'||demo.pil.phase==='reveal')){ artFrontCam(dt); return; } if(isWon(demo.sc)&&demo.sc.cam==='director'){ wonderDirCam(dt); return; } if(isWon(demo.sc)&&demo.sc.cam!=='follow'&&demo.pil.phase!=='fight'){ wonderCam(dt); return; } // in the fight, the camera follows the hero
+function demoCamera(dt){ if(isFilm(demo.sc)){ odyCam(dt); return; } if(demo.sc.act==='petshop'||demo.sc.act==='petranch'){ petDemoCam(dt); return; } if(demo.sc.act==='drag'){ dragDemoCam(dt); return; } if(demo.sc.act==='matchup')return; /* muCam runs in the main loop */ if(demo.sc.act==='thanks'){ mansionDemoCam(dt); return; } if(demo.sc.act==='shortmow'){ shortCam(dt); return; } if(demo.sc.act==='cubemovies'){ cbCam(dt); return; } if(demo.sc.act==='liberty'){ libCam(dt); return; } if(demo.sc.act==='tajmahal'){ tjCam(dt); return; } if(demo.sc.act==='earthdec'){ edCam(dt); return; } if(demo.sc.act==='kaiju1'){ kpCam(dt); return; } if(demo.sc.act==='sr1'){ srDemoCam(dt); return; } if(demo.sc.act==='sr2'){ vpDemoCam(dt); return; } if(demo.sc.act==='concert'){ concertCam(dt); return; } if(demo.sc.act==='stadium'){ stadiumCam(dt); return; } if(demo.sc.act==='fire'){ fireCam(dt); return; } if(demo.sc.act==='ride'){ const P=demo.pil; if(P.story&&!riding())storyCam(dt,P); else if(P.view>0)vistaCam(dt,P); else rideDemoCam(dt); return; } if(isWon(demo.sc)&&(demo.pil.phase==='guess'||demo.pil.phase==='reveal')){ if(demo.sc.cam==='game')wonderGameCam(dt); else artFrontCam(dt); return; } /* the Game camera flies by during the countdown */ if(isWon(demo.sc)&&demo.sc.cam==='director'){ wonderDirCam(dt); return; } if(isWon(demo.sc)&&demo.sc.cam==='game'){ wonderGameCam(dt); return; } if(isWon(demo.sc)&&demo.sc.cam!=='follow'&&demo.pil.phase!=='fight'){ wonderCam(dt); return; } // in the fight, the camera follows the hero
   const sc=demo.sc, T=demo.t, k=sc.cam, front=sc.act==='showcase'||(sc.act==='flint'&&demo.pil.wave)||(sc.act==='build'&&demo.pil.k>=demo.pil.plan.length);
   const tgt=new THREE.Vector3(pl.p[0],pl.p[1]+1.15,pl.p[2]); const base=yaw+(front?Math.PI:0);
   if(!demo.cam)demo.cam={a:base,p:null,l:tgt.clone(),orb:base};
@@ -4247,8 +4255,69 @@ function demoTick(dt){ if(!demo||!demo.sc)return; fxTick(dt); demo.t+=dt; if(!de
   if(dmCfg.fades&&demo.st>sc.secs-0.7&&!demo.out){ demo.out=true; $('dmFade').style.transition='opacity .7s'; $('dmFade').style.opacity=1; }
   if(!dmCfg.loop&&demo.i===dmCfg.scenes.length-1&&demo.st>sc.secs-2.2)musicFade();
   if(demo.st>=sc.secs){ demo.out=false; demoNext(); } }
-function demoPoke(){ const b=$('dmStop'); b.classList.add('on'); clearTimeout(dmPokeT); dmPokeT=setTimeout(()=>b.classList.remove('on'),2500); }
+function demoPoke(){ const b=$('dmStop'), f=$('dmFs'); b.classList.add('on'); f.classList.add('on'); clearTimeout(dmPokeT); dmPokeT=setTimeout(()=>{ b.classList.remove('on'); f.classList.remove('on'); },2500); }
 tap($('dmStop'),demoStop);
+
+// ================= FULL SCREEN
+// The ⛶ button (in the game's top bar, and beside "Stop demo" in Demo Mode) shows when a touch screen is held sideways, and hides the browser's address bar.
+// Most phones can fill the screen with the whole page. An iPhone only does it for a video, so in Demo Mode the finished picture (with its titles
+// and cards) is fed into a <video> and that goes full screen (a video can't be touched, so this is for watching). Playing the game full screen on
+// an iPhone needs Blockstar opened from the Home Screen, which has no address bar: there the button shows how.
+const IPHONE=/iPhone|iPod/.test(navigator.userAgent), FS={on:false,v:null,st:null,cv:null,x:null,n:0,tried:false};
+const fsStandalone=()=>!!navigator.standalone||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+const fsApi=()=>{ const e=document.documentElement; return !IPHONE&&(e.requestFullscreen||e.webkitRequestFullscreen)||null; };
+const fsLand=()=>innerWidth>innerHeight; /* sideways: wider than tall */
+const fsIsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement||FS.on);
+function fsLook(){ const ok=IS_TOUCH&&fsLand()&&!fsStandalone()&&!fsIsOn()&&!(rec&&!rec.done); document.body.classList.toggle('fsok',ok); $('bFs').style.display=ok?'':'none'; }
+/* the picture the iPhone video shows: the game's canvas plus the demo's titles, countdown and answer card */
+const FS_EL=['dmCap','gbNum','gbCard','shortCap','shortSub','shortTag'];
+function fsPaint(x,el,ox,oy,k){ const cs=getComputedStyle(el); if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<0.02)return; const r=el.getBoundingClientRect(); if(r.width<2||r.height<2)return;
+  const X=(r.left-ox)*k, Y=(r.top-oy)*k, W=r.width*k, H=r.height*k, op=+cs.opacity; x.save(); x.globalAlpha=Math.min(1,op);
+  const bg=cs.backgroundColor; if(bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent'){ const rad=(parseFloat(cs.borderTopLeftRadius)||0)*k; x.fillStyle=bg; x.beginPath(); if(x.roundRect)x.roundRect(X,Y,W,H,rad); else x.rect(X,Y,W,H); x.fill(); const bw=(parseFloat(cs.borderTopWidth)||0)*k; if(bw>0&&cs.borderTopStyle!=='none'){ x.lineWidth=bw; x.strokeStyle=cs.borderTopColor; x.stroke(); } }
+  const kids=[...el.children].filter(c=>c.tagName!=='BR'&&getComputedStyle(c).display==='block');
+  if(kids.length){ for(const c of kids)fsPaint(x,c,ox,oy,k); x.restore(); return; }
+  const lines=(el.innerText||'').split('\n').map(l=>l.trim()).filter(Boolean); if(!lines.length){ x.restore(); return; }
+  const fs=parseFloat(cs.fontSize)*k, lh=(parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.2)*k; x.font=cs.fontStyle+' '+cs.fontWeight+' '+fs.toFixed(1)+'px '+cs.fontFamily; x.textBaseline='middle';
+  const al=cs.textAlign==='left'||cs.textAlign==='start'?'left':cs.textAlign==='right'||cs.textAlign==='end'?'right':'center'; x.textAlign=al;
+  const pl=(parseFloat(cs.paddingLeft)||0)*k, pr=(parseFloat(cs.paddingRight)||0)*k, tx=al==='left'?X+pl:al==='right'?X+W-pr:X+W/2, y0=Y+H/2-(lines.length-1)*lh/2;
+  x.shadowColor='rgba(0,0,0,.85)'; x.shadowBlur=6*k; x.shadowOffsetY=2*k; x.fillStyle=cs.color; lines.forEach((l,i)=>x.fillText(l,tx,y0+i*lh)); x.restore(); }
+function fsDraw(){ if(!FS.v)return; if(!FS.on&&FS.v.paused&&FS.n%60===0)FS.v.play().catch(()=>{}); FS.n++; /* every frame, as NewsStar does */
+  const cv=FS.cv, x=FS.x, wd=innerWidth, ht=innerHeight, k=cv.width/wd; if(Math.abs(cv.height-Math.round(ht*k))>2){ cv.height=Math.round(ht*k); }
+  x.setTransform(1,0,0,1,0,0); x.fillStyle='#000'; x.fillRect(0,0,cv.width,cv.height); const r=canvas.getBoundingClientRect(); try{ x.drawImage(canvas,r.left*k,r.top*k,r.width*k,r.height*k); }catch(e){}
+  const f=$('dmFade'), fo=f?+getComputedStyle(f).opacity:0; if(fo>0.01){ x.globalAlpha=Math.min(1,fo); x.fillStyle='#000'; x.fillRect(0,0,cv.width,cv.height); x.globalAlpha=1; }
+  for(const id of FS_EL){ const el=$(id); if(el)fsPaint(x,el,0,0,k); } }
+/* an iPhone wants the video playing before the tap that makes it big, so it starts with the demo */
+function fsPrime(){ if(!IPHONE||fsStandalone()||fsApi()||FS.v||!HTMLCanvasElement.prototype.captureStream)return; try{
+    const cv=FS.cv=document.createElement('canvas'), k=Math.min(2,window.devicePixelRatio||1,1920/Math.max(innerWidth,innerHeight)); cv.width=Math.round(innerWidth*k); cv.height=Math.round(innerHeight*k); cv.id='fsCv'; document.body.insertBefore(cv,document.body.firstChild); FS.x=cv.getContext('2d',{alpha:false}); FS.n=0; fsDraw(); /* on the page, as NewsStar's is: Safari may send no frames from a canvas that isn't */
+    const v=FS.v=document.createElement('video'); v.muted=true; v.defaultMuted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted',''); v.id='fsVideo'; FS.st=cv.captureStream(30); v.srcObject=FS.st; document.body.insertBefore(v,document.body.firstChild); v.play().catch(()=>{});
+    v.addEventListener('webkitbeginfullscreen',()=>{ FS.on=true; fsBig(false); fsLook(); }); v.addEventListener('webkitendfullscreen',()=>{ FS.on=false; fsLook(); setTimeout(()=>{ if(FS.v===v)v.play().catch(()=>{}); },80); });
+  }catch(e){ fsDrop(); } }
+function fsDrop(){ fsBig(false); if(FS.cv)FS.cv.remove(); const v=FS.v; if(v){ try{ if(v.webkitDisplayingFullscreen)v.webkitExitFullscreen(); }catch(e){} v.srcObject=null; v.remove(); } if(FS.st)FS.st.getTracks().forEach(t=>t.stop()); FS.v=FS.st=FS.cv=FS.x=null; FS.on=false; fsLook(); }
+function fsHelp(){ const el=hwOverlay('<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">⛶ Fill the whole screen</b><button id="fsX" style="font:800 16px sans-serif;border:none;background:#2a1a10;color:#fff;border-radius:10px;padding:6px 12px">✕</button></div>'+
+    '<p>This iPhone only lets Safari fill the screen for a video'+(demo?'':', so the game itself can\'t do it')+'. Opening Blockstar from your Home Screen fills it, with no address bar:</p>'+
+    '<p>1. Tap Safari\'s Share button (the square with an arrow).<br>2. Choose <b>Add to Home Screen</b>, then <b>Add</b>.<br>3. Open Blockstar from the new icon and turn your phone sideways.</p>'+
+    '<p style="color:#8a3a00">The Home Screen Blockstar keeps its own saved worlds, separate from the ones in Safari.</p>'+(demo?'<p>In Demo Mode you can also watch full screen: tap the screen and press ⛶ Full screen.</p>':'')+
+    '<div style="text-align:center"><button id="fsOk" style="font:800 16px sans-serif;border:none;background:#e5bb42;color:#2a1a10;border-radius:12px;padding:10px 28px">OK</button></div>','#3a7bd5');
+  const close=()=>el.remove(); hwBtn(el,'fsX',close); hwBtn(el,'fsOk',close); }
+function fsGo(){ const go=fsApi(); if(go){ const p=go.call(document.documentElement,{navigationUI:'hide'}); if(p&&p.catch)p.catch(()=>toast('This browser didn\'t allow full screen.')); return; }
+  if(!demo){ fsHelp(); return; } fsPrime(); const v=FS.v; if(!v||!v.webkitEnterFullscreen){ fsHelp(); return; } const p=v.play(); if(p&&p.catch)p.catch(()=>{});
+  const t0=performance.now(), tryIt=()=>{ if(FS.v!==v||FS.on)return; if(v.readyState<1&&performance.now()-t0<900){ setTimeout(tryIt,60); return; } /* a just-made video needs a moment; the tap still counts for about a second */
+    try{ v.webkitEnterFullscreen(); }catch(e){ fsBig(true); return; } setTimeout(()=>{ if(FS.v===v&&!FS.on&&!v.webkitDisplayingFullscreen)fsBig(true); },1200); }; tryIt(); }
+/* when the first try is too soon, a big button asks for one more tap */
+let fsBigT=0; function fsBig(on){ const b=$('fsBig'); if(!b)return; b.classList.toggle('on',!!on); clearTimeout(fsBigT); if(on)fsBigT=setTimeout(()=>b.classList.remove('on'),9000); }
+/* ⚙️ Settings: start the demo and go full screen with the same tap */
+function fsDemo(){ if(!dmCfg.scenes.length){ toast('Add a scene in 🎬 Demo Mode first.'); return; } $('modal').style.display='none';
+  if(fsApi()){ fsGo(); demoStart(); return; } /* full screen first, while the tap is fresh: building the demo's world takes a moment */
+  const v=FS.v; if(v&&v.webkitEnterFullscreen&&v.readyState>=1){ try{ v.play().catch(()=>{}); v.webkitEnterFullscreen(); }catch(e){} demoStart(); setTimeout(()=>{ if(FS.v===v&&!FS.on)fsBig(true); },1500); return; } /* the iPhone video was got ready when Settings opened */
+  demoStart(); fsGo(); }
+function fsTap(el,fn){ fn=fn||fsGo; for(const n of ['touchstart','touchend','pointerdown','mousedown'])el.addEventListener(n,e=>e.stopPropagation(),{passive:true}); el.addEventListener('click',e=>{ e.stopPropagation(); fn(); }); } /* a plain click, as NewsStar uses: the press a browser needs before it allows full screen */
+fsTap($('bFs')); fsTap($('dmFs')); fsTap($('fsBig'));
+for(const n of ['fullscreenchange','webkitfullscreenchange','resize','orientationchange'])(n.endsWith('change')&&n!=='orientationchange'?document:window).addEventListener(n,()=>{ fsLook(); setTimeout(fsLook,400); });
+if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(fsLook,200));
+fsLook();
+(function(){ try{ const c=document.createElement('canvas'); c.width=c.height=180; const x=c.getContext('2d'); x.fillStyle='#6fb8ff'; x.fillRect(0,0,180,180); /* a grass block for the Home Screen icon */
+  x.fillStyle='#8a5a32'; x.fillRect(30,62,120,92); x.fillStyle='#5cb83a'; x.fillRect(30,40,120,34); x.fillStyle='#4a9a2c'; for(let i=0;i<6;i++)x.fillRect(30+i*20,74,10,8+((i*7)%3)*6); x.fillStyle='#6e4526'; x.fillRect(52,100,14,14); x.fillRect(104,120,14,14); x.fillRect(80,90,10,10);
+  const l=document.createElement('link'); l.rel='apple-touch-icon'; l.href=c.toDataURL('image/png'); document.head.appendChild(l); }catch(e){} })();
 document.addEventListener('mousemove',e=>{ if(demo&&(Math.abs(e.movementX)+Math.abs(e.movementY)>2))demoPoke(); });
 
 // ================= COLOR LOOKS =================
@@ -5115,6 +5184,33 @@ function wonderDirCam(dt){ const sc=demo.sc, P=demo.pil, T=demo.st, C=demo.cam||
   else { const fx=-Math.sin(yaw), fz=-Math.cos(yaw); want=new THREE.Vector3(pl.p[0]-fx*5.5,pl.p[1]+3.2,pl.p[2]-fz*5.5); look=new THREE.Vector3(pl.p[0]+fx*4,pl.p[1]+1.2,pl.p[2]+fz*4); rate=3; live=true; } // the fight: behind the hero
   if(!C.p){ C.p=want.clone(); C.l=look.clone(); } else { C.p.lerp(want,Math.min(1,dt*rate)); C.l.lerp(look,Math.min(1,dt*Math.max(3,rate*1.5))); }
   camera.position.copy(C.p); camera.lookAt(C.l); wonderLift(dt,C,live); scene.fog.near=R0+10; scene.fog.far=R0+120; if(camera.far<R0+160){ camera.far=R0+160; camera.updateProjectionMatrix(); } }
+// the Game camera: wide, a slow zoom in over the hero's shoulder, a quick 360 round him halfway through the build, a slow pull back out to wide, then in the last 5 seconds a 180 fly-by across the front of the whole build
+function wonderGameCam(dt){ const sc=demo.sc, P=demo.pil, T=demo.st, C=demo.cam||(demo.cam={a:Math.PI+0.6,p:null,l:null}), sm=x=>{ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); };
+  const R0=Math.max(P.ext,P.top*0.8)+26, R=Math.min(R0,44); C.a+=dt*0.05; const ctr=new THREE.Vector3(CX+0.5,WGY+P.top*0.4,CZ+0.5), hero=new THREE.Vector3(pl.p[0],pl.p[1]+1,pl.p[2]);
+  if(!C.hp)C.hp=hero.clone(); C.hp.lerp(hero,Math.min(1,dt*2.5)); /* everything follows a smoothed hero and heading, so his darting about doesn't shake the shot */
+  { let d=yaw-(C.ha===undefined?yaw:C.ha); while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; C.ha=(C.ha===undefined?yaw:C.ha)+d*Math.min(1,dt*0.8); }
+  const wa=artA(P,C.a), wideP=new THREE.Vector3(CX+Math.sin(wa)*R,WGY+P.top*0.6+8+(R0-R)*0.6,CZ+Math.cos(wa)*R);
+  let want, look, rate=1.5, fogR=R0, fov=75; const left=sc.secs-T, H0=C.hp;
+  if(P.phase==='build'){ const be=Math.max(1,P.buildEnd), u=T/be, base=C.ha;
+    const z=sm((u-0.08)/0.3)*(1-sm((u-0.62)/0.3)); /* wide, in over his shoulder, then back out to wide as he finishes */
+    const rt=new THREE.Vector3(Math.cos(base),0,-Math.sin(base)), pos=new THREE.Vector3(H0.x+Math.sin(base)*3.6,H0.y+1.5,H0.z+Math.cos(base)*3.6).addScaledVector(rt,1.1);
+    const b=P.q[Math.min(P.k,P.q.length-1)]; if(b){ const v=new THREE.Vector3(b[0]+0.5,b[1]+0.5,b[2]+0.5); if(!C.bt)C.bt=v; else C.bt.lerp(v,Math.min(1,dt*1.2)); }
+    const ahead=new THREE.Vector3(H0.x-Math.sin(base)*5,H0.y-0.4,H0.z-Math.cos(base)*5), lookS=C.bt?ahead.clone().lerp(C.bt,0.35):ahead;
+    want=wideP.clone().lerp(pos,z); look=ctr.clone().lerp(lookS,z); rate=3; }
+  else if(P.phase==='guess'||P.phase==='reveal'||(P.revT!==undefined&&T<P.revT+9&&left>5)||left<=5){ const fk=left>5||P.phase==='guess'||P.phase==='reveal'?'g':'e', cut=!C.fb||C.fb.k!==fk; if(cut)C.fb={k:fk,side:Math.random()<0.5?-1:1}; /* a fly-by starts at 30 or 150 degrees (either side, at random) and sweeps across the front to the other side: during the guessing countdown it passes 90 (straight in front) on the 3 and then flies back to the middle (90) while the answer card is up; the last 5 seconds of the scene get another one, passing 90 with 3 seconds left */
+    const e=fk==='g'?(P.phase==='guess'?Math.min(1,-1+(T-P.gT)*0.4):1-sm((T-P.revT)/2.5)):left>=3?-1+(5-left)/2:(3-left)/3, a=Math.PI+C.fb.side*e*Math.PI/3, asp=camera.aspect||1.6;
+    const cy=WGY+P.top*0.5, rr=Math.hypot(P.ext+2,P.top/2+2)*1.08, half=Math.min(37.5,asp<1?Math.atan(Math.tan(37.5*Math.PI/180)*asp)*180/Math.PI:37.5)*Math.PI/180, d=rr/Math.sin(half), el=0.32; /* far enough to see all of it */
+    const dx=Math.sin(a), dz=Math.cos(a), lim=Math.min(dx>1e-3?(W-2-CX)/dx:dx<-1e-3?(CX-1)/-dx:1e9,dz>1e-3?(D-2-CZ)/dz:dz<-1e-3?(CZ-1)/-dz:1e9);
+    const hd=Math.max(6,Math.min(d*Math.cos(el),lim)), y=Math.min(37.5,cy+d*Math.sin(el)), Dd=Math.hypot(hd,y-cy); /* inside the world and under the clouds: if that's not far enough, the lens widens instead */
+    let v=2*Math.asin(Math.min(0.97,rr/Dd))*180/Math.PI; if(asp<1)v=2*Math.atan(Math.tan(v*Math.PI/360)/asp)*180/Math.PI; fov=Math.max(75,Math.min(105,v));
+    want=new THREE.Vector3(CX+0.5+dx*hd,y,CZ+0.5+dz*hd); look=new THREE.Vector3(CX+0.5,cy-P.top*0.05,CZ+0.5); rate=5; fogR=Math.max(R0,Dd); if(cut){ C.p=want.clone(); C.l=look.clone(); camera.fov=fov; camera.updateProjectionMatrix(); demo.gfov=true; } } /* a clean cut to the start of the fly-by */
+  else { want=wideP; look=ctr.clone().lerp(H0,0.2); rate=1.2; } /* pulled back to wide */
+  if(!C.p){ C.p=want.clone(); C.l=look.clone(); } else { C.p.lerp(want,Math.min(1,dt*rate)); C.l.lerp(look,Math.min(1,dt*Math.max(2.5,rate))); }
+  C.p.x=Math.max(1,Math.min(W-1,C.p.x)); C.p.z=Math.max(1,Math.min(D-1,C.p.z)); C.p.y=Math.min(C.p.y,37.5); /* under the clouds (y 40-44) */
+  camera.position.copy(C.p); camera.lookAt(C.l); wonderLift(dt,C,false);
+  const f2=camera.fov+(fov-camera.fov)*Math.min(1,dt*3); if(Math.abs(f2-camera.fov)>0.01){ camera.fov=f2; camera.updateProjectionMatrix(); demo.gfov=true; }
+  scene.fog.near=fogR+10; scene.fog.far=fogR+120; if(camera.far<fogR+160){ camera.far=fogR+160; camera.updateProjectionMatrix(); } }
+function gameFovReset(){ if(demo&&demo.gfov){ demo.gfov=false; camera.fov=75; camera.updateProjectionMatrix(); } } // the Game camera's wide lens is put back when the scene ends
 // Guess the build: once the art is finished the hero turns to the camera and asks "Can you guess it?", counts down from 5, then the answer comes up
 function artGuessTick(dt,P,T){ const L=WON[P.key], spot=[CX+0.5-Math.min(P.xw*0.5,13),WGY+5,CZ+P.zmin-4];
   P.hs=heroTo(spot,dt,22); turnTo(CX+0.5,CZ-200,dt,6); pitch*=0.9; // in front of it, facing you
@@ -7190,7 +7286,7 @@ function frame(now){
   requestAnimationFrame(frame); // asked for first, so an error below can't stop the game from drawing
   try{ update(dt); if(ccOn)updateCC(dt); else if(titleOn)updateTitle(dt); animate(dt); musicTick(dirRealDt);
     let n=0; for(const k of dirty){ buildChunk(k%NCX,Math.floor(k/NCX)); dirty.delete(k); if(++n>=4)break; }
-    bubbleLayout(); renderer.render(scene,camera); if(fxK.cur==='glitch')fxCapture(); if(rec&&!rec.done)recDraw(); frameErrs=0; }
+    bubbleLayout(); renderer.render(scene,camera); if(fxK.cur==='glitch')fxCapture(); if(rec&&!rec.done)recDraw(); if(FS.v)fsDraw(); frameErrs=0; }
   catch(e){ console.error(e); $('dmFade').style.opacity=0; if(demo&&++frameErrs<4){ try{ demoNext(); }catch(e2){ console.error(e2); } } else if(demo){ frameErrs=0; try{ demoStop(); }catch(e3){ console.error(e3); } } }
 }
 let frameErrs=0;
@@ -8781,7 +8877,7 @@ function shortRun(record){ audioInit(); if(record&&!(window.MediaRecorder&&HTMLC
   shortSaved={scenes:dmCfg.scenes,loop:dmCfg.loop,fades:dmCfg.fades}; dmCfg.scenes=[Object.assign({},DM_SCENE0,{act:SHORTS[shortPick].act,secs:shortLen,time:'day',cam:'cine'})]; dmCfg.loop=false; dmCfg.fades=false;
   demoStart(); if(record)recStart(shortLen); }
 function recStart(len){ const Q=SHORT_Q[shortQ]||SHORT_Q.smooth, cv=document.createElement('canvas'); cv.width=Q.w; cv.height=Q.h; rec={len,w:Q.w,h:Q.h,file:SHORTS[shortPick].file,cv,x:cv.getContext('2d'),chunks:[],t0:performance.now(),done:false,pr:renderer.getPixelRatio()};
-  renderer.setPixelRatio(1); document.body.classList.add('rec'); resize(); let st=cv.captureStream(0), vt=st.getVideoTracks()[0]; if(!vt||typeof vt.requestFrame!=='function'){ st=cv.captureStream(30); vt=st.getVideoTracks()[0]; } else rec.vt=vt; const tracks=[vt]; // a frame each time the game draws one (so the video keeps the game's rhythm)
+  renderer.setPixelRatio(1); document.body.classList.add('rec'); resize(); fsDrop(); let st=cv.captureStream(0), vt=st.getVideoTracks()[0]; if(!vt||typeof vt.requestFrame!=='function'){ st=cv.captureStream(30); vt=st.getVideoTracks()[0]; } else rec.vt=vt; const tracks=[vt]; // a frame each time the game draws one (so the video keeps the game's rhythm)
   if(AC&&recBus){ try{ rec.dest=AC.createMediaStreamDestination(); recBus.connect(rec.dest); tracks.push(...rec.dest.stream.getAudioTracks()); }catch(e){} }
   const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']; rec.type=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
   try{ rec.mr=new MediaRecorder(new MediaStream(tracks),rec.type?{mimeType:rec.type,videoBitsPerSecond:Q.bits,audioBitsPerSecond:192000}:undefined); }catch(e){ rec.mr=new MediaRecorder(new MediaStream(tracks)); rec.type=rec.mr.mimeType||'video/webm'; }
@@ -8796,7 +8892,7 @@ function recDraw(){ const R=rec, x=R.x, k=R.w/1080; x.setTransform(1,0,0,1,0,0);
   if(shortK&&shortK.tag){ x.save(); x.font='900 54px Impact, "Arial Black", sans-serif'; x.lineWidth=10; x.strokeStyle='#000'; x.lineJoin='round'; x.strokeText(shortK.tag,64,130); x.fillStyle='#ffe02a'; x.fillText(shortK.tag,64,130); x.restore(); }
   x.setTransform(1,0,0,1,0,0); if(R.vt)R.vt.requestFrame();
   const s=Math.max(0,(performance.now()-R.t0)/1000); $('recBadge').textContent='⏺ REC '+Math.floor(s)+' s / '+R.len+' s'; }
-function recDone(){ const R=rec; if(!R)return; R.done=true; renderer.setPixelRatio(R.pr); document.body.classList.remove('rec'); $('recBadge').style.display='none'; resize(); try{ if(R.dest)recBus.disconnect(R.dest); }catch(e){}
+function recDone(){ const R=rec; if(!R)return; R.done=true; renderer.setPixelRatio(R.pr); document.body.classList.remove('rec'); $('recBadge').style.display='none'; resize(); fsLook(); try{ if(R.dest)recBus.disconnect(R.dest); }catch(e){}
   const type=(R.type||'video/webm').split(';')[0], ext=type.includes('mp4')?'mp4':'webm', blob=new Blob(R.chunks,{type}), url=URL.createObjectURL(blob), name='blockstar-'+(R.file||'short')+'-'+R.len+'s.'+ext; rec=null;
   if(document.pointerLockElement)document.exitPointerLock(); paused=true;
   $('mbox').innerHTML='<h2>🎬 Your Short is ready!</h2><div class="say">'+R.len+' seconds, '+R.w+'×'+R.h+', '+ext.toUpperCase()+' ('+(blob.size/1048576).toFixed(1)+' MB). Save it, then upload it to YouTube as a Short. Pin a comment: “Did you spot Lucy?” 🐶</div>'+
