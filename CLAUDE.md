@@ -45,6 +45,15 @@ Guess the movie (`act:'movie'`, search `// ================= GUESS THE MOVIE`): 
 
 Flint the shopkeeper must never appear in a demo scene, except the "Visit Flint's shop" scene (`act:'flint'`). The main update loop hides him during every other demo scene, so new scenes and movies get this automatically: don't set `merchant.g.visible=true` in a scene's setup.
 
+## Car World: the drag strip and the car matchups
+
+- The old drag race (search `CAR WORLD: THE DRAG STRIP`): the middle of the track is a low curb mesh, never blocks, so both cars show (`buildDragLife` clears the old tall wall from saved worlds, and `dragDrive` keeps you in your lane). Parachutes always pop at the finish line (`chuteAuto`, sized to stop you near the yellow lines) in new random colors each time (`chuteShow`, `CHUTE_COLS`); keep the gas floored and the chute is cut loose, so the ramp and jet still work. `dragBigTick` shows the big start lights and the results card for both cars, for you and in Demo Mode. The challenger is one of the three closest to your car's speed; in Demo Mode its car is tuned to match, so the race stays side by side.
+- Car matchups (search `CAR MATCHUPS`): 39 real stock cars (`MU_CARS`, near the demo tables because `cleanScene` needs it), 20 matchups (`MU_LIST`), 8-car tournaments (`MU_TOUR`, `muBracket`). The faster car always wins: the published quarter-mile time (`et`) decides, and the speed at the line breaks a tie (`muTimes`). Take both cars' times from the same tester when you can. 0 means not published (the card shows a dash).
+- `muCarMesh(k)` builds a car from a side-view outline (`MU_SHAPE`) plus its signature details (`MU_LOOK`): no logos. A new car needs a row in both `MU_CARS` and `MU_LOOK`.
+- The race is `muK` (`muStart`, `muEnd`), parts in `K.ph`: `br` (bracket), `a`, `b` (stat cards), `ask` ("Which car will win?"), `stage` (burnout), `tree`, `run`, `chute`, `card`. `muStep` moves it, `muCam` picks the shots (each with a tall-frame version; the first car stands on the left of the picture in `ask` and `card`), `muUI` draws the cards in `#muBox` (sizes in em, set by `muFit`). Each car follows `muCurve`, which hits its real time and trap speed. Close races get slow motion (`K.close`). Engine sounds are `MU_SND`.
+- Demo Mode: act `matchup` (`mu`, `mua`/`mub` for any two cars, `mubk`/`mubi` for a tournament race; length from `muSecs`), with the buttons "Load all 20 car matchups" and "Load a car tournament". It can't be taken over.
+- Car World: the kiosk at `MU_KIOSK` opens `muMenu`: guess and watch (streak saved in localStorage `blockstar_matchups`), drive one of the cars (hold the gas on green; leave early and it's a red light, and your own reaction counts), pick any two, or a tournament.
+
 ## Magnus PI (the Hawaii story) and reusable pieces
 
 Magnus PI is a 10-chapter Hawaiian murder mystery in two worlds. Line numbers shift, so search for these comment headers:
@@ -67,7 +76,7 @@ Lessons learned:
 - In action handlers, check story-critical actions before casual "Talk to…" ones, and when several people are in range pick the nearest. Otherwise someone standing nearby hides the prompt you need.
 - Changing terrain for worlds people already saved: either patch the saved world on load (write `world[idx(...)]` directly, then call `markDirty(x,z)` for each column, as `hwTunnelPatch` does, rather than `setBlock`, which wakes nearby water), or give the world a new `PLACES` save key so it regenerates (as the Hidden Coast did with `blockstar_hawaii2_world2`).
 - `waterKind(at)` decides salt, fresh or pool water for the fish system, per world and per spot. Add new worlds with sea to it.
-- Don't use real brand names or real people's names (this game uses the parody "Scott Backúla" and a made-up product, SunBlocka, labeled as made up).
+- (The car matchups are the one exception the user asked for: real car names as plain text, no logos, with a "not affiliated" line.) Don't use real brand names or real people's names (this game uses the parody "Scott Backúla" and a made-up product, SunBlocka, labeled as made up).
 - Write commit messages to a file and use `git commit -F <file>`. Quotes inside `-m` text can break the shell command.
 
 Testing in a cloud session (the CDN for three.js is blocked there): run `npm pack three@0.128.0` in the scratchpad and extract `package/build/three.min.js`. Make a test copy of `index.html` that loads that file instead of the CDN and adds `window.__ev=s=>eval(s);` just before the final `requestAnimationFrame(frame);`, then drive it with Playwright (launch Chromium with `--use-gl=swiftshader`). Click through conversations by clicking the panel, and press real keys for the ride controls.
